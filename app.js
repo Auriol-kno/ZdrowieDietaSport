@@ -56,6 +56,13 @@ let state = load();
 let parent = (() => { try { return localStorage.getItem('zds.parent') === '1'; } catch (e) { return false; } })();
 const setParent = (v) => { parent = v; try { if (v) localStorage.setItem('zds.parent', '1'); else localStorage.removeItem('zds.parent'); } catch (e) { /* tryb prywatny */ } };
 let tab = 'dzis';
+let journalDate = null;
+const journalKey = () => tab === 'dzis' && journalDate && journalDate <= dayKey() ? journalDate : dayKey();
+function openJournalDate(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || iso > dayKey()) return;
+  journalDate = iso === dayKey() ? null : iso;
+  tab = 'dzis'; addOpen = null; editOpen = null; render(); window.scrollTo(0, 0);
+}
 let rules = { kategorie: [] };
 
 let syncTimer = null;
@@ -88,8 +95,8 @@ function previewBar() {
     `<button type="button" class="small" data-action="pick-profile" data-id="${me.id}" aria-label="Wróć do swojego profilu: ${esc(me.name)}">Wróć do mnie</button></div>`;
 }
 
-function day() {
-  const k = dayKey() + '|' + cur().id;
+function day(date = journalKey(), profile = cur().id) {
+  const k = date + '|' + profile;
   if (!state.days[k]) state.days[k] = { meals: {}, water: 0 };
   return state.days[k];
 }
@@ -130,7 +137,7 @@ function eatenKcal(d) {
     if (own.length) t += own.reduce((a, i) => a + itemKcal(i), 0);
     else if (m.done && typeof byIdMap === 'function') {
       const pm = byIdMap();
-      for (const e of (state.plan[dayKey() + '|' + key] || [])) t += e.rid ? ((pm[e.rid] || {}).kcal || 0) : (Number(e.kcal) || 0);
+      for (const e of (state.plan[journalKey() + '|' + key] || [])) t += e.rid ? ((pm[e.rid] || {}).kcal || 0) : (Number(e.kcal) || 0);
     }
   }
   return t;
@@ -263,7 +270,7 @@ function soundBtn() {
     (s === 'off' ? '<path d="M16 9l5 6M21 9l-5 6"/>' : '<path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/>') + `</svg><span>${SOUNDS[s]}</span></button>`;
 }
 function checkChime() {
-  const d = day(), x = nextMealInfo(d);
+  const d = day(dayKey()), x = nextMealInfo(d);
   if (x.end || !x.due) return;
   const k = dayKey() + '|' + x.next.k;
   if (state.chimed === k) return;
@@ -291,6 +298,7 @@ function nextMealCard(d) {
 // Starsze dane miały jedno zdjęcie w m.photo, teraz lista m.photos.
 const photosOf = (m) => (Array.isArray(m.photos) ? m.photos : m.photo && m.photo.src ? [m.photo] : []).slice();
 function takePhoto(key) {
+  const date = journalKey(), profile = cur().id;
   const inp = document.createElement('input');
   inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment');
   inp.style.display = 'none'; document.body.appendChild(inp);
@@ -302,7 +310,7 @@ function takePhoto(key) {
       const max = 360, s = Math.min(1, max / Math.max(img.width, img.height));
       const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      const dd = day(), m = meal(dd, key), wasDone = m.done;
+      const dd = day(date, profile), m = meal(dd, key), wasDone = m.done;
       const ph = photosOf(m); ph.push({ src: c.toDataURL('image/jpeg', 0.6), at: Date.now() }); m.photos = ph; delete m.photo;
       m.done = true; dd.u = Date.now();
       if (!save()) { ph.pop(); m.done = wasDone; save(true); alert('Brak miejsca w pamięci telefonu na zdjęcie. Usuń starsze zdjęcia.'); }
@@ -361,7 +369,8 @@ function viewToday() {
   const p = cur(), d = day(), kid = isKid();
   const done = MEALS.filter(([k]) => d.meals[k] && d.meals[k].done).length;
   const pct = Math.min(100, Math.round((d.water / WATER_GOAL) * 100));
-  const now = new Date();
+  const historical = journalKey() !== dayKey();
+  const now = new Date(journalKey() + 'T12:00:00');
   let html = `<div class="hero"><button type="button" class="hero-plate" data-action="cal-peek" aria-label="Kalendarz miesiąca: postępy i monetki"><span class="hero-day">${now.getDate()}</span>` +
     `<span class="hero-month">${now.toLocaleDateString('pl-PL', { month: 'long' })}</span></button>` +
     `<div><h1>${previewing() ? `<span class="hi">Podgląd profilu:</span> ${esc(p.nick || p.name)}` : `<span class="hi">Cześć,</span> ${esc(p.nick || p.name)}!`}</h1><div class="hero-sub">${now.toLocaleDateString('pl-PL', { weekday: 'long' })}</div>` +
@@ -378,9 +387,10 @@ function viewToday() {
   } else {
     side = `<div class="card widget"><h2>Posiłki</h2>${mealGauge(d)}<span class="muted">${kid ? 'Dobra robota!' : 'Zjedzone dziś'}</span></div>`;
   }
-  html += nextMealCard(d) + `<div class="widgets coins">${waterW}${typeof coinColumn === 'function' ? coinColumn(d) : ''}${side}</div>` + (typeof todayCoinCard === 'function' ? todayCoinCard() : '');
+  if (historical) html += `<div class="card journal-past"><h2>Uzupełniasz: ${esc(now.toLocaleDateString('pl-PL', {day:'numeric', month:'long', year:'numeric'}))}</h2><p class="muted">Wpisy zapiszą się w wybranym dniu.</p><button type="button" class="small" data-action="journal-today">Wróć do dzisiaj</button></div>`;
+  html += historical ? `<div class="widgets">${waterW}${side}</div>` : nextMealCard(d) + `<div class="widgets coins">${waterW}${typeof coinColumn === 'function' ? coinColumn(d) : ''}${side}</div>` + (typeof todayCoinCard === 'function' ? todayCoinCard() : '');
 
-  if (new Date().getHours() >= FRUIT_DEADLINE_HOUR) {
+  if (!historical && new Date().getHours() >= FRUIT_DEADLINE_HOUR) {
     html += '<div class="note warn">Owoce jemy tylko do 16:00 i nie na ostatni posiłek.</div>';
   }
 
@@ -391,14 +401,14 @@ function viewToday() {
       '<span class="row">' +
       `<span class="eatpill${m.done ? ' on' : ''}"><button type="button" class="eat" data-action="done" data-meal="${key}" aria-pressed="${m.done}">${m.done ? '✓ Zjedzone' : 'Zjedzone'}</button>` +
       `<button type="button" class="cam" data-action="photo" data-meal="${key}" aria-label="Dodaj zdjęcie: ${esc(name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>${photosOf(m).length ? `<b>${photosOf(m).length}</b>` : ''}</button></span></span></div>`;
-    const planned = state.plan[dayKey() + '|' + key] || [];
+    const planned = state.plan[journalKey() + '|' + key] || [];
     if (planned.length) {
       const pm = typeof byIdMap === 'function' ? byIdMap() : {};
       html += '<ul>' + planned.map((e, i) => {
         const r = e.rid ? pm[e.rid] : null; if (e.rid && !r) return '';
         const nm = r ? r.name : e.name, kc = r ? r.kcal : Number(e.kcal) || 0;
         return `<li class="planitem"><span class="pname">${esc(nm)}<span class="by">z planu${!kid && kc ? ` · ${kc} kcal/porcja` : ''}</span></span><span class="li-end">${r && typeof pillSt === 'function' ? pillSt(ZdsRecipes.checkRecipe(ku.idx, r).st) : itemPill(nm)}` +
-          (kid ? '' : `<button type="button" class="small ghost" data-action="k-plan-rm" data-day="${dayKey()}" data-meal="${key}" data-i="${i}" aria-label="Usuń z planu ${esc(nm)}">✕</button>`) + '</span></li>';
+          (kid ? '' : `<button type="button" class="small ghost" data-action="k-plan-rm" data-day="${journalKey()}" data-meal="${key}" data-i="${i}" aria-label="Usuń z planu ${esc(nm)}">✕</button>`) + '</span></li>';
       }).join('') + '</ul>';
     }
     if (m.items.length) {
@@ -433,7 +443,7 @@ function viewToday() {
         `<button type="button" class="phadd" data-action="photo" data-meal="${key}" aria-label="Dodaj kolejne zdjęcie">+</button></div>`;
     }
     html += `<div class="addrow"><button type="button" class="addbtn" data-action="kid-add" data-meal="${key}" aria-expanded="${addOpen === key}" aria-label="${kid ? 'Dopisz, co zjadłeś na' : 'Dodaj danie do'} ${esc(name)}"><span class="ic">+</span>Dodaj</button>` +
-      (['sniadanie', 'obiad', 'kolacja'].includes(key) ?       `<button type="button" class="addbtn prop" data-action="prop-add" data-meal="${key}" aria-expanded="${addOpen === 'p:' + key}" aria-label="Zaproponuj danie na ${esc(name)}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></span>Zaproponuj</button>` : '') + '</div>';
+      (!historical && ['sniadanie', 'obiad', 'kolacja'].includes(key) ?       `<button type="button" class="addbtn prop" data-action="prop-add" data-meal="${key}" aria-expanded="${addOpen === 'p:' + key}" aria-label="Zaproponuj danie na ${esc(name)}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></span>Zaproponuj</button>` : '') + '</div>';
     if (addOpen === 'p:' + key) html += dishForm(`data-meal="${key}" data-prop="1"`, key, 'Propozycja dania', 'Zaproponuj danie', { id: 'n-' + key }, { id: 'k-' + key }, 'Zaproponuj').replace('class="dishform"', 'class="dishform propform"');
     if (addOpen === key) html += dishForm(`data-meal="${key}"`, key, kid ? 'Co zjadłeś?' : 'Danie', kid ? 'np. marchewka' : 'Danie', { id: 'n-' + key }, { id: 'k-' + key }, 'Dodaj');
     html += '</div>';
@@ -527,8 +537,8 @@ if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', () => a
 
 function render() {
   applyTheme();
-  if (isKid() && tab === 'przepisy') tab = 'dzis';
-  const rt = document.querySelector('.tabs [data-tab=przepisy]'); if (rt) rt.hidden = isKid();
+  if (isKid() && ['przepisy', 'plan'].includes(tab)) tab = 'dzis';
+  for (const name of ['przepisy', 'plan']) { const rt = document.querySelector(`.tabs [data-tab=${name}]`); if (rt) rt.hidden = isKid(); }
   document.body.classList.toggle('kid', isKid());
   document.body.classList.toggle('previewing', previewing());
   document.querySelectorAll('.tabs button').forEach((b) => {
@@ -630,6 +640,8 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('button');
   if (!t) return;
   if (t.dataset.tab) {
+    if (isKid() && ['plan', 'przepisy'].includes(t.dataset.tab)) return;
+    journalDate = null; addOpen = null; editOpen = null;
     if (t.dataset.tab === 'przepisy') {
       if (tab === 'przepisy') { ku.cook = null; ku.timer = null; wakeOff(); }
       if (!ku.cook) ku.rid = null;
@@ -643,6 +655,7 @@ document.addEventListener('click', (e) => {
     askConfirm(NEED_OK[a](t)).then((yes) => { if (yes && t.isConnected) { t._ok = true; t.click(); t._ok = false; } });
     return;
   }
+  if (a === 'journal-today') return openJournalDate(dayKey());
   if (a === 'parent-toggle') return toggleParent();
   if (a.startsWith('k-')) return kAction(a, t);
   if (a.startsWith('sync-')) return syncAction(a);
@@ -660,7 +673,7 @@ document.addEventListener('click', (e) => {
   }
   else if (a === 'hero-sync') return heroSync(t);
   else if (a === 'kid-device') { if (!parent) return; state.kidDevice = t.dataset.id || null; save(true); return render(); }
-  else if (a === 'pick-profile') { if (isKid()) return; state.current = t.dataset.id; addOpen = null; }
+  else if (a === 'pick-profile') { if (isKid()) return; state.current = t.dataset.id; journalDate = null; addOpen = null; editOpen = null; }
   else if (a === 'stats-share') return statsShare();
   else if (a === 'rep-prep') { const i = $('#smail'); if (i) { state.statsMail = i.value.trim(); save(true); } return reportPrepare(); }
   else if (a === 'rep-send') return reportSend();
@@ -755,7 +768,9 @@ document.addEventListener('submit', (e) => {
   const item = { name, kcal: kcal === '' ? 0 : Number(kcal) };
   if (f.dataset.prop) { item.prop = true; item.from = isKid() ? 'dziecko' : 'rodzic'; }
   else if (isKid()) item.kid = true; else item.by = 'rodzic';
-  meal(d, f.dataset.meal).items.push(item);
+  const targetMeal = meal(d, f.dataset.meal);
+  targetMeal.items.push(item);
+  if (journalKey() !== dayKey() && !f.dataset.prop) targetMeal.done = true;
   addOpen = null;
   d.u = Date.now();
   save(); render();

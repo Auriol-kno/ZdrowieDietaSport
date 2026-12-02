@@ -372,6 +372,7 @@ function viewShop() {
 
 // ---------- akcje ----------
 function kAction(a, t) {
+  if (isKid() && !['k-drink', 'k-drink-del'].includes(a)) return;
   const top = () => { try { window.scrollTo(0, 0); } catch (e) { /* brak okna */ } };
   switch (a) {
     case 'k-open': {
@@ -468,6 +469,7 @@ function kAction(a, t) {
 }
 
 function kSubmitCustom(f) {
+  if (isKid()) return;
   const name = f.querySelector('input[type=text]').value.trim();
   const kc = f.querySelector('input[type=number]').value;
   if (!name) return;
@@ -478,6 +480,7 @@ function kSubmitCustom(f) {
 }
 
 function kSubmitRecipe(f) {
+  if (isKid()) return;
   const v = (id) => f.querySelector('#' + id).value;
   const lines = (id) => v(id).split('\n').map((s) => s.trim()).filter(Boolean);
   const name = v('cn').trim();

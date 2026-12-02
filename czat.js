@@ -152,13 +152,13 @@ function calHtml() {
     const wOk = dd && (dd.water || 0) >= WATER_GOAL, pct = Math.round((done / MEALS.length) * 100);
     const coin = !fut && typeof coinMark === 'function' ? coinMark(iso) : '';
     if (coin) coins++; if (done === MEALS.length) full++; if (wOk) water++;
-    h += `<div class="pk-day${fut ? ' fut' : ''}${iso === today ? ' today' : ''}" style="--p:${pct}" aria-label="${d}. dzień: posiłki ${done} z ${MEALS.length}${wOk ? ', woda wypita' : ''}${coin ? ', moneta' : ''}">` +
+    h += `<button type="button" data-c="pick" data-day="${iso}"${fut ? ' disabled' : ''} class="pk-day${fut ? ' fut' : ''}${iso === today ? ' today' : ''}" style="--p:${pct}" aria-label="${d}. dzień: posiłki ${done} z ${MEALS.length}${wOk ? ', woda wypita' : ''}${coin ? ', moneta' : ''}">` +
       `<span class="pk-ring"><b>${d}</b></span><span class="pk-dots">${MEALS.map((_, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('')}</span>` +
-      `${wOk ? '<em class="pk-w" aria-hidden="true"></em>' : ''}${coin}</div>`;
+      `${wOk ? '<em class="pk-w" aria-hidden="true"></em>' : ''}${coin}</button>`;
   }
   h += '</div>';
   const title = first.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
-  return '<div class="sheet-h"><div><h2 id="pk-t">' + esc(title.charAt(0).toUpperCase() + title.slice(1)) + `</h2><span class="small muted">${esc(p.nick || p.name)} · podgląd</span></div>` +
+  return '<div class="sheet-h"><div><h2 id="pk-t">' + esc(title.charAt(0).toUpperCase() + title.slice(1)) + `</h2><span class="small muted">${esc(p.nick || p.name)} · wybierz dzień</span></div>` +
     '<button type="button" class="xbtn small ghost" data-c="close" aria-label="Zamknij kalendarz">✕</button></div>' +
     '<div class="row sb pk-nav"><button type="button" class="small ghost" data-c="prev" aria-label="Poprzedni miesiąc">‹</button>' +
     `<div class="pk-sum"><span><i class="coin on mini">${(typeof rw === 'function' ? rw().perDay : 2)}</i> ${coins}</span><span><i class="pk-full"></i> ${full} pełnych dni</span><span><em class="pk-w"></em> ${water} dni z wodą</span></div>` +
@@ -168,7 +168,7 @@ function calHtml() {
 function calOpen() {
   if (calEl) return;
   const prev = document.activeElement;
-  calMonth = dayKey().slice(0, 7);
+  calMonth = journalKey().slice(0, 7);
   calEl = document.createElement('div'); calEl.className = 'sheetbg';
   calEl.innerHTML = `<div class="sheet peek" role="dialog" aria-modal="true" aria-labelledby="pk-t">${calHtml()}</div>`;
   const close = () => { document.removeEventListener('keydown', onKey); calEl.remove(); calEl = null; document.body.classList.remove('noscroll'); if (prev && prev.focus) prev.focus(); };
@@ -178,6 +178,7 @@ function calOpen() {
     if (e.target === calEl) return close();
     const b = e.target.closest('[data-c]'); if (!b) return;
     if (b.dataset.c === 'close') return close();
+    if (b.dataset.c === 'pick') { const iso = b.dataset.day; close(); return openJournalDate(iso); }
     const [y, m] = calMonth.split('-').map(Number), d = new Date(y, m - 1 + (b.dataset.c === 'next' ? 1 : -1), 1);
     calMonth = d.toLocaleDateString('sv-SE').slice(0, 7);
     calEl.querySelector('.sheet').innerHTML = calHtml();

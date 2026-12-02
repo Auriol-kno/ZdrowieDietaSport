@@ -1029,3 +1029,9 @@ body.previewing .hero { box-shadow: 0 0 0 3px #f1b93a, var(--up); }
 html[data-tone="dark"] .whois.mine b { color: #10261f; }
 .topgear + .previewbar { padding-right: 10px; margin-right: 52px; }
 .previewbar { flex-wrap: wrap; } .topgear + .previewbar > span { min-width: 150px; }
+
+/* Calendar days are actionable, including with keyboard. */
+button.pk-day { width: 100%; min-width: 0; color: inherit; font: inherit; border: 0; }
+button.pk-day:disabled { cursor: default; }
+button.pk-day:focus-visible { outline: 2px solid var(--blue-d); outline-offset: 2px; }
+.journal-past { border: 1px solid var(--blue-d); }
