@@ -1035,3 +1035,35 @@ button.pk-day { width: 100%; min-width: 0; color: inherit; font: inherit; border
 button.pk-day:disabled { cursor: default; }
 button.pk-day:focus-visible { outline: 2px solid var(--blue-d); outline-offset: 2px; }
 .journal-past { border: 1px solid var(--blue-d); }
+
+/* panel rodzica: przełącznik czyj panel i sekcje */
+.ppanels { display: grid; gap: 8px; margin: 0 0 14px; }
+.seg { display: flex; gap: 4px; padding: 4px; border-radius: 18px; background: var(--bg); box-shadow: var(--in); }
+.seg button { flex: 1; min-height: 44px; padding: 0 10px; border-radius: 14px; background: transparent; color: var(--ink); box-shadow: none; border: 0; font-weight: 700; font-size: 14.5px; }
+.seg button.on { background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+.seg button.on.kidp { background: #f6c453; color: #3a2a00; }
+.seg button.on.mep { background: var(--sage-d); color: #fff; }
+html[data-tone="dark"] .seg button.on { background: #3a3632; }
+html[data-tone="dark"] .seg button.on.kidp { background: #f1b93a; color: #3a2a00; }
+html[data-tone="dark"] .seg button.on.mep { background: #8fd0bf; color: #10261f; }
+
+/* info od lekarza */
+.doc-visit h2 { margin: 0; }
+.doc-kick { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--blue-d); }
+.doc-sum { font-weight: 600; }
+.doc-visit h3 { font-size: 15px; margin: 14px 0 6px; }
+.doc-scan { width: 100%; border-collapse: collapse; font-size: 14px; }
+.doc-scan th, .doc-scan td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+.doc-scan th[scope="row"], .doc-scan thead th:first-child { text-align: left; font-weight: 600; }
+.doc-scan thead th { font-size: 12px; color: var(--muted); }
+.doc-scan td.d { font-weight: 700; color: var(--muted); white-space: nowrap; }
+.doc-scan td.good { color: var(--green-d, #2e7d5b); }
+.doc-scan td.bad { color: var(--red); }
+html[data-tone="dark"] .doc-scan td.good { color: #8fd0bf; }
+.doc-b { border-top: 1px solid var(--line); padding: 8px 0; }
+.doc-b summary { cursor: pointer; font-weight: 700; padding: 4px 0; min-height: 32px; display: flex; align-items: center; }
+.doc-b p, .doc-b li { font-size: 14.5px; line-height: 1.45; }
+.doc-b ul, .doc-b ol { padding-left: 20px; margin: 6px 0; }
+.doc-b li { margin: 3px 0; }
+.doc-del { margin-top: 10px; }
+.doc-scan td { white-space: nowrap; }

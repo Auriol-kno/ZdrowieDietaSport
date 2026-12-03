@@ -121,3 +121,9 @@ Za każdy dzień spełniający zasady dziecko dostaje monetę (domyślnie 2 zł;
 
 - W Ustawieniach → Kto korzysta: zielone „Korzystasz ze swoich ustawień” albo bursztynowe „Podgląd: Franek”. Przy profilach dopisek „(ja)” / „podgląd”, wybór „Mój profil na tym telefonie” (zapisany tylko na tym telefonie, `state.meId`; domyślnie pierwszy dorosły).
 - Gdy rodzic ogląda cudzy profil, na każdym ekranie jest przyklejony pasek w paski „Podgląd profilu: Franek” z przyciskiem **Wróć do mnie**, bursztynowa ramka wokół ekranu i obwódka nagłówka („Podgląd profilu:” zamiast „Cześć,”).
+
+## Panel rodzica: podgląd dziecka i „Info od lekarza – dieta”
+
+- Włączenie trybu rodzica (i start aplikacji z zapamiętanym trybem) od razu otwiera podgląd profilu dziecka. Na górze Ustawień przełącznik **Panel: Franek / Mój panel**; do swojego profilu rodzic przechodzi świadomie.
+- Sekcja **🩺 Info od lekarza – dieta** (tylko w trybie rodzica): notatki z wizyt z tabelą pomiarów z wagi (Tanita) i zmianą względem poprzedniej wizyty oraz rozwijane bloki zaleceń.
+- Treść notatek **nie jest w kodzie** (repozytorium i strona są publiczne). Wgrywa się ją z pliku `.json` (`type: "info-od-lekarza"`), trzyma w `state.docInfo` i synchronizuje w prywatnej bazie rodziny (`family_data` → `prof`, wpisy `_doc_<id>`).

@@ -56,6 +56,11 @@ let state = load();
 let parent = (() => { try { return localStorage.getItem('zds.parent') === '1'; } catch (e) { return false; } })();
 const setParent = (v) => { parent = v; try { if (v) localStorage.setItem('zds.parent', '1'); else localStorage.removeItem('zds.parent'); } catch (e) { /* tryb prywatny */ } };
 let tab = 'dzis';
+let setTab = 'ust';   // w ustawieniach rodzica: 'ust' albo 'lekarz'
+const kidOf = () => state.profiles.find((p) => p.role === 'dziecko');
+// Panel rodzica startuje od podglądu dziecka; do swojego profilu rodzic przechodzi świadomie.
+function openKidPreview() { const k = kidOf(); if (k) state.current = k.id; }
+if (parent) openKidPreview();   // tryb rodzica zapamiętany: po uruchomieniu też najpierw podgląd dziecka
 let journalDate = null;
 const journalKey = () => tab === 'dzis' && journalDate && journalDate <= dayKey() ? journalDate : dayKey();
 function openJournalDate(iso) {
@@ -483,13 +488,25 @@ function viewCheck() {
     rules.kategorie.map((c) => `<option${c.nazwa === chk.cat ? ' selected' : ''}>${esc(c.nazwa)}</option>`).join('') + '</select></div></div>' +
     `<div id="cols">${colsHtml()}</div>`;
 }
+function parentPanels() {
+  if (!parent) return '';
+  const k = kidOf(), me = meProfile(), onKid = k && state.current === k.id;
+  return '<div class="ppanels">' +
+    (k ? '<div class="seg" role="group" aria-label="Czyj panel">' +
+      `<button type="button" class="${onKid ? 'on kidp' : ''}" data-action="pick-profile" data-id="${k.id}" aria-pressed="${onKid}">👁 Panel: ${esc(k.nick || k.name)}</button>` +
+      `<button type="button" class="${state.current === me.id ? 'on mep' : ''}" data-action="pick-profile" data-id="${me.id}" aria-pressed="${state.current === me.id}">Mój panel</button></div>` : '') +
+    '<div class="seg tabsseg" role="tablist" aria-label="Sekcje panelu rodzica">' +
+    `<button type="button" role="tab" class="${setTab === 'ust' ? 'on' : ''}" aria-selected="${setTab === 'ust'}" data-action="set-tab" data-t="ust">Ustawienia</button>` +
+    `<button type="button" role="tab" class="${setTab === 'lekarz' ? 'on' : ''}" aria-selected="${setTab === 'lekarz'}" data-action="set-tab" data-t="lekarz" aria-label="Info od lekarza – dieta">🩺 Info od lekarza</button></div></div>`;
+}
 function viewProfiles() {
   const kd = state.profiles.find((p) => p.id === state.kidDevice);
   let html = '<h1>Ustawienia i profile</h1>' +
     `<button type="button" class="parentsw${parent ? ' on' : ''}" data-action="parent-toggle" role="switch" aria-checked="${parent}">` +
     `<span class="ps-txt"><strong>Tryb rodzica</strong><span>${parent ? 'Włączony. Zostaje włączony, dopóki go nie wyłączysz.' : 'Wyłączony: widok dziecka. Włączenie wymaga PIN-u.'}</span></span>` +
-    '<span class="ps-track" aria-hidden="true"><span class="ps-knob"></span></span></button>' +
-    '<div class="card"><h2>Kto korzysta</h2>' + (isKid()
+    '<span class="ps-track" aria-hidden="true"><span class="ps-knob"></span></span></button>' + parentPanels();
+  if (parent && setTab === 'lekarz' && typeof viewDoctor === 'function') return html + viewDoctor();
+  html += '<div class="card"><h2>Kto korzysta</h2>' + (isKid()
     ? `<p class="muted">Profil: <strong>${esc(cur().name)}</strong>. Zmiana profilu tylko w trybie rodzica.</p>`
     : (previewing()
       ? `<p class="whois pv"><b aria-hidden="true">👁</b><span><strong>Podgląd: ${esc(cur().name)}</strong>Widzisz ustawienia i dane tego profilu, nie swoje.</span></p>`
@@ -551,7 +568,7 @@ function render() {
 // ---------- zdarzenia ----------
 function toggleParent() {
   if (parent) { setParent(false); lockKidDevice(); save(true); render(); return; }
-  pinPad(!state.pin).then((ok) => { if (ok) { setParent(true); render(); } });
+  pinPad(!state.pin).then((ok) => { if (ok) { setParent(true); openKidPreview(); setTab = 'ust'; save(true); render(); } });
 }
 // Klawiatura numeryczna PIN-u: wyśrodkowane kropki, cyfry 0–9, kasowanie. Nowy PIN: 4 cyfry wpisane dwa razy.
 function pinPad(setNew) {
@@ -680,6 +697,8 @@ document.addEventListener('click', (e) => {
   else if (a === 'stats-mail') return statsMail();
   else if (a === 'chat-open' && typeof chatOpen === 'function') return chatOpen();
   else if (a === 'cal-peek' && typeof calOpen === 'function') return calOpen();
+  else if (a === 'set-tab') { setTab = t.dataset.t === 'lekarz' ? 'lekarz' : 'ust'; window.scrollTo(0, 0); }
+  else if (a.startsWith('doc-') && typeof doctorAction === 'function' && doctorAction(a, t)) return;
   else if (a.startsWith('bk-') && typeof backupAction === 'function' && backupAction(a, t)) return;
   else if (a.startsWith('rw-') && typeof rewardAction === 'function' && rewardAction(a, t)) return;
   else if (a === 'form-cancel') { addOpen = null; editOpen = null; return render(); }
