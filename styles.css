@@ -1067,3 +1067,23 @@ html[data-tone="dark"] .doc-scan td.good { color: #8fd0bf; }
 .doc-b li { margin: 3px 0; }
 .doc-del { margin-top: 10px; }
 .doc-scan td { white-space: nowrap; }
+
+/* indeks glikemiczny w przepisach */
+.pill.ig { font-weight: 700; }
+.pill.ig.niski { background: #dff1e4; color: #1f6b3e; }
+.pill.ig.sredni { background: #fbecc8; color: #7a5200; }
+.pill.ig.wysoki { background: #f8d9d4; color: #9a2f22; }
+html[data-tone="dark"] .pill.ig.niski { background: #22413a; color: #8fd0bf; }
+html[data-tone="dark"] .pill.ig.sredni { background: #4a3b1c; color: #f1c46b; }
+html[data-tone="dark"] .pill.ig.wysoki { background: #4a2522; color: #f29a90; }
+.chips.diet .chip { font-size: 13.5px; }
+
+/* większa pomarańczowa zębatka ustawień, w każdym motywie */
+html button.gearbtn, html button.gearbtn.small, html button.gearbtn.corner {
+  width: 46px !important; height: 46px !important; min-width: 46px; max-width: 46px; min-height: 46px; flex-basis: 46px;
+  background: #f08a24 !important; color: #fff !important; border: 3px solid rgba(255, 255, 255, .85) !important; box-shadow: 0 3px 10px rgba(160, 80, 0, .35) !important; }
+html button.gearbtn svg, html button.gearbtn.corner svg, html button.gearbtn.small svg { width: 27px; height: 27px; stroke-width: 2.1; }
+html button.gearbtn.corner { top: -9px; right: -9px; }
+html button.gearbtn[aria-pressed="true"] { background: #d9731a !important; }
+html[data-tone="dark"] button.gearbtn { border-color: rgba(0, 0, 0, .35) !important; background: #f39a3c !important; color: #2a1600 !important; }
+.topgear + * { padding-right: 58px; }

@@ -842,6 +842,7 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'ccat') { chk.cat = e.target.value; return render(); }
   if (e.target.id === 'rdev') { ku.dev = e.target.value; return render(); }
   if (e.target.id === 'rmeal') { ku.meal = e.target.value; return render(); }
+  if (e.target.id === 'rsort') { ku.sort = e.target.value; return render(); }
   if (e.target.id === 'sdays') { ku.days = Number(e.target.value); return render(); }
   const box = e.target.closest('[data-pid]');
   if (box && e.target.dataset.field) {
@@ -1071,6 +1072,7 @@ async function init() {
     ku.drinks = (await (await fetch('data/napoje.json')).json()).napoje;
   } catch (e) { /* offline bez cache: bez szybkich napojów */ }
   ku.idx = ZdsRecipes.indexRules(rules);
+  ku.ig = (rules && rules.ig) || {};
   render();
   initSync();
   if ('serviceWorker' in navigator) {

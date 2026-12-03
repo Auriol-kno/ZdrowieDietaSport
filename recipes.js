@@ -155,7 +155,31 @@ const ZdsRecipes = (() => {
     return d.toLocaleDateString('sv-SE');
   };
 
-  return { norm, looseMatch, indexRules, matchRule, checkIngredient, checkRecipe, fmtQty, parseLine, guessSection, shoppingList, dayAfter, SECTIONS };
+  // Indeks glikemiczny (zalecenia z 03.12.2026: dieta z IG do 55). Bierzemy najwyższy przybliżony IG
+  // spośród składników węglowodanowych (bez przypraw i ilości na łyżeczkę). To orientacja, nie wynik laboratoryjny.
+  function igOf(map, ing) {
+    const keys = Object.keys(map || {});
+    const nk = Object.fromEntries(keys.map((k) => [norm(k), k]));
+    for (const t of [ing.rule, ing.n]) if (t && nk[norm(t)]) return { k: nk[norm(t)], v: map[nk[norm(t)]] };
+    for (const t of [ing.rule, ing.n]) {
+      if (!t) continue;
+      const hit = keys.filter((k) => looseMatch(k, t)).sort((a, b) => b.length - a.length)[0];
+      if (hit) return { k: hit, v: map[hit] };
+    }
+    return null;
+  }
+  function recipeIG(map, r) {
+    let top = null;
+    for (const ing of r.skladniki || []) {
+      if (ing.neutral || ing.drobny || /^(łyżeczk|szczypt)/.test(ing.u || '')) continue;
+      const g = igOf(map, ing);
+      if (g && (!top || g.v > top.v)) top = { v: g.v, n: ing.n };
+    }
+    const v = top ? top.v : 0;
+    return { v: top ? v : null, top: top ? top.n : '', cls: v <= 55 ? 'niski' : v <= 69 ? 'sredni' : 'wysoki' };
+  }
+
+  return { norm, looseMatch, igOf, recipeIG, indexRules, matchRule, checkIngredient, checkRecipe, fmtQty, parseLine, guessSection, shoppingList, dayAfter, SECTIONS };
 })();
 
 if (typeof module !== 'undefined') module.exports = ZdsRecipes;

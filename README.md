@@ -127,3 +127,10 @@ Za każdy dzień spełniający zasady dziecko dostaje monetę (domyślnie 2 zł;
 - Włączenie trybu rodzica (i start aplikacji z zapamiętanym trybem) od razu otwiera podgląd profilu dziecka. Na górze Ustawień przełącznik **Panel: Franek / Mój panel**; do swojego profilu rodzic przechodzi świadomie.
 - Sekcja **🩺 Info od lekarza – dieta** (tylko w trybie rodzica): notatki z wizyt z tabelą pomiarów z wagi (Tanita) i zmianą względem poprzedniej wizyty oraz rozwijane bloki zaleceń.
 - Treść notatek **nie jest w kodzie** (repozytorium i strona są publiczne). Wgrywa się ją z pliku `.json` (`type: "info-od-lekarza"`), trzyma w `state.docInfo` i synchronizuje w prywatnej bazie rodziny (`family_data` → `prof`, wpisy `_doc_<id>`).
+
+## Niski indeks glikemiczny (zalecenia z 03.12.2026)
+
+- `data/rules.json`: nowe produkty z zaleceń (strączki, skyr, orzechy i pestki, warzywa o niskim IG, owoce jagodowe, ocet jabłkowy, cytryna) i nowe zakazane (m.in. miód, syropy, dżemy, kasza manna, kluski, pierogi, puree, frytki, chipsy, olej kokosowy i palmowy). `dieta.ig_max = 55` i mapa `ig` z przybliżonym IG produktów.
+- `data/recipes.json`: 18 nowych przepisów z niskim IG (`dieta: ["ig"]`), dotychczasowe mają `dieta: ["ubogo"]`. Miód w przepisach zamieniony na ksylitol (opcjonalnie) albo sok z cytryny.
+- Przepisy: filtr diety (Niski IG / Ubogoenergetyczna 1750 kcal), sortowanie (nowe z niskim IG, najniższy IG, najmniej kcal, najszybsze), plakietka IG na karcie i podpowiedź zamiany składnika z wysokim IG (np. kasza jaglana → gryczana albo pęczak).
+- IG przepisu = najwyższy przybliżony IG składnika węglowodanowego (bez przypraw i ilości na łyżeczkę); orientacyjnie.

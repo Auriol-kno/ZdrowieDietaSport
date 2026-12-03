@@ -3,7 +3,7 @@
 // Korzysta z globalnych elementów app.js (state, render, save, day, meal, MEALS, LABEL, ...), wywoływanych dopiero w czasie działania.
 
 const ku = {
-  recipes: [], drinks: [], idx: [], q: '', kat: '', dev: '', meal: '', rid: null, port: 3, cook: null,
+  recipes: [], drinks: [], idx: [], ig: {}, q: '', kat: '', diet: '', sort: '', dev: '', meal: '', rid: null, port: 3, cook: null,
   sub: 'plan', weekOff: 0, month: new Date().toLocaleDateString('sv-SE').slice(0, 7), sel: '', custom: null, days: 7, form: false, target: null, timer: null, wake: null, flash: '',
 };
 const DAYN = ['nd', 'pn', 'wt', 'śr', 'cz', 'pt', 'sb'];
@@ -31,16 +31,35 @@ function recipeMatches(r) {
   if (ku.dev === 'none' ? r.urz.length : ku.dev && !r.urz.includes(ku.dev)) return false;
   if (ku.meal && !r.posilki.includes(ku.meal)) return false;
   if (ku.kat && (r.kat || 'danie') !== ku.kat) return false;
+  if (ku.diet === 'ig' && rIG(r).cls !== 'niski') return false;
+  if (ku.diet === 'ubogo' && !(r.dieta ? r.dieta.includes('ubogo') : ZdsRecipes.checkRecipe(ku.idx, r).st !== 'no')) return false;
   return true;
+}
+// Indeks glikemiczny przepisu (zalecenia 03.12.2026: do 55)
+const igCache = new Map();
+function rIG(r) { if (!igCache.has(r)) igCache.set(r, ZdsRecipes.recipeIG(ku.ig, r)); return igCache.get(r); }
+const IG_LABEL = { niski: 'Niski IG', sredni: 'Średni IG', wysoki: 'Wysoki IG' };
+const igPill = (r) => { const g = rIG(r); return `<span class="pill ig ${g.cls}" title="${g.v ? 'Najwyższy IG składnika: ' + esc(g.top) + ' (ok. ' + g.v + ')' : 'Bez składników skrobiowych'}">${IG_LABEL[g.cls]}</span>`; };
+const IG_SWAP = { 'kasza jaglana': 'kaszę gryczaną albo pęczak', ziemniaki: 'schłodzone ziemniaki, pęczak albo strączki', 'kasza manna': 'płatki owsiane górskie', 'ryż biały': 'ryż brązowy al dente', 'pieczywo graham': 'pumpernikiel albo pieczywo razowe', 'pieczywo chrupkie': 'pumpernikiel', melon: 'owoce jagodowe', 'płatki owsiane zwykłe': 'płatki owsiane górskie' };
+function igNote(r) {
+  const g = rIG(r);
+  if (g.cls === 'niski') return `<div class="note">Niski indeks glikemiczny${g.v ? ` (najwyższy: ${esc(g.top)}, ok. ${g.v})` : ''}. Zgodne z zaleceniem IG do 55.</div>`;
+  const key = Object.keys(IG_SWAP).find((k) => ZdsRecipes.looseMatch(k, g.top));
+  return `<div class="note warn">${g.cls === 'wysoki' ? 'Wysoki' : 'Średni'} indeks glikemiczny: ${esc(g.top)} (ok. ${g.v}). Zalecenie z 03.12: IG do 55.` +
+    `${key ? ` Zamień na ${esc(IG_SWAP[key])}.` : ''} Łącz z białkiem, tłuszczem i warzywami.</div>`;
 }
 
 function listHtml() {
   const rs = allRecipes().filter(recipeMatches);
+  if (ku.sort === 'ig') rs.sort((a, b) => (rIG(a).v || 0) - (rIG(b).v || 0));
+  else if (ku.sort === 'kcal') rs.sort((a, b) => (a.kcal || 9999) - (b.kcal || 9999));
+  else if (ku.sort === 'czas') rs.sort((a, b) => a.czas - b.czas);
+  else if (ku.sort === 'nowe') rs.sort((a, b) => Number((b.dieta || []).includes('ig')) - Number((a.dieta || []).includes('ig')));
   if (!rs.length) return '<p class="muted">Brak przepisów dla tych filtrów.</p>';
   return rs.map((r) => {
     const c = ZdsRecipes.checkRecipe(ku.idx, r);
     return `<button type="button" class="card rcard" data-action="k-open" data-id="${esc(r.id)}"><strong>${esc(r.name)}</strong>` +
-      `<span class="row wrap">${pillSt(c.st)}${devPills(r)}<span class="muted">${r.czas} min</span></span></button>`;
+      `<span class="row wrap">${pillSt(c.st)}${igPill(r)}${devPills(r)}<span class="muted">${r.czas} min${!isKid() && r.kcal ? ' · ' + r.kcal + ' kcal' : ''}</span></span></button>`;
   }).join('');
 }
 
@@ -68,7 +87,11 @@ function viewRecipes() {
   h += '<div class="field"><label for="rq" class="muted">Szukaj przepisu lub składnika</label><input type="text" id="rq" autocomplete="off" value="' + esc(ku.q) + '"></div>' +
     '<div class="chips" role="group" aria-label="Rodzaj">' +
     [['', 'Wszystko'], ['danie', 'Dania'], ['przekaska', 'Przekąski'], ['napoj', 'Napoje']].map((o) => `<button type="button" class="chip" data-action="k-kat" data-v="${o[0]}" aria-pressed="${ku.kat === o[0]}">${o[1]}</button>`).join('') + '</div>' +
-    '<div class="grid"><div class="field"><label for="rdev" class="muted">Urządzenie</label><select id="rdev">' +
+    '<div class="chips diet" role="group" aria-label="Dieta z zaleceń">' +
+    [['', 'Wszystkie diety'], ['ig', 'Niski IG (do 55) · 03.12'], ['ubogo', 'Ubogoenergetyczna 1750 kcal · 19.11']].map((o) => `<button type="button" class="chip" data-action="k-diet" data-v="${o[0]}" aria-pressed="${ku.diet === o[0]}">${o[1]}</button>`).join('') + '</div>' +
+    '<div class="grid"><div class="field"><label for="rsort" class="muted">Sortuj</label><select id="rsort">' +
+    [['', 'Domyślnie'], ['nowe', 'Nowe (niski IG)'], ['ig', 'Najniższy IG'], ['kcal', 'Najmniej kcal'], ['czas', 'Najszybsze']].map((o) => `<option value="${o[0]}"${ku.sort === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('') + '</select></div>' +
+    '<div class="field"><label for="rdev" class="muted">Urządzenie</label><select id="rdev">' +
     [['', 'Wszystkie'], ['tm6', 'Thermomix TM6'], ['af', 'Air fryer'], ['none', 'Bez urządzeń']].map((o) => `<option value="${o[0]}"${ku.dev === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('') + '</select></div>' +
     '<div class="field"><label for="rmeal" class="muted">Posiłek</label><select id="rmeal"><option value="">Wszystkie</option>' +
     MEALS.map((m) => `<option value="${m[0]}"${ku.meal === m[0] ? ' selected' : ''}>${m[1]}</option>`).join('') + '</select></div></div>';
@@ -137,7 +160,7 @@ function viewRecipe() {
     `<h1>${esc(r.name)}</h1>` + (flash ? `<div class="note">${esc(flash)}</div>` : '');
   h += `<p class="muted">${esc(r.opis || '')}</p>` +
     `<div class="row wrap">${pillSt(c.st)}${devPills(r)}<span class="muted">${r.czas} min${!kid && r.kcal ? ' · ok. ' + r.kcal + ' kcal na porcję (szac.)' : ''}</span></div>` +
-    banner(c) + (kid ? '' : planBox(r, defMeal)) +
+    banner(c) + igNote(r) + (kid ? '' : planBox(r, defMeal)) +
     `<div class="card"><div class="row sb"><h2>Składniki</h2><div class="row"><button type="button" class="small ghost" data-action="k-port" data-d="-1" aria-label="Mniej porcji">−</button>` +
     `<strong>${ku.port} ${ku.port === 1 ? 'porcja' : ku.port < 5 ? 'porcje' : 'porcji'}</strong><button type="button" class="small ghost" data-action="k-port" data-d="1" aria-label="Więcej porcji">+</button></div></div>` +
     ingList(r, c) + '</div>' +
@@ -414,6 +437,7 @@ function kAction(a, t) {
       ku.flash = 'Zapisano w dzienniku.'; save(); break;
     }
     case 'k-kat': ku.kat = t.dataset.v; break;
+    case 'k-diet': ku.diet = t.dataset.v; break;
     case 'k-drink': {
       const dr = ku.drinks.find((x) => x.id === t.dataset.id);
       if (!dr) return;

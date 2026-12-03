@@ -1,6 +1,6 @@
 {
  "wersja": 1,
- "zrodlo": "Przepisy własne projektu, sprawdzone z zaleceniami z 19.11.2026",
+ "zrodlo": "Przepisy własne projektu, sprawdzone z zaleceniami z 19.11.2026 i 03.12.2026 (niski IG)",
  "recipes": [
   {
    "id": "owsianka-jablko",
@@ -52,11 +52,11 @@
      "rule": "jogurt naturalny"
     },
     {
-     "n": "miód",
+     "n": "ksylitol (opcjonalnie)",
      "q": 1,
      "u": "łyżka",
      "s": "Inne",
-     "rule": "miód"
+     "rule": "ksylitol"
     }
    ],
    "kroki": [
@@ -73,10 +73,13 @@
      "timer": 360
     },
     {
-     "t": "Przełóż do miseczek, dodaj jogurt, a na końcu miód (jeśli chcesz)."
+     "t": "Przełóż do miseczek, dodaj jogurt, a na końcu ksylitol (jeśli chcesz)."
     }
    ],
    "uwagi": "Ustawienia TM6 są orientacyjne. Dopasuj do instrukcji urządzenia.",
+   "dieta": [
+    "ubogo"
+   ],
    "kat": "danie"
   },
   {
@@ -153,6 +156,9 @@
     {
      "t": "Kanapki: pieczywo, rukola, plasterki pomidora i ogórka, jajko obok."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ],
    "kat": "danie"
   },
@@ -261,6 +267,9 @@
     }
    ],
    "uwagi": "Ziemniaki są na liście „w ograniczonych ilościach”. Tu to niewielka porcja.",
+   "dieta": [
+    "ubogo"
+   ],
    "kat": "danie"
   },
   {
@@ -349,6 +358,9 @@
     }
    ],
    "uwagi": "Czas dopasuj do grubości plastrów. Mięso musi być całkiem ugotowane.",
+   "dieta": [
+    "ubogo"
+   ],
    "kat": "danie"
   },
   {
@@ -464,6 +476,9 @@
      "t": "Sałatę porwij, pomidory i ogórka pokrój, podaj z kurczakiem i ryżem."
     }
    ],
+   "dieta": [
+    "ubogo"
+   ],
    "kat": "danie"
   },
   {
@@ -542,6 +557,9 @@
      "p": "180°C · 15 min",
      "timer": 900
     }
+   ],
+   "dieta": [
+    "ubogo"
    ],
    "kat": "danie"
   },
@@ -647,6 +665,9 @@
     {
      "t": "Ogórki pokrój, wymieszaj z jogurtem i resztą koperku."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ],
    "kat": "danie"
   },
@@ -758,6 +779,9 @@
      "t": "Kaszę ugotuj osobno według opisu na opakowaniu i podaj z pulpecikami."
     }
    ],
+   "dieta": [
+    "ubogo"
+   ],
    "kat": "danie"
   },
   {
@@ -811,11 +835,11 @@
      "rule": "cynamon"
     },
     {
-     "n": "miód",
+     "n": "ksylitol (opcjonalnie)",
      "q": 1,
      "u": "łyżka",
      "s": "Inne",
-     "rule": "miód"
+     "rule": "ksylitol"
     }
    ],
    "kroki": [
@@ -829,8 +853,11 @@
      "timer": 900
     },
     {
-     "t": "Przełóż do miseczek, dodaj jogurt, maliny i miód."
+     "t": "Przełóż do miseczek, dodaj jogurt, maliny i ksylitol."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ],
    "kat": "danie"
   },
@@ -869,17 +896,20 @@
      "rule": "otręby owsiane"
     },
     {
-     "n": "miód",
+     "n": "ksylitol (opcjonalnie)",
      "q": 1,
      "u": "łyżka",
      "s": "Inne",
-     "rule": "miód"
+     "rule": "ksylitol"
     }
    ],
    "kroki": [
     {
-     "t": "Jogurt rozłóż do miseczek, dodaj jagody, otręby i odrobinę miodu."
+     "t": "Jogurt rozłóż do miseczek, dodaj jagody, otręby i odrobinę ksylitolu."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ],
    "kat": "przekaska"
   },
@@ -961,6 +991,9 @@
      "t": "Pastę rozsmaruj na pieczywie, dodaj plasterki ogórka i pomidora."
     }
    ],
+   "dieta": [
+    "ubogo"
+   ],
    "kat": "danie"
   },
   {
@@ -1027,6 +1060,9 @@
      "t": "Jogurt wymieszaj z czosnkiem, koperkiem i szczyptą soli."
     }
    ],
+   "dieta": [
+    "ubogo"
+   ],
    "kat": "przekaska"
   },
   {
@@ -1059,11 +1095,11 @@
      "rule": "cynamon"
     },
     {
-     "n": "miód",
+     "n": "ksylitol (opcjonalnie)",
      "q": 1,
      "u": "łyżeczka",
      "s": "Inne",
-     "rule": "miód"
+     "rule": "ksylitol"
     },
     {
      "n": "jogurt naturalny",
@@ -1075,7 +1111,7 @@
    ],
    "kroki": [
     {
-     "t": "Jabłka umyj, wydrąż gniazda nasienne i nacięte nadziej odrobiną cynamonu i miodu."
+     "t": "Jabłka umyj, wydrąż gniazda nasienne i nacięte nadziej odrobiną cynamonu i ksylitolu."
     },
     {
      "t": "Piecz w air fryerze.",
@@ -1086,6 +1122,9 @@
     {
      "t": "Podawaj z jogurtem naturalnym."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ],
    "kat": "przekaska"
   },
@@ -1161,6 +1200,9 @@
      "p": "160°C · 8–10 min",
      "timer": 540
     }
+   ],
+   "dieta": [
+    "ubogo"
    ],
    "kat": "danie"
   },
@@ -1269,6 +1311,9 @@
      "p": "obr. 6 · 30 s"
     }
    ],
+   "dieta": [
+    "ubogo"
+   ],
    "kat": "danie"
   },
   {
@@ -1368,6 +1413,9 @@
     }
    ],
    "uwagi": "Ziemniaki są na liście „w ograniczonych ilościach”, tu to niewielka porcja.",
+   "dieta": [
+    "ubogo"
+   ],
    "kat": "danie"
   },
   {
@@ -1459,6 +1507,9 @@
      "t": "Wymieszaj makaron z indykiem, brokułami, przeciśniętym czosnkiem i oliwą."
     }
    ],
+   "dieta": [
+    "ubogo"
+   ],
    "kat": "danie"
   },
   {
@@ -1540,6 +1591,9 @@
     {
      "t": "Twaróg rozgnieć z jogurtem i koperkiem, podaj z kaszą i plasterkami ogórka."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ],
    "kat": "danie"
   },
@@ -1627,6 +1681,9 @@
     {
      "t": "Podaj z ugotowanym ryżem brązowym."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ],
    "kat": "danie"
   },
@@ -1719,6 +1776,9 @@
      "t": "Skrop oliwą i podaj."
     }
    ],
+   "dieta": [
+    "ubogo"
+   ],
    "kat": "danie"
   },
   {
@@ -1801,6 +1861,9 @@
      "t": "Sprawdź, że mięso w środku jest całkiem ugotowane."
     }
    ],
+   "dieta": [
+    "ubogo"
+   ],
    "kat": "danie"
   },
   {
@@ -1874,6 +1937,9 @@
      "p": "180°C · 5 min",
      "timer": 300
     }
+   ],
+   "dieta": [
+    "ubogo"
    ],
    "kat": "danie"
   },
@@ -1950,6 +2016,9 @@
     }
    ],
    "uwagi": "Awokado to owoc na liście zaleceń, więc najlepiej na śniadanie, nie na późną kolację.",
+   "dieta": [
+    "ubogo"
+   ],
    "kat": "danie"
   },
   {
@@ -1997,16 +2066,16 @@
      "rule": "cynamon"
     },
     {
-     "n": "miód",
+     "n": "ksylitol (opcjonalnie)",
      "q": 1,
      "u": "łyżka",
      "s": "Inne",
-     "rule": "miód"
+     "rule": "ksylitol"
     }
    ],
    "kroki": [
     {
-     "t": "Jabłka zetrzyj na tarce, wymieszaj z płatkami, jajkiem, cynamonem i miodem."
+     "t": "Jabłka zetrzyj na tarce, wymieszaj z płatkami, jajkiem, cynamonem i ksylitolem."
     },
     {
      "t": "Masę rozprowadź na papierze do pieczenia w koszu, grubość około 1 cm."
@@ -2017,6 +2086,9 @@
      "p": "170°C · 12 min",
      "timer": 720
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2075,6 +2147,9 @@
      "p": "190°C · 15 min",
      "timer": 900
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2117,6 +2192,9 @@
      "p": "110°C · 25–30 min",
      "timer": 1650
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2170,6 +2248,9 @@
     {
      "t": "Żółtka rozgnieć z jogurtem, koperkiem i solą. Nałóż do połówek białek."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2220,7 +2301,10 @@
      "t": "Na kromkach ułóż sałatę, wędlinę i plasterki ogórka. Przekrój na mniejsze kanapki."
     }
    ],
-   "uwagi": "Wybieraj wędlinę o krótkim składzie, bez wieprzowiny."
+   "uwagi": "Wybieraj wędlinę o krótkim składzie, bez wieprzowiny.",
+   "dieta": [
+    "ubogo"
+   ]
   },
   {
    "id": "salatka-owocowa",
@@ -2264,17 +2348,20 @@
      "rule": "jogurt naturalny"
     },
     {
-     "n": "miód",
+     "n": "ksylitol (opcjonalnie)",
      "q": 1,
      "u": "łyżeczka",
      "s": "Inne",
-     "rule": "miód"
+     "rule": "ksylitol"
     }
    ],
    "kroki": [
     {
-     "t": "Owoce pokrój w kostkę, wymieszaj z jogurtem i miodem."
+     "t": "Owoce pokrój w kostkę, wymieszaj z jogurtem i ksylitolem."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2313,17 +2400,20 @@
      "rule": "jagody"
     },
     {
-     "n": "miód",
+     "n": "ksylitol (opcjonalnie)",
      "q": 1,
      "u": "łyżeczka",
      "s": "Inne",
-     "rule": "miód"
+     "rule": "ksylitol"
     }
    ],
    "kroki": [
     {
-     "t": "Twaróg rozgnieć z jogurtem, dodaj jagody, polej miodem."
+     "t": "Twaróg rozgnieć z jogurtem, dodaj jagody, polej ksylitolem."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2369,11 +2459,14 @@
     {
      "t": "Wrzuć do dzbanka, zalej wodą i schłodź."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
    "id": "napar-imbir-miod",
-   "name": "Napar z imbiru i miodu",
+   "name": "Napar z imbiru z cytryną",
    "posilki": [
     "ii",
     "przekaska"
@@ -2400,11 +2493,11 @@
      "neutral": true
     },
     {
-     "n": "miód",
+     "n": "sok z cytryny",
      "q": 1,
      "u": "łyżeczka",
-     "s": "Inne",
-     "rule": "miód"
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sok z cytryny"
     }
    ],
    "kroki": [
@@ -2412,10 +2505,13 @@
      "t": "Imbir pokrój w plasterki, zalej gorącą (nie wrzącą) wodą i zaparzaj 8 minut."
     },
     {
-     "t": "Przecedź, ostudź do ciepłego i dodaj miód."
+     "t": "Przecedź, ostudź do ciepłego i dodaj sok z cytryny."
     }
    ],
-   "uwagi": "Miód dodawaj do letniego napoju. Dzieciom poniżej 1. roku życia nie podaje się miodu."
+   "uwagi": "Sok z cytryny dodaj do letniego naparu.",
+   "dieta": [
+    "ubogo"
+   ]
   },
   {
    "id": "herbata-owocowa-maliny",
@@ -2460,6 +2556,9 @@
     {
      "t": "Dodaj maliny i schłodź w lodówce."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2492,11 +2591,11 @@
      "rule": "jagody"
     },
     {
-     "n": "miód",
+     "n": "ksylitol (opcjonalnie)",
      "q": 1,
      "u": "łyżeczka",
      "s": "Inne",
-     "rule": "miód"
+     "rule": "ksylitol"
     }
    ],
    "kroki": [
@@ -2505,6 +2604,9 @@
      "dev": "tm6",
      "p": "obr. 8 · 30 s"
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2544,11 +2646,11 @@
      "neutral": true
     },
     {
-     "n": "miód",
+     "n": "ksylitol (opcjonalnie)",
      "q": 1,
      "u": "łyżeczka",
      "s": "Inne",
-     "rule": "miód"
+     "rule": "ksylitol"
     }
    ],
    "kroki": [
@@ -2557,6 +2659,9 @@
      "dev": "tm6",
      "p": "obr. 8 · 30 s"
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2599,6 +2704,9 @@
     {
      "t": "Jabłka i marchewkę wyciśnij w wyciskarce, rozcieńcz wodą (mniej więcej pół na pół)."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2633,6 +2741,9 @@
     {
      "t": "Kefir przelej do kubka, wsyp umyte borówki."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2678,6 +2789,9 @@
     {
      "t": "Nadziewaj na wykałaczki na zmianę z listkiem bazylii."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2736,6 +2850,9 @@
      "p": "180°C · 8 min",
      "timer": 480
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2770,6 +2887,9 @@
     {
      "t": "Kiwi obierz i pokrój, wymieszaj z jogurtem."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2804,6 +2924,9 @@
     {
      "t": "Maliny lekko rozgnieć widelcem i wymieszaj z maślanką."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2856,6 +2979,9 @@
     {
      "t": "Posmaruj pumpernikiel, ułóż plasterki ogórka i przekrój na pół."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2901,6 +3027,9 @@
     {
      "t": "Na plaster wędliny połóż listek sałaty i słupek papryki, zwiń w rulonik."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -2976,6 +3105,9 @@
      "p": "160°C · 10–12 min",
      "timer": 660
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -3029,6 +3161,9 @@
     {
      "t": "Wymieszaj z oliwą, przeciśniętym czosnkiem i solą."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -3077,6 +3212,9 @@
     {
      "t": "Przelej do foremek na lody i zamroź na około 4 godziny."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -3121,6 +3259,9 @@
     {
      "t": "Wymieszaj z pokruszonym serem i posiekaną miętą."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -3172,6 +3313,9 @@
     {
      "t": "Twaróg wymieszaj z jogurtem i koperkiem na gładki dip."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -3213,6 +3357,9 @@
     {
      "t": "Truskawki pokrój, polej jogurtem i udekoruj miętą."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -3257,6 +3404,9 @@
     {
      "t": "Nałóż twarożek z koperkiem."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -3342,6 +3492,9 @@
     {
      "t": "Pierś pokrój w plastry i podaj z kaszą i brokułem."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -3433,6 +3586,9 @@
     {
      "t": "Podaj udka z warzywami i kaszą."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -3524,6 +3680,9 @@
     {
      "t": "Ogórek zetrzyj lub pokrój i wymieszaj z jogurtem i solą jako mizerię."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -3622,6 +3781,9 @@
     {
      "t": "Pierś pokrój, polej sosem, podaj z ryżem i marchewką z wywaru."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -3718,6 +3880,9 @@
     {
      "t": "Podawaj z makaronem, marchewką, mięsem z udek i koperkiem."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -3810,7 +3975,10 @@
      "timer": 1500
     }
    ],
-   "uwagi": "Ustawienia TM6 są orientacyjne."
+   "uwagi": "Ustawienia TM6 są orientacyjne.",
+   "dieta": [
+    "ubogo"
+   ]
   },
   {
    "id": "kurczak-imbir-jaglana",
@@ -3907,6 +4075,9 @@
     {
      "t": "Ugotuj kaszę według przepisu na opakowaniu."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -3995,6 +4166,9 @@
     {
      "t": "Na koniec dodaj bazylię i wymieszaj z makaronem."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -4087,6 +4261,9 @@
      "t": "Jogurt wymieszaj z czosnkiem na dip. Fasolkę ugotuj na parze.",
      "timer": 480
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -4178,11 +4355,14 @@
     {
      "t": "Ugotuj kaszę według przepisu na opakowaniu."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
    "id": "udka-miod-gorczyca",
-   "name": "Udka w miodzie i gorczycy z kaszą jęczmienną",
+   "name": "Udka w gorczycy z kaszą jęczmienną",
    "posilki": [
     "obiad"
    ],
@@ -4201,11 +4381,11 @@
      "rule": "kurczak"
     },
     {
-     "n": "miód",
+     "n": "ksylitol (opcjonalnie)",
      "q": 1,
      "u": "łyżka",
      "s": "Inne",
-     "rule": "miód"
+     "rule": "ksylitol"
     },
     {
      "n": "gorczyca",
@@ -4246,7 +4426,7 @@
    ],
    "kroki": [
     {
-     "t": "Gorczycę lekko rozgnieć, wymieszaj z miodem, czosnkiem i solą. Natrzyj udka."
+     "t": "Gorczycę lekko rozgnieć, wymieszaj z ksylitolem, czosnkiem i solą. Natrzyj udka."
     },
     {
      "t": "Piecz w naczyniu pod przykryciem.",
@@ -4260,6 +4440,9 @@
      "t": "Fasolkę ugotuj na parze i podaj obok.",
      "timer": 480
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -4360,6 +4543,9 @@
     {
      "t": "Jogurt wymieszaj z czosnkiem i solą. Pokrojoną pierś ułóż na sałatce i polej sosem."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -4451,6 +4637,9 @@
     {
      "t": "Podaj z rukolą i resztą pomidora."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -4539,6 +4728,9 @@
      "p": "180°C · 30 min",
      "timer": 1800
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -4641,6 +4833,9 @@
     {
      "t": "Szklankę wywaru przestudź, wymieszaj z jogurtem i koperkiem, polej pulpety."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -4733,6 +4928,9 @@
      "t": "Fasolkę ugotuj na parze.",
      "timer": 480
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -4811,6 +5009,9 @@
     {
      "t": "Ugotuj ryż dziki (około 40 minut) według przepisu na opakowaniu."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -4906,6 +5107,9 @@
     {
      "t": "Pomidory, ogórka i ser pokrój na sałatkę."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -4998,6 +5202,9 @@
     {
      "t": "Ugotuj kaszę według przepisu na opakowaniu."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -5102,7 +5309,10 @@
      "t": "Lekko przestudź i wmieszaj jogurt z koperkiem. Podaj z ryżem."
     }
    ],
-   "uwagi": "Ustawienia TM6 są orientacyjne."
+   "uwagi": "Ustawienia TM6 są orientacyjne.",
+   "dieta": [
+    "ubogo"
+   ]
   },
   {
    "id": "zupa-kurczak-jaglana",
@@ -5200,6 +5410,9 @@
     {
      "t": "Kurczaka pokrój i wrzuć z powrotem, posyp koperkiem."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -5299,6 +5512,9 @@
     {
      "t": "Ugotuj quinoa według przepisu na opakowaniu."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -5395,7 +5611,10 @@
      "t": "Ugotuj kaszę według przepisu na opakowaniu."
     }
    ],
-   "uwagi": "Łyżka oliwy na całe naczynie dla 3 osób."
+   "uwagi": "Łyżka oliwy na całe naczynie dla 3 osób.",
+   "dieta": [
+    "ubogo"
+   ]
   },
   {
    "id": "piers-af-tymianek",
@@ -5486,6 +5705,9 @@
     {
      "t": "Podaj z rukolą i pomidorami."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -5565,6 +5787,9 @@
     {
      "t": "Posmaruj pieczywo, dodaj sałatę i plasterki ogórka."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -5654,6 +5879,9 @@
      "t": "Fasolkę ugotuj na parze.",
      "timer": 480
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -5756,6 +5984,9 @@
     {
      "t": "Ugotuj ryż według przepisu na opakowaniu."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -5853,7 +6084,10 @@
      "t": "Ugotuj makaron według przepisu na opakowaniu."
     }
    ],
-   "uwagi": "Ustawienia TM6 są orientacyjne."
+   "uwagi": "Ustawienia TM6 są orientacyjne.",
+   "dieta": [
+    "ubogo"
+   ]
   },
   {
    "id": "udka-af-kmin",
@@ -5934,6 +6168,9 @@
     {
      "t": "Ugotuj kaszę według przepisu na opakowaniu."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -6021,6 +6258,9 @@
      "p": "8 min",
      "timer": 480
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -6125,6 +6365,9 @@
     {
      "t": "Ugotuj kaszę według przepisu na opakowaniu."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -6192,7 +6435,10 @@
      "t": "Ostudź, przechowuj w lodówce w zamkniętym pojemniku do 3 dni."
     }
    ],
-   "uwagi": "Kalorie dotyczą samego mięsa, bez dodatków."
+   "uwagi": "Kalorie dotyczą samego mięsa, bez dodatków.",
+   "dieta": [
+    "ubogo"
+   ]
   },
   {
    "id": "losos-pieczony-koper",
@@ -6274,6 +6520,9 @@
      "t": "Brokuł ugotuj na parze, około 6 minut.",
      "timer": 360
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -6355,6 +6604,9 @@
     {
      "t": "Sałatę porwij, pomidory i ogórka pokrój, podaj z rybą."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -6442,7 +6694,10 @@
      "t": "Skrop oliwą i lekko posól."
     }
    ],
-   "uwagi": "Tuńczyk z puszki tylko w sosie własnym, nie w oleju."
+   "uwagi": "Tuńczyk z puszki tylko w sosie własnym, nie w oleju.",
+   "dieta": [
+    "ubogo"
+   ]
   },
   {
    "id": "salatka-tunczyk-makaron",
@@ -6520,6 +6775,9 @@
     {
      "t": "Wymieszaj makaron, tuńczyka, groszek i paprykę z jogurtem, koperkiem i solą."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -6587,6 +6845,9 @@
     {
      "t": "Posmaruj pieczywo, dodaj listek sałaty."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -6675,6 +6936,9 @@
     {
      "t": "Ugotuj ryż według przepisu na opakowaniu."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -6764,7 +7028,10 @@
      "timer": 1200
     }
    ],
-   "uwagi": "Ustawienia TM6 są orientacyjne."
+   "uwagi": "Ustawienia TM6 są orientacyjne.",
+   "dieta": [
+    "ubogo"
+   ]
   },
   {
    "id": "paluszki-rybne-af",
@@ -6848,6 +7115,9 @@
     {
      "t": "Jogurt wymieszaj z koperkiem na dip."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -6933,6 +7203,9 @@
     {
      "t": "Ugotuj kaszę według przepisu na opakowaniu."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -7021,11 +7294,14 @@
     {
      "t": "Ogórki pokrój w plasterki i wymieszaj z jogurtem i koperkiem."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
    "id": "losos-miod-imbir",
-   "name": "Łosoś z miodem i imbirem z ryżem brązowym",
+   "name": "Łosoś z imbirem i cytryną z ryżem brązowym",
    "posilki": [
     "obiad"
    ],
@@ -7046,11 +7322,11 @@
      "rule": "ryby morskie"
     },
     {
-     "n": "miód",
+     "n": "sok z cytryny",
      "q": 1,
      "u": "łyżka",
-     "s": "Inne",
-     "rule": "miód"
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sok z cytryny"
     },
     {
      "n": "imbir świeży",
@@ -7091,7 +7367,7 @@
    ],
    "kroki": [
     {
-     "t": "Miód wymieszaj z imbirem i czosnkiem, posmaruj łososia, posól."
+     "t": "Ksylitol wymieszaj z imbirem i czosnkiem, posmaruj łososia, posól."
     },
     {
      "t": "Piecz.",
@@ -7106,6 +7382,9 @@
      "t": "Fasolkę ugotuj na parze.",
      "timer": 480
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -7197,6 +7476,9 @@
     {
      "t": "Ugotuj kaszę według przepisu na opakowaniu."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -7292,6 +7574,9 @@
     {
      "t": "Posól i posyp koperkiem."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -7375,6 +7660,9 @@
     {
      "t": "Wymieszaj z makaronem i bazylią."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -7436,6 +7724,9 @@
      "p": "12 min",
      "timer": 720
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -7524,6 +7815,9 @@
     {
      "t": "Awokado, ogórka i marchewkę pokrój, ułóż z ryżem i rybą w miskach, skrop olejem lnianym."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -7607,6 +7901,9 @@
     {
      "t": "Ułóż sałatę, fasolkę, pomidory, tuńczyka i ćwiartki jajek, posyp kaparami, skrop oliwą."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -7685,6 +7982,9 @@
     {
      "t": "Ugotuj quinoa według przepisu na opakowaniu."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -7762,6 +8062,9 @@
     {
      "t": "Podaj z surówką z kapusty kiszonej."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -7849,6 +8152,9 @@
     {
      "t": "Ugotuj kaszę według przepisu na opakowaniu."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -7937,6 +8243,9 @@
      "p": "180°C · 20 min",
      "timer": 1200
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -8004,6 +8313,9 @@
     {
      "t": "Wymieszaj z twarogiem, koperkiem, odrobiną chrzanu i solą. Podawaj na pieczywie."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -8095,6 +8407,9 @@
     {
      "t": "Ugotuj kaszę według przepisu na opakowaniu."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -8173,6 +8488,9 @@
     {
      "t": "Szklankę wywaru przestudź, wymieszaj z jogurtem i koperkiem, polej rybę."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -8261,6 +8579,9 @@
     {
      "t": "Polej rybę warzywami. Dobre na ciepło i na zimno."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -8340,6 +8661,9 @@
     {
      "t": "Wymieszaj quinoa, rukolę, ogórka, awokado i łososia, skrop oliwą, posól."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -8409,6 +8733,9 @@
      "p": "6 min",
      "timer": 360
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -8477,7 +8804,10 @@
      "t": "Posmaruj pumpernikiel, ułóż plasterki ogórka."
     }
    ],
-   "uwagi": "Wybierz świeżą makrelę i upiecz ją sam. Wędzonej nie ma w zaleceniach."
+   "uwagi": "Wybierz świeżą makrelę i upiecz ją sam. Wędzonej nie ma w zaleceniach.",
+   "dieta": [
+    "ubogo"
+   ]
   },
   {
    "id": "pstrag-af-peczak",
@@ -8551,6 +8881,9 @@
     {
      "t": "Ugotuj kaszę według przepisu na opakowaniu."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -8645,6 +8978,9 @@
      "p": "3 min",
      "timer": 180
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -8700,6 +9036,9 @@
     {
      "t": "Awokado rozgnieć z solą, posmaruj pumpernikiel, ułóż plasterki jajka."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -8749,6 +9088,9 @@
     {
      "t": "Na liść sałaty połóż plaster indyka, łyżkę twarożku i słupek ogórka, zwiń."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -8790,6 +9132,9 @@
     {
      "t": "Wymieszaj jogurt z płatkami, na wierzch maliny."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -8856,6 +9201,9 @@
      "p": "180°C · 8 min",
      "timer": 480
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -8926,6 +9274,9 @@
      "p": "180°C · 20 min",
      "timer": 1200
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -8960,6 +9311,9 @@
     {
      "t": "Zmiksuj kefir z truskawkami."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -9020,6 +9374,9 @@
     {
      "t": "Posmaruj pieczywo."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -9082,6 +9439,9 @@
     {
      "t": "Posiekaj drobno, wymieszaj z jogurtem, koperkiem i solą, posmaruj pieczywo."
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -9126,16 +9486,16 @@
      "rule": "cynamon"
     },
     {
-     "n": "miód",
+     "n": "ksylitol (opcjonalnie)",
      "q": 1,
      "u": "łyżka",
      "s": "Inne",
-     "rule": "miód"
+     "rule": "ksylitol"
     }
    ],
    "kroki": [
     {
-     "t": "Jabłka zetrzyj, wymieszaj z płatkami, jajkiem, cynamonem i miodem."
+     "t": "Jabłka zetrzyj, wymieszaj z płatkami, jajkiem, cynamonem i ksylitolem."
     },
     {
      "t": "Formuj płaskie ciasteczka na papierze."
@@ -9145,6 +9505,9 @@
      "p": "180°C · 15 min",
      "timer": 900
     }
+   ],
+   "dieta": [
+    "ubogo"
    ]
   },
   {
@@ -9193,6 +9556,1552 @@
     {
      "t": "Na pieczywo połóż sałatę, indyka i plasterki ogórka."
     }
+   ],
+   "dieta": [
+    "ubogo"
+   ]
+  },
+  {
+   "id": "salatka-soczewica-feta",
+   "name": "Sałatka z soczewicą, ogórkiem i serem kozim",
+   "posilki": [
+    "obiad",
+    "kolacja"
+   ],
+   "porcje": 3,
+   "czas": 20,
+   "urz": [],
+   "kcal": 390,
+   "kat": "danie",
+   "opis": "Niski IG: strączki, warzywa i oliwa: sycąco i bez skoku cukru.",
+   "skladniki": [
+    {
+     "n": "soczewica czerwona",
+     "q": 120,
+     "u": "g",
+     "s": "Warzywa",
+     "rule": "soczewica"
+    },
+    {
+     "n": "ogórek zielony",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "ogórek zielony"
+    },
+    {
+     "n": "pomidor",
+     "q": 2,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "pomidor"
+    },
+    {
+     "n": "papryka czerwona",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "papryka czerwona"
+    },
+    {
+     "n": "ser kozi",
+     "q": 60,
+     "u": "g",
+     "s": "Nabiał i jaja",
+     "rule": "ser kozi"
+    },
+    {
+     "n": "rukola",
+     "q": 2,
+     "u": "garść",
+     "s": "Warzywa",
+     "rule": "rukola"
+    },
+    {
+     "n": "oliwa z oliwek",
+     "q": 1,
+     "u": "łyżka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "oliwa z oliwek"
+    },
+    {
+     "n": "sok z cytryny",
+     "q": 1,
+     "u": "łyżka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sok z cytryny"
+    },
+    {
+     "n": "sól",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sól",
+     "drobny": true
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Soczewicę opłucz i gotuj al dente, potem ostudź.",
+     "p": "12 min",
+     "timer": 720
+    },
+    {
+     "t": "Warzywa pokrój w kostkę."
+    },
+    {
+     "t": "Wymieszaj soczewicę z warzywami i rukolą, dodaj pokruszony ser, skrop oliwą i sokiem z cytryny."
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "makaron-schlodzony-dorsz",
+   "name": "Sałatka z schłodzonego makaronu razowego z dorszem i fasolką",
+   "posilki": [
+    "obiad"
+   ],
+   "porcje": 3,
+   "czas": 30,
+   "urz": [],
+   "kcal": 420,
+   "kat": "danie",
+   "opis": "Niski IG: makaron al dente ugotowany wcześniej i schłodzony ma skrobię oporną.",
+   "skladniki": [
+    {
+     "n": "makaron razowy",
+     "q": 160,
+     "u": "g",
+     "s": "Zboża i pieczywo",
+     "rule": "makaron razowy"
+    },
+    {
+     "n": "filet z dorsza",
+     "q": 400,
+     "u": "g",
+     "s": "Mięso i ryby",
+     "rule": "ryby morskie"
+    },
+    {
+     "n": "fasolka szparagowa",
+     "q": 250,
+     "u": "g",
+     "s": "Warzywa",
+     "rule": "fasolka szparagowa"
+    },
+    {
+     "n": "ogórek kiszony",
+     "q": 2,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "kiszonki"
+    },
+    {
+     "n": "koperek",
+     "q": 1,
+     "u": "pęczek",
+     "s": "Warzywa",
+     "rule": "koper"
+    },
+    {
+     "n": "oliwa z oliwek",
+     "q": 1,
+     "u": "łyżka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "oliwa z oliwek"
+    },
+    {
+     "n": "ocet jabłkowy",
+     "q": 1,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "ocet jabłkowy"
+    },
+    {
+     "n": "sól",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sól",
+     "drobny": true
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Makaron ugotuj al dente dzień wcześniej, przelej zimną wodą i schłodź w lodówce.",
+     "p": "9 min",
+     "timer": 540
+    },
+    {
+     "t": "Dorsza i fasolkę ugotuj na parze.",
+     "p": "10 min",
+     "timer": 600
+    },
+    {
+     "t": "Wymieszaj makaron z fasolką, ogórkiem i koperkiem, skrop oliwą i octem jabłkowym. Podaj z dorszem."
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "pecak-kurczak-warzywa",
+   "name": "Pęczak z kurczakiem i warzywami na parze",
+   "posilki": [
+    "obiad"
+   ],
+   "porcje": 3,
+   "czas": 35,
+   "urz": [
+    "tm6"
+   ],
+   "kcal": 430,
+   "kat": "danie",
+   "opis": "Niski IG: pęczak ma jeden z najniższych IG wśród kasz.",
+   "skladniki": [
+    {
+     "n": "kasza pęczak",
+     "q": 150,
+     "u": "g",
+     "s": "Zboża i pieczywo",
+     "rule": "kasza pęczak"
+    },
+    {
+     "n": "filet z kurczaka",
+     "q": 400,
+     "u": "g",
+     "s": "Mięso i ryby",
+     "rule": "kurczak"
+    },
+    {
+     "n": "brokuły",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "brokuły"
+    },
+    {
+     "n": "marchewka świeża",
+     "q": 2,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "świeża marchewka"
+    },
+    {
+     "n": "woda",
+     "q": 800,
+     "u": "ml",
+     "s": "Inne",
+     "neutral": true
+    },
+    {
+     "n": "oliwa z oliwek",
+     "q": 1,
+     "u": "łyżka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "oliwa z oliwek"
+    },
+    {
+     "n": "tymianek",
+     "q": 1,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "tymianek"
+    },
+    {
+     "n": "sól",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sól",
+     "drobny": true
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Pęczak przepłucz i wsyp do koszyka TM6, w naczyniu woda."
+    },
+    {
+     "t": "Kurczaka i warzywa ułóż w Varoma."
+    },
+    {
+     "t": "Gotuj na parze, kaszę al dente.",
+     "dev": "tm6",
+     "p": "Varoma · obr. 1 · 30 min",
+     "timer": 1800
+    },
+    {
+     "t": "Kaszę skrop oliwą, posyp tymiankiem."
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "makaron-razowy-tunczyk-al-dente",
+   "name": "Makaron razowy al dente z tuńczykiem i cukinią",
+   "posilki": [
+    "obiad"
+   ],
+   "porcje": 3,
+   "czas": 20,
+   "urz": [],
+   "kcal": 440,
+   "kat": "danie",
+   "opis": "Niski IG: makaron al dente, białko i warzywa w jednym.",
+   "skladniki": [
+    {
+     "n": "makaron razowy",
+     "q": 180,
+     "u": "g",
+     "s": "Zboża i pieczywo",
+     "rule": "makaron razowy"
+    },
+    {
+     "n": "tuńczyk w sosie własnym (puszka)",
+     "q": 1,
+     "u": "szt",
+     "s": "Mięso i ryby",
+     "rule": "ryby morskie"
+    },
+    {
+     "n": "cukinia",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "cukinia"
+    },
+    {
+     "n": "pomidor",
+     "q": 2,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "pomidor"
+    },
+    {
+     "n": "czosnek",
+     "q": 1,
+     "u": "ząbek",
+     "s": "Warzywa",
+     "rule": "czosnek"
+    },
+    {
+     "n": "oliwa z oliwek",
+     "q": 1,
+     "u": "łyżka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "oliwa z oliwek"
+    },
+    {
+     "n": "bazylia",
+     "q": 1,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "bazylia"
+    },
+    {
+     "n": "sól",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sól",
+     "drobny": true
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Makaron ugotuj al dente (minutę krócej niż na opakowaniu).",
+     "p": "8–9 min",
+     "timer": 510
+    },
+    {
+     "t": "Cukinię i pomidory pokrój, krótko poddus z czosnkiem na łyżce wody."
+    },
+    {
+     "t": "Dodaj tuńczyka i makaron, skrop oliwą, posyp bazylią."
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "chili-sin-carne-fasola",
+   "name": "Chili z indyka z fasolą czerwoną i ryżem brązowym",
+   "posilki": [
+    "obiad"
+   ],
+   "porcje": 3,
+   "czas": 40,
+   "urz": [
+    "tm6"
+   ],
+   "kcal": 470,
+   "kat": "danie",
+   "opis": "Niski IG: fasola i błonnik spowalniają wchłanianie cukrów.",
+   "skladniki": [
+    {
+     "n": "mielone mięso z indyka",
+     "q": 400,
+     "u": "g",
+     "s": "Mięso i ryby",
+     "rule": "indyk"
+    },
+    {
+     "n": "fasola czerwona (puszka, odsączona)",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "fasola czerwona"
+    },
+    {
+     "n": "pomidory z puszki",
+     "q": 400,
+     "u": "g",
+     "s": "Warzywa",
+     "rule": "pomidor"
+    },
+    {
+     "n": "papryka czerwona",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "papryka czerwona"
+    },
+    {
+     "n": "cebula",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "cebula"
+    },
+    {
+     "n": "czosnek",
+     "q": 2,
+     "u": "ząbek",
+     "s": "Warzywa",
+     "rule": "czosnek"
+    },
+    {
+     "n": "kmin rzymski",
+     "q": 1,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "kmin rzymski"
+    },
+    {
+     "n": "papryka łagodna",
+     "q": 1,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "papryka łagodna"
+    },
+    {
+     "n": "ryż brązowy",
+     "q": 120,
+     "u": "g",
+     "s": "Zboża i pieczywo",
+     "rule": "ryż brązowy"
+    },
+    {
+     "n": "sól",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sól",
+     "drobny": true
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Cebulę, czosnek i paprykę posiekaj.",
+     "dev": "tm6",
+     "p": "obr. 5 · 5 s"
+    },
+    {
+     "t": "Dodaj mięso, pomidory i przyprawy, duś bez tłuszczu.",
+     "dev": "tm6",
+     "p": "100°C · wsteczne · obr. 1 · 20 min",
+     "timer": 1200
+    },
+    {
+     "t": "Dodaj fasolę, gotuj jeszcze chwilę.",
+     "dev": "tm6",
+     "p": "100°C · wsteczne · obr. 1 · 5 min",
+     "timer": 300
+    },
+    {
+     "t": "Ryż ugotuj osobno al dente."
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "hummus-warzywa",
+   "name": "Hummus z ciecierzycy ze słupkami warzyw",
+   "posilki": [
+    "ii",
+    "kolacja"
+   ],
+   "porcje": 3,
+   "czas": 10,
+   "urz": [
+    "tm6"
+   ],
+   "kcal": 230,
+   "kat": "danie",
+   "opis": "Niski IG: ciecierzyca to strączki i skrobia oporna.",
+   "skladniki": [
+    {
+     "n": "ciecierzyca (puszka, odsączona)",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "ciecierzyca"
+    },
+    {
+     "n": "pasta sezamowa (tahini)",
+     "q": 1,
+     "u": "łyżka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sezam"
+    },
+    {
+     "n": "sok z cytryny",
+     "q": 1,
+     "u": "łyżka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sok z cytryny"
+    },
+    {
+     "n": "czosnek",
+     "q": 1,
+     "u": "ząbek",
+     "s": "Warzywa",
+     "rule": "czosnek"
+    },
+    {
+     "n": "oliwa z oliwek",
+     "q": 1,
+     "u": "łyżka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "oliwa z oliwek"
+    },
+    {
+     "n": "marchewka świeża",
+     "q": 2,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "świeża marchewka"
+    },
+    {
+     "n": "papryka czerwona",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "papryka czerwona"
+    },
+    {
+     "n": "seler naciowy",
+     "q": 2,
+     "u": "łodyga",
+     "s": "Warzywa",
+     "rule": "seler naciowy"
+    },
+    {
+     "n": "sól",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sól",
+     "drobny": true
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Ciecierzycę zmiksuj z tahini, cytryną, czosnkiem, oliwą i 3 łyżkami wody.",
+     "dev": "tm6",
+     "p": "obr. 8 · 30 s"
+    },
+    {
+     "t": "Warzywa pokrój w słupki do maczania."
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "omlet-szpinak-pieczarki",
+   "name": "Omlet ze szpinakiem i pieczarkami",
+   "posilki": [
+    "kolacja",
+    "sniadanie"
+   ],
+   "porcje": 3,
+   "czas": 15,
+   "urz": [],
+   "kcal": 300,
+   "kat": "danie",
+   "opis": "Niski IG: białkowa kolacja pomaga utrzymać niższy cukier rano.",
+   "skladniki": [
+    {
+     "n": "jajka",
+     "q": 5,
+     "u": "szt",
+     "s": "Nabiał i jaja",
+     "rule": "jajka"
+    },
+    {
+     "n": "szpinak",
+     "q": 100,
+     "u": "g",
+     "s": "Warzywa",
+     "rule": "szpinak"
+    },
+    {
+     "n": "pieczarki",
+     "q": 200,
+     "u": "g",
+     "s": "Warzywa",
+     "rule": "pieczarki"
+    },
+    {
+     "n": "pomidor",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "pomidor"
+    },
+    {
+     "n": "oregano",
+     "q": 1,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "oregano"
+    },
+    {
+     "n": "oliwa z oliwek",
+     "q": 1,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "oliwa z oliwek"
+    },
+    {
+     "n": "sól",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sól",
+     "drobny": true
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Pieczarki pokrój i poddus na łyżce wody, dodaj szpinak."
+    },
+    {
+     "t": "Jajka roztrzep, wlej na warzywa, przykryj i zetnij na małym ogniu (bez smażenia na tłuszczu).",
+     "p": "6 min",
+     "timer": 360
+    },
+    {
+     "t": "Podaj z pomidorem, skrop oliwą."
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "losos-af-brukselka-gryczana",
+   "name": "Łosoś z air fryera z brukselką i kaszą gryczaną",
+   "posilki": [
+    "obiad"
+   ],
+   "porcje": 3,
+   "czas": 30,
+   "urz": [
+    "af"
+   ],
+   "kcal": 520,
+   "kat": "danie",
+   "opis": "Niski IG: tłusta ryba i warzywa obniżają IG kaszy.",
+   "skladniki": [
+    {
+     "n": "filet z łososia",
+     "q": 400,
+     "u": "g",
+     "s": "Mięso i ryby",
+     "rule": "ryby morskie"
+    },
+    {
+     "n": "brukselka",
+     "q": 300,
+     "u": "g",
+     "s": "Warzywa",
+     "rule": "brukselka"
+    },
+    {
+     "n": "kasza gryczana",
+     "q": 120,
+     "u": "g",
+     "s": "Zboża i pieczywo",
+     "rule": "kasza gryczana"
+    },
+    {
+     "n": "sok z cytryny",
+     "q": 1,
+     "u": "łyżka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sok z cytryny"
+    },
+    {
+     "n": "koper",
+     "q": 1,
+     "u": "łyżka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "koper"
+    },
+    {
+     "n": "sól",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sól",
+     "drobny": true
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Kaszę ugotuj al dente.",
+     "p": "12 min",
+     "timer": 720
+    },
+    {
+     "t": "Brukselkę przekrój na pół, łososia skrop cytryną."
+    },
+    {
+     "t": "Piecz brukselkę i łososia w air fryerze, bez tłuszczu.",
+     "dev": "af",
+     "p": "180°C · 12 min",
+     "timer": 720
+    },
+    {
+     "t": "Posyp koperkiem."
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "zupa-soczewica-pomidor",
+   "name": "Zupa z czerwonej soczewicy z pomidorami",
+   "posilki": [
+    "obiad"
+   ],
+   "porcje": 3,
+   "czas": 30,
+   "urz": [
+    "tm6"
+   ],
+   "kcal": 280,
+   "kat": "danie",
+   "opis": "Niski IG: strączki w zupie na wodzie, bez zasmażki.",
+   "skladniki": [
+    {
+     "n": "soczewica czerwona",
+     "q": 150,
+     "u": "g",
+     "s": "Warzywa",
+     "rule": "soczewica"
+    },
+    {
+     "n": "pomidory z puszki",
+     "q": 400,
+     "u": "g",
+     "s": "Warzywa",
+     "rule": "pomidor"
+    },
+    {
+     "n": "marchewka świeża",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "świeża marchewka"
+    },
+    {
+     "n": "cebula",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "cebula"
+    },
+    {
+     "n": "czosnek",
+     "q": 1,
+     "u": "ząbek",
+     "s": "Warzywa",
+     "rule": "czosnek"
+    },
+    {
+     "n": "woda",
+     "q": 900,
+     "u": "ml",
+     "s": "Inne",
+     "neutral": true
+    },
+    {
+     "n": "kmin rzymski",
+     "q": 1,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "kmin rzymski"
+    },
+    {
+     "n": "kurkuma",
+     "q": 1,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "kurkuma"
+    },
+    {
+     "n": "oliwa z oliwek",
+     "q": 1,
+     "u": "łyżka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "oliwa z oliwek"
+    },
+    {
+     "n": "sok z cytryny",
+     "q": 1,
+     "u": "łyżka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sok z cytryny"
+    },
+    {
+     "n": "sól",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sól",
+     "drobny": true
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Cebulę, marchew i czosnek posiekaj.",
+     "dev": "tm6",
+     "p": "obr. 5 · 5 s"
+    },
+    {
+     "t": "Dodaj soczewicę, pomidory, przyprawy i wodę, gotuj.",
+     "dev": "tm6",
+     "p": "100°C · obr. 1 · 20 min",
+     "timer": 1200
+    },
+    {
+     "t": "Zmiksuj, dodaj oliwę i sok z cytryny.",
+     "dev": "tm6",
+     "p": "obr. 5→8 · 40 s",
+     "timer": 40
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "baklazan-indyk-quinoa",
+   "name": "Bakłażan faszerowany indykiem z quinoa",
+   "posilki": [
+    "obiad"
+   ],
+   "porcje": 3,
+   "czas": 45,
+   "urz": [
+    "af"
+   ],
+   "kcal": 420,
+   "kat": "danie",
+   "opis": "Niski IG: warzywa, białko i quinoa zamiast białego ryżu.",
+   "skladniki": [
+    {
+     "n": "bakłażan",
+     "q": 2,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "bakłażan"
+    },
+    {
+     "n": "mielone mięso z indyka",
+     "q": 300,
+     "u": "g",
+     "s": "Mięso i ryby",
+     "rule": "indyk"
+    },
+    {
+     "n": "quinoa",
+     "q": 80,
+     "u": "g",
+     "s": "Zboża i pieczywo",
+     "rule": "quinoa"
+    },
+    {
+     "n": "pomidor",
+     "q": 2,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "pomidor"
+    },
+    {
+     "n": "czosnek",
+     "q": 1,
+     "u": "ząbek",
+     "s": "Warzywa",
+     "rule": "czosnek"
+    },
+    {
+     "n": "oregano",
+     "q": 1,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "oregano"
+    },
+    {
+     "n": "ser kozi",
+     "q": 40,
+     "u": "g",
+     "s": "Nabiał i jaja",
+     "rule": "ser kozi"
+    },
+    {
+     "n": "sól",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sól",
+     "drobny": true
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Quinoę ugotuj.",
+     "p": "12 min",
+     "timer": 720
+    },
+    {
+     "t": "Bakłażany przekrój, wydrąż środek i posiekaj go."
+    },
+    {
+     "t": "Mięso poddus z posiekanym środkiem, pomidorami, czosnkiem i oregano, wymieszaj z quinoą."
+    },
+    {
+     "t": "Nadziej bakłażany, posyp serem i piecz w air fryerze.",
+     "dev": "af",
+     "p": "180°C · 20 min",
+     "timer": 1200
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "kurczak-kapusta-kiszona-pecak",
+   "name": "Kurczak duszony z kapustą kiszoną i pęczakiem",
+   "posilki": [
+    "obiad"
+   ],
+   "porcje": 3,
+   "czas": 45,
+   "urz": [],
+   "kcal": 440,
+   "kat": "danie",
+   "opis": "Niski IG: kiszonki i pęczak, bez tłuszczu na start.",
+   "skladniki": [
+    {
+     "n": "filet z kurczaka",
+     "q": 400,
+     "u": "g",
+     "s": "Mięso i ryby",
+     "rule": "kurczak"
+    },
+    {
+     "n": "kapusta kiszona",
+     "q": 300,
+     "u": "g",
+     "s": "Warzywa",
+     "rule": "kapusta kiszona"
+    },
+    {
+     "n": "cebula",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "cebula"
+    },
+    {
+     "n": "kminek",
+     "q": 1,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "kminek"
+    },
+    {
+     "n": "ziele angielskie",
+     "q": 3,
+     "u": "szt",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "ziele angielskie"
+    },
+    {
+     "n": "kasza pęczak",
+     "q": 120,
+     "u": "g",
+     "s": "Zboża i pieczywo",
+     "rule": "kasza pęczak"
+    },
+    {
+     "n": "sól",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sól",
+     "drobny": true
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Kurczaka pokrój, poddus bez tłuszczu z cebulą i odrobiną wody."
+    },
+    {
+     "t": "Dodaj odciśniętą kapustę i przyprawy, duś pod przykryciem.",
+     "p": "25 min",
+     "timer": 1500
+    },
+    {
+     "t": "Pęczak ugotuj al dente i podaj obok."
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "sniadanie-skyr-orzechy",
+   "name": "Skyr z borówkami, orzechami i siemieniem",
+   "posilki": [
+    "sniadanie",
+    "ii"
+   ],
+   "porcje": 3,
+   "czas": 5,
+   "urz": [],
+   "kcal": 290,
+   "kat": "danie",
+   "opis": "Niski IG: białko i tłuszcz z orzechów, owoce jagodowe zamiast słodkich.",
+   "skladniki": [
+    {
+     "n": "skyr naturalny",
+     "q": 400,
+     "u": "g",
+     "s": "Nabiał i jaja",
+     "rule": "skyr naturalny"
+    },
+    {
+     "n": "borówki amerykańskie",
+     "q": 120,
+     "u": "g",
+     "s": "Owoce",
+     "rule": "borówki amerykańskie"
+    },
+    {
+     "n": "orzechy włoskie",
+     "q": 30,
+     "u": "g",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "orzechy włoskie"
+    },
+    {
+     "n": "siemię lniane",
+     "q": 1,
+     "u": "łyżka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "siemię lniane"
+    },
+    {
+     "n": "cynamon",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "cynamon"
+    },
+    {
+     "n": "sól",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sól",
+     "drobny": true
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Skyr przełóż do miseczek, dodaj borówki, posiekane orzechy, siemię i cynamon."
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "owsianka-schlodzona-chia",
+   "name": "Owsianka nocna z chia, jogurtem i malinami",
+   "posilki": [
+    "sniadanie"
+   ],
+   "porcje": 3,
+   "czas": 5,
+   "urz": [],
+   "kcal": 300,
+   "kat": "danie",
+   "opis": "Niski IG: płatki górskie na zimno i chia: wolniejsze wchłanianie.",
+   "skladniki": [
+    {
+     "n": "płatki owsiane górskie",
+     "q": 90,
+     "u": "g",
+     "s": "Zboża i pieczywo",
+     "rule": "płatki owsiane górskie"
+    },
+    {
+     "n": "nasiona chia",
+     "q": 2,
+     "u": "łyżka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "nasiona chia"
+    },
+    {
+     "n": "jogurt naturalny",
+     "q": 300,
+     "u": "g",
+     "s": "Nabiał i jaja",
+     "rule": "jogurt naturalny"
+    },
+    {
+     "n": "maliny",
+     "q": 150,
+     "u": "g",
+     "s": "Owoce",
+     "rule": "maliny"
+    },
+    {
+     "n": "orzechy włoskie",
+     "q": 20,
+     "u": "g",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "orzechy włoskie"
+    },
+    {
+     "n": "sól",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sól",
+     "drobny": true
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Wieczorem wymieszaj płatki, chia i jogurt, wstaw do lodówki na noc."
+    },
+    {
+     "t": "Rano dodaj maliny i orzechy."
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "kanapki-pumpernikiel-twarog-rzodkiewka",
+   "name": "Pumpernikiel z twarożkiem, rzodkiewką i koperkiem",
+   "posilki": [
+    "sniadanie",
+    "kolacja"
+   ],
+   "porcje": 3,
+   "czas": 10,
+   "urz": [],
+   "kcal": 300,
+   "kat": "danie",
+   "opis": "Niski IG: pumpernikiel zamiast jasnego pieczywa, białko z twarogu.",
+   "skladniki": [
+    {
+     "n": "pumpernikiel",
+     "q": 6,
+     "u": "kromka",
+     "s": "Zboża i pieczywo",
+     "rule": "pumpernikiel"
+    },
+    {
+     "n": "chudy twaróg",
+     "q": 200,
+     "u": "g",
+     "s": "Nabiał i jaja",
+     "rule": "chudy twaróg"
+    },
+    {
+     "n": "jogurt naturalny",
+     "q": 50,
+     "u": "g",
+     "s": "Nabiał i jaja",
+     "rule": "jogurt naturalny"
+    },
+    {
+     "n": "rzodkiewka",
+     "q": 6,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "rzodkiewka"
+    },
+    {
+     "n": "koperek",
+     "q": 1,
+     "u": "pęczek",
+     "s": "Warzywa",
+     "rule": "koper"
+    },
+    {
+     "n": "ogórek zielony",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "ogórek zielony"
+    },
+    {
+     "n": "sól",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sól",
+     "drobny": true
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Twaróg wymieszaj z jogurtem i koperkiem."
+    },
+    {
+     "t": "Posmaruj pumpernikiel, ułóż plasterki rzodkiewki i ogórka."
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "ryz-brazowy-schlodzony-salatka",
+   "name": "Sałatka z schłodzonego ryżu brązowego z kurczakiem i warzywami",
+   "posilki": [
+    "obiad"
+   ],
+   "porcje": 3,
+   "czas": 20,
+   "urz": [],
+   "kcal": 430,
+   "kat": "danie",
+   "opis": "Niski IG: ryż ugotowany dzień wcześniej i schłodzony (skrobia oporna).",
+   "skladniki": [
+    {
+     "n": "ryż brązowy",
+     "q": 120,
+     "u": "g",
+     "s": "Zboża i pieczywo",
+     "rule": "ryż brązowy"
+    },
+    {
+     "n": "filet z kurczaka",
+     "q": 350,
+     "u": "g",
+     "s": "Mięso i ryby",
+     "rule": "kurczak"
+    },
+    {
+     "n": "papryka czerwona",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "papryka czerwona"
+    },
+    {
+     "n": "ogórek zielony",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "ogórek zielony"
+    },
+    {
+     "n": "zielony groszek",
+     "q": 100,
+     "u": "g",
+     "s": "Warzywa",
+     "rule": "zielony groszek"
+    },
+    {
+     "n": "oliwki",
+     "q": 10,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "oliwki"
+    },
+    {
+     "n": "oliwa z oliwek",
+     "q": 1,
+     "u": "łyżka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "oliwa z oliwek"
+    },
+    {
+     "n": "sok z cytryny",
+     "q": 1,
+     "u": "łyżka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sok z cytryny"
+    },
+    {
+     "n": "sól",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sól",
+     "drobny": true
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Ryż ugotuj al dente dzień wcześniej i schłodź.",
+     "p": "25 min",
+     "timer": 1500
+    },
+    {
+     "t": "Kurczaka ugotuj na parze i pokrój.",
+     "p": "15 min",
+     "timer": 900
+    },
+    {
+     "t": "Wymieszaj ryż z kurczakiem, warzywami i oliwkami, skrop oliwą i cytryną."
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "cukinia-placki-af",
+   "name": "Placuszki z cukinii z jogurtem czosnkowym",
+   "posilki": [
+    "kolacja",
+    "ii"
+   ],
+   "porcje": 3,
+   "czas": 25,
+   "urz": [
+    "af"
+   ],
+   "kcal": 240,
+   "kat": "danie",
+   "opis": "Niski IG: warzywa i jajka, mąka żytnia tylko do związania.",
+   "skladniki": [
+    {
+     "n": "cukinia",
+     "q": 2,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "cukinia"
+    },
+    {
+     "n": "jajka",
+     "q": 2,
+     "u": "szt",
+     "s": "Nabiał i jaja",
+     "rule": "jajka"
+    },
+    {
+     "n": "mąka żytnia",
+     "q": 3,
+     "u": "łyżka",
+     "s": "Zboża i pieczywo",
+     "rule": "mąka żytnia"
+    },
+    {
+     "n": "koperek",
+     "q": 1,
+     "u": "pęczek",
+     "s": "Warzywa",
+     "rule": "koper"
+    },
+    {
+     "n": "jogurt naturalny",
+     "q": 150,
+     "u": "g",
+     "s": "Nabiał i jaja",
+     "rule": "jogurt naturalny"
+    },
+    {
+     "n": "czosnek",
+     "q": 1,
+     "u": "ząbek",
+     "s": "Warzywa",
+     "rule": "czosnek"
+    },
+    {
+     "n": "sól",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "sól",
+     "drobny": true
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Cukinię zetrzyj, odciśnij, wymieszaj z jajkami, mąką i koperkiem."
+    },
+    {
+     "t": "Nakładaj placuszki na papier w koszu."
+    },
+    {
+     "t": "Piecz w air fryerze, w połowie obróć.",
+     "dev": "af",
+     "p": "190°C · 12 min",
+     "timer": 720
+    },
+    {
+     "t": "Podaj z jogurtem z czosnkiem."
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "chrupiaca-ciecierzyca-af",
+   "name": "Chrupiąca ciecierzyca z air fryera",
+   "posilki": [
+    "ii",
+    "przekaska"
+   ],
+   "porcje": 2,
+   "czas": 20,
+   "urz": [
+    "af"
+   ],
+   "kcal": 170,
+   "kat": "przekaska",
+   "opis": "Niski IG: przekąska ze strączków zamiast chipsów.",
+   "skladniki": [
+    {
+     "n": "ciecierzyca (puszka, odsączona)",
+     "q": 1,
+     "u": "szt",
+     "s": "Warzywa",
+     "rule": "ciecierzyca"
+    },
+    {
+     "n": "oliwa z oliwek",
+     "q": 1,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "oliwa z oliwek"
+    },
+    {
+     "n": "papryka łagodna",
+     "q": 1,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "papryka łagodna"
+    },
+    {
+     "n": "kmin rzymski",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "kmin rzymski"
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Ciecierzycę osusz ręcznikiem, wymieszaj z oliwą i przyprawami."
+    },
+    {
+     "t": "Piecz, potrząsając koszem co 5 minut.",
+     "dev": "af",
+     "p": "190°C · 15 min",
+     "timer": 900
+    }
+   ],
+   "dieta": [
+    "ig"
+   ]
+  },
+  {
+   "id": "jablko-maslo-orzechowe",
+   "name": "Jabłko z garścią orzechów i jogurtem",
+   "posilki": [
+    "ii"
+   ],
+   "porcje": 1,
+   "czas": 3,
+   "urz": [],
+   "kcal": 200,
+   "kat": "przekaska",
+   "opis": "Niski IG: owoc z tłuszczem i białkiem. Owoce do 16:00.",
+   "skladniki": [
+    {
+     "n": "jabłka",
+     "q": 1,
+     "u": "szt",
+     "s": "Owoce",
+     "rule": "jabłka"
+    },
+    {
+     "n": "migdały",
+     "q": 20,
+     "u": "g",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "migdały"
+    },
+    {
+     "n": "jogurt naturalny",
+     "q": 100,
+     "u": "g",
+     "s": "Nabiał i jaja",
+     "rule": "jogurt naturalny"
+    },
+    {
+     "n": "cynamon",
+     "q": 0.5,
+     "u": "łyżeczka",
+     "s": "Tłuszcze i przyprawy",
+     "rule": "cynamon"
+    }
+   ],
+   "kroki": [
+    {
+     "t": "Jabłko pokrój w ćwiartki ze skórką, podaj z jogurtem posypanym cynamonem i migdałami."
+    }
+   ],
+   "dieta": [
+    "ig"
    ]
   }
  ]

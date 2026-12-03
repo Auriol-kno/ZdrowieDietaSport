@@ -21,6 +21,17 @@ ok('każdy wbudowany przepis ma wszystkie składniki ze zgodnością z zalecenia
   }
 });
 
+ok('niski IG (zalecenia 03.12): nowe przepisy mają IG do 55, przeliczenie IG działa', () => {
+  const ig = recipes.filter((r) => (r.dieta || []).includes('ig'));
+  assert.ok(ig.length >= 15, 'za mało przepisów z niskim IG: ' + ig.length);
+  for (const r of ig) assert.strictEqual(R.recipeIG(rules.ig, r).cls, 'niski', r.id);
+  assert.strictEqual(R.recipeIG(rules.ig, { skladniki: [{ n: 'kasza jaglana', q: 100, u: 'g' }] }).cls, 'wysoki');
+  assert.strictEqual(R.recipeIG(rules.ig, { skladniki: [{ n: 'kasza jęczmienna mazurska', q: 100, u: 'g' }] }).v, 35);
+  assert.strictEqual(R.recipeIG(rules.ig, { skladniki: [{ n: 'miód', q: 1, u: 'łyżeczka' }, { n: 'jajka', q: 2, u: 'szt' }] }).v, null);
+  assert.ok(recipes.every((r) => !r.skladniki.some((i) => i.rule === 'miód')), 'miód jest zakazany od 03.12');
+  assert.strictEqual(R.matchRule(idx, 'miód').st, 'no');
+});
+
 ok('przepisy mają poprawną budowę: posiłki, porcje, kroki, timery', () => {
   const meals = ['sniadanie', 'ii', 'obiad', 'przekaska', 'kolacja'];
   const ids = new Set();
@@ -113,7 +124,7 @@ ok('checkRecipe: zakazany składnik psuje cały przepis, sól nie obniża oceny,
   assert.strictEqual(c.st, 'ok');
   assert.strictEqual(c.fruit, false);
   assert.strictEqual(R.checkRecipe(idx, { skladniki: [{ n: 'jabłka', q: 1, u: 'szt' }] }).fruit, true);
-  const unk = R.checkRecipe(idx, { skladniki: [{ n: 'cukinia', q: 1, u: 'szt' }, { n: 'woda', q: 1, u: 'ml', neutral: true }] });
+  const unk = R.checkRecipe(idx, { skladniki: [{ n: 'karambola', q: 1, u: 'szt' }, { n: 'woda', q: 1, u: 'ml', neutral: true }] });
   assert.strictEqual(unk.unk, 1);
   assert.strictEqual(unk.st, 'ok');
 });
