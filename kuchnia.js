@@ -78,8 +78,11 @@ function customForm() {
 function viewRecipes() {
   if (ku.cook) return viewCook();
   if (ku.rid) return viewRecipe();
-  let h = '<h1>Przepisy</h1>';
-  if (!isKid()) h += ku.form ? customForm() : '<button type="button" class="addrecipe" data-action="k-form">+ Dodaj własny przepis</button>';
+  const kidv = isKid(), flash = ku.flash; ku.flash = '';
+  let h = kidv ? '<h1>Dania dla mnie</h1>' : (typeof parentWantsBanner === 'function' ? parentWantsBanner() : '') + '<h1>Przepisy</h1>';
+  if (flash) h += `<div class="note">${esc(flash)}</div>`;
+  if (kidv && typeof kidWantsHtml === 'function') { h += kidWantsHtml(); kidSawAnswers(); }
+  if (!kidv) h += ku.form ? customForm() : '<button type="button" class="addrecipe" data-action="k-form">+ Dodaj własny przepis</button>';
   if (ku.target) {
     h += `<div class="note">Wybierasz przepis na: ${esc(dayLabel(ku.target.day))}, ${esc(mealName(ku.target.meal))}. ` +
       '<button type="button" class="small ghost" data-action="k-untarget">Anuluj</button></div>';
@@ -156,8 +159,9 @@ function viewRecipe() {
   const flash = ku.flash; ku.flash = '';
   const defMeal = (ku.target && ku.target.meal) || r.posilki[0] || 'ii';
   const mealOpts = (sel) => MEALS.map((m) => `<option value="${m[0]}"${m[0] === sel ? ' selected' : ''}>${m[1]}</option>`).join('');
-  let h = '<button type="button" class="ghost small" data-action="k-back">← Wszystkie przepisy</button>' +
-    `<h1>${esc(r.name)}</h1>` + (flash ? `<div class="note">${esc(flash)}</div>` : '');
+  let h = `<button type="button" class="ghost small" data-action="k-back">← ${kid ? 'Wszystkie dania' : 'Wszystkie przepisy'}</button>` +
+    (!kid && typeof wantNote === 'function' ? wantNote() : '') +
+    `<h1>${esc(r.name)}</h1>` + (flash ? `<div class="note">${esc(flash)}</div>` : '') + (kid && typeof wantBox === 'function' ? wantBox(r) : '');
   h += `<p class="muted">${esc(r.opis || '')}</p>` +
     `<div class="row wrap">${pillSt(c.st)}${devPills(r)}<span class="muted">${r.czas} min${!kid && r.kcal ? ' · ok. ' + r.kcal + ' kcal na porcję (szac.)' : ''}</span></div>` +
     banner(c) + igNote(r) + (kid ? '' : planBox(r, defMeal)) +
@@ -166,10 +170,10 @@ function viewRecipe() {
     ingList(r, c) + '</div>' +
     `<div class="card"><h2>Przygotowanie</h2>${stepsHtml(r)}<button type="button" data-action="k-cook">Gotuj krok po kroku</button></div>` +
     (r.uwagi ? `<p class="muted">${esc(r.uwagi)}</p>` : '') +
-    '<div class="card"><h2>Zjedzone dziś</h2><div class="field">' +
+    (kid ? '' : '<div class="card"><h2>Zjedzone dziś</h2><div class="field">' +
     `<label for="lmeal" class="muted">Do którego posiłku (1 porcja)</label><select id="lmeal">${mealOpts(r.posilki[0] || 'ii')}</select></div>` +
-    '<button type="button" class="ghost" data-action="k-log">Zapisz w dzienniku</button></div>';
-  if (String(r.id).startsWith('c-')) h += '<button type="button" class="ghost" data-action="k-del">Usuń ten przepis</button>';
+    '<button type="button" class="ghost" data-action="k-log">Zapisz w dzienniku</button></div>');
+  if (!kid && String(r.id).startsWith('c-')) h += '<button type="button" class="ghost" data-action="k-del">Usuń ten przepis</button>';
   return h;
 }
 
@@ -395,7 +399,10 @@ function viewShop() {
 
 // ---------- akcje ----------
 function kAction(a, t) {
-  if (isKid() && !['k-drink', 'k-drink-del'].includes(a)) return;
+  // Dziecko: tylko przeglądanie przepisów i prośby o danie, bez edycji i planowania.
+  const KID_OK = ['k-drink', 'k-drink-del', 'k-open', 'k-back', 'k-kat', 'k-diet', 'k-port', 'k-cook', 'k-prev', 'k-next', 'k-cook-exit', 'k-timer', 'k-timer-stop', 'k-want', 'k-want-cancel', 'k-wd', 'k-wm'];
+  if (isKid() && !KID_OK.includes(a)) return;
+  if (a.startsWith('k-w') && typeof wantAction === 'function' && wantAction(a, t)) { render(); return; }
   const top = () => { try { window.scrollTo(0, 0); } catch (e) { /* brak okna */ } };
   switch (a) {
     case 'k-open': {
@@ -403,7 +410,7 @@ function kAction(a, t) {
       if (!r) return;
       ku.rid = r.id; ku.cook = null; ku.port = r.porcje; ku.pm = null; ku.pd = null; tab = 'przepisy'; top(); break;
     }
-    case 'k-back': ku.rid = null; top(); break;
+    case 'k-back': ku.rid = null; ku.reqFor = null; top(); break;
     case 'k-untarget': ku.target = null; break;
     case 'k-port': ku.port = Math.min(12, Math.max(1, ku.port + Number(t.dataset.d))); break;
     case 'k-cook': ku.cook = { rid: ku.rid, i: 0 }; wakeOn(); top(); break;
@@ -418,6 +425,7 @@ function kAction(a, t) {
       const dayv = $('#pday').value || ku.pd || dayKey();
       const key = dayv + '|' + (ku.pm || (ku.target && ku.target.meal) || (rget(ku.rid).posilki[0]) || 'ii');
       (state.plan[key] = state.plan[key] || []).push({ rid: ku.rid, portions: ku.port });
+      if (typeof wantMarkAdded === 'function') wantMarkAdded(dayv, key.split('|')[1]);
       ku.sel = dayv; ku.month = dayv.slice(0, 7); ku.pm = null; ku.pd = null;
       if (ku.target) { ku.target = null; ku.rid = null; tab = 'plan'; top(); } else { top(); ku.flash = dayv === dayKey() ? 'Dodano do planu na dziś. Danie widać już w zakładce Dziś.' : 'Dodano do planu: ' + dayv.slice(8) + '.' + dayv.slice(5, 7) + '.'; }
       save(); break;

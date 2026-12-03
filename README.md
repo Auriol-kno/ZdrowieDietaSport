@@ -134,3 +134,10 @@ Za każdy dzień spełniający zasady dziecko dostaje monetę (domyślnie 2 zł;
 - `data/recipes.json`: 18 nowych przepisów z niskim IG (`dieta: ["ig"]`), dotychczasowe mają `dieta: ["ubogo"]`. Miód w przepisach zamieniony na ksylitol (opcjonalnie) albo sok z cytryny.
 - Przepisy: filtr diety (Niski IG / Ubogoenergetyczna 1750 kcal), sortowanie (nowe z niskim IG, najniższy IG, najmniej kcal, najszybsze), plakietka IG na karcie i podpowiedź zamiany składnika z wysokim IG (np. kasza jaglana → gryczana albo pęczak).
 - IG przepisu = najwyższy przybliżony IG składnika węglowodanowego (bez przypraw i ilości na łyżeczkę); orientacyjnie.
+
+## Dania dla mnie (prośby dziecka o danie)
+
+- W widoku dziecka zakładka Przepisy nazywa się **Dla mnie** („Dania dla mnie”): przepisy tylko do oglądania (bez dodawania, planowania, dziennika i usuwania). W przepisie karta **Chcę to danie**: dziś/jutro i posiłek → **Poproś o to danie**; prośbę można wycofać.
+- U rodzica na górze Przepisów pomarańczowy pasek „Franek chce danie: …” z przyciskami **Zobacz przepis** (otwiera przepis z ustawionym dniem i posiłkiem w „Dodaj do planu”), **Dodaj: dzień, posiłek** (od razu do planu) i **Dziś nie, innym razem**. Kropka przy zakładce oznacza nowe prośby.
+- Dziecko widzi w „Moje prośby” odpowiedź: „✓ Rodzic dodał: jutro, obiad” albo „Dziś nie, może innym razem” (kropka przy zakładce do czasu obejrzenia).
+- Prośby synchronizują się w `family_data` → `prof`, wpisy `_w_<id>`.

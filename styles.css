@@ -1087,3 +1087,23 @@ html button.gearbtn.corner { top: -9px; right: -9px; }
 html button.gearbtn[aria-pressed="true"] { background: #d9731a !important; }
 html[data-tone="dark"] button.gearbtn { border-color: rgba(0, 0, 0, .35) !important; background: #f39a3c !important; color: #2a1600 !important; }
 .topgear + * { padding-right: 58px; }
+
+/* prośby o danie */
+.wantbar { display: grid; gap: 8px; margin: 0 0 12px; padding: 12px 14px; border-radius: 18px; background: #f08a24; color: #fff; box-shadow: 0 4px 14px rgba(160, 80, 0, .3); }
+.wantbar strong { font-size: 16px; }
+.wantbar small { display: block; font-size: 13px; font-weight: 600; opacity: .95; }
+.wantbar button { background: #fff; color: #9a4a00; box-shadow: none; border: 0; }
+.wantbar button.ghost { background: rgba(255, 255, 255, .18); color: #fff; border: 1.5px solid rgba(255, 255, 255, .7); }
+.card.want { border: 2px solid #f08a24; }
+.card.want .chips { margin: 4px 0 8px; }
+button.wantbtn { width: 100%; background: #f08a24; color: #fff; }
+.wants-kid ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.wants-kid li { display: grid; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--bg); }
+.wants-kid li.fresh { outline: 2px solid #f08a24; }
+.linkish { background: none !important; box-shadow: none !important; border: 0; padding: 0; min-height: 0; text-align: left; font-weight: 800; color: var(--ink); text-decoration: underline; }
+.wst { font-size: 13.5px; font-weight: 600; }
+.wst.ok { color: var(--green-d, #2e7d5b); } .wst.later { color: #b0560a; } .wst.wait { color: var(--muted); }
+html[data-tone="dark"] .wst.ok { color: #8fd0bf; } html[data-tone="dark"] .wst.later { color: #f6b26b; }
+.tabs button.dot { position: relative; }
+.tabs button.dot::after { content: ''; position: absolute; top: 8px; right: calc(50% - 20px); width: 11px; height: 11px; border-radius: 50%; background: #f08a24; border: 2px solid var(--card); }
+.topgear + .wantbar { margin-right: 54px; }

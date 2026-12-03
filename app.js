@@ -554,8 +554,17 @@ if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', () => a
 
 function render() {
   applyTheme();
-  if (isKid() && ['przepisy', 'plan'].includes(tab)) tab = 'dzis';
-  for (const name of ['przepisy', 'plan']) { const rt = document.querySelector(`.tabs [data-tab=${name}]`); if (rt) rt.hidden = isKid(); }
+  if (isKid() && tab === 'plan') tab = 'dzis';
+  { const rt = document.querySelector('.tabs [data-tab=plan]'); if (rt) rt.hidden = isKid(); }
+  { // dziecko: „Dania dla mnie” (przepisy tylko do oglądania); kropka przy nowej odpowiedzi albo nowej prośbie
+    const rt = document.querySelector('.tabs [data-tab=przepisy]');
+    if (rt) {
+      const sp = rt.querySelector('span'); if (sp) sp.textContent = isKid() ? 'Dla mnie' : 'Przepisy';
+      const n = typeof wantsNew === 'function' ? (isKid() ? wantsUnseenKid() : wantsNew().length) : 0;
+      rt.classList.toggle('dot', n > 0);
+      rt.setAttribute('aria-label', (isKid() ? 'Dania dla mnie' : 'Przepisy') + (n ? (isKid() ? ', nowa odpowiedź rodzica' : `, prośby o danie: ${n}`) : ''));
+    }
+  }
   document.body.classList.toggle('kid', isKid());
   document.body.classList.toggle('previewing', previewing());
   document.querySelectorAll('.tabs button').forEach((b) => {
@@ -657,7 +666,7 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('button');
   if (!t) return;
   if (t.dataset.tab) {
-    if (isKid() && ['plan', 'przepisy'].includes(t.dataset.tab)) return;
+    if (isKid() && t.dataset.tab === 'plan') return;
     journalDate = null; addOpen = null; editOpen = null;
     if (t.dataset.tab === 'przepisy') {
       if (tab === 'przepisy') { ku.cook = null; ku.timer = null; wakeOff(); }

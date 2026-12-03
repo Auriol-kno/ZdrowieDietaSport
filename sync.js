@@ -195,6 +195,7 @@ const ZdsSync = (() => {
     if (st.reward) prof._reward = st.reward;
     for (const m of (st.chat || []).slice(-200)) if (m && m.id) prof['_m_' + m.id] = m;   // czat rodzinny
     for (const [id, e] of Object.entries(st.docInfo || {})) if (e) prof['_doc_' + id] = e;   // info od lekarza
+    for (const [id, w] of Object.entries(st.wants || {})) if (w) prof['_w_' + id] = w;   // prośby o danie
     return { plan: st.plan || {}, recipes: rec, pantry: { list: st.pantry || [] }, shop: { checked: (st.shop && st.shop.checked) || {} }, prof };
   }
   function famApply(st, key, v) {
@@ -207,6 +208,7 @@ const ZdsSync = (() => {
       if (v._reward) st.reward = v._reward;
       st.chat = Object.keys(v).filter((k) => k.startsWith('_m_')).map((k) => v[k]).sort((a, b) => a.t - b.t);
       st.docInfo = {}; for (const k of Object.keys(v)) if (k.startsWith('_doc_') && v[k]) st.docInfo[k.slice(5)] = v[k];
+      st.wants = {}; for (const k of Object.keys(v)) if (k.startsWith('_w_') && v[k]) st.wants[k.slice(3)] = v[k];
     }
   }
   const FAM_KEYS = ['plan', 'recipes', 'pantry', 'shop', 'prof'];
