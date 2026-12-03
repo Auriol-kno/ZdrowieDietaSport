@@ -15,12 +15,12 @@ grant execute on function public.t_fails(text) to authenticated;
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
 select public.create_family('Rodzina testowa', 'Rodzic 1') as fid \gset
-insert into public.members (family_id, name, role, kcal_goal) values (:'fid', 'Franciszek', 'dziecko', 1750);
+insert into public.members (family_id, name, role, kcal_goal) values (:'fid', 'Dziecko testowe', 'dziecko', 1750);
 insert into public.members (family_id, name, role) values (:'fid', 'Rodzic 2 (bez konta)', 'dorosły');
-select id as kid from public.members where name = 'Franciszek' \gset
+select id as kid from public.members where name = 'Dziecko testowe' \gset
 select public.get_invite_code(:'fid') as code \gset
 insert into public.day_logs (member_id, day, data) values (:'kid', '2026-11-20', '{"water":3}');
-insert into public.measurements (member_id, day, weight_kg, fat_pct) values (:'kid', '2026-11-19', 51.2, 31.1);
+insert into public.measurements (member_id, day, weight_kg, fat_pct) values (:'kid', '2026-11-19', 40.0, 25.0);
 
 -- Rodzic 2 dołącza kodem, przejmując swój profil.
 set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a2';
