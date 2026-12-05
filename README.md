@@ -141,3 +141,9 @@ Za każdy dzień spełniający zasady dziecko dostaje monetę (domyślnie 2 zł;
 - U rodzica na górze Przepisów pomarańczowy pasek „Franek chce danie: …” z przyciskami **Zobacz przepis** (otwiera przepis z ustawionym dniem i posiłkiem w „Dodaj do planu”), **Dodaj: dzień, posiłek** (od razu do planu) i **Dziś nie, innym razem**. Kropka przy zakładce oznacza nowe prośby.
 - Dziecko widzi w „Moje prośby” odpowiedź: „✓ Rodzic dodał: jutro, obiad” albo „Dziś nie, może innym razem” (kropka przy zakładce do czasu obejrzenia).
 - Prośby synchronizują się w `family_data` → `prof`, wpisy `_w_<id>`.
+
+## Godziny posiłków (panel rodzica)
+
+- Domyślnie: śniadanie 7:00, II śniadanie 10:00, obiad 13:00, przekąska 16:00 (owoce do 16:00), kolacja 19:00 – równo co 3 h.
+- Ustawienia → karta **Godziny posiłków** (tryb rodzica): pięć pól godziny, kolejne muszą być późniejsze (inaczej nie zapisze), odstęp od poprzedniego posiłku, **Przywróć domyślne**.
+- Godziny są wspólne dla rodziny (`state.mealTimes`, synchronizowane w `family_data` → `prof._times`) i sterują paskiem „do następnego posiłku”, dźwiękiem pory posiłku i planem dnia.

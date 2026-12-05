@@ -1107,3 +1107,12 @@ html[data-tone="dark"] .wst.ok { color: #8fd0bf; } html[data-tone="dark"] .wst.l
 .tabs button.dot { position: relative; }
 .tabs button.dot::after { content: ''; position: absolute; top: 8px; right: calc(50% - 20px); width: 11px; height: 11px; border-radius: 50%; background: #f08a24; border: 2px solid var(--card); }
 .topgear + .wantbar { margin-right: 54px; }
+
+/* godziny posiłków (panel rodzica) */
+.mt-grid { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; margin: 8px 0 12px; }
+.mt-grid label { font-weight: 700; }
+.mt-grid input[type="time"] { min-height: 44px; font-size: 17px; max-width: 150px; }
+.mt-grid span { grid-column: 2; margin-top: -4px; }
+.mt-grid span:empty { display: none; }
+.mt-grid input[type="time"] { border: 0; border-radius: 14px; background: var(--bg); color: var(--ink); box-shadow: var(--in); padding: 0 12px; font-weight: 700; font-family: inherit; }
+html[data-tone="dark"] .mt-grid input[type="time"] { color-scheme: dark; }

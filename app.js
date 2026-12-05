@@ -2,11 +2,15 @@
 
 const MEALS = [
   ['sniadanie', 'Śniadanie', '7:00'],
-  ['ii', 'II śniadanie', '10:30'],
-  ['obiad', 'Obiad', '14:00'],
-  ['przekaska', 'Przekąska', '17:30'],
-  ['kolacja', 'Kolacja', '20:30'],
+  ['ii', 'II śniadanie', '10:00'],
+  ['obiad', 'Obiad', '13:00'],
+  ['przekaska', 'Przekąska', '16:00'],
+  ['kolacja', 'Kolacja', '19:00'],
 ];
+// Domyślne godziny: śniadanie 7:00, kolacja 19:00, pozostałe równo co 3 h (przekąska z owocami najpóźniej o 16:00).
+const MEAL_DEF = Object.fromEntries(MEALS.map((m) => [m[0], m[2]]));
+// Rodzic może zmienić godziny w panelu rodzica (state.mealTimes, wspólne dla rodziny).
+function applyMealTimes() { const t = (typeof state !== 'undefined' && state && state.mealTimes) || {}; for (const m of MEALS) m[2] = /^\d{1,2}:\d{2}$/.test(t[m[0]] || '') ? t[m[0]] : MEAL_DEF[m[0]]; }
 const KEY = 'zds.v1';
 const GLASS_ML = 250;
 const WATER_GOAL = 8; // 8 x 250 ml = 2 l (zalecenie dietetyka)
@@ -488,6 +492,26 @@ function viewCheck() {
     rules.kategorie.map((c) => `<option${c.nazwa === chk.cat ? ' selected' : ''}>${esc(c.nazwa)}</option>`).join('') + '</select></div></div>' +
     `<div id="cols">${colsHtml()}</div>`;
 }
+let mtMsg = '', mtErr = false;
+function mealTimesCard() {
+  applyMealTimes();
+  const gaps = MEALS.slice(1).map((m, i) => mins(m[2]) - mins(MEALS[i][2]));
+  return '<div class="card mtimes"><h2>Godziny posiłków</h2><p class="muted small">Wspólne dla rodziny: pasek „do następnego posiłku”, dźwięk pory posiłku i plan dnia. Zalecenie dietetyka: 5 posiłków co 3,5–4 h, owoce do 16:00.</p>' +
+    (mtMsg ? `<p class="note small${mtErr ? ' warn' : ''}" role="status">${esc(mtMsg)}</p>` : '') +
+    '<div class="mt-grid">' + MEALS.map(([k, n, hm], i) => `<label for="mt-${k}">${esc(n)}</label><input type="time" lang="pl" id="mt-${k}" value="${hm.padStart(5, '0')}" step="300">` +
+      (i ? `<span class="muted small">${fmtGap(gaps[i - 1])} po poprzednim</span>` : '<span></span>')).join('') + '</div>' +
+    '<button type="button" class="ghost small" data-action="mt-reset">Przywróć domyślne (7:00, 10:00, 13:00, 16:00, 19:00)</button></div>';
+}
+const fmtGap = (m) => (m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`);
+function mealTimeChange(inp) {
+  const vals = Object.fromEntries(MEALS.map(([k]) => { const el = document.getElementById('mt-' + k); return [k, el && el.value ? el.value.replace(/^0(\d):/, '$1:') : MEAL_DEF[k]]; }));
+  const ord = MEALS.map(([k]) => mins(vals[k]));
+  const bad = ord.findIndex((v, i) => i && v <= ord[i - 1]);
+  if (bad > 0) { mtMsg = `${MEALS[bad][1]} musi być później niż ${MEALS[bad - 1][1].replace(/^Ś/, "ś").replace(/^O/, "o").replace(/^P/, "p").replace(/^K/, "k")}. Nie zapisano.`; mtErr = true; return render(); }
+  state.mealTimes = vals; mtMsg = 'Zapisano godziny posiłków.'; mtErr = false;
+  save(); render();
+  const el = document.getElementById(inp.id); if (el) el.focus();
+}
 function parentPanels() {
   if (!parent) return '';
   const k = kidOf(), me = meProfile(), onKid = k && state.current === k.id;
@@ -526,6 +550,7 @@ function viewProfiles() {
           kids.map((p) => `<button type="button" class="chip" data-action="kid-device" data-id="${p.id}">To telefon: ${esc(p.name)}</button>`).join('') + '</div>') + '</div>';
   }
   if (typeof rewardCard === 'function') html += rewardCard();
+  html += mealTimesCard();
   if (typeof statsCard === 'function') html += statsCard();
   for (const p of state.profiles) {
     html += `<div class="card" data-pid="${p.id}"><div class="grid">` +
@@ -554,6 +579,7 @@ if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', () => a
 
 function render() {
   applyTheme();
+  applyMealTimes();
   if (isKid() && tab === 'plan') tab = 'dzis';
   { const rt = document.querySelector('.tabs [data-tab=plan]'); if (rt) rt.hidden = isKid(); }
   { // dziecko: „Dania dla mnie” (przepisy tylko do oglądania); kropka przy nowej odpowiedzi albo nowej prośbie
@@ -706,6 +732,7 @@ document.addEventListener('click', (e) => {
   else if (a === 'stats-mail') return statsMail();
   else if (a === 'chat-open' && typeof chatOpen === 'function') return chatOpen();
   else if (a === 'cal-peek' && typeof calOpen === 'function') return calOpen();
+  else if (a === 'mt-reset') { delete state.mealTimes; state.mealTimesReset = Date.now(); mtMsg = 'Przywrócono domyślne godziny.'; mtErr = false; save(); }
   else if (a === 'set-tab') { setTab = t.dataset.t === 'lekarz' ? 'lekarz' : 'ust'; window.scrollTo(0, 0); }
   else if (a.startsWith('doc-') && typeof doctorAction === 'function' && doctorAction(a, t)) return;
   else if (a.startsWith('bk-') && typeof backupAction === 'function' && backupAction(a, t)) return;
@@ -846,6 +873,7 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   if (typeof rewardChange === 'function' && (e.target.dataset.rw || e.target.dataset.rwc) && rewardChange(e.target)) return;
   if (e.target.id === 'pday' && e.target.value) { ku.pd = e.target.value; return render(); }
+  if (e.target.id && e.target.id.startsWith('mt-')) return mealTimeChange(e.target);
   if (e.target.id === 'me-sel') { state.meId = e.target.value; state.current = e.target.value; save(true); return render(); }
   if (e.target.id === 'smail') { state.statsMail = e.target.value.trim(); save(true); return; }
   if (e.target.id === 'ccat') { chk.cat = e.target.value; return render(); }

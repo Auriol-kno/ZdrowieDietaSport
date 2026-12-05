@@ -193,6 +193,7 @@ const ZdsSync = (() => {
     const rec = {}; for (const r of st.recipes || []) rec[r.id] = r;
     const prof = {}; for (const p of st.profiles || []) if (p.remoteId) prof[p.remoteId] = { nick: p.nick || '', kg: Number(p.kg) || 0 };
     if (st.reward) prof._reward = st.reward;
+    prof._times = st.mealTimes || { reset: st.mealTimesReset || 0 };   // godziny posiłków (rodzic)
     for (const m of (st.chat || []).slice(-200)) if (m && m.id) prof['_m_' + m.id] = m;   // czat rodzinny
     for (const [id, e] of Object.entries(st.docInfo || {})) if (e) prof['_doc_' + id] = e;   // info od lekarza
     for (const [id, w] of Object.entries(st.wants || {})) if (w) prof['_w_' + id] = w;   // prośby o danie
@@ -206,6 +207,7 @@ const ZdsSync = (() => {
     else if (key === 'prof') {
       for (const p of st.profiles || []) if (p.remoteId && v[p.remoteId]) { p.nick = v[p.remoteId].nick || p.nick; if (v[p.remoteId].kg) p.kg = v[p.remoteId].kg; }
       if (v._reward) st.reward = v._reward;
+      if (v._times && v._times.sniadanie) st.mealTimes = v._times; else if (v._times) delete st.mealTimes;
       st.chat = Object.keys(v).filter((k) => k.startsWith('_m_')).map((k) => v[k]).sort((a, b) => a.t - b.t);
       st.docInfo = {}; for (const k of Object.keys(v)) if (k.startsWith('_doc_') && v[k]) st.docInfo[k.slice(5)] = v[k];
       st.wants = {}; for (const k of Object.keys(v)) if (k.startsWith('_w_') && v[k]) st.wants[k.slice(3)] = v[k];
