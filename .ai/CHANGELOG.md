@@ -1,0 +1,109 @@
+# CHANGELOG – historia budowy
+
+Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dopisuj na górze sekcji „Bieżące”, z datą, wykonawcą i commitem.
+
+## Bieżące
+
+- 2026-12-07 · Claude · dokumentacja współpracy agentów (`AGENTS.md`, `CLAUDE.md`, `.ai/`, `docs/`)
+
+## Historia (z git)
+
+### 2026-12-05
+
+- `1ad1ea1` Godziny posiłków w panelu rodzica (domyślnie 7:00–19:00 co 3 h), synchronizowane w rodzinie
+
+### 2026-12-03
+
+- `97ef5f5` Panel rodzica: start od podglądu dziecka, przełącznik Mój panel, sekcja Info od lekarza – dieta (treść wgrywana z pliku, synchronizowana prywatnie)
+- `0ac2cb3` Test RLS: dane testowe bez imienia i pomiarów dziecka
+- `04598d9` Niski IG z zaleceń 03.12: nowe produkty i zakazy, 18 przepisów, filtr diety i sortowanie po IG, plakietki IG; większa pomarańczowa zębatka
+- `81641e9` Dania dla mnie: przepisy do oglądania u dziecka, prośba o danie, pomarańczowa prośba u rodzica z dodaniem do planu albo odpowiedzią innym razem
+
+### 2026-12-02
+
+- `ec2d15c` Dziennik posiłków wstecz z kalendarza i ukrycie planu dziecka
+
+### 2026-11-27
+
+- `14884c9` Kopia zapasowa: plik i baza (family_backups), przywracanie z kopią bezpieczeństwa i cofnięciem
+- `5ff4c40` Podgląd kalendarza miesiąca pod datą w nagłówku i czat rodzinny z wykrzyknikiem u rodzica
+- `a5a1340` Duży włącznik trybu rodzica na górze ustawień, klawiatura PIN, tryb trwa do ręcznego wyłączenia
+- `69ca003` Czat: bezpieczne usuwanie własnych wiadomości (potwierdzenie i 10 s na cofnięcie)
+- `9b63df0` Czat: niższe okno dopasowane do klawiatury, mniejsze szybkie odpowiedzi, płaskie przyciski bez białej poświaty (też w ciemnych motywach)
+- `c129e19` Wyraźny podgląd cudzego profilu (pasek, ramka, nagłówek) i oznaczenie własnych ustawień
+
+### 2026-11-24
+
+- `5558fdd` Monetki motywacyjne: fiolka z 7 monetami między kapsułkami, karta dzisiejszej monety, licznik i zasady nagrody w panelu rodzica
+- `546be6b` Monetki: elastyczne zasady (progi, ruch zamiast posiłku), monety w kalendarzu planu, przyznawanie i cofanie monety wstecz
+
+### 2026-11-23
+
+- `197d12d` Kalorie przy dodawaniu i proponowaniu dla wszystkich, zamykanie formularza bez zapisu, zdjęcia w raporcie przypięte do posiłku, ładniejszy mail z podsumowaniem
+
+### 2026-11-22
+
+- `1fd3b96` Automatyczne logowanie: zapamiętane dane na telefonie, ponowne logowanie przy wygasłej sesji i przy odświeżaniu
+- `9497bf7` Podpowiedzi przy wpisywaniu dań i napojów z bazy (z kolorem oceny), mleko na początku napojów
+
+### 2026-11-21
+
+- `cfa4695` Wpisy syna na pomarańczowym tle; automatyczna synchronizacja po powrocie do aplikacji i co minutę
+- `80d41e8` Supabase: adres projektu
+- `7bca88b` Supabase: klucz anon (publiczny), synchronizacja włączona
+- `1fd09d0` Logowanie kodem z maila (działa w aplikacji z ekranu iPhone)
+- `2997eb9` Logowanie e-mailem i hasłem (działa w aplikacji z ekranu iPhone), komunikaty błędów po polsku
+- `e76fdec` Pole hasła w stylu aplikacji, komunikat o wyłączonych rejestracjach po polsku
+- `c613212` Komunikat o zablokowanej rejestracji po polsku z instrukcją
+- `75087fd` Duży okrągły przycisk odświeżania i synchronizacji w nagłówku
+- `92e3be4` Telefon dziecka: bez trybu rodzica tylko profil dziecka, bez zmiany profilu, statystyk i synchronizacji
+- `775a1d3` Rodzic dodaje potrawy plusikiem (błękitne, od rodzica); każdą pozycję można poprawić dotknięciem i usunąć, także z poziomu dziecka
+- `95089c9` Rozpoznawanie odmian słów (jabłko/jabłka), niejednoznaczne nazwy jako 'zależy od rodzaju', wyszukiwarka Sprawdź z odmianami, testy
+- `bb4d67a` Propozycje dań: fioletowy przycisk przy posiłku, potwierdzanie ✓ i odrzucanie ✕ przez drugą stronę
+- `2913cea` Propozycje: zawsze widoczny zielony ✓ i czerwony ✕, znacznik zaakceptowanej i odrzuconej
+- `120b584` Nieaktywny ✓ w jasnej zieleni
+- `a851cf9` Pasek do następnego posiłku nad wodą i posiłkami, kolor od zielonego do pomarańczowego, fioletowy w porze posiłku
+- `7bc1447` Oscypek, kasza pęczak, makaron ryżowy w zasadach (dopisane, do potwierdzenia); zdjęcie zjedzonego dania
+- `8119edc` Aparat w pastylce Zjedzone, kilka zdjęć na posiłek, zawsze widoczne
+- `4f85c4f` Potwierdzanie usuwania, Dodaj/Zaproponuj pod daniami, dźwięk pory posiłku, motyw ciemny, spalone kcal, raport Excel ze zdjęciami
+- `ea63b4e` Wpisy syna w statystykach i kaloriach (szacunek porcji), spalone kcal także dla dziecka, motywy ciepły i szary, zagęszczony wygląd, mniejsze zdjęcia i przyciski
+- `76643f5` Marginesy wpisów, większe Zjedzone, Zaproponuj tylko przy śniadaniu, obiedzie i kolacji, nazwa posiłku we wgłębieniu
+- `11d7679` Bez okręgu w Posiłkach, większe kapsułki, kapsułka posiłków w segmentach, odcienie segmentów dnia, delikatniejsze wpisy i propozycje
+- `3fc260c` W-F na początku aktywności, delikatne podziałki kapsułek, mocny kolor Aktywności, napoje od herbaty zielonej, czarnej, melisy, soku i jogurtu
+- `b9e77a1` Aktywności: ćwiczenia wieczorne w domu i judo na początku, wszystkie jako kafelki z czasem i kcal
+- `f03d0d9` Aktywności: Ćwiczenia w domu, bez hulajnogi, tańca i siłowni
+- `5b2561c` Kapsułki wody i posiłków: wypełnienie przycięte do kształtu kapsułki (poprawka dla iPhone)
+- `9be0248` Aktywności: koszykówka
+- `cad157f` Menu: Dziś, Plan, Przepisy, Sprawdź; trybik ustawień w prawym górnym rogu; zielony Dodaj własny przepis na górze; plan na dziś widoczny w zakładce Dziś
+- `d1518b6` Trybik ustawień idealnie okrągły
+- `4ecbf08` Trybik w rogu karty bez cienia, duży wycentrowany przycisk synchronizacji
+- `3fc94fa` 30 przepisów z rybą, 10 nowych przekąsek na drugie śniadanie, motywy zielony i błękitny
+- `5673189` Wspólny plan, własne przepisy, zakupy i spiżarnia dla całej rodziny (tabela family_data, scalanie pozycja po pozycji)
+- `66e1eed` Motyw Morski (Pelagia): granat, piasek, koral i fiolet
+- `4938310` Motyw Leśny (Laur): krem, butelkowa zieleń, oliwka, terakota
+
+### 2026-11-20
+
+- `a9099ee` Start projektu: README
+- `172fb60` Szkielet PWA: dziennik, woda, profile, wyszukiwarka zasad dietetyka
+- `e16daa9` Synchronizacja rodziny przez Supabase: schemat z RLS, klient, testy
+- `59c0189` Gotowanie w domu: przepisy TM6/air fryer z oceną zgodności, tryb gotowania, plan tygodnia, lista zakupów
+- `7e23d7b` Pieczone warzywa z air fryera: 1 łyżeczka oliwy zamiast łyżki (zalecenie: bez pieczenia z dodatkiem tłuszczu)
+- `3497bc9` Więcej przepisów, przekąski i napoje, kawa dla dorosłych, nowy pastelowy styl
+- `ac633ff` Nowa ikona: zielone jabłko na miękkiej karcie, wersje PNG i apple-touch-icon
+- `10eb0bc` Większe pola dotyku przycisków (min. 44 px, główne 52 px)
+- `51847b6` Plan tygodnia i miesiąca, własne dania, aktywności, tryb rodzica w Profilach, kolumny w Sprawdź, zagęszczony wygląd
+- `3aba371` Sprawdź: pastylki nie nakładają się, czytelniejsze kolumny
+- `44b9eaf` Przepis: wygodne dodawanie do planu pod oceną (posiłek i dzień jednym dotknięciem)
+- `f422322` Powitanie Franek, mocniejsze kolory, 14 nowych przekąsek, wpisy syna (dania i napoje), statystyki dla rodzica
+- `6abd0a3` Franek, okrągły plusik, przepisy dla rodzica, eksport statystyk, 31 dań z kurczakiem, soczysta ikona z kcal
+- `79fd3ee` Ikona: okrągłe soczyste jabłko w pastylce, mały napis kcal
+- `af88d80` Ikona: większa pastylka i jabłko
+- `e376d40` Aktywność i napoje: płaskie przyciski bez artefaktów cienia, mniejsze o 30%, bledsze odcienie; mniejszy plusik
+- `2a5d748` Statystyki: kcal z planu dla zjedzonych posiłków, czytelny pusty stan, udostępnianie na iPhonie; aktualizacje bez podwójnego odświeżania
+- `f6ec3cd` Wpisy syna na ciemniejszym fioletowym tle
+- `f44277b` Mniejsze wklęsłe wpisy syna, Sprawdź: dotknięta pozycja na górę, plan: dni na zmianę jaśniejsze i ciemniejsze
+- `08181de` Wpisy syna na ciemnoszarym tle
+- `ec5790b` Wpisy syna na szarym tle (wzór od użytkownika)
+- `2dbb62b` Ocena wpisu po prawej, przy przycisku usuwania
+- `7ca718a` Wpisy syna na jasnoszarym tle pasującym do palety

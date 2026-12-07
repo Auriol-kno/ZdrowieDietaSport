@@ -1,0 +1,15 @@
+# TASKS – zadania
+
+Statusy: TODO / IN_PROGRESS / BLOCKED / REVIEW / VERIFIED / RELEASED.
+
+| ID | Zadanie | Status | Uwagi |
+|---|---|---|---|
+| ZDS-001 | Test na iPhonie: czat z klawiaturą, godziny posiłków, prośby o danie na dwóch telefonach | TODO | Właściciel |
+| ZDS-002 | Potwierdzić z dietetykiem: miód (19.11 dozwolony, 03.12 zakazany), soki świeżo wyciskane, air fryer a „pieczenie z tłuszczem”, uzupełnienia w `rules.json` | TODO | Właściciel |
+| ZDS-003 | Usunąć dane dziecka z historii git (stara wersja `supabase/tests/rls_test.sql`) albo ustawić repo jako prywatne | TODO | Wymaga zgody właściciela (przepisanie historii) |
+| ZDS-004 | Konta dla każdego: samodzielna rejestracja, potwierdzenie e-mail, reset hasła, wybór „Tylko ja / Rodzina” | TODO | App Store, etap 1 |
+| ZDS-005 | Usuwanie konta i danych w aplikacji (Apple 5.1.1(v)) | TODO | App Store, etap 1 |
+| ZDS-006 | Dieta ogólna + własne zalecenia zamiast zasad jednego dziecka | TODO | App Store, etap 2 |
+| ZDS-007 | Aplikacja natywna (Capacitor): powiadomienia o posiłkach, aparat, udostępnianie, trwały zapis | TODO | App Store, etap 3; potrzebny Mac z Xcode lub budowanie w chmurze |
+| ZDS-008 | Polityka prywatności, regulamin, strona wsparcia, etykiety prywatności | TODO | App Store, etap 4 |
+| ZDS-009 | Zabezpieczenia z `docs/SECURITY_AUDIT.md` (hasło w pamięci telefonu, wersja supabase-js z CDN, uprawnienia dziecka w `family_data`) | TODO | |

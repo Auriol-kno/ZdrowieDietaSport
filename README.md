@@ -2,9 +2,13 @@
 
 Rodzinna aplikacja PWA do prowadzenia diety (3 osoby, nacisk na dziecko 10 lat). Działa offline, bez instalowania pakietów i bez frameworka.
 
+## Dla agentów AI i programistów
+
+Zasady pracy: [AGENTS.md](AGENTS.md) (Claude: [CLAUDE.md](CLAUDE.md)). Stan, zadania, decyzje i historia: [.ai/](.ai/). Dokumentacja: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/FOOD_DATABASE.md](docs/FOOD_DATABASE.md), [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md), [docs/APPSTORE_ROADMAP.md](docs/APPSTORE_ROADMAP.md).
+
 ## Co jest w aplikacji
 
-- **Dziś**: 5 posiłków (7:00, 10:30, 14:00, 17:30, 20:30), licznik wody (cel 2 l = 8 szklanek), kalorie względem celu.
+- **Dziś**: 5 posiłków (domyślnie 7:00, 10:00, 13:00, 16:00, 19:00; rodzic może zmienić), licznik wody (cel 2 l = 8 szklanek), kalorie względem celu.
 - **Sprawdź**: wyszukiwarka „czy mogę to zjeść?" z regułami z zaleceń dietetyka (dozwolone, w ograniczonych ilościach, zakazane).
 - **Przepisy**: 36 przepisów domowych: 20 dań, 10 przekąsek i 6 napojów (Thermomix TM6, air fryer, bez urządzeń) z oceną każdego składnika względem zaleceń dietetyka. Skalowanie porcji, własne przepisy (składniki rozpoznawane automatycznie), zapis do dziennika.
 - **Inne napoje** (ekran Dziś): herbata owocowa, napary, słaby napar herbaty, świeży sok z wodą, kefir, maślanka. Kawa tylko dla profili dorosłych, nigdy w widoku dziecka. Napoje synchronizują się razem z dniem.
