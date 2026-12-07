@@ -13,3 +13,7 @@ Statusy: TODO / IN_PROGRESS / BLOCKED / REVIEW / VERIFIED / RELEASED.
 | ZDS-007 | Aplikacja natywna (Capacitor): powiadomienia o posiłkach, aparat, udostępnianie, trwały zapis | TODO | App Store, etap 3; potrzebny Mac z Xcode lub budowanie w chmurze |
 | ZDS-008 | Polityka prywatności, regulamin, strona wsparcia, etykiety prywatności | TODO | App Store, etap 4 |
 | ZDS-009 | Zabezpieczenia z `docs/SECURITY_AUDIT.md` (hasło w pamięci telefonu, wersja supabase-js z CDN, uprawnienia dziecka w `family_data`) | TODO | |
+| ZDS-010 | Pomiary dziecka: kalendarz, wykres, źródło „lekarz / dom”, migracja 4 (tylko dodaje kolumny do `measurements`) | TODO | Zlecone ChatGPT, spec: `docs/HANDOFF_POMIARY_NOTATKI.md` |
+| ZDS-011 | Odczyt wydruku z wagi (Tanita) ze zdjęcia, zawsze z potwierdzeniem | TODO | Zlecone ChatGPT; po ZDS-010 |
+| ZDS-012 | Notatki ze skanów zaleceń (odczyt tekstu, zamazanie PESEL, propozycja zmian w zasadach) | TODO | Zlecone ChatGPT |
+| ZDS-013 | Notatki, monetki i godziny w tabeli tylko dla rodzica (kopia, bez usuwania) | TODO | Zlecone ChatGPT; punkt 4 audytu |

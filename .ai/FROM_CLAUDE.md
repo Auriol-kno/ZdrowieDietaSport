@@ -2,6 +2,15 @@
 
 Najnowsze na górze. Format: `.ai/HANDOFF_TEMPLATE.md`.
 
+## 2026-12-07 · Claude · zlecenie dla ChatGPT: ZDS-010 … ZDS-013
+
+- **Cel:** pomiary dziecka w panelu rodzica (kalendarz, wykres, „dane z badania u lekarza” vs „pomiar w domu”), odczyt wydruku z wagi ze zdjęcia, notatki ze skanów zaleceń, przeniesienie danych rodzica do tabeli tylko dla rodzica.
+- **Specyfikacja:** `docs/HANDOFF_POMIARY_NOTATKI.md` (zakres, model danych, migracje, zasady prywatności, kryteria odbioru).
+- **Stan wyjściowy:** `main` @ `e7652d5`, cache `zds-v70`. Tabela `measurements` istnieje (RLS tylko rodzic), nieużywana. Notatki od lekarza: `lekarz.js`, `state.docInfo`, sync `prof._doc_<id>`.
+- **Nie zmieniaj bez zgody właściciela:** ustaleń z `AGENTS.md`; nie usuwaj danych; nie wpisuj danych dziecka do repo.
+- **Kolejność:** ZDS-010 → ZDS-011 → ZDS-012 → ZDS-013 (każde osobny PR).
+- **Status:** TODO (zlecone).
+
 ## 2026-12-07 · Claude (claude.ai, sesja z dostępem do repo) · podsumowanie prac 20.11–07.12
 
 - **Cel:** rodzinna aplikacja diety dziecka według zaleceń dietetyka (wizyty 19.11 i 03.12.2026), używana na iPhone'ach całej rodziny.
