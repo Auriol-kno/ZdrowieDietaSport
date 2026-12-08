@@ -114,6 +114,8 @@ jobs:
           npm run ios:prepare
       - name: Podpisz i wyeksportuj IPA
         env:
+          APPLE_DIST_CER_BASE64: ${{ secrets.APPLE_DIST_CER_BASE64 }}
+          APPLE_DIST_KEY_BASE64: ${{ secrets.APPLE_DIST_KEY_BASE64 }}
           APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_PROFILE_BASE64: ${{ secrets.APPLE_PROFILE_BASE64 }}

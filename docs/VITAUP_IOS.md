@@ -30,12 +30,14 @@ Workflow **VitaUp iOS** uruchamia testy Node oraz kompiluje i uruchamia aplikacj
 
 | Sekret | Wartość |
 | --- | --- |
-| `APPLE_CERTIFICATE_BASE64` | Plik `.p12` zapisany jako Base64 |
-| `APPLE_CERTIFICATE_PASSWORD` | Hasło chroniące `.p12` |
+| `APPLE_DIST_CER_BASE64` | Certyfikat Apple Distribution (`.cer` z portalu) zapisany jako Base64 |
+| `APPLE_DIST_KEY_BASE64` | Niezaszyfrowany klucz prywatny tego certyfikatu (`.key` / `.pem`) zapisany jako Base64 |
 | `APPLE_PROFILE_BASE64` | Plik `.mobileprovision` zapisany jako Base64 |
 | `ASC_KEY_BASE64` | Klucz API `.p8` zapisany jako Base64 |
 | `ASC_KEY_ID` | Key ID z App Store Connect |
 | `ASC_ISSUER_ID` | Issuer ID z App Store Connect |
+
+Workflow sprawdza, czy klucz pasuje do certyfikatu, i tworzy z nich `.p12` na runnerze z jednorazowym hasłem, więc nie trzeba pamiętać hasła ani mieć Maca. Zamiast tej pary można nadal podać gotowy `.p12`: `APPLE_CERTIFICATE_BASE64` i `APPLE_CERTIFICATE_PASSWORD` (para `.cer` + klucz ma pierwszeństwo). Po imporcie workflow sprawdza też, czy certyfikat jest w profilu VitaUp.
 
 Na macOS komenda `base64 -i plik.p12 | pbcopy` kopiuje zakodowany plik do schowka. Wklej wartość wyłącznie w pole sekretu GitHub. Pliki, ich wersje Base64 i hasło trzymaj poza repozytorium i czatem.
 

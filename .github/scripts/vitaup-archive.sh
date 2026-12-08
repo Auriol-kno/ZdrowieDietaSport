@@ -1,8 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${APPLE_CERTIFICATE_BASE64:?Ustaw APPLE_CERTIFICATE_BASE64 w środowisku vitaup-testflight}"
-: "${APPLE_CERTIFICATE_PASSWORD:?Ustaw APPLE_CERTIFICATE_PASSWORD w środowisku vitaup-testflight}"
+# Certyfikat podaje się na jeden z dwóch sposobów:
+#  1) APPLE_DIST_CER_BASE64 + APPLE_DIST_KEY_BASE64: certyfikat Apple (.cer) i klucz prywatny (.key/.pem);
+#     paczka .p12 powstaje na runnerze z jednorazowym hasłem, więc żadne hasło nie jest potrzebne,
+#  2) APPLE_CERTIFICATE_BASE64 + APPLE_CERTIFICATE_PASSWORD: gotowy plik .p12 i jego hasło.
+if [[ -n "${APPLE_DIST_CER_BASE64:-}" || -n "${APPLE_DIST_KEY_BASE64:-}" ]]; then
+  : "${APPLE_DIST_CER_BASE64:?Ustaw też APPLE_DIST_CER_BASE64 (plik distribution.cer) w środowisku vitaup-testflight}"
+  : "${APPLE_DIST_KEY_BASE64:?Ustaw też APPLE_DIST_KEY_BASE64 (plik distribution.key) w środowisku vitaup-testflight}"
+  cert_mode=pair
+else
+  : "${APPLE_CERTIFICATE_BASE64:?Ustaw APPLE_DIST_CER_BASE64 i APPLE_DIST_KEY_BASE64 albo APPLE_CERTIFICATE_BASE64 w środowisku vitaup-testflight}"
+  : "${APPLE_CERTIFICATE_PASSWORD:?Ustaw APPLE_CERTIFICATE_PASSWORD w środowisku vitaup-testflight}"
+  cert_mode=p12
+fi
 : "${APPLE_PROFILE_BASE64:?Ustaw APPLE_PROFILE_BASE64 w środowisku vitaup-testflight}"
 : "${RUNNER_TEMP:?Skrypt jest uruchamiany przez GitHub Actions}"
 
@@ -18,23 +29,53 @@ trap cleanup EXIT
 umask 077
 
 bundle="$(node -p "require('./capacitor.config.json').appId")"
-python3 - "$work" <<'PY'
+python3 - "$work" "$cert_mode" <<'PY'
 import base64
 import os
 import pathlib
 import sys
 
 work = pathlib.Path(sys.argv[1])
-for variable, filename in [
-    ('APPLE_CERTIFICATE_BASE64', 'certificate.p12'),
-    ('APPLE_PROFILE_BASE64', 'profile.mobileprovision'),
-]:
+files = [('APPLE_PROFILE_BASE64', 'profile.mobileprovision')]
+if sys.argv[2] == 'pair':
+    files += [('APPLE_DIST_CER_BASE64', 'certificate.raw'), ('APPLE_DIST_KEY_BASE64', 'key.raw')]
+else:
+    files += [('APPLE_CERTIFICATE_BASE64', 'certificate.p12')]
+for variable, filename in files:
     try:
         (work / filename).write_bytes(base64.b64decode(''.join(os.environ[variable].split()), validate=True))
     except ValueError:
         raise SystemExit(f'Niepoprawny format Base64 w {variable}')
 PY
-unset APPLE_CERTIFICATE_BASE64 APPLE_PROFILE_BASE64
+unset APPLE_CERTIFICATE_BASE64 APPLE_PROFILE_BASE64 APPLE_DIST_CER_BASE64 APPLE_DIST_KEY_BASE64
+
+if [[ "$cert_mode" == pair ]]; then
+  # Systemowy /usr/bin/openssl (LibreSSL) tworzy .p12 w formacie, który odczytuje Keychain macOS.
+  ssl=/usr/bin/openssl
+  if ! "$ssl" x509 -inform DER -in "$work/certificate.raw" -out "$work/certificate.pem" 2>/dev/null \
+    && ! "$ssl" x509 -in "$work/certificate.raw" -out "$work/certificate.pem" 2>/dev/null; then
+    echo 'APPLE_DIST_CER_BASE64 nie zawiera certyfikatu (.cer z portalu Apple Developer).' >&2
+    exit 1
+  fi
+  if ! "$ssl" pkey -in "$work/key.raw" -passin pass: -out "$work/key.pem" 2>/dev/null \
+    && ! "$ssl" pkey -inform DER -in "$work/key.raw" -passin pass: -out "$work/key.pem" 2>/dev/null; then
+    echo 'APPLE_DIST_KEY_BASE64 nie zawiera niezaszyfrowanego klucza prywatnego (.key / .pem).' >&2
+    exit 1
+  fi
+  rm -f "$work/key.raw" "$work/certificate.raw"
+  cert_pub="$("$ssl" x509 -in "$work/certificate.pem" -noout -pubkey | "$ssl" pkey -pubin -outform DER | shasum -a 256)"
+  key_pub="$("$ssl" pkey -in "$work/key.pem" -pubout -outform DER | shasum -a 256)"
+  if [[ "$cert_pub" != "$key_pub" ]]; then
+    echo 'Klucz prywatny nie pasuje do certyfikatu. Użyj pary distribution.key + distribution.cer z tego samego folderu.' >&2
+    exit 1
+  fi
+  APPLE_CERTIFICATE_PASSWORD="$("$ssl" rand -hex 24)"
+  P12_PASS="$APPLE_CERTIFICATE_PASSWORD" "$ssl" pkcs12 -export -name 'Apple Distribution' \
+    -inkey "$work/key.pem" -in "$work/certificate.pem" -out "$work/certificate.p12" -passout env:P12_PASS
+  rm -f "$work/key.pem" "$work/certificate.pem"
+  echo 'Paczka .p12 utworzona na runnerze z certyfikatu i klucza.'
+fi
+
 security cms -D -i "$work/profile.mobileprovision" > "$work/profile.plist"
 python3 - "$work" "$bundle" <<'PY'
 from datetime import datetime, timezone
@@ -86,6 +127,21 @@ security import "$work/certificate.p12" -P "$APPLE_CERTIFICATE_PASSWORD" -f pkcs
 unset APPLE_CERTIFICATE_PASSWORD
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain"
 security list-keychains -d user -s "$keychain"
+security find-identity -v -p codesigning "$keychain" > "$work/identities.txt"
+python3 - "$work" <<'PY'
+import hashlib
+import plistlib
+import sys
+from pathlib import Path
+
+work = Path(sys.argv[1])
+with (work / 'profile.plist').open('rb') as file:
+    profile = plistlib.load(file)
+identities = (work / 'identities.txt').read_text().upper()
+if not any(hashlib.sha1(cert).hexdigest().upper() in identities for cert in profile.get('DeveloperCertificates', [])):
+    raise SystemExit('Certyfikat nie jest w profilu VitaUp. Utwórz profil ponownie i zaznacz ten certyfikat Apple Distribution.')
+print('Certyfikat i profil VitaUp pasują do siebie.')
+PY
 
 profiles="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
 mkdir -p "$profiles"

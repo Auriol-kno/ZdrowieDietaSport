@@ -4,6 +4,7 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-08 · Claude · podpis VitaUp bez hasła `.p12`: sekrety `APPLE_DIST_CER_BASE64` + `APPLE_DIST_KEY_BASE64`, paczka `.p12` budowana na runnerze, kontrola zgodności klucza, certyfikatu i profilu.
 - 2026-12-08 · Codex · GitHub Actions dla VitaUp. Kompilacja iPhone na macOS, artefakt symulatora i przesyłanie do TestFlight po podpisie.
 
 - 2026-12-08 · Codex · VitaUp na gałęzi wydania, projekt iOS, sesja Keychain i odczyt istniejących profili ZDS. Cache `zds-v79`.
