@@ -16,6 +16,7 @@ const MEAL_DEF = Object.fromEntries(MEALS.map((m) => [m[0], m[2]]));
 function applyMealTimes() { const t = (typeof state !== 'undefined' && state && state.mealTimes) || {}; for (const m of MEALS) m[2] = /^\d{1,2}:\d{2}$/.test(t[m[0]] || '') ? t[m[0]] : MEAL_DEF[m[0]]; }
 const KEY = 'zds.v1';
 const DEMO = typeof window !== 'undefined' && window.ZDS_CONFIG?.DEMO === true;
+const VITAUP = typeof window !== 'undefined' && window.ZDS_CONFIG?.VITAUP === true;
 const GLASS_ML = 250;
 const WATER_GOAL = 8; // 8 x 250 ml = 2 l (zalecenie dietetyka)
 const FRUIT_DEADLINE_HOUR = 16;
@@ -59,12 +60,12 @@ function load() {
   return defaults();
 }
 
-let state = DEMO ? demoEmpty() : load();
+let state = VITAUP ? vitaupEmpty() : DEMO ? demoEmpty() : load();
 // Tryb rodzica zostaje włączony (także po odświeżeniu), dopóki rodzic sam go nie wyłączy.
-let parent = !DEMO && (() => { try { return localStorage.getItem('zds.parent') === '1'; } catch (e) { return false; } })();
-const canParent = () => !state.fam || state.fam.role === 'rodzic';
+let parent = !DEMO && !VITAUP && (() => { try { return localStorage.getItem('zds.parent') === '1'; } catch (e) { return false; } })();
+const canParent = () => (!VITAUP && !state.fam) || state.fam?.role === 'rodzic';
 if (!canParent()) parent = false;
-const setParent = (v) => { v = Boolean(v && canParent()); parent = v; if (DEMO) return; try { if (v) localStorage.setItem('zds.parent', '1'); else localStorage.removeItem('zds.parent'); } catch (e) { /* tryb prywatny */ } };
+const setParent = (v) => { v = Boolean(v && canParent()); parent = v; if (DEMO || VITAUP) return; try { if (v) localStorage.setItem('zds.parent', '1'); else localStorage.removeItem('zds.parent'); } catch (e) { /* tryb prywatny */ } };
 let tab = 'dzis';
 let setTab = 'ust';   // w ustawieniach rodzica: 'ust' albo 'lekarz'
 const kidOf = () => state.profiles.find((p) => p.role === 'dziecko');
@@ -82,6 +83,7 @@ let rules = { kategorie: [] };
 
 let syncTimer = null;
 function save(noSync) {
+  if (VITAUP) return true;
   let ok = true;
   try { if (!DEMO) localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { ok = false; /* pamięć pełna albo niedostępna */ }
   if (!noSync && state.fam && typeof ZdsSync !== 'undefined' && ZdsSync.enabled()) {
@@ -97,7 +99,7 @@ function lockKidDevice() {
   if (parent || !state.kidDevice) return;
   if (state.profiles.some((p) => p.id === state.kidDevice)) state.current = state.kidDevice;
 }
-const isKid = () => { if (DEMO) return state.fam?.role === 'dziecko'; lockKidDevice(); return (cur().role === 'dziecko' || Boolean(state.kidDevice)) && !parent; };
+const isKid = () => { if (DEMO || VITAUP) return state.fam?.role === 'dziecko'; lockKidDevice(); return (cur().role === 'dziecko' || Boolean(state.kidDevice)) && !parent; };
 // „Mój profil” na tym telefonie (tylko lokalnie). Gdy rodzic ogląda inny profil, cała aplikacja pokazuje wyraźny pasek podglądu.
 const meProfile = () => state.profiles.find((p) => p.id === state.meId) || state.profiles.find((p) => p.role !== 'dziecko') || state.profiles[0];
 const previewing = () => !isKid() && cur().id !== meProfile().id;
@@ -363,6 +365,7 @@ function syncBtn() {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.5 3.5v4h-4M5.5 20.5v-4h4"/></svg><i></i></button>';
 }
 async function heroSync(btn) {
+  if (VITAUP) return vitaupAction('vitaup-refresh');
   if (btn) btn.classList.add('spin');
   try { if (credGet()) await ensureSession(!su.session); } catch (e) { /* spróbujemy niżej */ }
   const ready = typeof ZdsSync !== 'undefined' && ZdsSync.enabled() && su.session && state.fam;
@@ -535,6 +538,7 @@ function parentPanels() {
     iHtml`<button type="button" role="tab" class="${setTab === 'pomiary' ? 'on' : ''}" aria-selected="${setTab === 'pomiary'}" data-action="set-tab" data-t="pomiary">📏 Pomiary</button></div></div>`;
 }
 function viewProfiles() {
+  if (VITAUP) return vitaupSettings();
   if (DEMO) return demoSettings();
   const kd = state.profiles.find((p) => p.id === state.kidDevice);
   let html = iFragment('<h1>Ustawienia i profile</h1>') +
@@ -599,12 +603,12 @@ function render() {
     nav.setAttribute('aria-label', tr('Nawigacja'));
     for (const button of nav.querySelectorAll('[data-tab]')) button.querySelector('span').textContent = tr(labels[button.dataset.tab]);
   }
-  const gate = DEMO && (!demo.ready || !demo.session?.family || !demo.base);
-  document.body.classList.toggle('demo-shell', DEMO);
+  const gate = VITAUP ? !vitaup.connected : DEMO && (!demo.ready || !demo.session?.family || !demo.base);
+  document.body.classList.toggle('demo-shell', DEMO || VITAUP);
   document.body.classList.toggle('demo-gate', gate);
   if (gate) {
     document.body.classList.remove('kid', 'previewing');
-    $("#view").innerHTML = demoWelcome();
+    $("#view").innerHTML = VITAUP ? vitaupWelcome() : demoWelcome();
     return;
   }
   applyMealTimes();
@@ -625,17 +629,19 @@ function render() {
     if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   const views = { dzis: viewToday, sprawdz: viewCheck, przepisy: typeof viewRecipes === 'function' ? viewRecipes : viewToday, plan: typeof viewPlan === 'function' ? viewPlan : viewToday, profile: viewProfiles };
-  const controls = DEMO && tab === 'profile'
+  const controls = (DEMO || VITAUP) && tab === 'profile'
     ? `<div class="demo-settings-tools">${gearBtn()}${languageSwitch()}</div>`
     : tab === 'dzis' ? '' : `<div class="topgear">${gearBtn()}</div>`;
-  $("#view").innerHTML = controls + previewBar() + (views[tab] || viewToday)();
+  const view = $("#view");
+  view.innerHTML = controls + previewBar() + (views[tab] || viewToday)();
+  if (VITAUP) vitaupLimit(view);
 }
 
 // ---------- zdarzenia ----------
 function toggleParent() {
   if (!canParent()) return;
-  if (DEMO) {
-    if (!demo.session?.family) return;
+  if (DEMO || VITAUP) {
+    if (DEMO && !demo.session?.family) return;
     setParent(!parent);
     if (parent) openKidPreview();
     else {
@@ -734,7 +740,7 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('button');
   if (!t) return;
   if (t.dataset.tab) {
-    if (DEMO && !demo.base) return;
+    if ((DEMO && !demo.base) || (VITAUP && !vitaup.connected)) return;
     if (isKid() && t.dataset.tab === 'plan') return;
     journalDate = null; addOpen = null; editOpen = null;
     if (t.dataset.tab === 'przepisy') {
@@ -760,6 +766,10 @@ document.addEventListener('click', (e) => {
       container.after(msg);
     });
     return;
+  }
+  if (VITAUP) {
+    if (!vitaup.connected || !vitaupActions.has(a) || (a === 'bk-download' && !parent)) return;
+    if (a.startsWith('vitaup-')) return vitaupAction(a);
   }
   if (DEMO && a.startsWith('demo-')) return demoAction(a, t);
   if (DEMO && (!demo.base || !demo.session?.family)) return;
@@ -788,7 +798,7 @@ document.addEventListener('click', (e) => {
   }
   else if (a === 'hero-sync') return heroSync(t);
   else if (a === 'kid-device') { if (!parent) return; state.kidDevice = t.dataset.id || null; save(true); return render(); }
-  else if (a === 'pick-profile') { if (isKid() || (DEMO && (!parent || !state.profiles.some((p) => p.id === t.dataset.id)))) return; state.current = t.dataset.id; journalDate = null; addOpen = null; editOpen = null; }
+  else if (a === 'pick-profile') { if (isKid() || ((DEMO || VITAUP) && (!parent || !state.profiles.some((p) => p.id === t.dataset.id)))) return; state.current = t.dataset.id; journalDate = null; addOpen = null; editOpen = null; }
   else if (a === 'stats-share') return statsShare();
   else if (a === 'rep-prep') { const i = $('#smail'); if (i) { state.statsMail = i.value.trim(); save(true); } return reportPrepare(); }
   else if (a === 'rep-send') return reportSend();
@@ -840,6 +850,11 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('submit', (e) => {
+  if (VITAUP) {
+    e.preventDefault();
+    if (e.target.id === 'vitaup-login') vitaupLogin(e.target);
+    return;
+  }
   if (DEMO && e.target.matches('[data-demo-form]')) { e.preventDefault(); return demoSubmit(e.target); }
   if (e.target.matches('.scan-editor')) { e.preventDefault(); return scanSubmit(e.target); }
   if (e.target.matches('.measure-form')) { e.preventDefault(); return measureSubmit(e.target); }
@@ -937,6 +952,7 @@ document.addEventListener('input', (e) => {
 });
 
 document.addEventListener('change', (e) => {
+  if (VITAUP && !['ccat', 'rdev', 'rsort', 'rmeal', 'sdays'].includes(e.target.id)) return;
   if (DEMO && (!demo.base || (!parent && (e.target.dataset.rw || e.target.dataset.rwc || e.target.id.startsWith('mt-'))))) return;
   if (typeof rewardChange === 'function' && (e.target.dataset.rw || e.target.dataset.rwc) && rewardChange(e.target)) return;
   if (e.target.id === 'pday' && e.target.value) { ku.pd = e.target.value; return render(); }
@@ -1009,6 +1025,7 @@ function syncCard() {
 }
 
 async function runSync(silent) {
+  if (VITAUP) return;
   if (DEMO) return demoSync(silent);
   if (su.busy || !state.fam) return;
   su.busy = true;
@@ -1193,8 +1210,9 @@ async function init() {
       if (el && tab === 'dzis') { const w = document.createElement('div'); w.innerHTML = nextMealCard(day()); el.replaceWith(w.firstElementChild); }
       if (demo.base) checkChime();
     }, 30000);
-  } else initSync();
-  if ('serviceWorker' in navigator) {
+  } else if (VITAUP) vitaupInit();
+  else initSync();
+  if (!window.Capacitor?.isNativePlatform?.() && 'serviceWorker' in navigator) {
     const had = Boolean(navigator.serviceWorker.controller);
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });

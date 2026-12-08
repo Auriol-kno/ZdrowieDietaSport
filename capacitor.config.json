@@ -1,0 +1,8 @@
+{
+  "appId": "pl.knoflow.vitaup",
+  "appName": "VitaUp",
+  "webDir": ".vitaup-web",
+  "ios": {
+    "contentInset": "never"
+  }
+}

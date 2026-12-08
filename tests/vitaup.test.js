@@ -1,0 +1,86 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const VitaUpData = require('../vitaup-data');
+const { publicConfig } = require('../tools/vitaup-web');
+
+test('konfiguracja dopuszcza wyłącznie publiczny klucz projektu Supabase', () => {
+  const url = 'https://test-zds.supabase.co';
+  const jwt = role => 'e30.' + Buffer.from(JSON.stringify({ role })).toString('base64url') + '.signature';
+  assert.equal(publicConfig(url + '/', jwt('anon')).SUPABASE_URL, url);
+  assert.match(publicConfig(url, 'sb_publishable_fake').SUPABASE_ANON_KEY, /^sb_publishable_/);
+  assert.throws(() => publicConfig(url, jwt('service_role')), /publiczny klucz/);
+  assert.throws(() => publicConfig(url, 'sb_secret_fake'), /publiczny klucz/);
+  assert.throws(() => publicConfig('http://test-zds.supabase.co', jwt('anon')), /HTTPS/);
+  assert.deepEqual(publicConfig(), {});
+});
+
+test('VitaUp blokuje zapis PostgREST, obce domeny i starsze RPC zapisu', async () => {
+  const url = 'https://test-zds.supabase.co';
+  const calls = [];
+  const guarded = VitaUpData.readOnlyFetch(url, (...args) => { calls.push(args); });
+  await guarded(url + '/auth/v1/token?grant_type=password', { method: 'POST' });
+  await guarded(new Request(url + '/rest/v1/day_logs?select=day'));
+  await guarded(url + '/rest/v1/rpc/vitaup_legacy_profile?fid=familia');
+  assert.equal(calls.length, 3);
+  assert.equal(calls[0][1].redirect, 'error');
+  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+    assert.throws(() => guarded(new Request(url + '/rest/v1/day_logs', { method })), /odczyt/);
+  }
+  assert.throws(() => guarded(url + '/rest/v1/rpc/join_family'), /odczyt/);
+  assert.throws(() => guarded(url + '/auth/v1/signup', { method: 'POST' }), /odczyt/);
+  assert.throws(() => guarded('https://other.invalid/rest/v1/day_logs'), /odczyt/);
+  assert.equal(calls.length, 3);
+});
+
+test('natywna sesja używa pluginu Keychain, sesja web pozostaje w pamięci', async () => {
+  const keys = new Map(), plugin = {
+    get: async ({key}) => ({value: keys.get(key)}),
+    set: async ({key,value}) => keys.set(key,value),
+    remove: async ({key}) => keys.delete(key),
+  };
+  const ctx = {isNativePlatform: () => true, Plugins: { VitaUpKeychain: plugin }};
+  const native = VitaUpData.authOptions(ctx);
+  await native.storage.setItem(native.storageKey, 'fikcyjna-sesja');
+  assert.equal(await VitaUpData.authOptions(ctx).storage.getItem(native.storageKey), 'fikcyjna-sesja');
+  await native.storage.removeItem(native.storageKey);
+  assert.equal(await native.storage.getItem(native.storageKey), null);
+  const local = VitaUpData.authOptions();
+  await local.storage.setItem(local.storageKey, 'fikcyjna-sesja');
+  assert.equal(await VitaUpData.authOptions().storage.getItem(local.storageKey), null);
+});
+
+test('migawka korzysta z istniejącego członkostwa, wszystkich stron dziennika i ogranicza zapytania roli', async () => {
+  const journal = Array.from({length: 251}, (_, i) => ({ day: String(i).padStart(3,'0') }));
+  const cases = ['dziecko','dorosły','rodzic'];
+  for (const role of cases) {
+    const calls = [];
+    const make = (table) => ({
+      filters: [],
+      select() { return this; },
+      eq(key, value) { this.filters.push(['eq', key, value]); return this; },
+      neq(key, value) { this.filters.push(['neq', key, value]); return this; },
+      in(key, value) { this.filters.push(['in', key, value]); return this; },
+      order() { return this; },
+      async limit() { return { data: [{ id:'own', family_id:'old-family', role, name:'Test' }] }; },
+      async range(from, to) {
+        calls.push({table, filters: this.filters});
+        if (table === 'members') return {data: [{id:'own', role, name:'Test'}]};
+        if (table === 'day_logs') return {data: journal.slice(from, to + 1)};
+        return { error:{code:'PGRST205'} };
+      },
+    });
+    const sb = { auth:{getUser: async () => ({data:{user:{id:'existing-user'}}})},
+      from: make, rpc: async () => ({error:{code:'PGRST202'}}) };
+    const read = await VitaUpData.snapshot(sb);
+    assert.equal(read.membership.family_id, 'old-family');
+    assert.equal(read.days.length, 251);
+    assert.equal(calls.filter(x=>x.table==='day_logs').length, 2);
+    if (role !== 'rodzic') {
+      assert(!calls.some(x=>x.table==='measurements' || x.table==='family_backups'));
+      assert.deepEqual(calls.find(x=>x.table==='family_data').filters.at(-1), ['neq','key','prof']);
+      assert.deepEqual(calls.find(x=>x.table==='parent_data').filters.at(-1), ['in','key',['_reward','_times']]);
+    }
+  }
+});

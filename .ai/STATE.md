@@ -30,3 +30,7 @@ Aktualizacja: 2026-12-07 · ostatni commit funkcji: `1ad1ea1` · cache service w
 ## VitaUp · demo rodzinne
 
 Gałąź `demo/zds-rodzina-qr` zawiera ZDS-010–013, konta testowe i odseparowany backend. Przełącznik PL / EN zapisuje język na urządzeniu. Cache `zds-v78`. VitaUp to nazwa nowej aplikacji na iPhone’a. Docelowa wersja rodzinna ma korzystać z tych samych kont, profili i bazy co ZDS po sprawdzeniu zgodności. Testy lokalne przeszły. Publikacja na Vercel jest zablokowana przez uprawnienia zespołu (HTTP 403). Opis uruchomienia i konfiguracji znajduje się w `docs/DEMO_RODZINA.md`.
+
+## VitaUp na iOS
+
+Gałąź `release/vitaup`, nazwa **VitaUp**, identyfikator `pl.knoflow.vitaup` do potwierdzenia w zespole Apple. Pierwsza wersja rodzinna odczytuje istniejące dzienniki, profile i dane dostępne w zależności od roli. Transport blokuje zapisy. Projekt iOS otrzymuje pakiet przez `npm run ios:prepare`. Produkcyjnej bazy nie modyfikowano. Podpis, kompilacja Xcode i fizyczny iPhone wymagają oddzielnej weryfikacji. Zobacz `docs/VITAUP_IOS.md`.

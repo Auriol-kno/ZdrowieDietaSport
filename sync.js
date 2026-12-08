@@ -4,8 +4,8 @@
 
 const ZdsSync = (() => {
   const cfg = (typeof window !== 'undefined' && window.ZDS_CONFIG) || {};
-  const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  let sb = null;
+  const LIB = cfg.VITAUP ? 'vendor/supabase-umd.js' : 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+  let sb = null, vitaUpAuth;
 
   const normName = (s) => String(s).trim().toLowerCase();
   const enabled = () => cfg.DEMO || Boolean(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
@@ -94,8 +94,11 @@ const ZdsSync = (() => {
     if (!enabled()) return false;
     if (!sb) {
       await loadLib();
+      if (cfg.VITAUP) vitaUpAuth = VitaUpData.authOptions(window.Capacitor);
       sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+        auth: cfg.VITAUP ? vitaUpAuth
+          : { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+        ...(cfg.VITAUP ? { global: { fetch: VitaUpData.readOnlyFetch(cfg.SUPABASE_URL, fetch) } } : {}),
       });
     }
     return true;
@@ -115,7 +118,18 @@ const ZdsSync = (() => {
   async function signInPw(email, password) {
     unwrap(await sb.auth.signInWithPassword({ email, password }));
   }
-  async function signOut() { await sb.auth.signOut(); }
+  async function signOut() {
+    if (!sb) return;
+    if (!cfg.VITAUP) { await sb.auth.signOut(); return; }
+    try { unwrap(await sb.auth.signOut({ scope: 'local' })); }
+    finally {
+      sb.auth.stopAutoRefresh();
+      sb = null;
+      await vitaUpAuth.storage.removeItem(vitaUpAuth.storageKey);
+      await vitaUpAuth.storage.removeItem(vitaUpAuth.storageKey + '-user');
+      await vitaUpAuth.storage.removeItem(vitaUpAuth.storageKey + '-code-verifier');
+    }
+  }
 
   async function myMembership() {
     const s = await session();
@@ -383,6 +397,29 @@ const ZdsSync = (() => {
     return { missing: false, pushed: up.length, pulled: rows.length };
   }
 
+  async function vitaUpRead() {
+    const { membership, members, days, familyData, shared, protectedRows, measures } = await VitaUpData.snapshot(sb);
+    const parent = membership.role === 'rodzic';
+    const st = {
+      profiles: members.map((p) => ({ id: p.id, remoteId: p.id, name: p.name, role: p.role, kcal: p.kcal_goal || 0 })),
+      meId: membership.id, current: membership.id, days: {}, synced: {}, plan: {}, recipes: [], pantry: [], shop: { checked: {} },
+      fam: { id: membership.family_id, name: membership.families?.name, role: membership.role, mode: 'family' },
+    };
+    for (const row of familyData) if (FAM_KEYS.includes(row.key) && row.key !== 'prof') famApply(st, row.key, row.data || {});
+    const legacy = parent ? familyData.find((r) => r.key === 'prof')?.data || {} : {};
+    famApply(st, 'prof', { ...legacy, ...sharedProf(shared) });
+    const settings = { ...(parent ? parentRemoteLegacy(familyData) : {}),
+      ...Object.fromEntries(protectedRows.map((r) => [r.key, r.data])) };
+    if (!parent && shared) {
+      if (!settings._times && shared._times) settings._times = shared._times;
+      if (!settings._reward && shared._reward) settings._reward = shared._reward;
+    }
+    parentApply(st, settings, membership.role);
+    applyRemoteDays(st.days, st.synced, days, st.profiles);
+    if (parent) mergeMeasurements(st, measures);
+    return st;
+  }
+
   // ---------- kopie zapasowe w bazie ----------
   const missingTable = (e) => /family_backups|schema cache|does not exist/i.test((e && e.message) || '');
   async function backupList(fid) {
@@ -401,6 +438,7 @@ const ZdsSync = (() => {
   return {
     enabled, init, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,
     inviteCode, newInviteCode, pushMember, removeMember, syncAll,
+    vitaUpRead,
     measList, measUpsert, measDelete, mergeMeasurements,
     mergeMembers, dayRowsToPush, applyRemoteDays, mergeMap, mergeFamily,
     _setClient: (c) => { sb = c; }, // tylko do testów

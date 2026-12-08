@@ -94,7 +94,7 @@ function viewRecipes() {
   const kidv = isKid(), flash = ku.flash; ku.flash = '';
   let h = kidv ? iFragment('<h1>Dania dla mnie</h1>') : (typeof parentWantsBanner === 'function' ? parentWantsBanner() : '') + iFragment('<h1>Przepisy</h1>');
   if (flash) h += `<div class="note">${esc(flash)}</div>`;
-  if (kidv && typeof kidWantsHtml === 'function') { h += kidWantsHtml(); kidSawAnswers(); }
+  if (kidv && typeof kidWantsHtml === 'function') { h += kidWantsHtml(); if (!VITAUP) kidSawAnswers(); }
   if (!kidv) h += ku.form ? customForm() : iFragment('<button type="button" class="addrecipe" data-action="k-form">+ Dodaj własny przepis</button>');
   if (ku.target) {
     h += iHtml`<div class="note">Wybierasz przepis na: ${esc(dayLabel(ku.target.day))}, ${esc(mealName(ku.target.meal))}. ` +

@@ -1180,3 +1180,5 @@ html[data-tone="dark"] .demo-gate { background: radial-gradient(ellipse at 70% 0
 .language-switch button { min-width: 42px; min-height: 44px; padding: 0 7px; border: 0; border-radius: 999px; box-shadow: none; background: transparent; color: var(--muted); font-size: .73rem; letter-spacing: .045em; }
 .language-switch button[aria-pressed="true"] { color: var(--ink); background: linear-gradient(transparent 8px, color-mix(in srgb, currentColor 12%, transparent) 8px, color-mix(in srgb, currentColor 12%, transparent) calc(100% - 8px), transparent calc(100% - 8px)); }
 .language-switch button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+
+[data-vitaup-hidden] { display: none !important; }

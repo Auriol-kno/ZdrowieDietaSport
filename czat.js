@@ -88,7 +88,7 @@ function chatOpen() {
   chatEl.addEventListener('click', (e) => {
     e.stopPropagation();
     if (e.target === chatEl) return close();
-    const b = e.target.closest('[data-c]'); if (!b) return;
+    const b = e.target.closest('[data-c]'); if (!b || (VITAUP && b.dataset.c !== 'close')) return;
     if (b.dataset.c === 'close') close();
     else if (b.dataset.c === 'q') chatSend(b.textContent);
     else if (b.dataset.c === 'sel') { chatSel = chatSel === b.dataset.id ? null : b.dataset.id; chatRefresh(); }
@@ -96,7 +96,10 @@ function chatOpen() {
     else if (b.dataset.c === 'del') chatDelete(b.dataset.id);
     else if (b.dataset.c === 'undo') chatRestore();
   });
-  chatEl.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); const i = chatEl.querySelector('#chat-in'); chatSend(i.value); i.value = ''; i.focus(); });
+  if (VITAUP) {
+    for (const el of chatEl.querySelectorAll('.chat-quick, .chat-form, .chat-undo')) el.dataset.vitaupHidden = '';
+  }
+  chatEl.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); if (VITAUP) return; const i = chatEl.querySelector('#chat-in'); chatSend(i.value); i.value = ''; i.focus(); });
   document.addEventListener('keydown', onKey);
   document.body.appendChild(chatEl); document.body.classList.add('noscroll');
   // Klawiatura telefonu zmniejsza widoczny obszar: dopasowujemy okno czatu, żeby pole pisania było zawsze widać.
@@ -112,7 +115,7 @@ function chatOpen() {
   chatFitOff = () => { if (vv) { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); } };
   chatRefresh();
   const box = chatEl.querySelector('.chat-list'); box.scrollTop = box.scrollHeight;
-  chatEl.querySelector('#chat-in').focus({ preventScroll: true });
+  chatEl.querySelector(VITAUP ? '[data-c=close]' : '#chat-in').focus({ preventScroll: true });
   if (state.fam && su.session) {
     const pull = () => { if (!su.busy && !document.hidden) runSync(true).then(chatRefresh).catch(() => {}); };
     pull(); chatPoll = setInterval(pull, 8000);

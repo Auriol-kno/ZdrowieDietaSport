@@ -1,6 +1,6 @@
 # VitaUp
 
-Rodzinna aplikacja do prowadzenia dziennika posiłków, wody i aktywności, rozwijana na podstawie ZdrowieDietaSport (ZDS). Wersja demonstracyjna działa jako PWA na gałęzi `demo/zds-rodzina-qr`. [Instrukcja uruchomienia dema](docs/DEMO_RODZINA.md).
+Rodzinna aplikacja do prowadzenia dziennika posiłków, wody i aktywności, rozwijana na podstawie ZdrowieDietaSport (ZDS). Gałąź `release/vitaup` zawiera projekt iOS oraz pierwszą wersję rodzinną w trybie odczytu danych ZDS. [Dokumentacja iOS i TestFlight](docs/VITAUP_IOS.md).
 
 ## Dla agentów AI i programistów
 

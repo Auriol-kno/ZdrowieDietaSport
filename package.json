@@ -1,10 +1,24 @@
 {
-  "name": "zds-rodzina-demo",
+  "name": "vitaup",
   "private": true,
   "scripts": {
-    "start": "node tools/demo-server.js",
-    "test": "node tests/recipes.test.js && node tests/sync.test.js && node tests/pomiary.test.js && node tests/tanita.test.js && node tests/notatki.test.js && node tests/demo.test.js && node tests/i18n.test.js"
+    "start": "npm run build && node tools/demo-server.js --release",
+    "test": "node tests/recipes.test.js && node tests/sync.test.js && node tests/pomiary.test.js && node tests/tanita.test.js && node tests/notatki.test.js && node tests/demo.test.js && node tests/i18n.test.js && node tests/vitaup.test.js",
+    "build": "node tools/vitaup-web.js",
+    "ios:prepare": "git show origin/main:config.js | node tools/vitaup-web.js --existing-zds && CAP_TELEMETRY_DISABLED=1 cap sync ios",
+    "ios:sync": "npm run build && CAP_TELEMETRY_DISABLED=1 cap sync ios"
   },
-  "engines": { "node": "22.x" },
-  "dependencies": { "@vercel/blob": "2.3.0" }
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.1.1",
+    "@capacitor/ios": "9.1.1",
+    "@supabase/supabase-js": "2.120.0",
+    "@vercel/blob": "2.3.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.1"
+  },
+  "version": "1.0.0"
 }

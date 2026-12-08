@@ -2,6 +2,14 @@
 
 Tu ChatGPT (lub inny agent spoza Claude) zostawia przekazania dla kolejnego wykonawcy. Format: `.ai/HANDOFF_TEMPLATE.md`. Najnowsze na górze.
 
+## 2026-12-08 · Codex · VitaUp na iOS
+
+- **Gałąź:** `release/vitaup`. Projekt iOS Capacitor/SPM, schemat VitaUp i skupiony na odczycie klient bazy ZDS.
+- **Zakres:** logowanie istniejącym kontem, odczyt przypisanych profili i dzienników, lokalny SDK, Keychain na iOS i blokada zapisu PostgREST.
+- **Zmiany w Supabase:** opcjonalne addytywne RPC `supabase/vitaup/odczyt-profilu.sql`, sprawdzone na kopii schematu z syntetycznymi wierszami. Produkcyjnych migracji nie uruchamiano.
+- **Pakiet:** `npm run ios:prepare`, cache `zds-v79`. Kroki na Macu i ograniczenia są w `docs/VITAUP_IOS.md`.
+- **Status:** REVIEW. Wymagane Xcode, podpis i TestFlight oraz fizyczna weryfikacja Keychain i danych rodziny.
+
 ## 2026-12-08 · Codex · VitaUp
 
 - **Gałąź:** `demo/zds-rodzina-qr`.

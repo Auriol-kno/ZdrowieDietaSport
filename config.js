@@ -1,2 +1,2 @@
-// Demo używa wyłącznie API z tej domeny i odrębnego magazynu testowego.
-window.ZDS_CONFIG = { DEMO: true };
+// Konfigurację tej samej bazy ZDS dołącza jawnie skrypt budowania VitaUp.
+window.ZDS_CONFIG = { VITAUP: true };

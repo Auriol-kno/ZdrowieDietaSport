@@ -2,6 +2,8 @@
 
 Stan: 2026-12-07. Szacunek: ok. 3–4 tygodnie pracy nad kodem, 5–8 tygodni do publikacji (z testami i recenzją Apple).
 
+VitaUp ma projekt iOS i odczyt dotychczasowej bazy ZDS. Kroki do wewnętrznego TestFlight i odbioru danych opisano w [instrukcji VitaUp](VITAUP_IOS.md).
+
 ## Etap 1 – konta dla każdego (3–5 dni)
 
 - Samodzielna rejestracja z potwierdzeniem e-mail, reset hasła (Supabase Auth; własny SMTP).
