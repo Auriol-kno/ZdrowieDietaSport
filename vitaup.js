@@ -107,7 +107,7 @@ function vitaupParentPanel() {
 }
 
 function vitaupSettings() {
-  if (parent) return vitaupParentPanel();
+  if (parent && canParent()) return vitaupParentPanel();
   const family = state.fam;
   const roles = { rodzic: 'Rodzic', 'dorosły': 'Dorosły', dziecko: 'Dziecko' };
   let h = iHtml`<header class="demo-settings-head"><h1>Ustawienia i profile</h1>
@@ -121,7 +121,7 @@ function vitaupSettings() {
   h += iHtml`<section class="card"><h2>Wygląd</h2><div class="chips">
     ${vitaupThemes.map(([id, name]) => iHtml`<button type="button" class="chip" data-action="theme" data-v="${id}" aria-pressed="${state.theme === id}">${tr(name)}</button>`).join('')}
     </div></section>`;
-  if (!isKid()) h += statsCard();
+
   if (vitaup.demo) return h + iHtml`<section class="card"><h2>Dane przykładowe</h2><button type="button" class="ghost" data-action="vitaup-logout">Zakończ demo</button></section>`;
   return h + iHtml`<section class="card"><h2>${esc(tr(vitaup.deviceKey ? 'Połączony telefon dziecka' : 'Konto ZDS'))}</h2>
     <p>Odczyt danych z istniejącej bazy. Zapisy wprowadź w ZDS.</p>
@@ -130,10 +130,15 @@ function vitaupSettings() {
     <button type="button" class="ghost" data-action="vitaup-logout">${esc(tr(vitaup.deviceKey ? 'Odłącz ten telefon' : 'Wyloguj się'))}</button></div></section>`;
 }
 
+function vitaupAllowsAction(action) {
+  const restricted = ['bk-download', 'rep-prep', 'rep-send', 'stats-share', 'st-range'];
+  return vitaupActions.has(action) && (!restricted.includes(action) || allowEnergy());
+}
+
 function vitaupLimit(view) {
   for (const control of view.querySelectorAll('[data-action]')) {
     const action = control.dataset.action;
-    if (!vitaupActions.has(action) || (action === 'bk-download' && !parent) || (vitaup.demo && ['hero-sync', 'vitaup-refresh'].includes(action))) {
+    if (!vitaupAllowsAction(action) || (vitaup.demo && ['hero-sync', 'vitaup-refresh'].includes(action))) {
       control.hidden = true;
       control.dataset.vitaupHidden = '';
     }

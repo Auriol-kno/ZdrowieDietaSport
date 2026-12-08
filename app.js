@@ -65,6 +65,7 @@ let state = VITAUP ? vitaupEmpty() : DEMO ? demoEmpty() : load();
 let parent = !DEMO && !VITAUP && (() => { try { return localStorage.getItem('zds.parent') === '1'; } catch (e) { return false; } })();
 const canParent = () => (!VITAUP && !state.fam) || state.fam?.role === 'rodzic';
 if (!canParent()) parent = false;
+const allowEnergy = () => !VITAUP || (parent && canParent());
 const setParent = (v) => { v = Boolean(v && canParent()); parent = v; if (DEMO || VITAUP) return; try { if (v) localStorage.setItem('zds.parent', '1'); else localStorage.removeItem('zds.parent'); } catch (e) { /* tryb prywatny */ } };
 let tab = 'dzis';
 let setTab = 'ust';   // w ustawieniach rodzica: 'ust' albo 'lekarz'
@@ -234,17 +235,18 @@ const burned = (x, p) => Math.round(metOf(x.name) * weightOf(p) * (x.min / 60));
 function activityCard(d) {
   const p = cur(), kid = isKid();
   const list = d.activities || [], tot = list.reduce((a, x) => a + x.min, 0), kc = list.reduce((a, x) => a + burned(x, p), 0);
-  return iHtml`<div class="card sport"><div class="row sb"><h2>Aktywność</h2><span class="muted">${tot ? tot + ' min' + ` · ${kid ? 'spalone' : 'ok.'} ${kc} kcal` : tr('jeszcze nic')}</span></div>` +
+  return iHtml`<div class="card sport"><div class="row sb"><h2>Aktywność</h2><span class="muted">${tot ? tot + ' min' + (allowEnergy() ? ` · ${kid ? 'spalone' : 'ok.'} ${kc} kcal` : '') : tr('jeszcze nic')}</span></div>` +
     '<div class="actgrid">' + QUICK_ACT.map(([n, m], i) => `<button type="button" class="acttile${i < 3 ? ' main' : ''}" data-action="act-pick" data-name="${esc(n)}" data-min="${m}">` +
-      iHtml`<strong>${esc(tr(n))}</strong><span>${m} min</span><span>${kid ? '🔥 ' : tr('ok. ')}${burned({ name: n, min: m }, p)} kcal</span></button>`).join('') + '</div>' +
+      iHtml`<strong>${esc(tr(n))}</strong><span>${m} min</span>${allowEnergy() ? iHtml`<span>${kid ? '🔥 ' : tr('ok. ')}${burned({ name: n, min: m }, p)} kcal</span>` : ''}</button>`).join('') + '</div>' +
     iFragment('<form data-act="1"><label class="sr" for="an">Aktywność</label><input type="text" id="an" placeholder="Aktywność" required autocomplete="off">') +
     iFragment('<label class="sr" for="am">Minuty</label><input type="number" id="am" value="30" min="1" max="1440" inputmode="numeric" required><button type="submit" class="small">Dodaj</button></form>') +
     `<p class="muted small" id="aest">${actEst('', 30)}</p>` +
-    (list.length ? '<ul class="drinklist">' + list.map((x, i) => iHtml`<li><span>${esc(x.name)} <span class="muted">${x.min} min · ${kid ? '🔥 ' : tr('ok. ')}${burned(x, p)} kcal</span></span>` +
+    (list.length ? '<ul class="drinklist">' + list.map((x, i) => iHtml`<li><span>${esc(x.name)} <span class="muted">${x.min} min${allowEnergy() ? iHtml` · ${kid ? '🔥 ' : tr('ok. ')}${burned(x, p)} kcal` : ''}</span></span>` +
       iHtml`<button type="button" class="small ghost" data-action="act-del" data-i="${i}" aria-label="Usuń ${esc(x.name)}">✕</button></li>`).join('') + '</ul>' : '') + '</div>';
 }
 function actEst(n0, m0) {
   const n = n0 !== undefined ? n0 : ($('#an') || {}).value || '', m = m0 !== undefined ? m0 : Number(($('#am') || {}).value) || 30, p = cur();
+  if (!allowEnergy()) return '';
   const x = { name: n, min: m };
   if (isKid()) return iHtml`${n ? esc(n) : tr('Ruch')} przez ${m} min to ok. <strong>${burned(x, p)} kcal</strong> spalonych. Brawo za każdy ruch! 💪`;
   return iHtml`${n ? esc(n) : tr('Aktywność')} przez ${m} min spala ok. <strong>${burned(x, p)} kcal</strong> (waga ${weightOf(p)} kg${p.kg ? '' : tr(', przyjęta, wpisz w Profilach')}).`;
@@ -403,7 +405,7 @@ function viewToday() {
     iHtml`<div class="row"><button type="button" class="small" data-action="water" data-d="1" aria-label="Dodaj szklankę">+ 250 ml</button>` +
     iHtml`<button type="button" class="small ghost" data-action="water" data-d="-1" aria-label="Odejmij szklankę">−</button></div></div>`;
   let side;
-  if (!kid && p.kcal > 0) {
+  if (allowEnergy() && !kid && p.kcal > 0) {
     const e = eatenKcal(d), kp = Math.min(100, Math.round((e / p.kcal) * 100));
     side = iHtml`<div class="card widget"><h2>Kalorie</h2>${gauge(kp, 'rose', tr('Kalorie'), iMessage`${e} z ${p.kcal} kcal`)}<span class="muted">Zostało ${Math.max(0, p.kcal - e)} kcal</span></div>`;
   } else {
@@ -429,7 +431,7 @@ function viewToday() {
       html += '<ul>' + planned.map((e, i) => {
         const r = e.rid ? pm[e.rid] : null; if (e.rid && !r) return '';
         const nm = r ? recipeText(r, r.name) : e.name, kc = r ? r.kcal : Number(e.kcal) || 0;
-        return iHtml`<li class="planitem"><span class="pname">${esc(nm)}<span class="by">z planu${!kid && kc ? iMessage` · ${kc} kcal/porcja` : ''}</span></span><span class="li-end">${r && typeof pillSt === 'function' ? pillSt(ZdsRecipes.checkRecipe(ku.idx, r).st) : itemPill(nm)}` +
+        return iHtml`<li class="planitem"><span class="pname">${esc(nm)}<span class="by">z planu${allowEnergy() && !kid && kc ? iMessage` · ${kc} kcal/porcja` : ''}</span></span><span class="li-end">${r && typeof pillSt === 'function' ? pillSt(ZdsRecipes.checkRecipe(ku.idx, r).st) : itemPill(nm)}` +
           (kid ? '' : iHtml`<button type="button" class="small ghost" data-action="k-plan-rm" data-day="${journalKey()}" data-meal="${key}" data-i="${i}" aria-label="Usuń z planu ${esc(nm)}">✕</button>`) + '</span></li>';
       }).join('') + '</ul>';
     }
@@ -440,7 +442,7 @@ function viewToday() {
           const who = it.from === 'dziecko' ? (state.profiles.find((p) => p.role === 'dziecko') || { name: 'dziecko' }).name : 'rodzic';
           const rej = it.rej;
           const state_ = rej ? 'odrzucona' : mine ? tr('czeka na odpowiedź') : tr('potwierdź albo odrzuć');
-          return `<li class="propitem${rej ? ' rej' : ''}"><span class="propname"><span class="pn">${esc(it.name)}</span>${it.kcal ? iHtml` <span class="pk">· ${esc(it.kcal)} kcal</span>` : ''}` +
+          return `<li class="propitem${rej ? ' rej' : ''}"><span class="propname"><span class="pn">${esc(it.name)}</span>${allowEnergy() && it.kcal ? iHtml` <span class="pk">· ${esc(it.kcal)} kcal</span>` : ''}` +
             iHtml`<span class="by">proponuje: ${esc(who)} · ${state_}</span></span><span class="li-end">${rej ? '' : itemPill(it.name)}` +
             (rej
               ? iHtml`<span class="badge no" aria-label="Odrzucona">✕</span><button type="button" class="small nobtn" data-action="prop-rm" data-meal="${key}" data-i="${i}" aria-label="Usuń z listy ${esc(it.name)}">Usuń</button>`
@@ -452,7 +454,7 @@ function viewToday() {
         if (editOpen === key + '|' + i) {
           return `<li class="${cls} editing">` + dishForm(`data-edit="${key}" data-i="${i}"`, key, tr('Popraw nazwę'), tr('Nazwa dania'), { id: 'e-' + key, v: it.name }, { id: 'ek-' + key, v: it.kcal || '' }, tr('Zapisz')) + '</li>';
         }
-        const label = esc(it.name) + (it.kcal ? iHtml` <span class="muted">· ${esc(it.kcal)} kcal</span>` : kid ? '' : iHtml` <span class="muted">· ≈${estKcal(it.name)} kcal</span>`) +
+        const label = esc(it.name) + (!allowEnergy() ? '' : it.kcal ? iHtml` <span class="muted">· ${esc(it.kcal)} kcal</span>` : kid ? '' : iHtml` <span class="muted">· ≈${estKcal(it.name)} kcal</span>`) +
           (it.by === 'rodzic' ? iFragment(' <span class="by">od rodzica</span>') : '');
         const item = VITAUP ? `<span class="itemname">${label}</span>` :
           iHtml`<button type="button" class="itemname" data-action="edit-item" data-meal="${key}" data-i="${i}" aria-label="Popraw ${esc(it.name)}">${label}</button>`;
@@ -776,7 +778,7 @@ document.addEventListener('click', (e) => {
   }
   if (VITAUP) {
     if (!vitaup.connected) return vitaupGuestAction(a);
-    if (!vitaupActions.has(a) || (a === 'bk-download' && !parent)) return;
+    if (!vitaupAllowsAction(a)) return;
     if (a.startsWith('vitaup-')) return vitaupAction(a, t.dataset.id);
   }
   if (DEMO && a.startsWith('demo-')) return demoAction(a, t);

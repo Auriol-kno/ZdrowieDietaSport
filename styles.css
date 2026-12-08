@@ -1295,3 +1295,10 @@ html[data-theme="light"] .vitaup-shell.kid .widget:last-child { background: #fff
 .vitaup-pair-link { width: 100%; margin-top: 12px; box-shadow: none; border: 1px solid var(--line); background: var(--aqua-surface, var(--card)); color: var(--ink); }
 .vitaup-pair-form { margin-top: 12px; }
 .vitaup-pairing-card .demo-invite { margin-top: 12px; }
+
+html[data-theme="dark"] .vitaup-shell .meal {
+  --apricot-surface: color-mix(in srgb, var(--apricot) 15%, var(--card));
+  --aqua-surface: color-mix(in srgb, var(--aqua) 15%, var(--card));
+  --coral-surface: color-mix(in srgb, var(--coral) 15%, var(--card));
+  --lavender-surface: color-mix(in srgb, var(--lavender) 15%, var(--card));
+}

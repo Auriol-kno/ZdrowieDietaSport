@@ -72,7 +72,7 @@ function listHtml() {
   return rs.map((r) => {
     const c = ZdsRecipes.checkRecipe(ku.idx, r);
     return `<button type="button" class="card rcard" data-action="k-open" data-id="${esc(r.id)}"><strong>${esc(recipeText(r, r.name))}</strong>` +
-      iHtml`<span class="row wrap">${pillSt(c.st)}${igPill(r)}${devPills(r)}<span class="muted">${r.czas} min${!isKid() && r.kcal ? ' · ' + r.kcal + ' kcal' : ''}</span></span></button>`;
+      iHtml`<span class="row wrap">${pillSt(c.st)}${igPill(r)}${devPills(r)}<span class="muted">${r.czas} min${allowEnergy() && !isKid() && r.kcal ? ' · ' + r.kcal + ' kcal' : ''}</span></span></button>`;
   }).join('');
 }
 
@@ -104,7 +104,7 @@ function viewRecipes() {
     iFragment('<div class="chips" role="group" aria-label="Rodzaj">') +
     [['', tr('Wszystko')], ['danie', tr('Dania')], ['przekaska', tr('Przekąski')], ['napoj', tr('Napoje')]].map((o) => `<button type="button" class="chip" data-action="k-kat" data-v="${o[0]}" aria-pressed="${ku.kat === o[0]}">${tr(o[1])}</button>`).join('') + '</div>' +
     iFragment('<div class="chips diet" role="group" aria-label="Dieta z zaleceń">') +
-    [['', tr('Wszystkie diety')], ['ig', tr('Niski IG (do 55) · 03.12')], ['ubogo', tr('Ubogoenergetyczna 1750 kcal · 19.11')]].map((o) => `<button type="button" class="chip" data-action="k-diet" data-v="${o[0]}" aria-pressed="${ku.diet === o[0]}">${tr(o[1])}</button>`).join('') + '</div>' +
+    [['', tr('Wszystkie diety')], ['ig', tr('Niski IG (do 55) · 03.12')], ['ubogo', tr(allowEnergy() ? 'Ubogoenergetyczna 1750 kcal · 19.11' : 'Ubogoenergetyczna')]].map((o) => `<button type="button" class="chip" data-action="k-diet" data-v="${o[0]}" aria-pressed="${ku.diet === o[0]}">${tr(o[1])}</button>`).join('') + '</div>' +
     iFragment('<div class="grid"><div class="field"><label for="rsort" class="muted">Sortuj</label><select id="rsort">') +
     [['', tr('Domyślnie')], ['nowe', tr('Nowe (niski IG)')], ['ig', tr('Najniższy IG')], ['kcal', tr('Najmniej kcal')], ['czas', tr('Najszybsze')]].map((o) => `<option value="${o[0]}"${ku.sort === o[0] ? ' selected' : ''}>${tr(o[1])}</option>`).join('') + '</select></div>' +
     iFragment('<div class="field"><label for="rdev" class="muted">Urządzenie</label><select id="rdev">') +
@@ -176,7 +176,7 @@ function viewRecipe() {
     (!kid && typeof wantNote === 'function' ? wantNote() : '') +
     `<h1>${esc(recipeText(r, r.name))}</h1>` + (flash ? `<div class="note">${esc(flash)}</div>` : '') + (kid && typeof wantBox === 'function' ? wantBox(r) : '');
   h += `<p class="muted">${esc(recipeText(r, r.opis || ''))}</p>` +
-    iHtml`<div class="row wrap">${pillSt(c.st)}${devPills(r)}<span class="muted">${r.czas} min${!kid && r.kcal ? tr(' · ok. ') + r.kcal + tr(' kcal na porcję (szac.)') : ''}</span></div>` +
+    iHtml`<div class="row wrap">${pillSt(c.st)}${devPills(r)}<span class="muted">${r.czas} min${allowEnergy() && !kid && r.kcal ? tr(' · ok. ') + r.kcal + tr(' kcal na porcję (szac.)') : ''}</span></div>` +
     banner(c) + igNote(r) + (kid ? '' : planBox(r, defMeal)) +
     iHtml`<div class="card"><div class="row sb"><h2>Składniki</h2><div class="row"><button type="button" class="small ghost" data-action="k-port" data-d="-1" aria-label="Mniej porcji">−</button>` +
     iHtml`<strong>${ku.port} ${ku.port === 1 ? 'porcja' : ku.port < 5 ? 'porcje' : 'porcji'}</strong><button type="button" class="small ghost" data-action="k-port" data-d="1" aria-label="Więcej porcji">+</button></div></div>` +
@@ -318,7 +318,7 @@ function dayCard(iso, alt) {
       kcal += r ? (r.kcal || 0) : (Number(e.kcal) || 0);
       const late = r && ZdsRecipes.checkRecipe(ku.idx, r).fruit && (mk === 'przekaska' || mk === 'kolacja');
       const label = r && !kid ? `<button type="button" class="linkish" data-action="k-open" data-id="${esc(r.id)}">${esc(name)}</button> <span class="muted">× ${e.portions}</span>`
-        : r ? `<span>${esc(name)}</span>` : `<span>${esc(name)}</span>${!kid && e.kcal ? iHtml` <span class="muted">· ${esc(e.kcal)} kcal</span>` : ''}`;
+        : r ? `<span>${esc(name)}</span>` : `<span>${esc(name)}</span>${allowEnergy() && !kid && e.kcal ? iHtml` <span class="muted">· ${esc(e.kcal)} kcal</span>` : ''}`;
       return `<li><span>${label}${late ? iFragment('<br><span class="inline-warn">Owoce po 16:00 nie są zalecane</span>') : ''}</span>` +
         (kid ? '' : iHtml`<button type="button" class="small ghost" data-action="k-plan-rm" data-day="${iso}" data-meal="${mk}" data-i="${i}" aria-label="Usuń z planu">×</button>`) + '</li>';
     }).join('');
@@ -326,7 +326,7 @@ function dayCard(iso, alt) {
     body += '</div>';
   }
   return `<div class="card daycard${isWeekend(iso) ? ' we' : ''}${alt ? ' alt' : ''}"><div class="row sb"><div class="row"><h2>${esc(dayTitle(iso))}</h2>${dayChip(iso)}${typeof coinMark === 'function' ? coinMark(iso) : ''}</div>` +
-    (!kid && kcal ? iHtml`<span class="muted">ok. ${kcal} kcal${cur().kcal ? tr(' z ') + cur().kcal : ''}</span>` : '') + `</div>${typeof coinDayBox === 'function' ? coinDayBox(iso) : ''}${body}</div>`;
+    (allowEnergy() && !kid && kcal ? iHtml`<span class="muted">ok. ${kcal} kcal${cur().kcal ? tr(' z ') + cur().kcal : ''}</span>` : '') + `</div>${typeof coinDayBox === 'function' ? coinDayBox(iso) : ''}${body}</div>`;
 }
 
 function viewMonth() {
