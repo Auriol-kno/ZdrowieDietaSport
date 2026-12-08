@@ -148,6 +148,38 @@ mkdir -p "$profiles"
 profile_install="$profiles/$uuid.mobileprovision"
 cp "$work/profile.mobileprovision" "$profile_install"
 
+# Ręczny podpis ustawiamy tylko w konfiguracji Release celu aplikacji „App”.
+# Przekazanie profilu w wierszu poleceń xcodebuild objęłoby też pakiety SPM
+# (np. Capacitor), które nie przyjmują profilu i przerywają archiwizację.
+python3 - ios/App/App.xcodeproj/project.pbxproj "$team" "$uuid" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+path, team, uuid = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+text = path.read_text(encoding='utf-8')
+target = re.search(r'buildConfigurationList = (\w+) /\* Build configuration list for PBXNativeTarget "App" \*/', text)
+if not target:
+    raise SystemExit('Nie znaleziono celu App w projekcie iOS.')
+config_list = re.search(re.escape(target.group(1)) + r' /\* [^*]+ \*/ = \{.*?buildConfigurations = \((.*?)\);', text, re.S)
+release = re.search(r'(\w+) /\* Release \*/', config_list.group(1)) if config_list else None
+if not release:
+    raise SystemExit('Nie znaleziono konfiguracji Release celu App.')
+block = re.search(re.escape(release.group(1)) + r' /\* Release \*/ = \{.*?buildSettings = \{', text, re.S)
+if not block:
+    raise SystemExit('Nie znaleziono ustawień Release celu App.')
+signing = (
+    '\n\t\t\t\tCODE_SIGN_IDENTITY = "Apple Distribution";'
+    f'\n\t\t\t\tDEVELOPMENT_TEAM = {team};'
+    f'\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "{uuid}";'
+)
+start, end = block.end(), text.index('};', block.end())
+settings = re.sub(r'\n\t*(CODE_SIGN_STYLE|CODE_SIGN_IDENTITY|DEVELOPMENT_TEAM|PROVISIONING_PROFILE_SPECIFIER|PROVISIONING_PROFILE)(\[[^]]*\])? = [^;]*;', '', text[start:end])
+settings = '\n\t\t\t\tCODE_SIGN_STYLE = Manual;' + signing + settings
+path.write_text(text[:start] + settings + text[end:], encoding='utf-8')
+print('Podpis ręczny ustawiony dla celu App (Release).')
+PY
+
 xcodebuild \
   -project ios/App/App.xcodeproj \
   -scheme VitaUp \
@@ -155,8 +187,7 @@ xcodebuild \
   -destination 'generic/platform=iOS' \
   -archivePath "$work/VitaUp.xcarchive" \
   "CURRENT_PROJECT_VERSION=${GITHUB_RUN_NUMBER:?}.${GITHUB_RUN_ATTEMPT:?}" \
-  "DEVELOPMENT_TEAM=$team" CODE_SIGN_STYLE=Manual 'CODE_SIGN_IDENTITY=Apple Distribution' \
-  "PROVISIONING_PROFILE_SPECIFIER=$uuid" "OTHER_CODE_SIGN_FLAGS=--keychain $keychain" \
+  "OTHER_CODE_SIGN_FLAGS=--keychain $keychain" \
   archive
 
 export_dir="$RUNNER_TEMP/vitaup-export"
