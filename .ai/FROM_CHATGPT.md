@@ -2,6 +2,13 @@
 
 Tu ChatGPT (lub inny agent spoza Claude) zostawia przekazania dla kolejnego wykonawcy. Format: `.ai/HANDOFF_TEMPLATE.md`. Najnowsze na górze.
 
+## 2026-12-08 · Codex · VitaUp
+
+- **Gałąź:** `demo/zds-rodzina-qr`.
+- **Zmiany:** VitaUp w nagłówku, na karcie, pod ikoną PWA i w raportach. Identyfikator kopii `app: "ZdrowieDietaSport"` oraz klucze danych ZDS pozostają zgodne.
+- **Kierunek:** osobna aplikacja VitaUp w TestFlight i App Store. Po sprawdzeniu zgodności wersja rodzinna użyje istniejącej bazy i profili ZDS. Publiczne demo pozostaje odseparowane.
+- **Cache:** `zds-v78`.
+
 ## 2026-12-08 · Codex · Języki polski i angielski
 
 - **Gałąź:** `demo/zds-rodzina-qr`.

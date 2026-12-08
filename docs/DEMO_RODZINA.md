@@ -1,4 +1,4 @@
-# Rodzinne demo ZDS
+# Rodzinne demo VitaUp
 
 Gałąź `demo/zds-rodzina-qr` uruchamia PWA z odseparowanym API demonstracyjnym. Konto ma login testowy i hasło. Użytkownik wybiera „Tylko ja”, „Moja rodzina” albo dołącza jednorazowym kodem, ważnym przez 24 godziny. Kod wiąże konto z wcześniej dodaną osobą i jej rolą. Wygenerowanie nowego kodu dla tej samej osoby wygasza poprzedni.
 
@@ -20,6 +20,8 @@ Wejdź na `http://localhost:3000`. Lokalny serwer tworzy odrębny plik w katalog
 3. `vercel.json` ustawia region API, reguły bezpieczeństwa i kopiuje zasoby statyczne do katalogu publikacji. Sprawdź HTTPS, rejestrację, dołączenie na drugim urządzeniu i odczyt danych po zalogowaniu.
 
 Demo ma własne API i magazyn. Migracje Supabase z PR-ów ZDS-010 i ZDS-013 służą osobnej ścieżce rozwoju istniejącej aplikacji. Żadne z tych wdrożeń nie wymaga podania klucza `service_role`.
+
+VitaUp to nazwa nowej aplikacji przewidzianej do TestFlight i App Store. Docelowa wersja rodzinna ma używać istniejących kont, profili i tej samej bazy Supabase co ZDS. Przed włączeniem zapisu trzeba sprawdzić zgodność obu klientów oraz możliwość odtworzenia danych z kopii. Pole `app: "ZdrowieDietaSport"` w pliku kopii jest identyfikatorem formatu 1.
 
 ## Zakres weryfikacji przed App Store
 

@@ -1,6 +1,6 @@
-# ZdrowieDietaSport
+# VitaUp
 
-Rodzinna aplikacja PWA do prowadzenia diety (3 osoby, nacisk na dziecko 10 lat). Działa offline, bez instalowania pakietów i bez frameworka.
+Rodzinna aplikacja do prowadzenia dziennika posiłków, wody i aktywności, rozwijana na podstawie ZdrowieDietaSport (ZDS). Wersja demonstracyjna działa jako PWA na gałęzi `demo/zds-rodzina-qr`. [Instrukcja uruchomienia dema](docs/DEMO_RODZINA.md).
 
 ## Dla agentów AI i programistów
 

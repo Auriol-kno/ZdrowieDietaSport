@@ -27,6 +27,6 @@ Aktualizacja: 2026-12-07 · ostatni commit funkcji: `1ad1ea1` · cache service w
 - W przeglądzie na osobnych gałęziach: ZDS-010–013 (pomiary, OCR, notatki, dane rodzica). Cache gałęzi ZDS-013: `zds-v74`.
 - Przygotowanie do App Store: `docs/APPSTORE_ROADMAP.md`.
 
-## Demo rodzinne
+## VitaUp · demo rodzinne
 
-Gałąź `demo/zds-rodzina-qr` zawiera ZDS-010–013, konta testowe i odseparowany backend. Przełącznik PL / EN zapisuje język na urządzeniu. Cache `zds-v77`. Testy lokalne przeszły. Publikacja na Vercel jest zablokowana przez uprawnienia zespołu (HTTP 403). Opis uruchomienia i konfiguracji znajduje się w `docs/DEMO_RODZINA.md`.
+Gałąź `demo/zds-rodzina-qr` zawiera ZDS-010–013, konta testowe i odseparowany backend. Przełącznik PL / EN zapisuje język na urządzeniu. Cache `zds-v78`. VitaUp to nazwa nowej aplikacji na iPhone’a. Docelowa wersja rodzinna ma korzystać z tych samych kont, profili i bazy co ZDS po sprawdzeniu zgodności. Testy lokalne przeszły. Publikacja na Vercel jest zablokowana przez uprawnienia zespołu (HTTP 403). Opis uruchomienia i konfiguracji znajduje się w `docs/DEMO_RODZINA.md`.

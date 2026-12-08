@@ -18,3 +18,4 @@ Statusy: TODO / IN_PROGRESS / BLOCKED / REVIEW / VERIFIED / RELEASED.
 | ZDS-012 | Notatki ze skanów zaleceń (odczyt tekstu, zamazanie PESEL, propozycja zmian w zasadach) | REVIEW | Zlecone ChatGPT |
 | ZDS-013 | Notatki, monetki i godziny w tabeli tylko dla rodzica (kopia, bez usuwania) | REVIEW | Zlecone ChatGPT; punkt 4 audytu |
 | ZDS-014 | Interfejs PL / EN w demo i przełącznik u góry Ustawień | VERIFIED | Chromium i testy Node. iPhone pozostaje do sprawdzenia. |
+| ZDS-015 | Nazwa VitaUp w nowym demo i metadanych PWA | VERIFIED | Identyfikator formatu 1 kopii zapasowej zachowany. |

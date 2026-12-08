@@ -197,7 +197,7 @@ function statsMail() {
     if (!r.has) { L.push(iMessage`${dd(r.iso)}  —  brak wpisów`); continue; }
     L.push(iMessage`${r.good ? '✅' : '▫️'} ${dd(r.iso)}  ·  ${r.kcal} kcal  ·  posiłki ${r.done}/5  ·  woda ${num((r.water / 1000).toFixed(1))} l  ·  ruch ${r.act} min`);
   }
-  L.push('', tr('Szczegóły, oceny dań i zdjęcia posiłków są w arkuszu Excel z aplikacji (Ustawienia → Statystyki → Przygotuj raport).'), '', 'ZdrowieDietaSport');
+  L.push('', tr('Szczegóły, oceny dań i zdjęcia posiłków są w arkuszu Excel z aplikacji (Ustawienia → Statystyki → Przygotuj raport).'), '', 'VitaUp');
   location.href = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(iMessage`Raport diety: ${p.name}, ${dd(rows[0].iso)} – ${dd(rows[rows.length - 1].iso)}`) + '&body=' + encodeURIComponent(L.join('\n'));
 }
 

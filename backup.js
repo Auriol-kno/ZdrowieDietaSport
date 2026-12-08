@@ -10,6 +10,7 @@ const bkWhen = (iso) => new Date(iso).toLocaleString(appLocale(), { day: '2-digi
 const bkDevice = () => (/iPhone/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : /Mac/.test(navigator.userAgent) ? 'Mac' : /Windows/.test(navigator.userAgent) ? 'Windows' : 'przeglądarka');
 
 function backupPayload() {
+  // Pole app jest identyfikatorem formatu, wspólnym z wcześniejszymi kopiami ZDS.
   // Hasło do logowania nie trafia do kopii (jest trzymane osobno).
   return { app: 'ZdrowieDietaSport', format: 1, createdAt: new Date().toISOString(), device: bkDevice(), state: JSON.parse(JSON.stringify(state)) };
 }
@@ -23,10 +24,10 @@ function bkValid(o) { return o && o.app === 'ZdrowieDietaSport' && o.state && Ar
 
 // ---------- plik ----------
 async function backupDownload() {
-  const p = backupPayload(), name = `zdrowie-dieta-kopia-${bkStamp()}.json`;
+  const p = backupPayload(), name = `vitaup-backup-${bkStamp()}.json`;
   const file = new File([JSON.stringify(p)], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: tr('Kopia zapasowa ZdrowieDietaSport') }); BK.msg = iMessage`Kopia ${name} gotowa. Zapisz ją w Plikach albo wyślij sobie mailem.`; BK.err = false; render(); return; }
+    try { await navigator.share({ files: [file], title: tr('Kopia zapasowa VitaUp') }); BK.msg = iMessage`Kopia ${name} gotowa. Zapisz ją w Plikach albo wyślij sobie mailem.`; BK.err = false; render(); return; }
     catch (e) { if (e && e.name === 'AbortError') return; }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -38,7 +39,7 @@ function backupPickFile() {
     const f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
     try {
       const o = JSON.parse(await f.text());
-      if (!bkValid(o)) throw new Error(tr('To nie jest kopia ZdrowieDietaSport.'));
+      if (!bkValid(o)) throw new Error(tr('Plik nie jest zgodną kopią zapasową.'));
       BK.preview = { data: o, source: tr('plik ') + f.name }; BK.msg = ''; BK.err = false;
     } catch (e) { BK.preview = null; BK.msg = tr('Nie udało się wczytać kopii: ') + (e.message || e); BK.err = true; }
     render();

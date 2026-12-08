@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-08 · Codex · nazwa VitaUp w demo, PWA i raportach. Cache `zds-v78`.
+
 - 2026-12-08 · Codex · tryb PL / EN demo, przełącznik w nagłówku ustawień i angielskie treści wbudowane. Cache `zds-v77`.
 - 2026-12-08 · Codex · demo rodzinne: konta testowe, role, jednorazowe kody i QR, sesja serwerowa oraz wyodrębniony magazyn.
 - 2026-12-08 · Codex · ZDS-010–013: pomiary (851ada6), odczyt Tanita (2b2e628), OCR zaleceń (e7b4b56) i dane rodzica (PR ZDS-013).

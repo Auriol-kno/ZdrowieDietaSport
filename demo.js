@@ -180,7 +180,7 @@ async function demoInit() {
 function demoWelcome() {
   const heading = demo.session ? (demo.mode === 'join' || demo.code ? tr('Dołącz do rodziny') : tr('Jak chcesz korzystać?'))
     : demo.page === 'register' ? tr('Utwórz konto testowe') : tr('Zaloguj się do demo');
-  const brand = iFragment('<header class="demo-brand"><img src="icons/icon-192.png" width="50" height="50" alt=""><strong>ZdrowieDietaSport</strong>' + languageSwitch() + '</header>');
+  const brand = '<header class="demo-brand"><img src="icons/icon-192.png" width="50" height="50" alt=""><strong>VitaUp</strong>' + languageSwitch() + '</header>';
   const message = demo.message ? `<p class="note${demo.error ? ' warn' : ''}" role="status">${esc(tr(demo.message))}</p>` : '';
   let body = iFragment('<p role="status">Sprawdzam sesję…</p>');
   const disabled = demo.pending ? ' disabled' : '';
