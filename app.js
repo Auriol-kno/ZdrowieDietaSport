@@ -521,7 +521,8 @@ function parentPanels() {
       `<button type="button" class="${state.current === me.id ? 'on mep' : ''}" data-action="pick-profile" data-id="${me.id}" aria-pressed="${state.current === me.id}">Mój panel</button></div>` : '') +
     '<div class="seg tabsseg" role="tablist" aria-label="Sekcje panelu rodzica">' +
     `<button type="button" role="tab" class="${setTab === 'ust' ? 'on' : ''}" aria-selected="${setTab === 'ust'}" data-action="set-tab" data-t="ust">Ustawienia</button>` +
-    `<button type="button" role="tab" class="${setTab === 'lekarz' ? 'on' : ''}" aria-selected="${setTab === 'lekarz'}" data-action="set-tab" data-t="lekarz" aria-label="Info od lekarza – dieta">🩺 Info od lekarza</button></div></div>`;
+    `<button type="button" role="tab" class="${setTab === 'lekarz' ? 'on' : ''}" aria-selected="${setTab === 'lekarz'}" data-action="set-tab" data-t="lekarz" aria-label="Info od lekarza – dieta">🩺 Info od lekarza</button>` +
+    `<button type="button" role="tab" class="${setTab === 'pomiary' ? 'on' : ''}" aria-selected="${setTab === 'pomiary'}" data-action="set-tab" data-t="pomiary">📏 Pomiary</button></div></div>`;
 }
 function viewProfiles() {
   const kd = state.profiles.find((p) => p.id === state.kidDevice);
@@ -529,6 +530,7 @@ function viewProfiles() {
     `<button type="button" class="parentsw${parent ? ' on' : ''}" data-action="parent-toggle" role="switch" aria-checked="${parent}">` +
     `<span class="ps-txt"><strong>Tryb rodzica</strong><span>${parent ? 'Włączony. Zostaje włączony, dopóki go nie wyłączysz.' : 'Wyłączony: widok dziecka. Włączenie wymaga PIN-u.'}</span></span>` +
     '<span class="ps-track" aria-hidden="true"><span class="ps-knob"></span></span></button>' + parentPanels();
+  if (parent && setTab === 'pomiary') return html + viewMeasurements();
   if (parent && setTab === 'lekarz' && typeof viewDoctor === 'function') return html + viewDoctor();
   html += '<div class="card"><h2>Kto korzysta</h2>' + (isKid()
     ? `<p class="muted">Profil: <strong>${esc(cur().name)}</strong>. Zmiana profilu tylko w trybie rodzica.</p>`
@@ -711,6 +713,7 @@ document.addEventListener('click', (e) => {
   if (a === 'parent-toggle') return toggleParent();
   if (a.startsWith('k-')) return kAction(a, t);
   if (a.startsWith('sync-')) return syncAction(a);
+  if (a.startsWith('measure-')) return measureAction(a, t);
   const d = day();
   if (['water', 'done', 'del', 'prop-ok', 'prop-no', 'prop-rm'].includes(a)) d.u = Date.now();
   if (a === 'water') d.water = Math.max(0, d.water + Number(t.dataset.d));
@@ -733,7 +736,7 @@ document.addEventListener('click', (e) => {
   else if (a === 'chat-open' && typeof chatOpen === 'function') return chatOpen();
   else if (a === 'cal-peek' && typeof calOpen === 'function') return calOpen();
   else if (a === 'mt-reset') { delete state.mealTimes; state.mealTimesReset = Date.now(); mtMsg = 'Przywrócono domyślne godziny.'; mtErr = false; save(); }
-  else if (a === 'set-tab') { setTab = t.dataset.t === 'lekarz' ? 'lekarz' : 'ust'; window.scrollTo(0, 0); }
+  else if (a === 'set-tab') { setTab = ['pomiary', 'lekarz'].includes(t.dataset.t) ? t.dataset.t : 'ust'; window.scrollTo(0, 0); }
   else if (a.startsWith('doc-') && typeof doctorAction === 'function' && doctorAction(a, t)) return;
   else if (a.startsWith('bk-') && typeof backupAction === 'function' && backupAction(a, t)) return;
   else if (a.startsWith('rw-') && typeof rewardAction === 'function' && rewardAction(a, t)) return;
@@ -777,6 +780,8 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('submit', (e) => {
+  if (e.target.matches('.scan-editor')) { e.preventDefault(); return scanSubmit(e.target); }
+  if (e.target.matches('.measure-form')) { e.preventDefault(); return measureSubmit(e.target); }
   const rf = e.target.closest('form[data-recipe]');
   if (rf) { e.preventDefault(); return kSubmitRecipe(rf); }
   const cf = e.target.closest('form[data-cplan]');
