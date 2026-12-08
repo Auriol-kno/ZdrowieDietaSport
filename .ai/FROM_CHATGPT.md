@@ -13,3 +13,12 @@ _Na dzień 2026-12-07 brak wpisów: dotychczasowa praca nad aplikacją była pro
 - **Testy:** testy Node oraz RLS na bazie testowej PostgreSQL/PGlite. Fizyczny iPhone i produkcyjna baza pozostają poza weryfikacją.
 - **Cache:** `zds-v74`.
 - **Status:** REVIEW.
+
+## 2026-12-08 · Codex · Demo rodzinne
+
+- **Gałąź:** `demo/zds-rodzina-qr`. Zawiera ZDS-010–013 i oddzielny interfejs kont testowych z API demo.
+- **Zakres:** wybór przestrzeni, dodawanie osób, zaproszenia kodem i QR, sesje w ciasteczkach, role i izolacja rodziny. Demo wymaga dedykowanego prywatnego Vercel Blob. Lokalnie korzysta z osobnego pliku poza repo.
+- **KlasaUP 4:** przegląd `v2/src/core/sync.ts` i `v2/src/syncUI.tsx` w `7e513fe`. W ZDS role są przypisywane do konkretnego profilu, a zaproszenie ma 24 godziny ważności. Demo używa loginów testowych bez poczty i ciasteczek zarządzanych przez serwer.
+- **Uruchomienie i wdrożenie:** `docs/DEMO_RODZINA.md`. Nigdy nie kieruj demo do produkcyjnej bazy.
+- **Testy:** `npm test`, test RLS na PostgreSQL/PGlite.
+- **Cache:** `zds-v75`.

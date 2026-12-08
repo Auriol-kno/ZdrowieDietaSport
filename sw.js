@@ -1,5 +1,5 @@
-const CACHE = 'zds-v74';
-const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'config.js', 'sync.js', 'recipes.js', 'kuchnia.js', 'stats.js', 'report.js', 'reward.js', 'backup.js', 'czat.js', 'lekarz.js', 'pomiary.js', 'ocr.js', 'tanita.js', 'notatki-ocr.js', 'prosby.js', 'vendor/jszip.min.js', 'data/rules.json', 'data/recipes.json', 'data/napoje.json', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const CACHE = 'zds-v75';
+const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'demo.js', 'vendor/qrcode-1.4.4.js', 'config.js', 'sync.js', 'recipes.js', 'kuchnia.js', 'stats.js', 'report.js', 'reward.js', 'backup.js', 'czat.js', 'lekarz.js', 'pomiary.js', 'ocr.js', 'tanita.js', 'notatki-ocr.js', 'prosby.js', 'vendor/jszip.min.js', 'data/rules.json', 'data/recipes.json', 'data/napoje.json', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -16,13 +16,20 @@ self.addEventListener('activate', (e) => {
 // Najpierw sieć (żeby nowa wersja była od razu), a bez internetu kopia z pamięci.
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  e.respondWith(
-    fetch(req, { cache: 'no-cache' })
-      .then((res) => {
-        if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
-        return res;
-      })
-      .catch(() => caches.match(req).then((hit) => hit || caches.match('index.html')))
-  );
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  const relative = new URL('./', self.location).pathname;
+  const isAsset = ASSETS.includes(url.pathname.slice(relative.length)) || url.pathname.startsWith(relative + 'vendor/ocr/');
+  if (!isAsset && req.mode !== 'navigate') return;
+  e.respondWith(fetch(req, { cache: 'no-cache' })
+    .then((res) => {
+      if (res.ok && isAsset && !url.search) {
+        const copy = res.clone();
+        e.waitUntil(caches.open(CACHE).then((c) => c.put(req, copy)));
+      }
+      return res;
+    }).catch(async () => {
+      const hit = await caches.match(req);
+      return hit || (req.mode === 'navigate' ? await caches.match('index.html') : null) || Response.error();
+    }));
 });

@@ -3,6 +3,7 @@
 Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dopisuj na górze sekcji „Bieżące”, z datą, wykonawcą i commitem.
 
 ## Bieżące
+- 2026-12-08 · Codex · demo rodzinne: konta testowe, role, jednorazowe kody i QR, sesja serwerowa oraz wyodrębniony magazyn.
 - 2026-12-08 · Codex · ZDS-010–013: pomiary (851ada6), odczyt Tanita (2b2e628), OCR zaleceń (e7b4b56) i dane rodzica (PR ZDS-013).
 
 - 2026-12-07 · Claude · zlecenie dla ChatGPT: pomiary, odczyt ze zdjęcia, notatki ze skanów (`docs/HANDOFF_POMIARY_NOTATKI.md`, ZDS-010…013)

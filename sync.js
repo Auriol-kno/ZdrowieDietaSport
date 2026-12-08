@@ -8,7 +8,7 @@ const ZdsSync = (() => {
   let sb = null;
 
   const normName = (s) => String(s).trim().toLowerCase();
-  const enabled = () => Boolean(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
+  const enabled = () => cfg.DEMO || Boolean(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
   const unwrap = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
   // Dane dnia, które się synchronizują. Napoje dołączamy tylko gdy są, żeby stare wpisy wyglądały jak dawniej.
   const core = (d) => {
@@ -386,15 +386,17 @@ const ZdsSync = (() => {
   // ---------- kopie zapasowe w bazie ----------
   const missingTable = (e) => /family_backups|schema cache|does not exist/i.test((e && e.message) || '');
   async function backupList(fid) {
+    if (cfg.DEMO) return demoRequest('backups');
     try { return unwrap(await sb.from('family_backups').select('id, created_at, label, device, size_bytes').eq('family_id', fid).order('created_at', { ascending: false }).limit(30)); }
     catch (e) { if (missingTable(e)) return null; throw e; }
   }
   async function backupSave(fid, data, label, device) {
+    if (cfg.DEMO) return demoRequest('backup-save', { data, label, device });
     const json = JSON.stringify(data);
     return unwrap(await sb.from('family_backups').insert({ family_id: fid, data, label, device, size_bytes: json.length }).select('id, created_at').single());
   }
-  async function backupGet(id) { return unwrap(await sb.from('family_backups').select('data, created_at').eq('id', id).single()); }
-  async function backupDelete(id) { unwrap(await sb.from('family_backups').delete().eq('id', id)); }
+  async function backupGet(id) { if (cfg.DEMO) return demoRequest('backup-get', { id }); return unwrap(await sb.from('family_backups').select('data, created_at').eq('id', id).single()); }
+  async function backupDelete(id) { if (cfg.DEMO) return demoRequest('backup-archive', { id }); unwrap(await sb.from('family_backups').delete().eq('id', id)); }
 
   return {
     enabled, init, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,

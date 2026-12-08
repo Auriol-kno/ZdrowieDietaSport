@@ -12,6 +12,7 @@ const MEAL_DEF = Object.fromEntries(MEALS.map((m) => [m[0], m[2]]));
 // Rodzic może zmienić godziny w panelu rodzica (state.mealTimes, wspólne dla rodziny).
 function applyMealTimes() { const t = (typeof state !== 'undefined' && state && state.mealTimes) || {}; for (const m of MEALS) m[2] = /^\d{1,2}:\d{2}$/.test(t[m[0]] || '') ? t[m[0]] : MEAL_DEF[m[0]]; }
 const KEY = 'zds.v1';
+const DEMO = typeof window !== 'undefined' && window.ZDS_CONFIG?.DEMO === true;
 const GLASS_ML = 250;
 const WATER_GOAL = 8; // 8 x 250 ml = 2 l (zalecenie dietetyka)
 const FRUIT_DEADLINE_HOUR = 16;
@@ -55,12 +56,12 @@ function load() {
   return defaults();
 }
 
-let state = load();
+let state = DEMO ? demoEmpty() : load();
 // Tryb rodzica zostaje włączony (także po odświeżeniu), dopóki rodzic sam go nie wyłączy.
-let parent = (() => { try { return localStorage.getItem('zds.parent') === '1'; } catch (e) { return false; } })();
+let parent = !DEMO && (() => { try { return localStorage.getItem('zds.parent') === '1'; } catch (e) { return false; } })();
 const canParent = () => !state.fam || state.fam.role === 'rodzic';
 if (!canParent()) parent = false;
-const setParent = (v) => { v = Boolean(v && canParent()); parent = v; try { if (v) localStorage.setItem('zds.parent', '1'); else localStorage.removeItem('zds.parent'); } catch (e) { /* tryb prywatny */ } };
+const setParent = (v) => { v = Boolean(v && canParent()); parent = v; if (DEMO) return; try { if (v) localStorage.setItem('zds.parent', '1'); else localStorage.removeItem('zds.parent'); } catch (e) { /* tryb prywatny */ } };
 let tab = 'dzis';
 let setTab = 'ust';   // w ustawieniach rodzica: 'ust' albo 'lekarz'
 const kidOf = () => state.profiles.find((p) => p.role === 'dziecko');
@@ -79,7 +80,7 @@ let rules = { kategorie: [] };
 let syncTimer = null;
 function save(noSync) {
   let ok = true;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { ok = false; /* pamięć pełna albo niedostępna */ }
+  try { if (!DEMO) localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { ok = false; /* pamięć pełna albo niedostępna */ }
   if (!noSync && state.fam && typeof ZdsSync !== 'undefined' && ZdsSync.enabled()) {
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => runSync(true), 4000);
@@ -93,7 +94,7 @@ function lockKidDevice() {
   if (parent || !state.kidDevice) return;
   if (state.profiles.some((p) => p.id === state.kidDevice)) state.current = state.kidDevice;
 }
-const isKid = () => { lockKidDevice(); return (cur().role === 'dziecko' || Boolean(state.kidDevice)) && !parent; };
+const isKid = () => { if (DEMO) return state.fam?.role === 'dziecko'; lockKidDevice(); return (cur().role === 'dziecko' || Boolean(state.kidDevice)) && !parent; };
 // „Mój profil” na tym telefonie (tylko lokalnie). Gdy rodzic ogląda inny profil, cała aplikacja pokazuje wyraźny pasek podglądu.
 const meProfile = () => state.profiles.find((p) => p.id === state.meId) || state.profiles.find((p) => p.role !== 'dziecko') || state.profiles[0];
 const previewing = () => !isKid() && cur().id !== meProfile().id;
@@ -527,6 +528,7 @@ function parentPanels() {
     `<button type="button" role="tab" class="${setTab === 'pomiary' ? 'on' : ''}" aria-selected="${setTab === 'pomiary'}" data-action="set-tab" data-t="pomiary">📏 Pomiary</button></div></div>`;
 }
 function viewProfiles() {
+  if (DEMO) return demoSettings();
   const kd = state.profiles.find((p) => p.id === state.kidDevice);
   let html = '<h1>Ustawienia i profile</h1>' +
     (canParent() ? `<button type="button" class="parentsw${parent ? ' on' : ''}" data-action="parent-toggle" role="switch" aria-checked="${parent}">` +
@@ -584,6 +586,14 @@ if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', () => a
 
 function render() {
   applyTheme();
+  const gate = DEMO && (!demo.ready || !demo.session?.family || !demo.base);
+  document.body.classList.toggle('demo-shell', DEMO);
+  document.body.classList.toggle('demo-gate', gate);
+  if (gate) {
+    document.body.classList.remove('kid', 'previewing');
+    $("#view").innerHTML = demoWelcome();
+    return;
+  }
   applyMealTimes();
   if (isKid() && tab === 'plan') tab = 'dzis';
   { const rt = document.querySelector('.tabs [data-tab=plan]'); if (rt) rt.hidden = isKid(); }
@@ -608,6 +618,16 @@ function render() {
 // ---------- zdarzenia ----------
 function toggleParent() {
   if (!canParent()) return;
+  if (DEMO) {
+    if (!demo.session?.family) return;
+    setParent(!parent);
+    if (parent) openKidPreview();
+    else {
+      state.current = state.meId;
+      scanDraft = null; scanProposal = null; measureEdit = null;
+    }
+    setTab = 'ust'; render(); return;
+  }
   if (parent) { setParent(false); lockKidDevice(); save(true); render(); return; }
   pinPad(!state.pin).then((ok) => { if (ok) { setParent(true); openKidPreview(); setTab = 'ust'; save(true); render(); } });
 }
@@ -698,6 +718,7 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('button');
   if (!t) return;
   if (t.dataset.tab) {
+    if (DEMO && !demo.base) return;
     if (isKid() && t.dataset.tab === 'plan') return;
     journalDate = null; addOpen = null; editOpen = null;
     if (t.dataset.tab === 'przepisy') {
@@ -709,6 +730,9 @@ document.addEventListener('click', (e) => {
   }
   const a = t.dataset.action;
   if (!a) return;
+  if (DEMO && a.startsWith('demo-')) return demoAction(a, t);
+  if (DEMO && (!demo.base || !demo.session?.family)) return;
+  if (DEMO && !parent && (a.startsWith('bk-') || a.startsWith('rw-') || ['mt-reset', 'add-profile', 'rm-profile'].includes(a))) return;
   if (NEED_OK[a] && !t._ok) {
     askConfirm(NEED_OK[a](t)).then((yes) => { if (yes && t.isConnected) { t._ok = true; t.click(); t._ok = false; } });
     return;
@@ -733,7 +757,7 @@ document.addEventListener('click', (e) => {
   }
   else if (a === 'hero-sync') return heroSync(t);
   else if (a === 'kid-device') { if (!parent) return; state.kidDevice = t.dataset.id || null; save(true); return render(); }
-  else if (a === 'pick-profile') { if (isKid()) return; state.current = t.dataset.id; journalDate = null; addOpen = null; editOpen = null; }
+  else if (a === 'pick-profile') { if (isKid() || (DEMO && (!parent || !state.profiles.some((p) => p.id === t.dataset.id)))) return; state.current = t.dataset.id; journalDate = null; addOpen = null; editOpen = null; }
   else if (a === 'stats-share') return statsShare();
   else if (a === 'rep-prep') { const i = $('#smail'); if (i) { state.statsMail = i.value.trim(); save(true); } return reportPrepare(); }
   else if (a === 'rep-send') return reportSend();
@@ -785,6 +809,7 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('submit', (e) => {
+  if (DEMO && e.target.matches('[data-demo-form]')) { e.preventDefault(); return demoSubmit(e.target); }
   if (e.target.matches('.scan-editor')) { e.preventDefault(); return scanSubmit(e.target); }
   if (e.target.matches('.measure-form')) { e.preventDefault(); return measureSubmit(e.target); }
   const rf = e.target.closest('form[data-recipe]');
@@ -881,6 +906,7 @@ document.addEventListener('input', (e) => {
 });
 
 document.addEventListener('change', (e) => {
+  if (DEMO && (!demo.base || (!parent && (e.target.dataset.rw || e.target.dataset.rwc || e.target.id.startsWith('mt-'))))) return;
   if (typeof rewardChange === 'function' && (e.target.dataset.rw || e.target.dataset.rwc) && rewardChange(e.target)) return;
   if (e.target.id === 'pday' && e.target.value) { ku.pd = e.target.value; return render(); }
   if (e.target.id && e.target.id.startsWith('mt-')) return mealTimeChange(e.target);
@@ -952,6 +978,7 @@ function syncCard() {
 }
 
 async function runSync(silent) {
+  if (DEMO) return demoSync(silent);
   if (su.busy || !state.fam) return;
   su.busy = true;
   try {
@@ -1071,7 +1098,7 @@ async function syncAction(a) {
 // Zapamiętane logowanie: telefon, który raz się zalogował, loguje się sam (np. gdy sesja wygaśnie).
 const CRED = 'zds.cred';
 function credSave(e, p) { try { localStorage.setItem(CRED, btoa(unescape(encodeURIComponent(JSON.stringify({ e, p }))))); } catch (x) { /* brak pamięci */ } }
-function credGet() { try { const v = localStorage.getItem(CRED); return v ? JSON.parse(decodeURIComponent(escape(atob(v)))) : null; } catch (x) { return null; } }
+function credGet() { if (DEMO) return null; try { const v = localStorage.getItem(CRED); return v ? JSON.parse(decodeURIComponent(escape(atob(v)))) : null; } catch (x) { return null; } }
 function credClear() { try { localStorage.removeItem(CRED); } catch (x) { /* brak pamięci */ } }
 async function ensureSession(force) {
   if (typeof ZdsSync === 'undefined' || !ZdsSync.enabled()) return false;
@@ -1125,7 +1152,14 @@ async function init() {
   ku.idx = ZdsRecipes.indexRules(rules);
   ku.ig = (rules && rules.ig) || {};
   render();
-  initSync();
+  if (DEMO) {
+    demoInit();
+    setInterval(() => {
+      const el = document.querySelector('.nextmeal');
+      if (el && tab === 'dzis') { const w = document.createElement('div'); w.innerHTML = nextMealCard(day()); el.replaceWith(w.firstElementChild); }
+      if (demo.base) checkChime();
+    }, 30000);
+  } else initSync();
   if ('serviceWorker' in navigator) {
     const had = Boolean(navigator.serviceWorker.controller);
     let reloaded = false;

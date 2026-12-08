@@ -42,7 +42,7 @@ function docBlocks(e) {
 }
 function viewDoctor() {
   if (!parent) return '';
-  const list = docList();
+  const list = docList().filter((e) => !window.ZDS_CONFIG?.DEMO || !e.profile || e.profile === cur().id);
   let h = '<div class="card doc-intro"><h2>Info od lekarza – dieta</h2><p class="muted small">Zalecenia z wizyt i wyniki z wagi. Widoczne tylko w trybie rodzica, zapisane na tym telefonie i w prywatnej bazie rodziny (nie w publicznym kodzie aplikacji).</p>' +
     (docMsg ? `<p class="note small${docErr ? ' warn' : ''}" role="status">${esc(docMsg)}</p>` : '') +
     '<button type="button" class="ghost small" data-action="doc-import">Wgraj notatkę z wizyty (.json)</button>' +
@@ -65,9 +65,10 @@ function viewDoctor() {
 function docImport() {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.style.display = 'none'; document.body.appendChild(inp);
   inp.addEventListener('change', async () => {
-    const f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
+    const f = inp.files && inp.files[0]; inp.remove(); if (!f || !parent) return;
     try {
       const o = JSON.parse(await f.text());
+      if (!parent) return;
       if (!o || o.type !== 'info-od-lekarza' || !Array.isArray(o.entries)) throw new Error('To nie jest plik z informacjami od lekarza.');
       state.docInfo = state.docInfo || {};
       let n = 0;
@@ -162,7 +163,7 @@ async function scanSubmit(form) {
   const blocks = noteBlocks(body.text);
   if (!blocks.length || !title.text) { docMsg = 'Uzupełnij tytuł i treść notatki.'; docErr = true; return render(); }
   const id = crypto.randomUUID();
-  const note = { id, date: fd.get('date'), kind: title.text, who: who.text, blocks, u: Date.now() };
+  const note = { id, ...(window.ZDS_CONFIG?.DEMO ? { profile: cur().id } : {}), date: fd.get('date'), kind: title.text, who: who.text, blocks, u: Date.now() };
   (state.docInfo ||= {})[id] = note;
   scanDraft = null; scanProposal = null;
   const hidden = [...new Set([...d.hidden, ...title.hidden, ...who.hidden, ...body.hidden])];

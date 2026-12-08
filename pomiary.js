@@ -7,7 +7,7 @@ function copyVisitMeasurements(st, profile) {
   let changed = false;
   for (const [docId, visit] of Object.entries(st.docInfo || {})) {
     const id = 'doc-' + docId;
-    if (!visit || visit.del || !visit.scan || st.measurements[id]) continue;
+    if (!visit || visit.del || !visit.scan || st.measurements[id] || (visit.profile && visit.profile !== profile.id)) continue;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(visit.date || '')) continue;
     st.measurements[id] = { ...visit.scan, id, profile: profile.id, day: visit.date, source: 'lekarz', docId, u: Date.now() };
     changed = true;
@@ -77,7 +77,8 @@ function measureForm(m) {
 
 function viewMeasurements() {
   if (!parent) return '';
-  if (copyVisitMeasurements(state, state.profiles.find((p) => p.role === 'dziecko'))) save();
+  const firstKid = state.profiles.find((p) => p.role === 'dziecko');
+  if (copyVisitMeasurements(state, firstKid)) save();
   const list = measureList();
   return `<section class="card"><h2>Pomiary · ${esc(cur().name)}</h2>
     <button type="button" data-action="measure-add">+ Dodaj pomiar</button>${measureCalendar(list)}

@@ -52,7 +52,11 @@ async function backupRestore(o, source) {
   const yes = await askConfirm({ title: `Przywrócić kopię z ${bkWhen(o.createdAt)}?`,
     text: `Dane na tym telefonie zostaną zastąpione kopią (${s.days} dni, ${s.recipes} przepisów, plan: ${s.plan} pozycji). Obecne dane zapiszemy najpierw jako kopię bezpieczeństwa, więc przywrócenie można cofnąć. Po synchronizacji kopia trafi też do rodziny.`, yes: 'Przywróć' });
   if (!yes) return;
-  try { localStorage.setItem(SAFE, JSON.stringify({ at: new Date().toISOString(), state })); }
+  try {
+    const safe = JSON.stringify({ at: new Date().toISOString(), state });
+    if (DEMO) demo.backupUndo = safe;
+    else localStorage.setItem(SAFE, safe);
+  }
   catch (e) { BK.msg = 'Brak miejsca na kopię bezpieczeństwa, przywracanie przerwane. Najpierw pobierz kopię obecnych danych do pliku.'; BK.err = true; return render(); }
   applyState(o.state);
   BK.preview = null; BK.msg = `Przywrócono kopię z ${bkWhen(o.createdAt)} (${source}). Jeśli coś się nie zgadza, użyj „Cofnij przywrócenie”.`; BK.err = false;
@@ -60,6 +64,11 @@ async function backupRestore(o, source) {
   if (state.fam && su.session) runSync(false).catch(() => {});
 }
 function applyState(ns) {
+  if (DEMO) {
+    const ids = new Set(state.profiles.map((p) => p.id));
+    ns = { ...ns, meId: state.meId, current: state.current, profiles: state.profiles,
+      days: Object.fromEntries(Object.entries(ns.days || {}).filter(([k]) => ids.has(k.split('|')[1]))) };
+  }
   const keepFam = state.fam, keepTheme = state.theme;
   const now = Date.now();
   // nowsze znaczniki czasu: przywrócone dni wygrywają przy synchronizacji z rodziną
@@ -74,11 +83,11 @@ function applyState(ns) {
   save(true);
 }
 async function backupUndo() {
-  let o; try { o = JSON.parse(localStorage.getItem(SAFE) || 'null'); } catch (e) { o = null; }
+  let o; try { o = JSON.parse((DEMO ? demo.backupUndo : localStorage.getItem(SAFE)) || 'null'); } catch (e) { o = null; }
   if (!o) return;
   const yes = await askConfirm({ title: 'Cofnąć przywrócenie?', text: `Wrócą dane sprzed przywrócenia (${bkWhen(o.at)}).`, yes: 'Cofnij' });
   if (!yes) return;
-  applyState(o.state); localStorage.removeItem(SAFE);
+  applyState(o.state); if (DEMO) demo.backupUndo = null; else localStorage.removeItem(SAFE);
   BK.msg = 'Cofnięto przywrócenie.'; BK.err = false; render();
   if (state.fam && su.session) runSync(false).catch(() => {});
 }
@@ -116,7 +125,7 @@ async function backupDelDb(id) {
 function backupCard() {
   const online = state.fam && su.session && typeof ZdsSync !== 'undefined' && ZdsSync.enabled();
   if (online && BK.list === undefined && !BK.busy) { BK.list = null; backupRefresh().then(render); }
-  let undo = null; try { undo = JSON.parse(localStorage.getItem(SAFE) || 'null'); } catch (e) { undo = null; }
+  let undo = null; try { undo = JSON.parse((DEMO ? demo.backupUndo : localStorage.getItem(SAFE)) || 'null'); } catch (e) { undo = null; }
   let h = '<div class="card backup"><h2>Kopia zapasowa</h2>' +
     '<p class="muted small">Kopia zawiera profile, wszystkie dni (posiłki, wodę, napoje, ruch, zdjęcia), plan, przepisy, zakupy, monetki i ustawienia. Hasła do logowania w niej nie ma.</p>';
   if (BK.msg) h += `<p class="note small${BK.err ? ' warn' : ''}" role="status">${esc(BK.msg)}</p>`;

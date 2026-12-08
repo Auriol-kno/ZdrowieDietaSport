@@ -4,7 +4,7 @@
 
 const CHAT_MAX = 200;
 const chatList = () => (state.chat || []).slice().sort((a, b) => a.t - b.t);
-const chatMe = () => { const p = cur(); return p.remoteId || p.id; };
+const chatMe = () => { const p = window.ZDS_CONFIG?.DEMO ? meProfile() : cur(); return p.remoteId || p.id; };
 function chatUnread() {
   const seen = state.chatSeen || 0, me = chatMe();
   return chatList().filter((m) => m.t > seen && m.from !== me && !m.del).length;
@@ -57,7 +57,7 @@ function chatRefresh() {
 function chatSend(text) {
   text = String(text || '').trim().slice(0, 500);
   if (!text) return;
-  const p = cur();
+  const p = window.ZDS_CONFIG?.DEMO ? meProfile() : cur();
   state.chat = (state.chat || []).concat({ id: uid() + Date.now().toString(36), t: Date.now(), from: chatMe(), name: p.nick || p.name, role: p.role, text });
   if (state.chat.length > CHAT_MAX) state.chat = chatList().slice(-CHAT_MAX);
   save(true);
