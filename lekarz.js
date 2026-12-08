@@ -28,7 +28,7 @@ function docScanTable(e, prev) {
       const good = d === 0 ? '' : (DOC_LOWER_BETTER[k] ? (d < 0 ? ' good' : ' bad') : '');
       diff = `<td class="d${good}">${d > 0 ? '+' : d < 0 ? '−' : ''}${docNum(Math.abs(d), u === '%' ? 'pkt %' : u)}</td>`;
     } else if (prev) diff = '<td></td>';
-    h += `<tr><th scope="row">${esc(name)}</th>${prev ? `<td>${docNum(prev.scan && prev.scan[k], u)}</td>` : ''}<td><strong>${docNum(e.scan[k], u)}</strong></td>${diff}</tr>`;
+    h += `<tr><th scope="row">${esc(name)}</th>${prev ? `<td>${esc(docNum(prev.scan && prev.scan[k], u))}</td>` : ''}<td><strong>${esc(docNum(e.scan[k], u))}</strong></td>${diff}</tr>`;
   }
   h += '</tbody></table>';
   if (e.scan.range) h += `<p class="small muted">Zakres pożądany: tkanka tłuszczowa ${esc(e.scan.range.fat || '')}, masa tłuszczu ${esc(e.scan.range.fatMass || '')}.</p>`;
@@ -41,16 +41,23 @@ function docBlocks(e) {
     (b.items && b.items.length ? `<${b.ol ? 'ol' : 'ul'}>${b.items.map((x) => `<li>${esc(x)}</li>`).join('')}</${b.ol ? 'ol' : 'ul'}>` : '') + '</details>').join('');
 }
 function viewDoctor() {
+  if (!parent) return '';
   const list = docList();
   let h = '<div class="card doc-intro"><h2>Info od lekarza – dieta</h2><p class="muted small">Zalecenia z wizyt i wyniki z wagi. Widoczne tylko w trybie rodzica, zapisane na tym telefonie i w prywatnej bazie rodziny (nie w publicznym kodzie aplikacji).</p>' +
     (docMsg ? `<p class="note small${docErr ? ' warn' : ''}" role="status">${esc(docMsg)}</p>` : '') +
-    '<button type="button" class="ghost small" data-action="doc-import">Wgraj notatkę z wizyty (.json)</button></div>';
+    '<button type="button" class="ghost small" data-action="doc-import">Wgraj notatkę z wizyty (.json)</button>' +
+    ` <button type="button" class="ghost small" data-action="doc-scan"${scanBusy ? ' disabled' : ''}>+ Notatka ze zdjęć</button></div>` + scanEditor();
   if (!list.length) return h + '<div class="card"><p class="muted">Brak notatek. Wgraj plik z zaleceniami.</p></div>';
   list.forEach((e, i) => {
     const prev = i > 0 ? [...list.slice(0, i)].reverse().find((x) => x.scan) : null;
     h += `<section class="card doc-visit" aria-labelledby="doc-${esc(e.id)}"><p class="doc-kick">${i + 1}. ${esc(e.kind || 'Wizyta')}</p>` +
       `<h2 id="doc-${esc(e.id)}">${esc(docDate(e.date))}</h2>${e.who ? `<p class="muted small">${esc(e.who)}</p>` : ''}` +
       (e.summary ? `<p class="doc-sum">${esc(e.summary)}</p>` : '') + docScanTable(e, prev) + docBlocks(e) +
+      `<button type="button" class="small ghost" data-action="doc-propose" data-id="${esc(e.id)}">Zaproponuj zmiany w zasadach</button>` +
+      (scanProposal?.id === e.id ? (scanProposal.items.length
+        ? `<ul class="small">${scanProposal.items.map((x) => `<li>${esc(x.product)} · ${x.from} → ${x.to}</li>`).join('')}</ul>`
+        : '<p class="small muted">Nie znaleziono pasujących produktów o innej ocenie.</p>') : '') +
+      (window.ZDS_CONFIG?.DEMO ? '' : `<button type="button" class="small ghost" data-action="doc-photos" data-id="${esc(e.id)}">Zdjęcia na tym telefonie</button>`) +
       `<button type="button" class="small ghost doc-del" data-action="doc-del" data-id="${esc(e.id)}">Usuń tę notatkę</button></section>`;
   });
   return h;
@@ -75,12 +82,118 @@ function docImport() {
 async function docDelete(id) {
   const e = (state.docInfo || {})[id]; if (!e) return;
   const yes = await askConfirm({ title: `Usunąć notatkę z ${docDate(e.date)}?`, text: 'Zniknie na wszystkich telefonach rodziny. Możesz ją potem wgrać ponownie z pliku.', yes: 'Usuń' });
-  if (!yes) return;
+  if (!yes || !parent) return;
   state.docInfo[id] = { id, date: e.date, del: Date.now() };
   save(); render();
 }
 function doctorAction(a, t) {
+  if (!parent) return false;
+  if (a === 'doc-scan') { scanPick(); return true; }
+  if (a === 'doc-scan-cancel') { scanDraft = null; render(); return true; }
+  if (a === 'doc-propose') { scanSuggestions(t.dataset.id); return true; }
+  if (a === 'doc-photos') { scanViewPhotos(t.dataset.id); return true; }
   if (a === 'doc-import') { docImport(); return true; }
   if (a === 'doc-del') { docDelete(t.dataset.id); return true; }
   return false;
+}
+
+let scanDraft = null, scanBusy = false, scanProposal = null;
+
+function scanEditor() {
+  if (!scanDraft) return '';
+  const d = scanDraft;
+  return `<form class="card scan-editor"><h2>Sprawdź odczytany tekst</h2>
+    <p class="muted small">Popraw odczyt i usuń pozostałe dane identyfikacyjne przed zapisem.</p>
+    <p class="small" role="status">${d.hidden.length ? 'Wykryto i zamazano: ' + esc(d.hidden.join(', ')) + '.' : 'Nie wykryto identyfikatorów w odczytanym tekście.'}</p>
+    <div class="grid"><label class="field">Data wizyty<input type="date" name="date" required value="${dayKey()}"></label>
+    <label class="field">Lekarz lub placówka<input name="who" maxlength="160"></label></div>
+    <label class="field">Tytuł<input name="title" value="Zalecenia po wizycie" required maxlength="160"></label>
+    <label class="field">Odczytane zalecenia<textarea name="text" rows="12" maxlength="24000" required>${esc(d.text.slice(0, 24000))}</textarea></label>
+    ${window.ZDS_CONFIG?.DEMO ? '' : '<label class="small"><input type="checkbox" name="keep"> Zachowaj oryginalne zdjęcia na tym telefonie. Mogą zawierać dane osobowe.</label>'}
+    <div class="chips"><button type="submit">Potwierdź i zapisz</button><button type="button" class="ghost" data-action="doc-scan-cancel">Anuluj</button></div></form>`;
+}
+
+function scanPick() {
+  if (!parent || scanBusy) return;
+  const activeState = state;
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/*'; input.multiple = true;
+  input.addEventListener('change', async () => {
+    const pages = [...input.files];
+    if (!pages.length || state !== activeState || !parent) return;
+    if (pages.length > 10) { docMsg = 'Wybierz do 10 stron naraz.'; docErr = true; return render(); }
+    scanBusy = true; scanDraft = null; docMsg = 'Odczytuję strony na urządzeniu…'; docErr = false; render();
+    try {
+      const texts = [];
+      for (const page of pages) texts.push(await readText(page, 'pol'));
+      if (parent && state === activeState) {
+        scanDraft = { ...redactNote(texts.join('\n\n')), pages };
+        docMsg = '';
+      }
+    } catch (e) { docMsg = 'Nie udało się odczytać zdjęć. Wybierz czytelne pliki i spróbuj ponownie.'; docErr = true; }
+    finally { scanBusy = false; render(); }
+  }, { once: true });
+  input.click();
+}
+
+function scanPhotos(id, action, pages) {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('zds-doctor-photos', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('pages');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      const tx = db.transaction('pages', action === 'put' ? 'readwrite' : 'readonly');
+      const store = tx.objectStore('pages');
+      const op = action === 'put' ? store.put(pages, id) : store.get(id);
+      tx.oncomplete = () => { db.close(); resolve(op.result); };
+      tx.onabort = tx.onerror = () => { db.close(); reject(tx.error); };
+    };
+  });
+}
+
+async function scanSubmit(form) {
+  if (!parent || !scanDraft || scanBusy) return;
+  const d = scanDraft;
+  const fd = new FormData(form);
+  const title = redactNote(fd.get('title').trim());
+  const who = redactNote(fd.get('who').trim());
+  const body = redactNote(fd.get('text').trim());
+  const blocks = noteBlocks(body.text);
+  if (!blocks.length || !title.text) { docMsg = 'Uzupełnij tytuł i treść notatki.'; docErr = true; return render(); }
+  const id = crypto.randomUUID();
+  const note = { id, date: fd.get('date'), kind: title.text, who: who.text, blocks, u: Date.now() };
+  (state.docInfo ||= {})[id] = note;
+  scanDraft = null; scanProposal = null;
+  const hidden = [...new Set([...d.hidden, ...title.hidden, ...who.hidden, ...body.hidden])];
+  docMsg = 'Zapisano notatkę.' + (hidden.length ? ' Zamazano: ' + hidden.join(', ') + '.' : '');
+  docErr = false;
+  save(); render();
+  if (fd.has('keep') && !window.ZDS_CONFIG?.DEMO) {
+    try { await scanPhotos(id, 'put', d.pages); }
+    catch (e) { docMsg = 'Zapisano notatkę. Brak miejsca na oryginalne zdjęcia.'; docErr = true; render(); }
+  }
+}
+
+async function scanViewPhotos(id) {
+  if (!parent || window.ZDS_CONFIG?.DEMO) return;
+  try {
+    const pages = await scanPhotos(id, 'get');
+    if (!parent) return;
+    if (pages?.length) {
+      const url = URL.createObjectURL(pages[0]);
+      viewPhoto(url);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      return;
+    }
+  } catch (e) { /* odczyt lokalny niedostępny */ }
+  docMsg = 'Brak zachowanych zdjęć na tym telefonie.'; docErr = false; render();
+}
+
+function scanSuggestions(id) {
+  if (!parent) return;
+  const note = state.docInfo?.[id];
+  const text = (note?.blocks || []).flatMap((b) => [b.h, b.text, ...(b.items || [])]).filter(Boolean).join('\n');
+  scanProposal = { id, items: suggestNoteRules(text, rules.kategorie || [], norm) };
+  render();
 }

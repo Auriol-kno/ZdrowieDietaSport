@@ -780,6 +780,7 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('submit', (e) => {
+  if (e.target.matches('.scan-editor')) { e.preventDefault(); return scanSubmit(e.target); }
   if (e.target.matches('.measure-form')) { e.preventDefault(); return measureSubmit(e.target); }
   const rf = e.target.closest('form[data-recipe]');
   if (rf) { e.preventDefault(); return kSubmitRecipe(rf); }
