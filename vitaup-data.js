@@ -10,7 +10,7 @@ const VitaUpData = (() => {
 
   function result({ data, error }) { if (error) throw error; return data; }
 
-  // Wydanie rodzinne może uwierzytelnić użytkownika i wykonać odczyt.
+  // Wydanie rodzinne może utworzyć konto Auth, uwierzytelnić użytkownika i wykonać odczyt.
   // Wszystkie wywołania PostgREST przechodzą przez ten sam filtr.
   function readOnlyFetch(url, request) {
     const origin = new URL(url).origin;
@@ -20,6 +20,7 @@ const VitaUpData = (() => {
       const tables = /^\/rest\/v1\/(members|day_logs|family_data|family_profiles|parent_data|measurements|family_backups)$/;
       const auth = {
         '/auth/v1/token': 'POST',
+        '/auth/v1/signup': 'POST',
         '/auth/v1/user': 'GET',
         '/auth/v1/logout': 'POST',
       };
@@ -64,7 +65,7 @@ const VitaUpData = (() => {
     return Boolean(error && ['42P01', 'PGRST202', 'PGRST205'].includes(error.code));
   }
 
-  async function snapshot(sb) {
+  async function snapshot(sb, parentPanel = true) {
     const user = result(await sb.auth.getUser()).user;
     if (!user?.id) throw fail('NO_SESSION', 'Zaloguj się do swojego konta ZDS.');
     const memberships = result(await sb.from('members').select('id,family_id,role,name,families(name)')
@@ -77,6 +78,7 @@ const VitaUpData = (() => {
     const role = membership.role, family = membership.family_id;
     if (!roles.includes(role) || !family) throw fail('NO_PROFILE', 'To konto nie jest połączone z profilem ZDS.');
     const parent = role === 'rodzic';
+    const privateParent = parent && parentPanel;
 
     const members = await rows(() => {
       const q = sb.from('members').select('id,name,role,kcal_goal').eq('family_id', family);
@@ -89,7 +91,7 @@ const VitaUpData = (() => {
     const ids = members.map(({ id }) => id);
     const familyRows = () => {
       const q = sb.from('family_data').select('key,data').eq('family_id', family);
-      return parent ? q : q.neq('key', 'prof');
+      return privateParent ? q : q.neq('key', 'prof');
     };
     const [journalPages, familyData, sharedProfiles, protectedRows, measures, legacyProjection] = await Promise.all([
       Promise.all(chunks(ids).map((part) => rows(() => sb.from('day_logs').select('member_id,day,data,updated_at')
@@ -98,11 +100,11 @@ const VitaUpData = (() => {
       rows(() => sb.from('family_profiles').select('data').eq('family_id', family), ['family_id'], true),
       rows(() => {
         const q = sb.from('parent_data').select('key,data').eq('family_id', family);
-        return parent ? q : q.in('key', ['_reward', '_times']);
+        return privateParent ? q : q.in('key', ['_reward', '_times']);
       }, ['key'], true),
-      parent ? Promise.all(chunks(ids).map((part) => rows(() => sb.from('measurements').select('*')
+      privateParent ? Promise.all(chunks(ids).map((part) => rows(() => sb.from('measurements').select('*')
         .in('member_id', part), ['id'], true))) : [],
-      parent ? null : readProjection(sb, family),
+      privateParent ? null : readProjection(sb, family),
     ]);
     return { membership, members, days: journalPages.flat(), familyData: familyData || [],
       shared: sharedProfiles?.[0]?.data || legacyProjection || null, protectedRows: protectedRows || [],

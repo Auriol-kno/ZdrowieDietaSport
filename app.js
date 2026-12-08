@@ -99,7 +99,7 @@ function lockKidDevice() {
   if (parent || !state.kidDevice) return;
   if (state.profiles.some((p) => p.id === state.kidDevice)) state.current = state.kidDevice;
 }
-const isKid = () => { if (DEMO || VITAUP) return state.fam?.role === 'dziecko'; lockKidDevice(); return (cur().role === 'dziecko' || Boolean(state.kidDevice)) && !parent; };
+const isKid = () => { if (VITAUP) return vitaupChildView(); if (DEMO) return state.fam?.role === 'dziecko'; lockKidDevice(); return (cur().role === 'dziecko' || Boolean(state.kidDevice)) && !parent; };
 // „Mój profil” na tym telefonie (tylko lokalnie). Gdy rodzic ogląda inny profil, cała aplikacja pokazuje wyraźny pasek podglądu.
 const meProfile = () => state.profiles.find((p) => p.id === state.meId) || state.profiles.find((p) => p.role !== 'dziecko') || state.profiles[0];
 const previewing = () => !isKid() && cur().id !== meProfile().id;
@@ -108,7 +108,7 @@ function previewBar() {
   if (!previewing()) return '';
   const p = cur(), me = meProfile();
   return '<div class="previewbar" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' +
-    iHtml`<span><strong>Podgląd profilu: ${esc(pName(p))}</strong><small>Zmiany trafią do tego profilu, nie Twojego.</small></span>` +
+    iHtml`<span><strong>Podgląd profilu: ${esc(pName(p))}</strong><small>${esc(tr(VITAUP ? 'Oglądasz wpisy tego profilu.' : 'Zmiany trafią do tego profilu, nie Twojego.'))}</small></span>` +
     iHtml`<button type="button" class="small" data-action="pick-profile" data-id="${me.id}" aria-label="Wróć do swojego profilu: ${esc(me.name)}">Wróć do mnie</button></div>`;
 }
 
@@ -412,7 +412,7 @@ function viewToday() {
   if (historical) html += iHtml`<div class="card journal-past"><h2>Uzupełniasz: ${esc(now.toLocaleDateString(appLocale(), {day:'numeric', month:'long', year:'numeric'}))}</h2><p class="muted">Wpisy zapiszą się w wybranym dniu.</p><button type="button" class="small" data-action="journal-today">Wróć do dzisiaj</button></div>`;
   html += historical ? `<div class="widgets">${waterW}${side}</div>` : nextMealCard(d) + `<div class="widgets coins">${waterW}${typeof coinColumn === 'function' ? coinColumn(d) : ''}${side}</div>` + (typeof todayCoinCard === 'function' ? todayCoinCard() : '');
 
-  if (!historical && new Date().getHours() >= FRUIT_DEADLINE_HOUR) {
+  if (!historical && (!VITAUP || p.role === 'dziecko') && new Date().getHours() >= FRUIT_DEADLINE_HOUR) {
     html += iFragment('<div class="note warn">Owoce jemy tylko do 16:00 i nie na ostatni posiłek.</div>');
   }
 
@@ -502,7 +502,8 @@ function colsHtml() {
     `<div class="pills">${cols[st].map((it) => `<button type="button" class="pill ${st} tiny" data-action="chk-top" data-it="${esc(it)}" aria-pressed="${(state.chkTop || []).includes(it)}"${UZU[it] ? ` title="${esc(tr(UZU[it]))}"` : ''}>${esc(cap(tr(it)))}${UZU[it] ? ' *' : ''}</button>`).join('') || '<span class="muted">–</span>'}</div></section>`).join('') + '</div>' + uzuNote(cols);
 }
 function viewCheck() {
-  return iFragment('<h1>Czy mogę to zjeść?</h1><div class="grid">') +
+  const heading = VITAUP && !isKid() ? 'Produkty w diecie dziecka' : 'Czy mogę to zjeść?';
+  return `<h1>${esc(tr(heading))}</h1><div class="grid">` +
     iHtml`<div class="field"><label for="q" class="muted">Szukaj produktu</label><input type="text" id="q" value="${esc(chk.q)}" placeholder="np. kefir, płatki" autocomplete="off"></div>` +
     iFragment('<div class="field"><label for="ccat" class="muted">Kategoria</label><select id="ccat"><option value="">Wszystkie</option>') +
     rules.kategorie.map((c) => `<option${c.nazwa === chk.cat ? ' selected' : ''}>${esc(tr(c.nazwa))}</option>`).join('') + '</select></div></div>' +
@@ -594,7 +595,7 @@ function applyTheme() {
   const v = t === 'system' ? (darkMq && darkMq.matches ? 'dark' : 'light') : t;
   document.documentElement.dataset.theme = v;
   document.documentElement.dataset.tone = v === 'dark' || v === 'ocean' ? 'dark' : 'light';
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { dark: '#122831', warm: '#CFC5B8', gray: '#D4D4D6', green: '#E3ECE3', blue: '#E2EAF3', ocean: '#0F3A55', laur: '#E9E5D8', light: '#F5F6F7' }[v] || '#F5F6F7';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { dark: '#1C3944', warm: '#CFC5B8', gray: '#D4D4D6', green: '#E3ECE3', blue: '#E2EAF3', ocean: '#0F3A55', laur: '#E9E5D8', light: '#F7FBFA' }[v] || '#F7FBFA';
 }
 if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', () => applyTheme());
 
@@ -608,6 +609,7 @@ function render() {
   }
   const gate = VITAUP ? !vitaup.connected : DEMO && (!demo.ready || !demo.session?.family || !demo.base);
   document.body.classList.toggle('demo-shell', DEMO || VITAUP);
+  document.body.classList.toggle('vitaup-shell', VITAUP);
   document.body.classList.toggle('demo-gate', gate);
   if (gate) {
     document.body.classList.remove('kid', 'previewing');
@@ -634,16 +636,17 @@ function render() {
   const views = { dzis: viewToday, sprawdz: viewCheck, przepisy: typeof viewRecipes === 'function' ? viewRecipes : viewToday, plan: typeof viewPlan === 'function' ? viewPlan : viewToday, profile: viewProfiles };
   const controls = (DEMO || VITAUP) && tab === 'profile'
     ? `<div class="demo-settings-tools">${gearBtn()}${languageSwitch()}</div>`
-    : tab === 'dzis' ? '' : `<div class="topgear">${gearBtn()}</div>`;
+    : tab === 'dzis' || VITAUP ? '' : `<div class="topgear">${gearBtn()}</div>`;
   const view = $("#view");
-  view.innerHTML = controls + previewBar() + (views[tab] || viewToday)();
+  view.innerHTML = (VITAUP ? vitaupContext(tab) : '') + controls + previewBar() + (views[tab] || viewToday)();
   if (VITAUP) vitaupLimit(view);
 }
 
 // ---------- zdarzenia ----------
 function toggleParent() {
   if (!canParent()) return;
-  if (DEMO || VITAUP) {
+  if (VITAUP) return vitaupToggleParent();
+  if (DEMO) {
     if (DEMO && !demo.session?.family) return;
     setParent(!parent);
     if (parent) openKidPreview();
@@ -771,7 +774,8 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (VITAUP) {
-    if (!vitaup.connected || !vitaupActions.has(a) || (a === 'bk-download' && !parent)) return;
+    if (!vitaup.connected) return vitaupGuestAction(a);
+    if (!vitaupActions.has(a) || (a === 'bk-download' && !parent)) return;
     if (a.startsWith('vitaup-')) return vitaupAction(a);
   }
   if (DEMO && a.startsWith('demo-')) return demoAction(a, t);
@@ -821,7 +825,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   else if (a === 'open-settings') { tab = tab === 'profile' ? 'dzis' : 'profile'; window.scrollTo(0, 0); return render(); }
-  else if (a === 'theme') { state.theme = t.dataset.v; save(true); return render(); }
+  else if (a === 'theme') { state.theme = t.dataset.v; if (VITAUP) vitaupSaveTheme(state.theme); save(true); return render(); }
   else if (a === 'sound') {
     const order = ['pik', 'pyk', 'off'], s = state.sound || 'pik';
     state.sound = order[(order.indexOf(s) + 1) % order.length]; save(true); playChime(state.sound); return render();

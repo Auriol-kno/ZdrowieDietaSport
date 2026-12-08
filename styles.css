@@ -1,7 +1,7 @@
 /* VitaUp: turkus, lawenda, róż i brzoskwinia z ikony. */
 :root {
   --aqua: #60b7b9; --lavender: #c2c6d7; --coral: #ffa7ad; --apricot: #fac99f; --petrol: #204d5a;
-  --bg: #f5f6f7; --ink: #173642; --muted: #48606a; --line: #dce5e8; --card: #fffdfa; --track: #e4eaed;
+  --bg: #f7fbfa; --ink: #173642; --muted: #48606a; --line: #dce5e8; --card: #fffdfa; --track: #e4eaed;
   --blue: var(--lavender); --blue-d: #334d72; --blue-t: #ececf4;
   --rose: var(--coral); --rose-d: #8c4056;
   --sage: var(--aqua); --sage-d: var(--petrol); --sage-t: #d7edeb;
@@ -1186,7 +1186,7 @@ html[data-tone="dark"] .demo-gate { background: radial-gradient(ellipse at 70% 0
 
 /* Jasny i ciemny wygląd VitaUp. Pozostałe motywy zachowują własne akcenty. */
 html[data-theme="dark"] {
-  --bg: #122831; --ink: #f0f5f6; --muted: #b7c8ce; --line: #38525b; --card: #1b3640; --track: #28444e;
+  --bg: #1c3944; --ink: #f0f5f6; --muted: #c8dce2; --line: #4a6872; --card: #254652; --track: #31515d;
   --blue: var(--lavender); --blue-d: #dadff6; --blue-t: #323d56;
   --sage-d: #285660; --sage-t: #264b4d; --rose-d: #ffb8bf;
   --green: #a4dfd1; --green-t: #264b4d; --teal: #afe0e4; --teal-t: #223f4b;
@@ -1239,3 +1239,49 @@ html:is([data-theme="light"], [data-theme="dark"]) :is(.meal.m-sniadanie, .meal.
 html:is([data-theme="light"], [data-theme="dark"]) .meal.m-ii { background: var(--aqua-surface); }
 html:is([data-theme="light"], [data-theme="dark"]) .meal.m-przekaska { background: var(--coral-surface); }
 html:is([data-theme="light"], [data-theme="dark"]) .meal.m-kolacja { background: var(--lavender-surface); }
+
+/* VitaUp otwiera dziennik dziecka na jasnej, pastelowej palecie. */
+.vitaup-shell { padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
+.vitaup-shell:not(.demo-gate) #view { padding-top: max(12px, env(safe-area-inset-top)); }
+.vitaup-shell .tabs { bottom: max(12px, env(safe-area-inset-bottom)); }
+.vitaup-shell .demo-settings-tools { margin-bottom: 0; }
+html[data-theme="light"] .vitaup-shell.demo-gate {
+  background: radial-gradient(ellipse at 87% 2%, #d2f3ee, transparent 57%),
+              radial-gradient(ellipse at 0% 40%, #fff0e4, transparent 50%), var(--bg);
+}
+.vitaup-welcome { width: 100%; }
+.vitaup-welcome .demo-intro { margin: 20px 0 16px; }
+.vitaup-eyebrow { color: var(--muted); font-size: .79rem; letter-spacing: .075em; font-weight: 800; text-transform: uppercase; margin: 0; }
+.vitaup-welcome .demo-panel { border: 1px solid var(--line); padding: clamp(16px, 5vw, 22px); }
+.vitaup-welcome .demo-panel > :first-child { margin-top: 0; }
+.demo-panel .vitaup-account-link { border: 1px solid var(--line); box-shadow: none; background: var(--card); }
+.vitaup-demo-button {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%;
+  min-height: 65px; margin-top: 14px; padding: 10px 16px; text-align: left;
+  background: #fee7d5; color: #173642; border: 1px solid #f1d2b7; box-shadow: none;
+}
+.vitaup-demo-button :is(strong, small) { display: block; }
+.vitaup-demo-button small { font-size: .8rem; font-weight: 600; }
+.vitaup-demo-button > span:last-child { font-size: 1.4rem; }
+.vitaup-context, .vitaup-context-name, .vitaup-context-actions { display: flex; align-items: center; gap: 8px; }
+.vitaup-context { justify-content: space-between; padding: 0 2px 3px; }
+.vitaup-context-name { min-width: 0; }
+.vitaup-context-name > span { min-width: 0; }
+.vitaup-context-name img { border-radius: 12px; flex: none; }
+.vitaup-context-name :is(strong, small) { display: block; line-height: 1.2; overflow-wrap: anywhere; }
+.vitaup-context-name strong { font-size: .94rem; }
+.vitaup-context-name small { color: var(--muted); font-size: .72rem; margin-top: 3px; }
+.vitaup-context-actions { flex: 0 1 auto; }
+.vitaup-panel-button {
+  min-height: 44px; padding: 6px 10px; white-space: normal; border: 1px solid var(--line);
+  border-radius: 14px; background: var(--card); color: var(--ink); font-size: .8rem; box-shadow: none;
+}
+.vitaup-panel-button[aria-pressed="true"] { background: var(--blue-t); }
+.vitaup-shell .ask { background: var(--card); }
+.vitaup-shell .ask button[data-ask="1"] { background: var(--petrol); }
+html[data-theme="light"] .vitaup-shell.kid .hero {
+  background: linear-gradient(118deg, #c8f0e9, #e6e9fa); border: 1px solid #cfebe7;
+}
+html[data-theme="light"] .vitaup-shell.kid .widget:first-child { background: #effaf8; }
+html[data-theme="light"] .vitaup-shell.kid .widget:last-child { background: #fff5ec; }
+.vitaup-shell .widget .row:has(> [data-vitaup-hidden]) { display: none; }

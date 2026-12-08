@@ -112,7 +112,10 @@ const ZdsSync = (() => {
     unwrap(await sb.auth.verifyOtp({ email, token, type: 'email' }));
   }
   async function signUpPw(email, password) {
-    const r = unwrap(await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } }));
+    const request = { email, password };
+    // Link potwierdzający VitaUp korzysta z konfiguracji Auth, także po wysłaniu z Capacitor.
+    if (!cfg.VITAUP) request.options = { emailRedirectTo: location.origin + location.pathname };
+    const r = unwrap(await sb.auth.signUp(request));
     return Boolean(r && r.session);
   }
   async function signInPw(email, password) {
@@ -397,9 +400,9 @@ const ZdsSync = (() => {
     return { missing: false, pushed: up.length, pulled: rows.length };
   }
 
-  async function vitaUpRead() {
-    const { membership, members, days, familyData, shared, protectedRows, measures } = await VitaUpData.snapshot(sb);
-    const parent = membership.role === 'rodzic';
+  async function vitaUpRead(parentPanel = false) {
+    const { membership, members, days, familyData, shared, protectedRows, measures } = await VitaUpData.snapshot(sb, parentPanel);
+    const parent = parentPanel && membership.role === 'rodzic';
     const st = {
       profiles: members.map((p) => ({ id: p.id, remoteId: p.id, name: p.name, role: p.role, kcal: p.kcal_goal || 0 })),
       meId: membership.id, current: membership.id, days: {}, synced: {}, plan: {}, recipes: [], pantry: [], shop: { checked: {} },
@@ -414,7 +417,7 @@ const ZdsSync = (() => {
       if (!settings._times && shared._times) settings._times = shared._times;
       if (!settings._reward && shared._reward) settings._reward = shared._reward;
     }
-    parentApply(st, settings, membership.role);
+    parentApply(st, settings, parent ? 'rodzic' : 'dziecko');
     applyRemoteDays(st.days, st.synced, days, st.profiles);
     if (parent) mergeMeasurements(st, measures);
     return st;

@@ -4,6 +4,7 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-08 · Codex · VitaUp otwiera się w jasnym motywie i pokazuje najpierw dietę dziecka. Panel rodzica wymaga potwierdzenia, a pomiary i notatki są pobierane dopiero po jego włączeniu. Na ekranie startowym są rejestracja w ZDS oraz demo bez połączenia z bazą. Cache `zds-v81`.
 - 2026-12-08 · Codex · VitaUp, wariant A/02: jabłko z falą i napisem VitaUp na iOS i w PWA, jasna i ciemna paleta oraz podgląd web z przykładowymi profilami. Cache `zds-v80`.
 - 2026-12-08 · Claude · VitaUp w TestFlight (tag `vitaup-testflight-4`, Actions #10). Przekazanie dla innych agentów: `.ai/FROM_CLAUDE.md`.
 - 2026-12-08 · Claude · podpis VitaUp tylko dla celu App (Release) w pbxproj na runnerze; profil w wierszu poleceń xcodebuild psuł pakiet SPM Capacitor. Tag `vitaup-testflight-3`: klucz, certyfikat i profil przeszły kontrolę.

@@ -13,7 +13,7 @@ npm run ios:prepare
 open ios/App/App.xcodeproj
 ```
 
-`ios:prepare` odczytuje publiczny adres i klucz anon z konfiguracji śledzonej na `origin/main`, pakuje lokalny SDK Supabase i kopiuje zasoby iOS. Wykonanie polecenia nie łączy się z bazą. Dla niezależnego projektu testowego można podać `VITAUP_SUPABASE_URL` i `VITAUP_SUPABASE_PUBLIC_KEY` oraz wykonać `npm run ios:sync`. Skrypt odrzuca klucze z uprawnieniami serwisowymi. W paczce iOS nie ma demo, a istniejący ZDS nadal używa własnej konfiguracji.
+`ios:prepare` odczytuje publiczny adres i klucz anon z konfiguracji śledzonej na `origin/main`, pakuje lokalny SDK Supabase i kopiuje zasoby iOS. Wykonanie polecenia nie łączy się z bazą. Dla niezależnego projektu testowego można podać `VITAUP_SUPABASE_URL` i `VITAUP_SUPABASE_PUBLIC_KEY` oraz wykonać `npm run ios:sync`. Skrypt odrzuca klucze z uprawnieniami serwisowymi. iOS zawiera lokalne przykłady VitaUp. Serwerowy tryb demonstracyjny ZDS i pliki podglądu Cloud są pomijane.
 
 W Xcode wybierz schemat **VitaUp** i zespół w **Signing & Capabilities**. Uruchom aplikację na iPhonie, następnie zarchiwizuj z ustawieniem **Any iOS Device**. Przesłanie do TestFlight wymaga powiązanego rekordu VitaUp w App Store Connect, podpisu i konta Apple Developer. Pierwszą kompilację przeznacz do wewnętrznych testów. Wyeksportowane środowisko projektu nie zawiera podpisu ani danych Apple.
 
@@ -60,7 +60,9 @@ Bez komputera tag tworzy się w GitHubie: Releases → Draft a new release, Tag 
 3. Porównaj liczbę i zakres dat w dziennikach, plan, przepisy własne i notatki. Odczyt VitaUp jest stronicowany, a konto dziecka pobiera tylko własny dziennik. Dziecko i dorosły nie wykonują zapytań o pomiary, prywatne notatki ani pełne kopie.
 4. Sprawdź równoległą pracę na iPhonie z ZDS. Ten etap VitaUp działa w trybie odczytu. Nawet przy bezpośrednim wywołaniu starej funkcji klienta transport blokuje modyfikacje tabel i RPC zapisu.
 
-Wariant z wcześniejszym schematem ZDS może opcjonalnie udostępnić czat i ustawienia wspólne dorosłemu i dziecku przez funkcję z `supabase/vitaup/odczyt-profilu.sql`. Funkcja zwraca projekcję bez danych medycznych i zachowuje dotychczasowe tabele i polityki ZDS. Jej brak nie blokuje logowania ani odczytu dziennika. Test należy wykonać na odrębnej bazie przed wdrożeniem produkcyjnym.
+Po zalogowaniu kontem rodzica VitaUp otwiera dziennik dziecka, jeśli rodzina ma taki profil. Rodzic przechodzi do panelu przyciskiem **Panel rodzica** i potwierdza wejście. Odczyt prywatnych notatek i pomiarów zaczyna się po potwierdzeniu. Konto dziecka nie ma przycisku panelu. Nowe konto powstaje w istniejącym Auth ZDS i może wymagać potwierdzenia e-mail. Powiązanie konta z profilem odbywa się w ZDS. Działanie dostarczania i przekierowania e-mail z produkcji wymaga testu.
+
+Wariant z wcześniejszym schematem ZDS może opcjonalnie udostępnić czat i ustawienia wspólne w widoku dziecka przez funkcję z `supabase/vitaup/odczyt-profilu.sql`. Funkcja zwraca projekcję bez danych medycznych i zachowuje dotychczasowe tabele i polityki ZDS. Jej brak nie blokuje logowania ani odczytu dziennika. Test należy wykonać na odrębnej bazie przed wdrożeniem produkcyjnym.
 
 ## Przed udostępnieniem w App Store
 

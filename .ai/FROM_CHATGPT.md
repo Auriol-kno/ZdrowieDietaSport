@@ -2,6 +2,12 @@
 
 Tu ChatGPT (lub inny agent spoza Claude) zostawia przekazania dla kolejnego wykonawcy. Format: `.ai/HANDOFF_TEMPLATE.md`. Najnowsze na górze.
 
+## 2026-12-08 · Codex · Jasny widok dziecka w VitaUp
+
+- **Gałąź:** `release/vitaup`, cache `zds-v81`. Pierwszy wybór motywu to jasny. Systemowy i ciemny są dostępne w ustawieniach. Rodzic otwiera dziennik dziecka i potwierdza wejście do panelu przed pobraniem danych prywatnych. Dziecko ma własny dziennik i uproszczone menu.
+- **Konta:** rejestracja używa Supabase Auth z istniejącej konfiguracji ZDS. Nowe konto nie przypisuje automatycznie profilu ani rodziny. Odczyt i odseparowane demo przetestowano na danych fikcyjnych. Adres powrotu po potwierdzeniu rejestracji wynika z konfiguracji Auth projektu.
+- **Podgląd:** lokalna kopia w `icons/.vitaup-web/podglad-dziecko` otwiera prawdziwy tryb demo z pakietu. Logowanie i rejestracja w tej kopii są prezentacją formularzy bez przesyłania danych.
+
 ## 2026-12-08 · Codex · Ikona i paleta VitaUp
 
 - **Gałąź:** `release/vitaup`. Ikona wybrana przez właściciela (A/02) trafia do katalogu AppIcon i zasobów PWA. Domyślne tryby jasny i ciemny mają paletę turkusową, lawendową, różową i brzoskwiniową. Cache `zds-v80`.

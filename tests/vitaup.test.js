@@ -21,17 +21,19 @@ test('VitaUp blokuje zapis PostgREST, obce domeny i starsze RPC zapisu', async (
   const calls = [];
   const guarded = VitaUpData.readOnlyFetch(url, (...args) => { calls.push(args); });
   await guarded(url + '/auth/v1/token?grant_type=password', { method: 'POST' });
+  await guarded(url + '/auth/v1/signup', { method: 'POST' });
   await guarded(new Request(url + '/rest/v1/day_logs?select=day'));
   await guarded(url + '/rest/v1/rpc/vitaup_legacy_profile?fid=familia');
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 4);
   assert.equal(calls[0][1].redirect, 'error');
   for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
     assert.throws(() => guarded(new Request(url + '/rest/v1/day_logs', { method })), /odczyt/);
   }
   assert.throws(() => guarded(url + '/rest/v1/rpc/join_family'), /odczyt/);
-  assert.throws(() => guarded(url + '/auth/v1/signup', { method: 'POST' }), /odczyt/);
+  assert.throws(() => guarded(url + '/auth/v1/signup', { method: 'GET' }), /odczyt/);
+  assert.throws(() => guarded('https://other.invalid/auth/v1/signup', { method: 'POST' }), /odczyt/);
   assert.throws(() => guarded('https://other.invalid/rest/v1/day_logs'), /odczyt/);
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 4);
 });
 
 test('natywna sesja używa pluginu Keychain, sesja web pozostaje w pamięci', async () => {
@@ -53,8 +55,8 @@ test('natywna sesja używa pluginu Keychain, sesja web pozostaje w pamięci', as
 
 test('migawka korzysta z istniejącego członkostwa, wszystkich stron dziennika i ogranicza zapytania roli', async () => {
   const journal = Array.from({length: 251}, (_, i) => ({ day: String(i).padStart(3,'0') }));
-  const cases = ['dziecko','dorosły','rodzic'];
-  for (const role of cases) {
+  const cases = [['dziecko', true], ['dorosły', true], ['rodzic', false], ['rodzic', true]];
+  for (const [role, panel] of cases) {
     const calls = [];
     const make = (table) => ({
       filters: [],
@@ -73,14 +75,14 @@ test('migawka korzysta z istniejącego członkostwa, wszystkich stron dziennika 
     });
     const sb = { auth:{getUser: async () => ({data:{user:{id:'existing-user'}}})},
       from: make, rpc: async () => ({error:{code:'PGRST202'}}) };
-    const read = await VitaUpData.snapshot(sb);
+    const read = await VitaUpData.snapshot(sb, panel);
     assert.equal(read.membership.family_id, 'old-family');
     assert.equal(read.days.length, 251);
     assert.equal(calls.filter(x=>x.table==='day_logs').length, 2);
-    if (role !== 'rodzic') {
+    if (role !== 'rodzic' || !panel) {
       assert(!calls.some(x=>x.table==='measurements' || x.table==='family_backups'));
       assert.deepEqual(calls.find(x=>x.table==='family_data').filters.at(-1), ['neq','key','prof']);
       assert.deepEqual(calls.find(x=>x.table==='parent_data').filters.at(-1), ['in','key',['_reward','_times']]);
-    }
+    } else assert(calls.some(x => x.table === 'measurements'));
   }
 });
