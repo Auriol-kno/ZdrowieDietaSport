@@ -51,7 +51,7 @@ git tag vitaup-testflight-1 origin/release/vitaup
 git push origin refs/tags/vitaup-testflight-1
 ```
 
-Tag uruchamia testy, podpis, eksport IPA i wysyłkę do App Store Connect. Kompilacja jest przypisywana do TestFlight przez Apple po przetworzeniu. Przypisz ją do swojej grupy testerów w App Store Connect. Ten krok nie składa wersji do publicznej recenzji ani nie publikuje jej w App Store. Build przesyłany do Apple jest rodzinną wersją VitaUp w trybie odczytu ZDS.
+Bez komputera tag tworzy się w GitHubie: Releases → Draft a new release, Tag `vitaup-testflight-<N>` (Create new tag), Target `release/vitaup`, Pre-release, Publish. Każde wydanie dostaje kolejny numer; ponowne uruchomienie starego tagu używa starej wersji workflow. Tag uruchamia testy, podpis, eksport IPA i wysyłkę do App Store Connect. Kompilacja jest przypisywana do TestFlight przez Apple po przetworzeniu. Przypisz ją do swojej grupy testerów w App Store Connect. Ten krok nie składa wersji do publicznej recenzji ani nie publikuje jej w App Store. Build przesyłany do Apple jest rodzinną wersją VitaUp w trybie odczytu ZDS.
 
 ## Odbiór danych istniejącej rodziny
 

@@ -2,6 +2,28 @@
 
 Najnowsze na górze. Format: `.ai/HANDOFF_TEMPLATE.md`.
 
+## 2026-12-08 · Claude · VitaUp na iOS: jak pracować, gdzie co jest, jak wydawać do TestFlight (ZDS-017)
+
+- **Cel:** VitaUp to wersja iOS (Capacitor 9) rodzinnej aplikacji ZDS. Pierwsza kompilacja jest w TestFlight (8.12, tag `vitaup-testflight-4`, przebieg Actions #10: ARCHIVE, EXPORT i UPLOAD SUCCEEDED).
+- **Gałęzie:** VitaUp żyje **tylko** na `release/vitaup`. `main` to działająca PWA rodziny (GitHub Pages): nie scalaj `release/vitaup` do `main` i nie twórz PR „Compare & pull request” bez zgody właściciela. „Scal” od właściciela nadal oznacza `main`, chyba że mówi o VitaUp.
+- **Gdzie co jest:**
+  - projekt iOS: `ios/App/App.xcodeproj` (schemat **VitaUp**, cel `App`, Bundle ID `pl.knoflow.vitaup`, zespół Apple `VTRUKT8729`), ikona: `ios/App/App/Assets.xcassets/AppIcon.appiconset/` (jeden PNG 1024×1024, bez przezroczystości),
+  - konfiguracja Capacitor: `capacitor.config.json`, pakiet web: `npm run ios:prepare` / `npm run ios:sync` (katalog `.vitaup-web`),
+  - workflow: `.github/workflows/vitaup-ios.yml` (runner `macos-26-intel`; arm64 `macos-26` nie był przydzielany), podpis i eksport: `.github/scripts/vitaup-archive.sh`,
+  - opis i kroki: `docs/VITAUP_IOS.md`; stan: `.ai/STATE.md` (sekcja „VitaUp na iOS”), zadanie: ZDS-017 w `.ai/TASKS.md`.
+- **Sekrety** (GitHub → Settings → Environments → `vitaup-testflight`, tylko tagi `vitaup-testflight-*`): `APPLE_DIST_CER_BASE64` (distribution.cer), `APPLE_DIST_KEY_BASE64` (klucz prywatny, niezaszyfrowany), `APPLE_PROFILE_BASE64` (profil App Store „VitaUp AppStore”), `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_BASE64` (.p8). Stare `APPLE_CERTIFICATE_BASE64/PASSWORD` są nieużywane (para .cer + klucz ma pierwszeństwo). Nigdy nie proś o wartości sekretów w czacie i nie zapisuj ich w repo.
+- **Jak wydać nową kompilację:** zmiany commituj na `release/vitaup`, potem właściciel tworzy w GitHubie Releases → Draft a new release: Tag `vitaup-testflight-<N+1>` (Create new tag), **Target `release/vitaup`**, Pre-release, Publish. Ostatni użyty numer: **4**. Tag uruchamia testy, podpis, eksport IPA i wysyłkę do App Store Connect. Numer kompilacji = numer przebiegu (`CURRENT_PROJECT_VERSION`), wersja marketingowa w `MARKETING_VERSION` celu App (1.0). Push tagów z sesji Claude jest zablokowany (HTTP 403), więc tag robi właściciel.
+- **Pułapki, które już wystąpiły:**
+  1. Profil i `CODE_SIGN_STYLE` przekazane w wierszu poleceń `xcodebuild` psują pakiety SPM („Capacitor_Capacitor does not support provisioning profiles”). Skrypt ustawia podpis tylko w konfiguracji Release celu App (w kopii pbxproj na runnerze). Nie przenoś tych ustawień z powrotem do wiersza poleceń.
+  2. Krok „Uruchom VitaUp na symulatorze” na gałęzi bywa czerwony (rozruch symulatora). Na tagach jest pomijany i nie blokuje wysyłki.
+  3. „The job was not acquired by Runner… capacity constraints” to brak Maców u GitHub, nie błąd kodu: ponów albo zmień runner.
+  4. Apple: od kwietnia 2027 wymagane iOS 27 SDK (ostrzeżenie altool przy wysyłce z Xcode 26.5). Przed tym terminem przestaw workflow na Xcode 27.
+  5. TestFlight pyta o szyfrowanie przy każdej kompilacji, bo w `Info.plist` brak `ITSAppUsesNonExemptEncryption` (aplikacja używa tylko HTTPS). Dodanie `false` czeka na zgodę właściciela.
+- **W toku:** nowa ikona, 5 wariantów do wyboru (kanwa Design w claude.ai). Po wyborze podmienić PNG w `AppIcon.appiconset` (1024×1024, bez kanału alfa) i nowy tag.
+- **Czego nie sprawdzono:** VitaUp na fizycznym iPhonie przez TestFlight, Keychain i odświeżanie sesji, dane każdej roli (lista w `docs/VITAUP_IOS.md`, „Przed udostępnieniem w App Store”).
+- **Status:** REVIEW (TestFlight działa, App Store nie zgłoszony).
+- **Następny krok:** test na iPhonie przez TestFlight, potem lista „Przed udostępnieniem w App Store”.
+
 ## 2026-12-07 · Claude · zlecenie dla ChatGPT: ZDS-010 … ZDS-013
 
 - **Cel:** pomiary dziecka w panelu rodzica (kalendarz, wykres, „dane z badania u lekarza” vs „pomiar w domu”), odczyt wydruku z wagi ze zdjęcia, notatki ze skanów zaleceń, przeniesienie danych rodzica do tabeli tylko dla rodzica.

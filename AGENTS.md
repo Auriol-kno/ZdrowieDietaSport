@@ -5,6 +5,7 @@ Język interfejsu i treści: **polski**. Styl: pastelowe, miękkie „wypukłe�
 
 - Repo: `Auriol-kno/ZdrowieDietaSport`, gałąź `main`. Publikacja: GitHub Pages, https://auriol-kno.github.io/ZdrowieDietaSport/ (repozytorium i strona są **publiczne**).
 - „Scal” / „opublikuj” od właściciela = commit i push na `main` (sprawdź `git ls-remote origin main`).
+- **VitaUp (iOS, Capacitor):** osobna gałąź `release/vitaup`, nie scalać do `main`. Jak pracować i wydawać do TestFlight: `.ai/FROM_CLAUDE.md` (wpis 2026-12-08) i `docs/VITAUP_IOS.md`.
 - Backend: Supabase (region UE), tylko klucz `anon` w `config.js`. **Nigdy** nie używaj ani nie proś o klucz `service_role`.
 
 ## Zanim zaczniesz
