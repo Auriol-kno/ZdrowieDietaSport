@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: vitaup-ios-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
 
 jobs:
   verify-ios:
@@ -45,7 +45,7 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/vitaup-derived" \
             CODE_SIGNING_ALLOWED=NO \
             build
-      - name: Sprawdź pakiet i uruchom VitaUp
+      - name: Sprawdź pakiet symulatora
         run: |
           set -euo pipefail
           app="$RUNNER_TEMP/vitaup-derived/Build/Products/Debug-iphonesimulator/App.app"
@@ -56,12 +56,6 @@ jobs:
           test -f "$app/public/index.html"
           test -f "$app/public/vendor/supabase-umd.js"
           test '!' -f "$app/public/demo.js"
-
-          devices=$(xcrun simctl list devices available --json)
-          device=$(jq -er '[.devices | to_entries[] | select(.key | contains(".iOS-")) | .value[] | select(.name | startswith("iPhone")) | .udid][0]' <<< "$devices")
-          xcrun simctl bootstatus "$device" -b
-          xcrun simctl install "$device" "$app"
-          xcrun simctl launch "$device" "$bundle"
 
           mkdir -p "$RUNNER_TEMP/vitaup-artifacts"
           ditto -c -k --keepParent "$app" "$RUNNER_TEMP/vitaup-artifacts/VitaUp-iOS-simulator.zip"
@@ -83,6 +77,18 @@ jobs:
           path: ${{ runner.temp }}/vitaup-artifacts/VitaUp-iOS-simulator.zip
           if-no-files-found: error
           retention-days: 14
+      - name: Uruchom VitaUp na symulatorze iPhone’a
+        if: github.ref_type == 'branch'
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/vitaup-derived/Build/Products/Debug-iphonesimulator/App.app"
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
+          devices=$(xcrun simctl list devices available --json)
+          device=$(jq -er '[.devices | to_entries[] | select(.key | contains(".iOS-")) | .value[] | select(.name | startswith("iPhone")) | .udid][0]' <<< "$devices")
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" "$bundle"
 
   testflight:
     name: Podpis i wysłanie do TestFlight
