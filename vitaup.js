@@ -27,8 +27,8 @@ function vitaupError(error) {
 function vitaupWelcome() {
   const configured = ZdsSync.enabled();
   const status = vitaup.message ? iHtml`<p class="note warn" role="status">${esc(tr(vitaup.message))}</p>` : '';
-  return iHtml`<div class="demo-welcome"><header class="demo-brand"><img src="icons/icon-192.png" width="50" height="50" alt="">
-    <strong>VitaUp</strong>${languageSwitch()}</header>
+  return iHtml`<div class="demo-welcome"><header class="demo-brand"><img class="vitaup-brand-logo" src="icons/icon-192.png" width="92" height="92" alt="VitaUp">
+    ${languageSwitch()}</header>
     <section class="demo-intro"><h1>Zaloguj się do VitaUp</h1><p>Użyj istniejącego konta ZDS, aby otworzyć swój profil.</p></section>
     <section class="card demo-panel">${status}
       ${!vitaup.ready ? iHtml`<p role="status">Sprawdzam sesję…</p>`

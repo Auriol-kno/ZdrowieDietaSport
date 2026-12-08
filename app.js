@@ -452,8 +452,11 @@ function viewToday() {
         if (editOpen === key + '|' + i) {
           return `<li class="${cls} editing">` + dishForm(`data-edit="${key}" data-i="${i}"`, key, tr('Popraw nazwę'), tr('Nazwa dania'), { id: 'e-' + key, v: it.name }, { id: 'ek-' + key, v: it.kcal || '' }, tr('Zapisz')) + '</li>';
         }
-        return iHtml`<li class="${cls}"><button type="button" class="itemname" data-action="edit-item" data-meal="${key}" data-i="${i}" aria-label="Popraw ${esc(it.name)}">${esc(it.name)}` +
-          `${it.kcal ? iHtml` <span class="muted">· ${esc(it.kcal)} kcal</span>` : kid ? '' : iHtml` <span class="muted">· ≈${estKcal(it.name)} kcal</span>`}${it.by === 'rodzic' ? iFragment(' <span class="by">od rodzica</span>') : ''}</button><span class="li-end">${it.acc ? iFragment('<span class="badge ok" title="Propozycja zaakceptowana" aria-label="Zaakceptowana">✓</span>') : ''}${itemPill(it.name)}` +
+        const label = esc(it.name) + (it.kcal ? iHtml` <span class="muted">· ${esc(it.kcal)} kcal</span>` : kid ? '' : iHtml` <span class="muted">· ≈${estKcal(it.name)} kcal</span>`) +
+          (it.by === 'rodzic' ? iFragment(' <span class="by">od rodzica</span>') : '');
+        const item = VITAUP ? `<span class="itemname">${label}</span>` :
+          iHtml`<button type="button" class="itemname" data-action="edit-item" data-meal="${key}" data-i="${i}" aria-label="Popraw ${esc(it.name)}">${label}</button>`;
+        return `<li class="${cls}">${item}<span class="li-end">${it.acc ? iFragment('<span class="badge ok" title="Propozycja zaakceptowana" aria-label="Zaakceptowana">✓</span>') : ''}${itemPill(it.name)}` +
           iHtml`<button type="button" class="small ghost" data-action="del" data-meal="${key}" data-i="${i}" aria-label="Usuń ${esc(it.name)}">✕</button></span></li>`;
       }).join('') + '</ul>';
     }
@@ -591,7 +594,7 @@ function applyTheme() {
   const v = t === 'system' ? (darkMq && darkMq.matches ? 'dark' : 'light') : t;
   document.documentElement.dataset.theme = v;
   document.documentElement.dataset.tone = v === 'dark' || v === 'ocean' ? 'dark' : 'light';
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { dark: '#23211f', warm: '#CFC5B8', gray: '#D4D4D6', green: '#E3ECE3', blue: '#E2EAF3', ocean: '#0F3A55', laur: '#E9E5D8', light: '#ECE6DF' }[v] || '#ECE6DF';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { dark: '#122831', warm: '#CFC5B8', gray: '#D4D4D6', green: '#E3ECE3', blue: '#E2EAF3', ocean: '#0F3A55', laur: '#E9E5D8', light: '#F5F6F7' }[v] || '#F5F6F7';
 }
 if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', () => applyTheme());
 

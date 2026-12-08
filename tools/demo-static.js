@@ -18,7 +18,10 @@ function staticFile(urlPath, dir = root) {
 function copyAssets(output, exclude = new Set()) {
   fs.mkdirSync(output, { recursive: true });
   for (const name of [...rootAssets, ...folders]) {
-    if (!exclude.has(name)) fs.cpSync(path.join(root, name), path.join(output, name), { recursive: true });
+    if (!exclude.has(name)) fs.cpSync(path.join(root, name), path.join(output, name), {
+      recursive: true,
+      filter: (source) => !path.basename(source).startsWith('.'),
+    });
   }
 }
 if (require.main === module) copyAssets(path.join(root, '.zds-public'));

@@ -1,14 +1,15 @@
-/* Styl: miękkie, pastelowe, "wypukłe" karty (neumorfizm) w ciepłych kolorach. */
+/* VitaUp: turkus, lawenda, róż i brzoskwinia z ikony. */
 :root {
-  --bg: #ece6df; --ink: #3f3d46; --muted: #6a645e; --line: #dcd4ca; --card: #ece6df; --track: #e1d9cf;
-  --blue: #7f93b8; --blue-d: #46608a; --blue-t: #d9e1ee;
-  --rose: #cf8f98; --rose-d: #a4545f;
-  --sage: #7fb0a5; --sage-d: #3f7d70; --sage-t: #d9eae3;
-  --peach: #efc9a0; --amber: #7a5200; --amber-t: #f6e7c8;
-  --red: #9a2f27; --red-t: #f4d9d6; --green: #3f7d70; --green-t: #d9eae3; --teal: #35566f; --teal-t: #d9e3ee;
-  --up: 7px 7px 15px rgba(163, 151, 134, .38), -7px -7px 15px rgba(255, 255, 255, .88);
-  --up-s: 4px 4px 9px rgba(163, 151, 134, .34), -4px -4px 9px rgba(255, 255, 255, .85);
-  --in: inset 4px 4px 8px rgba(163, 151, 134, .36), inset -4px -4px 8px rgba(255, 255, 255, .85);
+  --aqua: #60b7b9; --lavender: #c2c6d7; --coral: #ffa7ad; --apricot: #fac99f; --petrol: #204d5a;
+  --bg: #f5f6f7; --ink: #173642; --muted: #48606a; --line: #dce5e8; --card: #fffdfa; --track: #e4eaed;
+  --blue: var(--lavender); --blue-d: #334d72; --blue-t: #ececf4;
+  --rose: var(--coral); --rose-d: #8c4056;
+  --sage: var(--aqua); --sage-d: var(--petrol); --sage-t: #d7edeb;
+  --peach: var(--apricot); --amber: #79451d; --amber-t: #fff0e3;
+  --red: #962e46; --red-t: #ffe4e7; --green: #216253; --green-t: #d7edeb; --teal: var(--petrol); --teal-t: #deefef;
+  --up: 0 8px 24px rgba(32, 77, 90, .10), 0 1px 3px rgba(32, 77, 90, .06);
+  --up-s: 0 2px 8px rgba(32, 77, 90, .13);
+  --in: inset 0 0 0 1px var(--line), inset 0 2px 4px rgba(32, 77, 90, .06);
   --font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", Inter, system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -1182,3 +1183,59 @@ html[data-tone="dark"] .demo-gate { background: radial-gradient(ellipse at 70% 0
 .language-switch button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 
 [data-vitaup-hidden] { display: none !important; }
+
+/* Jasny i ciemny wygląd VitaUp. Pozostałe motywy zachowują własne akcenty. */
+html[data-theme="dark"] {
+  --bg: #122831; --ink: #f0f5f6; --muted: #b7c8ce; --line: #38525b; --card: #1b3640; --track: #28444e;
+  --blue: var(--lavender); --blue-d: #dadff6; --blue-t: #323d56;
+  --sage-d: #285660; --sage-t: #264b4d; --rose-d: #ffb8bf;
+  --green: #a4dfd1; --green-t: #264b4d; --teal: #afe0e4; --teal-t: #223f4b;
+  --amber: #ffd1a8; --amber-t: #4a362c; --red: #ffb2b9; --red-t: #532f3c;
+  --up: 0 9px 24px #071a2355; --up-s: 0 2px 8px #071a2355;
+  --in: inset 0 0 0 1px var(--line), inset 0 2px 4px #071a2340;
+}
+html:is([data-theme="light"], [data-theme="dark"]) {
+  --hero-ink: #173642;
+  --aqua-surface: color-mix(in srgb, var(--aqua) 23%, var(--card));
+  --lavender-surface: color-mix(in srgb, var(--lavender) 28%, var(--card));
+  --coral-surface: color-mix(in srgb, var(--coral) 23%, var(--card));
+  --apricot-surface: color-mix(in srgb, var(--apricot) 32%, var(--card));
+}
+html[data-theme="light"] body.kid { background: var(--bg); }
+html:is([data-theme="light"], [data-theme="dark"]) .hero {
+  background: linear-gradient(115deg, var(--aqua), var(--lavender)); color: var(--hero-ink);
+}
+html:is([data-theme="light"], [data-theme="dark"]) :is(.hero h1, .hero-sub, .hero-sync) { color: var(--hero-ink); }
+html:is([data-theme="light"], [data-theme="dark"]) :is(.hero-plate, .hero-month, .syncbtn, .chatpill) { color: var(--petrol); }
+html:is([data-theme="light"], [data-theme="dark"]) :is(.hero-plate, .syncbtn, .chatpill) {
+  background: #fffaf3; box-shadow: none;
+}
+html:is([data-theme="light"], [data-theme="dark"]) button.gearbtn { background: var(--apricot) !important; color: var(--hero-ink) !important; box-shadow: var(--up-s) !important; }
+html:is([data-theme="light"], [data-theme="dark"]) button.gearbtn[aria-pressed="true"] { background: var(--coral) !important; }
+html:is([data-theme="light"], [data-theme="dark"]) .demo-gate {
+  background: radial-gradient(ellipse at 78% 0%, var(--aqua-surface), transparent 60%),
+              radial-gradient(ellipse at 0% 40%, var(--lavender-surface), transparent 65%), var(--bg);
+}
+html:is([data-theme="light"], [data-theme="dark"]) :is(.demo-form > button:not(.ghost), .demo-panel button:not(.ghost), .demo-team > button, .addrecipe) {
+  background: var(--sage-d); color: #fff;
+}
+html:is([data-theme="light"], [data-theme="dark"]) .demo-avatar { background: var(--aqua-surface); color: var(--ink); }
+.demo-brand .vitaup-brand-logo { display: block; border-radius: 22%; box-shadow: var(--up-s); }
+.meal span.itemname { cursor: auto; }
+html[data-theme="dark"] :is(button.ghost[aria-pressed="true"], button.done) { color: var(--green); }
+html:is([data-theme="light"], [data-theme="dark"]) .gauge.water .gin > i { background: linear-gradient(180deg, var(--aqua), #39848b); }
+html:is([data-theme="light"], [data-theme="dark"]) .gauge.seg .gin > i.on { background: linear-gradient(180deg, var(--apricot), #df9972); }
+html:is([data-theme="light"], [data-theme="dark"]) .tabs { background: var(--card); }
+html:is([data-theme="light"], [data-theme="dark"]) .tabs button[aria-current="page"] {
+  background: var(--aqua-surface); color: var(--ink); box-shadow: none;
+}
+html:is([data-theme="light"], [data-theme="dark"]) .card.sport { background: var(--apricot-surface); }
+html:is([data-theme="light"], [data-theme="dark"]) .card.drinks { background: var(--aqua-surface); }
+html:is([data-theme="light"], [data-theme="dark"]) :is(.card.sport, .card.drinks) :is(h2, .muted, #aest, #aest strong, .drinklist li) { color: var(--ink); }
+html:is([data-theme="light"], [data-theme="dark"]) :is(.card.sport, .card.drinks) :is(.chip, input, button[type="submit"], .drinklist li button.small) {
+  background: var(--card); color: var(--ink); border-color: var(--line);
+}
+html:is([data-theme="light"], [data-theme="dark"]) :is(.meal.m-sniadanie, .meal.m-obiad) { background: var(--apricot-surface); }
+html:is([data-theme="light"], [data-theme="dark"]) .meal.m-ii { background: var(--aqua-surface); }
+html:is([data-theme="light"], [data-theme="dark"]) .meal.m-przekaska { background: var(--coral-surface); }
+html:is([data-theme="light"], [data-theme="dark"]) .meal.m-kolacja { background: var(--lavender-surface); }

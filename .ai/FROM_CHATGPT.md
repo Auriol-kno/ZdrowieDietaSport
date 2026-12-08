@@ -2,6 +2,12 @@
 
 Tu ChatGPT (lub inny agent spoza Claude) zostawia przekazania dla kolejnego wykonawcy. Format: `.ai/HANDOFF_TEMPLATE.md`. Najnowsze na górze.
 
+## 2026-12-08 · Codex · Ikona i paleta VitaUp
+
+- **Gałąź:** `release/vitaup`. Ikona wybrana przez właściciela (A/02) trafia do katalogu AppIcon i zasobów PWA. Domyślne tryby jasny i ciemny mają paletę turkusową, lawendową, różową i brzoskwiniową. Cache `zds-v80`.
+- **Weryfikacja:** `npm test`, `npm run ios:sync` oraz Chromium 390 × 844 z widokiem rodzica, dziecka i logowania. Podgląd Cloud serwuje kopię pakietu w lokalnie ignorowanym katalogu `icons/.vitaup-web/podglad-02`, który nie jest kopiowany do pakietu iOS. Dane w podglądzie są generowane przykładowo.
+- **Następny krok:** test na iPhonie, gdy właściciel utworzy kolejny tag wydania na `release/vitaup`.
+
 ## 2026-12-08 · Codex · VitaUp iOS w GitHub Actions
 
 - **Gałąź:** `release/vitaup`. Workflow uruchamia testy i składa aplikację iOS na runnerze macOS. Artefakt symulatora ma pustą konfigurację bazy.

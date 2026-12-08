@@ -20,4 +20,5 @@ Statusy: TODO / IN_PROGRESS / BLOCKED / REVIEW / VERIFIED / RELEASED.
 | ZDS-014 | Interfejs PL / EN w demo i przełącznik u góry Ustawień | VERIFIED | Chromium i testy Node. iPhone pozostaje do sprawdzenia. |
 | ZDS-015 | Nazwa VitaUp w nowym demo i metadanych PWA | VERIFIED | Identyfikator formatu 1 kopii zapasowej zachowany. |
 | ZDS-016 | VitaUp odczytuje profile i dzienniki istniejących kont ZDS | REVIEW | Testy syntetyczne. Porównanie rodzinnych danych na iPhonie przed włączeniem zapisu. |
-| ZDS-017 | Kompilacja iOS VitaUp w GitHub Actions i automatyzacja TestFlight | REVIEW | Pierwsza kompilacja w TestFlight 8.12 (tag `vitaup-testflight-4`). Dalej: test na iPhonie, ikona, `ITSAppUsesNonExemptEncryption`. |
+| ZDS-017 | Kompilacja iOS VitaUp w GitHub Actions i automatyzacja TestFlight | REVIEW | Pierwsza kompilacja w TestFlight 8.12 (tag `vitaup-testflight-4`). Nowa ikona jest na gałęzi wydania. Dalej: tag właściciela, test na iPhonie, `ITSAppUsesNonExemptEncryption`. |
+| ZDS-018 | Paleta VitaUp i ikona A/02 w aplikacji iOS oraz PWA | VERIFIED | Cache `zds-v80`, testy Node oraz Chromium 390 × 844 w obu motywach i obu rolach. Podgląd Cloud używa przykładowych danych. |
