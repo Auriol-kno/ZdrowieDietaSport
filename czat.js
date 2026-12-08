@@ -12,7 +12,7 @@ function chatUnread() {
 function chatPill() {
   const n = chatUnread(), kid = isKid();
   const badge = n ? `<b class="${kid ? '' : 'alert'}" aria-hidden="true">${kid ? (n > 9 ? '9+' : n) : '!'}</b>` : '';
-  return `<button type="button" class="chatpill${n ? ' new' : ''}" data-action="chat-open" aria-label="Czat z rodziną${n ? `, nowe wiadomości: ${n}` : ''}">` +
+  return iHtml`<button type="button" class="chatpill${n ? ' new' : ''}" data-action="chat-open" aria-label="Czat z rodziną${n ? `, nowe wiadomości: ${n}` : ''}">` +
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>' + badge + '</button>';
 }
 
@@ -22,23 +22,23 @@ let chatEl = null, chatPoll = null, chatSel = null, chatUndo = null, chatFitOff 
 
 function chatWhen(t) {
   const d = new Date(t), today = dayKey() === d.toLocaleDateString('sv-SE');
-  return today ? d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
-    : d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+  return today ? d.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' })
+    : d.toLocaleDateString(appLocale(), { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' });
 }
 function chatBody() {
   const me = chatMe(), list = chatList();
-  if (!list.length) return '<p class="chat-empty">Napisz pierwszą wiadomość. Rodzice zobaczą ją z wykrzyknikiem przy czacie.</p>';
+  if (!list.length) return iFragment('<p class="chat-empty">Napisz pierwszą wiadomość. Rodzice zobaczą ją z wykrzyknikiem przy czacie.</p>');
   let prevDay = '';
   return list.map((m) => {
-    const dd = new Date(m.t).toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
+    const dd = new Date(m.t).toLocaleDateString(appLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
     const sep = dd !== prevDay ? `<div class="chat-day">${esc(dd)}</div>` : ''; prevDay = dd;
     const mine = m.from === me;
-    if (m.del) return sep + `<div class="msg gone${mine ? ' me' : ''}"><p>${mine ? 'Usunięto Twoją wiadomość' : `${esc(m.name || '')} usunął(-ęła) wiadomość`}</p><time>${chatWhen(m.t)}</time></div>`;
+    if (m.del) return sep + `<div class="msg gone${mine ? ' me' : ''}"><p>${mine ? tr('Usunięto Twoją wiadomość') : iMessage`${esc(m.name || '')} usunął(-ęła) wiadomość`}</p><time>${chatWhen(m.t)}</time></div>`;
     // Usuwać można tylko własne wiadomości: dotknięcie dymka pokazuje „Usuń”, potem potwierdzenie i 10 s na cofnięcie.
     const open = mine && chatSel === m.id;
     return sep + `<div class="msg${mine ? ' me' : ''}${m.role === 'dziecko' ? ' kid' : ''}${open ? ' sel' : ''}"${mine ? ` data-c="sel" data-id="${esc(m.id)}" role="button" tabindex="0" aria-expanded="${open}" aria-label="Twoja wiadomość: ${esc(m.text)}. Dotknij, żeby usunąć."` : ''}>` +
       `${mine ? '' : `<span class="who">${esc(m.name || '')}</span>`}<p>${esc(m.text)}</p><time>${chatWhen(m.t)}</time></div>` +
-      (open ? `<div class="msg-act"><button type="button" class="small ghost" data-c="nosel">Anuluj</button><button type="button" class="small danger" data-c="del" data-id="${esc(m.id)}">Usuń wiadomość</button></div>` : '');
+      (open ? iHtml`<div class="msg-act"><button type="button" class="small ghost" data-c="nosel">Anuluj</button><button type="button" class="small danger" data-c="del" data-id="${esc(m.id)}">Usuń wiadomość</button></div>` : '');
   }).join('');
 }
 function chatRefresh() {
@@ -48,11 +48,11 @@ function chatRefresh() {
   if (box.dataset.h !== html) { const top = box.scrollTop; box.innerHTML = html; box.dataset.h = html; box.scrollTop = atEnd ? box.scrollHeight : top; }
   const u = chatEl.querySelector('.chat-undo');
   u.hidden = !chatUndo;
-  if (chatUndo) u.innerHTML = '<span>Wiadomość usunięta</span><button type="button" class="small" data-c="undo">Cofnij</button>';
+  if (chatUndo) u.innerHTML = iFragment('<span>Wiadomość usunięta</span><button type="button" class="small" data-c="undo">Cofnij</button>');
   state.chatSeen = Date.now(); save(true);
   const st = chatEl.querySelector('.chat-state');
   const online = state.fam && su.session;
-  st.textContent = online ? (su.busy ? 'Łączę…' : 'Wiadomości docierają do całej rodziny') : 'Bez połączenia z rodziną: wiadomości zostaną na tym telefonie';
+  st.textContent = online ? (su.busy ? tr('Łączę…') : tr('Wiadomości docierają do całej rodziny')) : tr('Bez połączenia z rodziną: wiadomości zostaną na tym telefonie');
 }
 function chatSend(text) {
   text = String(text || '').trim().slice(0, 500);
@@ -70,11 +70,11 @@ function chatOpen() {
   const prev = document.activeElement, kid = isKid();
   chatEl = document.createElement('div'); chatEl.className = 'sheetbg';
   chatEl.innerHTML = '<div class="sheet chat" role="dialog" aria-modal="true" aria-labelledby="chat-t">' +
-    '<div class="sheet-h"><div><h2 id="chat-t">Czat rodzinny</h2><span class="chat-state small muted"></span></div><button type="button" class="xbtn small ghost" data-c="close" aria-label="Zamknij czat">✕</button></div>' +
+    iFragment('<div class="sheet-h"><div><h2 id="chat-t">Czat rodzinny</h2><span class="chat-state small muted"></span></div><button type="button" class="xbtn small ghost" data-c="close" aria-label="Zamknij czat">✕</button></div>') +
     '<div class="chat-list" aria-live="polite"></div><div class="chat-undo" role="status" hidden></div>' +
-    '<div class="chat-quick">' + (kid ? QUICK_KID : QUICK_PAR).map((q) => `<button type="button" class="chip" data-c="q">${esc(q)}</button>`).join('') + '</div>' +
-    '<form class="chat-form"><label class="sr" for="chat-in">Wiadomość</label><input id="chat-in" type="text" maxlength="500" placeholder="Napisz wiadomość…" autocomplete="off" enterkeyhint="send">' +
-    '<button type="submit" aria-label="Wyślij"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-2.5-6.5z"/></svg></button></form></div>';
+    '<div class="chat-quick">' + (kid ? QUICK_KID : QUICK_PAR).map((q) => `<button type="button" class="chip" data-c="q">${esc(tr(q))}</button>`).join('') + '</div>' +
+    iFragment('<form class="chat-form"><label class="sr" for="chat-in">Wiadomość</label><input id="chat-in" type="text" maxlength="500" placeholder="Napisz wiadomość…" autocomplete="off" enterkeyhint="send">') +
+    iFragment('<button type="submit" aria-label="Wyślij"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-2.5-6.5z"/></svg></button></form></div>');
   const close = () => {
     clearInterval(chatPoll); chatPoll = null; chatSel = null; chatUndoEnd(); if (chatFitOff) { chatFitOff(); chatFitOff = null; } document.removeEventListener('keydown', onKey);
     chatEl.remove(); chatEl = null; document.body.classList.remove('noscroll'); render();
@@ -123,7 +123,7 @@ function chatPush() { save(true); if (state.fam && su.session && !su.busy) runSy
 async function chatDelete(id) {
   const m = (state.chat || []).find((x) => x.id === id);
   if (!m || m.from !== chatMe() || m.del) return;   // tylko własne wiadomości
-  const yes = await askConfirm({ title: 'Usunąć tę wiadomość?', text: `„${m.text.length > 80 ? m.text.slice(0, 80) + '…' : m.text}”\nZniknie u całej rodziny. Przez 10 sekund możesz to cofnąć.`, yes: 'Usuń' });
+  const yes = await askConfirm({ title: tr('Usunąć tę wiadomość?'), text: iMessage`„${m.text.length > 80 ? m.text.slice(0, 80) + '…' : m.text}”\nZniknie u całej rodziny. Przez 10 sekund możesz to cofnąć.`, yes: tr('Usuń') });
   if (!yes || !chatEl) return;
   chatUndoEnd();
   chatUndo = { id, text: m.text, timer: setTimeout(() => { chatUndo = null; chatRefresh(); }, 10000) };
@@ -152,18 +152,18 @@ function calHtml() {
     const wOk = dd && (dd.water || 0) >= WATER_GOAL, pct = Math.round((done / MEALS.length) * 100);
     const coin = !fut && typeof coinMark === 'function' ? coinMark(iso) : '';
     if (coin) coins++; if (done === MEALS.length) full++; if (wOk) water++;
-    h += `<button type="button" data-c="pick" data-day="${iso}"${fut ? ' disabled' : ''} class="pk-day${fut ? ' fut' : ''}${iso === today ? ' today' : ''}" style="--p:${pct}" aria-label="${d}. dzień: posiłki ${done} z ${MEALS.length}${wOk ? ', woda wypita' : ''}${coin ? ', moneta' : ''}">` +
+    h += iHtml`<button type="button" data-c="pick" data-day="${iso}"${fut ? ' disabled' : ''} class="pk-day${fut ? ' fut' : ''}${iso === today ? ' today' : ''}" style="--p:${pct}" aria-label="${d}. dzień: posiłki ${done} z ${MEALS.length}${wOk ? tr(', woda wypita') : ''}${coin ? tr(', moneta') : ''}">` +
       `<span class="pk-ring"><b>${d}</b></span><span class="pk-dots">${MEALS.map((_, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('')}</span>` +
       `${wOk ? '<em class="pk-w" aria-hidden="true"></em>' : ''}${coin}</button>`;
   }
   h += '</div>';
-  const title = first.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
-  return '<div class="sheet-h"><div><h2 id="pk-t">' + esc(title.charAt(0).toUpperCase() + title.slice(1)) + `</h2><span class="small muted">${esc(p.nick || p.name)} · wybierz dzień</span></div>` +
-    '<button type="button" class="xbtn small ghost" data-c="close" aria-label="Zamknij kalendarz">✕</button></div>' +
-    '<div class="row sb pk-nav"><button type="button" class="small ghost" data-c="prev" aria-label="Poprzedni miesiąc">‹</button>' +
-    `<div class="pk-sum"><span><i class="coin on mini">${(typeof rw === 'function' ? rw().perDay : 2)}</i> ${coins}</span><span><i class="pk-full"></i> ${full} pełnych dni</span><span><em class="pk-w"></em> ${water} dni z wodą</span></div>` +
-    '<button type="button" class="small ghost" data-c="next" aria-label="Następny miesiąc">›</button></div>' + h +
-    '<p class="pk-leg small muted"><span class="pk-dots"><i class="on"></i><i class="on"></i><i></i></span> zjedzone posiłki · <em class="pk-w"></em> 2 l wody · <i class="coin on mini">2</i> moneta</p>';
+  const title = first.toLocaleDateString(appLocale(), { month: 'long', year: 'numeric' });
+  return '<div class="sheet-h"><div><h2 id="pk-t">' + esc(title.charAt(0).toUpperCase() + title.slice(1)) + iHtml`</h2><span class="small muted">${esc(p.nick || p.name)} · wybierz dzień</span></div>` +
+    iFragment('<button type="button" class="xbtn small ghost" data-c="close" aria-label="Zamknij kalendarz">✕</button></div>') +
+    iFragment('<div class="row sb pk-nav"><button type="button" class="small ghost" data-c="prev" aria-label="Poprzedni miesiąc">‹</button>') +
+    iHtml`<div class="pk-sum"><span><i class="coin on mini">${(typeof rw === 'function' ? rw().perDay : 2)}</i> ${coins}</span><span><i class="pk-full"></i> ${full} pełnych dni</span><span><em class="pk-w"></em> ${water} dni z wodą</span></div>` +
+    iFragment('<button type="button" class="small ghost" data-c="next" aria-label="Następny miesiąc">›</button></div>') + h +
+    iFragment('<p class="pk-leg small muted"><span class="pk-dots"><i class="on"></i><i class="on"></i><i></i></span> zjedzone posiłki · <em class="pk-w"></em> 2 l wody · <i class="coin on mini">2</i> moneta</p>');
 }
 function calOpen() {
   if (calEl) return;

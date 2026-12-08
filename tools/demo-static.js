@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
 const rootAssets = new Set([
-  'index.html', 'manifest.webmanifest', 'styles.css', 'sw.js', 'config.js', 'sync.js', 'recipes.js', 'kuchnia.js',
+  'index.html', 'manifest.webmanifest', 'styles.css', 'sw.js', 'config.js', 'i18n.js', 'sync.js', 'recipes.js', 'kuchnia.js',
   'stats.js', 'report.js', 'reward.js', 'backup.js', 'czat.js', 'notatki-ocr.js', 'lekarz.js', 'ocr.js',
   'tanita.js', 'pomiary.js', 'prosby.js', 'demo.js', 'app.js',
 ]);

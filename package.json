@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "start": "node tools/demo-server.js",
-    "test": "node tests/recipes.test.js && node tests/sync.test.js && node tests/pomiary.test.js && node tests/tanita.test.js && node tests/notatki.test.js && node tests/demo.test.js"
+    "test": "node tests/recipes.test.js && node tests/sync.test.js && node tests/pomiary.test.js && node tests/tanita.test.js && node tests/notatki.test.js && node tests/demo.test.js && node tests/i18n.test.js"
   },
   "engines": { "node": "22.x" },
   "dependencies": { "@vercel/blob": "2.3.0" }

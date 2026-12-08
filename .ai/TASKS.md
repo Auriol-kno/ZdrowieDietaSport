@@ -17,3 +17,4 @@ Statusy: TODO / IN_PROGRESS / BLOCKED / REVIEW / VERIFIED / RELEASED.
 | ZDS-011 | Odczyt wydruku z wagi (Tanita) ze zdjęcia, zawsze z potwierdzeniem | REVIEW | Zlecone ChatGPT; po ZDS-010 |
 | ZDS-012 | Notatki ze skanów zaleceń (odczyt tekstu, zamazanie PESEL, propozycja zmian w zasadach) | REVIEW | Zlecone ChatGPT |
 | ZDS-013 | Notatki, monetki i godziny w tabeli tylko dla rodzica (kopia, bez usuwania) | REVIEW | Zlecone ChatGPT; punkt 4 audytu |
+| ZDS-014 | Interfejs PL / EN w demo i przełącznik u góry Ustawień | VERIFIED | Chromium i testy Node. iPhone pozostaje do sprawdzenia. |

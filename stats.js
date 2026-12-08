@@ -90,78 +90,78 @@ function statsCard() {
   const bad = [...new Set(rows.flatMap((r) => r.bad))];
   const max = Math.max(goal * 1.2, ...rows.map((r) => r.kcal), 1);
 
-  let h = `<div class="card stats"><div class="row sb"><h2>Statystyki: ${esc(p.name)}</h2></div><div class="chips">` +
-    [7, 14, 30].map((v) => `<button type="button" class="chip" data-action="st-range" data-v="${v}" aria-pressed="${st.range === v}">${v} dni</button>`).join('') + '</div>';
-  if (!used.length) return h + `<p class="muted">Brak wpisów dla profilu ${esc(p.name)} w tym okresie. Zaznacz posiłki jako „Zjedzone”, dopisz wodę, napoje albo aktywność w zakładce Dziś, a statystyki pojawią się od razu. Profil zmienisz wyżej w „Kto korzysta”.</p></div>`;
+  let h = iHtml`<div class="card stats"><div class="row sb"><h2>Statystyki: ${esc(p.name)}</h2></div><div class="chips">` +
+    [7, 14, 30].map((v) => iHtml`<button type="button" class="chip" data-action="st-range" data-v="${v}" aria-pressed="${st.range === v}">${v} dni</button>`).join('') + '</div>';
+  if (!used.length) return h + iHtml`<p class="muted">Brak wpisów dla profilu ${esc(p.name)} w tym okresie. Zaznacz posiłki jako „Zjedzone”, dopisz wodę, napoje albo aktywność w zakładce Dziś, a statystyki pojawią się od razu. Profil zmienisz wyżej w „Kto korzysta”.</p></div>`;
 
   h += '<div class="kpis">' +
-    kpi('Seria dni zgodnych z dietą', s.curr + ' dni', 'najdłuższa: ' + s.best) +
-    kpi('Śr. kalorie', avg((r) => r.kcal) + ' kcal', goal ? `cel ${goal} · w normie ${inGoal}/${used.length} dni` : 'brak celu') +
-    kpi('Regularność posiłków', mealsPct + '%', `śr. ${(used.reduce((a, r) => a + r.done, 0) / n).toFixed(1)} z ${MEALS.length} dziennie`) +
-    kpi('Woda', (avg((r) => r.water) / 1000).toFixed(1) + ' l', `2 l w ${waterDays}/${used.length} dni`) +
-    kpi('Aktywność', actTot + ' min', `${actDays} dni aktywnych · śr. ${Math.round(actTot / st.range)} min/dzień`) +
-    kpi('Wpisy syna', String(q.kid), 'dania i napoje dopisane samodzielnie') + '</div>';
+    kpi(tr('Seria dni zgodnych z dietą'), s.curr + tr(' dni'), tr('najdłuższa: ') + s.best) +
+    kpi(tr('Śr. kalorie'), avg((r) => r.kcal) + ' kcal', goal ? iMessage`cel ${goal} · w normie ${inGoal}/${used.length} dni` : tr('brak celu')) +
+    kpi(tr('Regularność posiłków'), mealsPct + '%', iMessage`śr. ${(used.reduce((a, r) => a + r.done, 0) / n).toFixed(1)} z ${MEALS.length} dziennie`) +
+    kpi(tr('Woda'), (avg((r) => r.water) / 1000).toFixed(1) + ' l', iMessage`2 l w ${waterDays}/${used.length} dni`) +
+    kpi(tr('Aktywność'), actTot + ' min', iMessage`${actDays} dni aktywnych · śr. ${Math.round(actTot / st.range)} min/dzień`) +
+    kpi(tr('Wpisy syna'), String(q.kid), tr('dania i napoje dopisane samodzielnie')) + '</div>';
 
-  h += `<h3>Kalorie dzień po dniu</h3><div class="bars" role="img" aria-label="Kalorie z ostatnich ${st.range} dni">` +
+  h += iHtml`<h3>Kalorie dzień po dniu</h3><div class="bars" role="img" aria-label="Kalorie z ostatnich ${st.range} dni">` +
     (goal ? `<span class="goal" style="bottom:${(goal / max * 100).toFixed(1)}%"></span>` : '') +
     rows.map((r) => {
       const cls = !r.kcal ? 'empty' : goal && r.kcal > goal * 1.1 ? 'over' : goal && r.kcal < goal * 0.8 ? 'under' : 'okk';
-      return `<span class="bar ${cls}${isWeekend(r.iso) ? ' we' : ''}" title="${r.iso}: ${r.kcal} kcal"><i style="height:${Math.max(r.kcal / max * 100, r.kcal ? 4 : 0).toFixed(1)}%"></i><b>${Number(r.iso.slice(8))}</b></span>`;
-    }).join('') + '</div><p class="muted small">Zielone: w normie · bursztynowe: poniżej 80% celu · czerwone: powyżej 110% celu. Liczą się zjedzone posiłki i wszystko, co syn dopisał sam. Gdy brak kcal, bierzemy szacunek porcji albo kcal z planu.</p>';
+      return iHtml`<span class="bar ${cls}${isWeekend(r.iso) ? ' we' : ''}" title="${r.iso}: ${r.kcal} kcal"><i style="height:${Math.max(r.kcal / max * 100, r.kcal ? 4 : 0).toFixed(1)}%"></i><b>${Number(r.iso.slice(8))}</b></span>`;
+    }).join('') + iFragment('</div><p class="muted small">Zielone: w normie · bursztynowe: poniżej 80% celu · czerwone: powyżej 110% celu. Liczą się zjedzone posiłki i wszystko, co syn dopisał sam. Gdy brak kcal, bierzemy szacunek porcji albo kcal z planu.</p>');
 
-  h += '<h3>Ciągłość (5 posiłków i nic zakazanego)</h3><div class="streak">' +
-    rows.map((r) => `<span class="${r.good ? 'g' : r.has ? 'p' : ''}" title="${r.iso}: ${r.done}/${MEALS.length} posiłków${r.no ? ', zakazane: ' + r.no : ''}">${Number(r.iso.slice(8))}</span>`).join('') + '</div>';
+  h += iFragment('<h3>Ciągłość (5 posiłków i nic zakazanego)</h3><div class="streak">') +
+    rows.map((r) => iHtml`<span class="${r.good ? 'g' : r.has ? 'p' : ''}" title="${r.iso}: ${r.done}/${MEALS.length} posiłków${r.no ? tr(', zakazane: ') + r.no : ''}">${Number(r.iso.slice(8))}</span>`).join('') + '</div>';
 
   const tot = q.ok + q.lim + q.no + q.unk || 1;
   const sn = rows.flatMap((r) => r.snacks).reverse();
   const kidName = (state.profiles.find((x) => x.role === 'dziecko') || { name: 'syna' }).name;
   if (sn.length) {
     const tot = sn.reduce((a, x) => a + (x.kcal || x.est), 0);
-    h += `<h3>Dopisane przez: ${esc(kidName)} (${sn.length}, razem ok. ${tot} kcal)</h3><ul class="snacks">` +
-      sn.slice(0, 20).map((x) => `<li><span>${x.iso.slice(8)}.${x.iso.slice(5, 7)} · ${esc((MEALS.find((m) => m[0] === x.mk) || [])[1] || '')}</span><strong>${esc(x.name)}</strong>` +
+    h += iHtml`<h3>Dopisane przez: ${esc(kidName)} (${sn.length}, razem ok. ${tot} kcal)</h3><ul class="snacks">` +
+      sn.slice(0, 20).map((x) => `<li><span>${x.iso.slice(8)}.${x.iso.slice(5, 7)} · ${esc(mealName(x.mk))}</span><strong>${esc(x.name)}</strong>` +
         `<span class="${x.kcal ? '' : 'est'}">${x.kcal ? x.kcal + ' kcal' : '≈' + x.est + ' kcal'}</span></li>`).join('') +
-      (sn.length > 20 ? `<li class="muted">…i ${sn.length - 20} więcej w raporcie Excel</li>` : '') + '</ul>' +
-      '<p class="muted small">≈ to szacunek typowej porcji (z przepisów albo tabeli produktów). Wliczamy go do kalorii dnia, dopóki rodzic nie wpisze dokładnej liczby.</p>';
+      (sn.length > 20 ? iHtml`<li class="muted">…i ${sn.length - 20} więcej w raporcie Excel</li>` : '') + '</ul>' +
+      iFragment('<p class="muted small">≈ to szacunek typowej porcji (z przepisów albo tabeli produktów). Wliczamy go do kalorii dnia, dopóki rodzic nie wpisze dokładnej liczby.</p>');
   }
-  h += '<h3>Co było jedzone</h3><div class="qbar">' +
+  h += iFragment('<h3>Co było jedzone</h3><div class="qbar">') +
     [['ok', q.ok], ['lim', q.lim], ['no', q.no], ['unk', q.unk]].map(([k, v]) => v ? `<i class="${k}" style="width:${(v / tot * 100).toFixed(1)}%"></i>` : '').join('') + '</div>' +
-    `<div class="row wrap small"><span class="pill ok tiny">Dozwolone ${q.ok}</span><span class="pill lim tiny">Ograniczone ${q.lim}</span><span class="pill no tiny">Zakazane ${q.no}</span><span class="pill tiny">Spoza listy ${q.unk}</span></div>` +
-    (bad.length ? `<div class="note warn">Zakazane w tym okresie: ${esc(bad.join(', '))}.</div>` : '');
-  h += '<h3>Raport do wysłania mailem</h3><div class="field"><label for="smail" class="muted">Adres e-mail</label>' +
-    `<input type="email" id="smail" value="${esc(state.statsMail || '')}" placeholder="np. mama@example.com" autocomplete="email" inputmode="email"></div>` +
-    '<p class="muted small">Skoroszyt Excel z ostatnich ' + st.range + ' dni: podsumowanie z wykresem dni, wszystkie posiłki z oceną wg zaleceń, zdjęcia dań, napoje i aktywność ze spalonymi kcal. Żółta kolumna służy do dopisania kalorii, podsumowanie przelicza się samo.</p>' +
+    iHtml`<div class="row wrap small"><span class="pill ok tiny">Dozwolone ${q.ok}</span><span class="pill lim tiny">Ograniczone ${q.lim}</span><span class="pill no tiny">Zakazane ${q.no}</span><span class="pill tiny">Spoza listy ${q.unk}</span></div>` +
+    (bad.length ? iHtml`<div class="note warn">Zakazane w tym okresie: ${esc(bad.join(', '))}.</div>` : '');
+  h += iFragment('<h3>Raport do wysłania mailem</h3><div class="field"><label for="smail" class="muted">Adres e-mail</label>') +
+    iHtml`<input type="email" id="smail" value="${esc(state.statsMail || '')}" placeholder="np. mama@example.com" autocomplete="email" inputmode="email"></div>` +
+    iFragment('<p class="muted small">Skoroszyt Excel z ostatnich ') + st.range + iFragment(' dni: podsumowanie z wykresem dni, wszystkie posiłki z oceną wg zaleceń, zdjęcia dań, napoje i aktywność ze spalonymi kcal. Żółta kolumna służy do dopisania kalorii, podsumowanie przelicza się samo.</p>') +
     (typeof rep !== 'undefined' && rep.msg ? `<div class="note small" role="status">${esc(rep.msg)}</div>` : '') +
     '<div class="row wrap">' + (typeof rep !== 'undefined' && rep.file && !rep.busy
-      ? '<button type="button" data-action="rep-send">Wyślij raport</button><button type="button" class="ghost" data-action="rep-prep">Przygotuj ponownie</button>'
-      : `<button type="button" data-action="rep-prep"${typeof rep !== 'undefined' && rep.busy ? ' disabled' : ''}>${typeof rep !== 'undefined' && rep.busy ? 'Przygotowuję…' : 'Przygotuj raport (Excel)'}</button>`) +
-    '<button type="button" class="ghost" data-action="stats-mail">E-mail z krótkim podsumowaniem</button></div>' +
-    '<p class="muted small">„Wyślij raport” otwiera menu udostępniania: wybierz Mail, plik jest w załączniku, a adres skopiowaliśmy do schowka, więc wklej go w polu Do.</p>';
+      ? iFragment('<button type="button" data-action="rep-send">Wyślij raport</button><button type="button" class="ghost" data-action="rep-prep">Przygotuj ponownie</button>')
+      : `<button type="button" data-action="rep-prep"${typeof rep !== 'undefined' && rep.busy ? ' disabled' : ''}>${typeof rep !== 'undefined' && rep.busy ? tr('Przygotowuję…') : tr('Przygotuj raport (Excel)')}</button>`) +
+    iFragment('<button type="button" class="ghost" data-action="stats-mail">E-mail z krótkim podsumowaniem</button></div>') +
+    iFragment('<p class="muted small">„Wyślij raport” otwiera menu udostępniania: wybierz Mail, plik jest w załączniku, a adres skopiowaliśmy do schowka, więc wklej go w polu Do.</p>');
   return h + '</div>';
 }
 
 const num = (v) => String(v).replace('.', ',');
 function statsCsv() {
   const p = cur(), rows = statsData(p.id, st.range);
-  const head = ['Data', 'Dzień', 'Kalorie (zjedzone)', 'Cel kcal', 'Posiłki zjedzone (z 5)', 'Woda (l)', 'Aktywność (min)', 'Aktywności', 'Dozwolone', 'Ograniczone', 'Zakazane', 'Spoza listy', 'Wpisy syna', 'Dzień zgodny z dietą', 'Zakazane produkty'];
+  const head = [tr('Data'), tr('Dzień'), tr('Kalorie (zjedzone)'), tr('Cel kcal'), tr('Posiłki zjedzone (z 5)'), tr('Woda (l)'), tr('Aktywność (min)'), tr('Aktywności'), tr('Dozwolone'), tr('Ograniczone'), tr('Zakazane'), tr('Spoza listy'), tr('Wpisy syna'), tr('Dzień zgodny z dietą'), tr('Zakazane produkty')];
   const q = (v) => { const t = String(v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
   const lines = [head.join(';')];
   for (const r of rows) {
     const d = state.days[r.iso + '|' + p.id] || {};
-    lines.push([r.iso, DAYN[new Date(r.iso + 'T12:00:00').getDay()], r.kcal, p.kcal || '', r.done, num((r.water / 1000).toFixed(2)), r.act,
+    lines.push([r.iso, dayShort(new Date(r.iso + 'T12:00:00').getDay()), r.kcal, p.kcal || '', r.done, num((r.water / 1000).toFixed(2)), r.act,
       (d.activities || []).map((a) => a.name + ' ' + a.min + ' min').join(', '), r.ok, r.lim, r.no, r.unk, r.kid, r.good ? 'tak' : 'nie', r.bad.join(', ')].map(q).join(';'));
   }
   const used = rows.filter((r) => r.has), n = used.length || 1, s = streaks(rows);
-  lines.push('', 'Podsumowanie;' + q(p.name + ', ostatnie ' + st.range + ' dni'),
-    'Średnio kcal;' + Math.round(used.reduce((a, r) => a + r.kcal, 0) / n),
-    'Seria zgodnych dni (obecna);' + s.curr, 'Najdłuższa seria;' + s.best,
-    'Aktywność razem (min);' + rows.reduce((a, r) => a + r.act, 0));
+  lines.push('', 'Podsumowanie;' + q(p.name + tr(', ostatnie ') + st.range + tr(' dni')),
+    tr('Średnio kcal;') + Math.round(used.reduce((a, r) => a + r.kcal, 0) / n),
+    tr('Seria zgodnych dni (obecna);') + s.curr, tr('Najdłuższa seria;') + s.best,
+    tr('Aktywność razem (min);') + rows.reduce((a, r) => a + r.act, 0));
   return '\ufeff' + lines.join('\r\n');
 }
 function statsName() { return 'statystyki-' + cur().name.toLowerCase().replace(/\s+/g, '-') + '-' + dayKey() + '.csv'; }
 function mailAddr() {
   const i = document.getElementById('smail'); const v = (i ? i.value : state.statsMail || '').trim();
   if (i) { state.statsMail = v; save(true); }
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { alert('Wpisz poprawny adres e-mail.'); if (i) i.focus(); return null; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { alert(tr('Wpisz poprawny adres e-mail.')); if (i) i.focus(); return null; }
   return v;
 }
 async function statsShare() {
@@ -171,34 +171,34 @@ async function statsShare() {
   // share() musi być wywołane od razu po dotknięciu (iPhone), więc schowek kopiujemy bez czekania
   if (navigator.clipboard) navigator.clipboard.writeText(to).catch(() => {});
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'Statystyki diety', text: 'Statystyki diety (' + cur().name + ') dla ' + to }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [file], title: tr('Statystyki diety'), text: tr('Statystyki diety (') + cur().name + tr(') dla ') + to }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name;
   document.body.appendChild(a); a.click(); a.remove();
-  alert('Arkusz zapisany jako ' + file.name + '. Dołącz go do maila do ' + to + '.');
+  alert(tr('Arkusz zapisany jako ') + file.name + tr('. Dołącz go do maila do ') + to + '.');
 }
 function statsMail() {
   const to = mailAddr(); if (!to) return;
   const p = cur(), rows = statsData(p.id, st.range), used = rows.filter((r) => r.has), n = used.length || 1, s = streaks(rows);
-  const dd = (iso) => `${DAYN[new Date(iso + 'T12:00:00').getDay()]} ${iso.slice(8)}.${iso.slice(5, 7)}`;
+  const dd = (iso) => `${dayShort(new Date(iso + 'T12:00:00').getDay())} ${iso.slice(8)}.${iso.slice(5, 7)}`;
   const avgK = Math.round(used.reduce((a, r) => a + r.kcal, 0) / n), actMin = rows.reduce((a, r) => a + r.act, 0);
   const burnedK = typeof burned === 'function' ? rows.reduce((a, r) => a + ((state.days[r.iso + '|' + p.id] || {}).activities || []).reduce((x, y) => x + burned(y, p), 0), 0) : 0;
   const L = [];
-  L.push(`RAPORT DIETY: ${p.name.toUpperCase()}`, `${dd(rows[0].iso)} – ${dd(rows[rows.length - 1].iso)} (${st.range} dni)`, '');
+  L.push(iMessage`RAPORT DIETY: ${p.name.toUpperCase()}`, iMessage`${dd(rows[0].iso)} – ${dd(rows[rows.length - 1].iso)} (${st.range} dni)`, '');
   L.push('PODSUMOWANIE', '────────────');
-  L.push(`• Kalorie średnio: ${avgK} kcal${p.kcal ? ` (cel ${p.kcal})` : ''}`);
-  L.push(`• Dni zgodne z dietą: seria ${s.curr}, najdłuższa ${s.best}`);
-  L.push(`• Woda średnio: ${num((used.reduce((a, r) => a + r.water, 0) / n / 1000).toFixed(1))} l (cel 2 l)`);
-  L.push(`• Ruch: ${actMin} min, spalone ok. ${burnedK} kcal`);
+  L.push(iMessage`• Kalorie średnio: ${avgK} kcal${p.kcal ? iMessage` (cel ${p.kcal})` : ''}`);
+  L.push(iMessage`• Dni zgodne z dietą: seria ${s.curr}, najdłuższa ${s.best}`);
+  L.push(iMessage`• Woda średnio: ${num((used.reduce((a, r) => a + r.water, 0) / n / 1000).toFixed(1))} l (cel 2 l)`);
+  L.push(iMessage`• Ruch: ${actMin} min, spalone ok. ${burnedK} kcal`);
   const bad = [...new Set(rows.flatMap((r) => r.bad))];
-  L.push(bad.length ? `• Zakazane w tym okresie: ${bad.join(', ')}` : '• Bez zakazanych produktów 👍', '');
-  L.push('DZIEŃ PO DNIU', '─────────────');
+  L.push(bad.length ? iMessage`• Zakazane w tym okresie: ${bad.join(', ')}` : tr('• Bez zakazanych produktów 👍'), '');
+  L.push(tr('DZIEŃ PO DNIU'), '─────────────');
   for (const r of rows) {
-    if (!r.has) { L.push(`${dd(r.iso)}  —  brak wpisów`); continue; }
-    L.push(`${r.good ? '✅' : '▫️'} ${dd(r.iso)}  ·  ${r.kcal} kcal  ·  posiłki ${r.done}/5  ·  woda ${num((r.water / 1000).toFixed(1))} l  ·  ruch ${r.act} min`);
+    if (!r.has) { L.push(iMessage`${dd(r.iso)}  —  brak wpisów`); continue; }
+    L.push(iMessage`${r.good ? '✅' : '▫️'} ${dd(r.iso)}  ·  ${r.kcal} kcal  ·  posiłki ${r.done}/5  ·  woda ${num((r.water / 1000).toFixed(1))} l  ·  ruch ${r.act} min`);
   }
-  L.push('', 'Szczegóły, oceny dań i zdjęcia posiłków są w arkuszu Excel z aplikacji (Ustawienia → Statystyki → Przygotuj raport).', '', 'ZdrowieDietaSport');
-  location.href = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(`Raport diety: ${p.name}, ${dd(rows[0].iso)} – ${dd(rows[rows.length - 1].iso)}`) + '&body=' + encodeURIComponent(L.join('\n'));
+  L.push('', tr('Szczegóły, oceny dań i zdjęcia posiłków są w arkuszu Excel z aplikacji (Ustawienia → Statystyki → Przygotuj raport).'), '', 'ZdrowieDietaSport');
+  location.href = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(iMessage`Raport diety: ${p.name}, ${dd(rows[0].iso)} – ${dd(rows[rows.length - 1].iso)}`) + '&body=' + encodeURIComponent(L.join('\n'));
 }
 
 function kpi(label, val, sub) {

@@ -2,6 +2,13 @@
 
 Tu ChatGPT (lub inny agent spoza Claude) zostawia przekazania dla kolejnego wykonawcy. Format: `.ai/HANDOFF_TEMPLATE.md`. Najnowsze na górze.
 
+## 2026-12-08 · Codex · Języki polski i angielski
+
+- **Gałąź:** `demo/zds-rodzina-qr`.
+- **Zmiany:** przełącznik PL / EN u góry Ustawień i ekranu startowego, lokalny wybór języka, angielski katalog treści i wyszukiwanie w obu językach w trybie EN.
+- **Testy:** `npm test`, Chromium 390×844 dla rodzica i dziecka, przełączenie w obie strony i język po ponownym otwarciu strony. Nie sprawdzono fizycznego iPhone'a.
+- **Cache:** `zds-v77`.
+
 ## 2026-12-08 · Codex · Demo rodzinne
 
 - **Gałąź:** `demo/zds-rodzina-qr`. Zawiera ZDS-010–013 i oddzielny interfejs kont testowych z API demo.

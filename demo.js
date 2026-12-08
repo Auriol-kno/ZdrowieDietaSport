@@ -22,7 +22,7 @@ async function demoRequest(action, data = {}) {
   const reply = await r.json();
   if (!r.ok) {
     if (r.status === 401 && action !== 'session') demoReset();
-    throw Object.assign(new Error(reply.error || 'Nie udało się połączyć z demo.'), { status: r.status });
+    throw Object.assign(new Error(reply.error || tr('Nie udało się połączyć z demo.')), { status: r.status });
   }
   return reply;
 }
@@ -133,12 +133,12 @@ async function demoSyncNow(silent) {
       const meanwhile = demoChanges({ ...initial, days: sent.days, shared: sent, settings: sent }, state);
       demoApply(response, meanwhile);
       if (Object.values(meanwhile).some((o) => Object.keys(o).length)) save();
-      su.err = false; su.last = Date.now(); su.msg = silent ? '' : 'Zsynchronizowano dane demonstracyjne.';
+      su.err = false; su.last = Date.now(); su.msg = silent ? '' : tr('Zsynchronizowano dane demonstracyjne.');
       return;
     }
-    throw new Error('Dane się zmieniają. Spróbuj ponownie.');
+    throw new Error(tr('Dane się zmieniają. Spróbuj ponownie.'));
   } catch (e) {
-    su.err = true; su.msg = e.message || 'Błąd połączenia.';
+    su.err = true; su.msg = e.message || tr('Błąd połączenia.');
   } finally {
     su.busy = false;
     const active = document.activeElement;
@@ -178,37 +178,37 @@ async function demoInit() {
 }
 
 function demoWelcome() {
-  const heading = demo.session ? (demo.mode === 'join' || demo.code ? 'Dołącz do rodziny' : 'Jak chcesz korzystać?')
-    : demo.page === 'register' ? 'Utwórz konto testowe' : 'Zaloguj się do demo';
-  const brand = '<header class="demo-brand"><img src="icons/icon-192.png" width="50" height="50" alt=""><strong>ZdrowieDietaSport</strong></header>';
-  const message = demo.message ? `<p class="note${demo.error ? ' warn' : ''}" role="status">${esc(demo.message)}</p>` : '';
-  let body = '<p role="status">Sprawdzam sesję…</p>';
+  const heading = demo.session ? (demo.mode === 'join' || demo.code ? tr('Dołącz do rodziny') : tr('Jak chcesz korzystać?'))
+    : demo.page === 'register' ? tr('Utwórz konto testowe') : tr('Zaloguj się do demo');
+  const brand = iFragment('<header class="demo-brand"><img src="icons/icon-192.png" width="50" height="50" alt=""><strong>ZdrowieDietaSport</strong>' + languageSwitch() + '</header>');
+  const message = demo.message ? `<p class="note${demo.error ? ' warn' : ''}" role="status">${esc(tr(demo.message))}</p>` : '';
+  let body = iFragment('<p role="status">Sprawdzam sesję…</p>');
   const disabled = demo.pending ? ' disabled' : '';
   if (demo.ready && !demo.session) {
     const register = demo.page === 'register';
-    body = `${demo.code ? '<p class="note">Masz zaproszenie. Zaloguj się lub utwórz konto testowe, aby dołączyć.</p>' : ''}
+    body = iHtml`${demo.code ? iFragment('<p class="note">Masz zaproszenie. Zaloguj się lub utwórz konto testowe, aby dołączyć.</p>') : ''}
       <form class="demo-form" data-demo-form="${register ? 'register' : 'login'}"><label class="field">Login testowy
         <input type="text" name="login" required minlength="3" maxlength="40" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="np. tester-123"></label>
       <label class="field">Hasło<input name="password" type="password" required minlength="10" maxlength="128" autocomplete="${register ? 'new-password' : 'current-password'}"></label>
-      <button type="submit"${disabled}>${register ? 'Utwórz konto' : 'Zaloguj się'}</button></form>
-      <button type="button" class="ghost" data-action="demo-${register ? 'login' : 'register'}"${disabled}>${register ? 'Mam już konto' : 'Utwórz konto testowe'}</button>`;
+      <button type="submit"${disabled}>${register ? tr('Utwórz konto') : tr('Zaloguj się')}</button></form>
+      <button type="button" class="ghost" data-action="demo-${register ? 'login' : 'register'}"${disabled}>${register ? tr('Mam już konto') : tr('Utwórz konto testowe')}</button>`;
   } else if (demo.ready && demo.session) {
-    if (demo.session.family) body = '<p class="note">Nie udało się pobrać przestrzeni.</p><button type="button" data-action="demo-reload">Spróbuj ponownie</button>';
-    else if (demo.mode === 'join' || demo.code) body = `<form class="demo-form" data-demo-form="join"><label class="field">Kod zaproszenia
+    if (demo.session.family) body = iFragment('<p class="note">Nie udało się pobrać przestrzeni.</p><button type="button" data-action="demo-reload">Spróbuj ponownie</button>');
+    else if (demo.mode === 'join' || demo.code) body = iHtml`<form class="demo-form" data-demo-form="join"><label class="field">Kod zaproszenia
       <input type="text" name="code" required maxlength="24" autocapitalize="characters" spellcheck="false" value="${esc(demo.code)}"></label><button type="submit"${disabled}>Dołącz do rodziny</button></form>
       <button type="button" class="ghost" data-action="demo-back"${disabled}>Wróć do wyboru</button>`;
-    else if (demo.mode) body = `<form class="demo-form" data-demo-form="create"><label class="field">Jak mamy się do Ciebie zwracać?
+    else if (demo.mode) body = iHtml`<form class="demo-form" data-demo-form="create"><label class="field">Jak mamy się do Ciebie zwracać?
       <input type="text" name="name" required maxlength="80" autocomplete="off"></label>
-      ${demo.mode === 'family' ? '<label class="field">Nazwa rodziny<input type="text" name="familyName" required maxlength="80" autocomplete="off"></label>' : ''}
-      <button type="submit"${disabled}>${demo.mode === 'family' ? 'Utwórz rodzinę' : 'Zacznij korzystać'}</button></form>
+      ${demo.mode === 'family' ? iFragment('<label class="field">Nazwa rodziny<input type="text" name="familyName" required maxlength="80" autocomplete="off"></label>') : ''}
+      <button type="submit"${disabled}>${demo.mode === 'family' ? tr('Utwórz rodzinę') : tr('Zacznij korzystać')}</button></form>
       <button type="button" class="ghost" data-action="demo-back"${disabled}>Wróć do wyboru</button>`;
-    else body = `<div class="demo-options">
+    else body = iHtml`<div class="demo-options">
       <button type="button" data-action="demo-mode" data-mode="solo"><strong>Tylko ja</strong><small>Własny dziennik i plan posiłków</small></button>
       <button type="button" data-action="demo-mode" data-mode="family"><strong>Moja rodzina</strong><small>Profile, zaproszenia i wspólny plan</small></button>
       </div><button type="button" class="ghost" data-action="demo-join-code">Mam kod zaproszenia</button>`;
-    body += '<button type="button" class="ghost" data-action="demo-out">Wyloguj się</button>';
+    body += iFragment('<button type="button" class="ghost" data-action="demo-out">Wyloguj się</button>');
   }
-  return `<div class="demo-welcome">${brand}<section class="demo-intro"><p class="demo-label">Wersja demonstracyjna</p>
+  return iHtml`<div class="demo-welcome">${brand}<section class="demo-intro"><p class="demo-label">Wersja demonstracyjna</p>
     <h1>${heading}</h1><p>Używaj wyłącznie wymyślonych nazw, haseł i danych testowych.</p></section>
     <section class="card demo-panel">${message}${body}</section></div>`;
 }
@@ -216,62 +216,62 @@ function demoWelcome() {
 function demoSettings() {
   const family = demo.session.family;
   const owner = family.role === 'rodzic';
-  const groups = [['light', 'Jasny'], ['green', 'Zielony'], ['blue', 'Błękitny'], ['ocean', 'Morski'], ['laur', 'Leśny'], ['warm', 'Ciepły'], ['gray', 'Szary'], ['dark', 'Ciemny'], ['system', 'Systemowy']];
-  let h = `<header class="demo-settings-head"><p class="demo-label">Wersja demonstracyjna</p><h1>Ustawienia i profile</h1>
-    <p>${esc(family.name)} · ${demoRoles[family.role]}</p></header>`;
+  const groups = [['light', tr('Jasny')], ['green', tr('Zielony')], ['blue', tr('Błękitny')], ['ocean', tr('Morski')], ['laur', tr('Leśny')], ['warm', tr('Ciepły')], ['gray', tr('Szary')], ['dark', tr('Ciemny')], ['system', tr('Systemowy')]];
+  let h = iHtml`<header class="demo-settings-head"><p class="demo-label">Wersja demonstracyjna</p><h1>Ustawienia i profile</h1>
+    <p>${esc(family.mode === 'solo' ? tr('Tylko ja') : family.name)} · ${tr(demoRoles[family.role])}</p></header>`;
   if (owner) {
-    h += `<button type="button" class="parentsw ${parent ? 'on' : ''}" role="switch" aria-checked="${parent}" data-action="parent-toggle">
-      <span class="ps-txt"><strong>Tryb rodzica</strong><span>${parent ? 'Dostęp do ustawień rodziny i pomiarów' : 'Włącz panel rodzica'}</span></span>
+    h += iHtml`<button type="button" class="parentsw ${parent ? 'on' : ''}" role="switch" aria-checked="${parent}" data-action="parent-toggle">
+      <span class="ps-txt"><strong>Tryb rodzica</strong><span>${parent ? tr('Dostęp do ustawień rodziny i pomiarów') : tr('Włącz panel rodzica')}</span></span>
       <span class="ps-track" aria-hidden="true"><span class="ps-knob"></span></span></button>` + parentPanels();
     if (parent && setTab === 'pomiary') return h + viewMeasurements();
     if (parent && setTab === 'lekarz') return h + viewDoctor();
   }
-  h += `<section class="card"><h2>Wygląd</h2><div class="chips">
-    ${groups.map(([v, n]) => `<button class="chip" type="button" data-action="theme" data-v="${v}" aria-pressed="${state.theme === v}">${n}</button>`).join('')}</div></section>`;
+  h += iHtml`<section class="card"><h2>Wygląd</h2><div class="chips">
+    ${groups.map(([v, n]) => `<button class="chip" type="button" data-action="theme" data-v="${v}" aria-pressed="${state.theme === v}">${tr(n)}</button>`).join('')}</div></section>`;
   if (owner && parent) {
     const list = state.profiles;
-    h += `<section class="card demo-team"><h2>${family.mode === 'family' ? 'Osoby w rodzinie' : 'Mój profil'}</h2>
-      ${family.mode === 'family' ? '<button data-action="demo-add" type="button">+ Dodaj osobę</button>' : ''}
+    h += `<section class="card demo-team"><h2>${family.mode === 'family' ? tr('Osoby w rodzinie') : tr('Mój profil')}</h2>
+      ${family.mode === 'family' ? iFragment('<button data-action="demo-add" type="button">+ Dodaj osobę</button>') : ''}
       ${demo.adding ? demoPersonForm() : ''}
-      <div class="demo-members">${list.map((p) => `<details${demo.invite?.id === p.id ? ' open' : ''}><summary>
+      <div class="demo-members">${list.map((p) => iHtml`<details${demo.invite?.id === p.id ? ' open' : ''}><summary>
         <span class="demo-avatar">${esc(p.name.slice(0, 1).toUpperCase())}</span><span><strong>${esc(p.name)}</strong>
-        <small>${demoRoles[p.role]}${p.id === state.meId ? ' · Ty' : p.linked ? ' · Konto połączone' : ''}</small></span></summary>
+        <small>${tr(demoRoles[p.role])}${p.id === state.meId ? tr(' · Ty') : p.linked ? tr(' · Konto połączone') : ''}</small></span></summary>
         <button type="button" class="ghost" data-action="pick-profile" data-id="${p.id}">Otwórz profil</button>
         ${demoPersonForm(p)}
-        ${!p.linked && family.mode === 'family' ? `<button type="button" class="ghost" data-action="demo-invite" data-id="${p.id}">Zaproś kodem lub QR</button>
+        ${!p.linked && family.mode === 'family' ? iHtml`<button type="button" class="ghost" data-action="demo-invite" data-id="${p.id}">Zaproś kodem lub QR</button>
           <button type="button" class="ghost" data-action="demo-archive" data-id="${p.id}">Ukryj profil</button>` : ''}
         ${demo.invite?.id === p.id ? demoInviteHtml() : ''}</details>`).join('')}</div></section>`;
     h += rewardCard() + mealTimesCard() + statsCard() + backupCard();
   } else if (!isKid()) {
     h += statsCard();
   }
-  h += `<section class="card demo-account"><h2>Konto testowe</h2>
-    ${demo.message || su.msg ? `<p class="note${demo.error || su.err ? ' warn' : ''}" role="status">${esc(demo.message || su.msg)}</p>` : ''}
+  h += iHtml`<section class="card demo-account"><h2>Konto testowe</h2>
+    ${demo.message || su.msg ? `<p class="note${demo.error || su.err ? ' warn' : ''}" role="status">${esc(tr(demo.message || su.msg))}</p>` : ''}
     <div class="chips"><button type="button" class="ghost" data-action="demo-sync">Synchronizuj</button>
     <button type="button" class="ghost" data-action="demo-out">Wyloguj się</button></div></section>`;
   return h;
 }
 
 function demoPersonForm(p) {
-  const label = p ? 'Zapisz profil' : 'Dodaj osobę';
-  return `<form class="demo-form" data-demo-form="member" data-id="${p?.id || ''}">
+  const label = p ? tr('Zapisz profil') : tr('Dodaj osobę');
+  return iHtml`<form class="demo-form" data-demo-form="member" data-id="${p?.id || ''}">
     <div class="grid"><label class="field">Imię<input type="text" name="name" required maxlength="80" value="${esc(p?.name || '')}"></label>
       <label class="field">Powitanie<input type="text" name="nick" maxlength="80" value="${esc(p?.nick || '')}"></label>
       <label class="field">Rola<select name="role"${p?.linked ? ' disabled' : ''}>${Object.entries(demoRoles).map(([v, n]) =>
-        `<option value="${v}"${(p?.role || 'dorosły') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+        `<option value="${v}"${(p?.role || 'dorosły') === v ? ' selected' : ''}>${tr(n)}</option>`).join('')}</select></label>
       <label class="field">Cel (kcal)<input type="number" name="kcal" min="0" max="20000" value="${p?.kcal || 0}"></label>
-      ${p ? `<label class="field">Waga do szacowania spalonych kcal<input type="number" name="kg" min="0" max="300" step="0.5" value="${p.kg || ''}"></label>` : ''}</div>
+      ${p ? iHtml`<label class="field">Waga do szacowania spalonych kcal<input type="number" name="kg" min="0" max="300" step="0.5" value="${p.kg || ''}"></label>` : ''}</div>
     <button type="submit"${demo.pending ? ' disabled' : ''}>${label}</button>
-    ${p ? '' : '<button type="button" class="ghost" data-action="demo-cancel-add">Anuluj</button>'}</form>`;
+    ${p ? '' : iFragment('<button type="button" class="ghost" data-action="demo-cancel-add">Anuluj</button>')}</form>`;
 }
 
 function demoInviteHtml() {
   const code = demo.invite.code.match(/.{4}/g).join('-');
-  return `<div class="demo-invite"><img src="${demo.invite.image}" width="176" height="176" alt="Kod QR dołączenia do rodziny">
+  return iHtml`<div class="demo-invite"><img src="${demo.invite.image}" width="176" height="176" alt="Kod QR dołączenia do rodziny">
     <strong>${code}</strong><p class="small">Kod jednorazowy. Ważny przez 24 godziny.</p>
     <div class="chips"><button type="button" class="ghost" data-action="demo-copy">Kopiuj kod</button>
     <button type="button" class="ghost" data-action="demo-link">Kopiuj link</button></div>
-    <p class="small" role="status">${esc(demo.invite.status || '')}</p></div>`;
+    <p class="small" role="status">${esc(tr(demo.invite.status || ''))}</p></div>`;
 }
 
 async function demoAction(a, t) {
@@ -295,8 +295,8 @@ async function demoAction(a, t) {
   if (a === 'demo-copy' || a === 'demo-link') {
     try {
       await navigator.clipboard.writeText(a === 'demo-copy' ? demo.invite.code : demo.invite.url);
-      demo.invite.status = 'Skopiowano.';
-    } catch (e) { demo.invite.status = 'Nie udało się skopiować. Możesz przepisać kod.'; }
+      demo.invite.status = tr('Skopiowano.');
+    } catch (e) { demo.invite.status = tr('Nie udało się skopiować. Możesz przepisać kod.'); }
     return render();
   }
   demo.pending = true;
@@ -310,7 +310,7 @@ async function demoAction(a, t) {
       qr.addData(url.href); qr.make();
       demo.invite = { id, ...invite, url: url.href, image: qr.createDataURL(5, 20) };
     } else if (a === 'demo-archive') {
-      if (await askConfirm({ title: 'Ukryć profil?', text: 'Dziennik pozostanie w magazynie demo.', yes: 'Ukryj' })) {
+      if (await askConfirm({ title: tr('Ukryć profil?'), text: tr('Dziennik pozostanie w magazynie demo.'), yes: tr('Ukryj') })) {
         const previous = demo.base;
         const remote = await demoRequest('archive', { id });
         const changes = demoChanges(previous, state);
@@ -341,7 +341,7 @@ async function demoSubmit(form) {
       const previous = demo.base;
       const response = await demoRequest(action, { id, profile: data });
       demoApply(response, demoRebase(previous, response, demoChanges(previous, state)));
-      demo.adding = false; demo.message = 'Zapisano profil.';
+      demo.adding = false; demo.message = tr('Zapisano profil.');
     } else {
       const info = await demoRequest(action, { ...data, mode: demo.mode });
       await demoLoadSession(info);
@@ -350,7 +350,7 @@ async function demoSubmit(form) {
     }
     demo.error = false;
   } catch (e) {
-    demo.message = e.message || 'Nie udało się połączyć.';
+    demo.message = e.message || tr('Nie udało się połączyć.');
     demo.error = true;
     if (action === 'join') demo.code = data.code;
   } finally { demo.pending = false; render(); }

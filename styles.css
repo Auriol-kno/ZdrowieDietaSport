@@ -1171,3 +1171,12 @@ html[data-tone="dark"] .demo-gate { background: radial-gradient(ellipse at 70% 0
 .demo-invite .chips { justify-content: center; }
 .demo-shell .tabsseg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .demo-shell .tabsseg button { padding: 7px 3px; min-width: 0; }
+
+.demo-settings-tools { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 8px; }
+.demo-settings-head { padding-right: 0; }
+.demo-brand .language-switch { margin-left: auto; }
+.language-switch { display: inline-flex; align-items: stretch; position: relative; flex: none; isolation: isolate; min-height: 44px; }
+.language-switch::before { content: ''; position: absolute; z-index: -1; inset: 7px 0; border-radius: 999px; background: var(--card); border: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+.language-switch button { min-width: 42px; min-height: 44px; padding: 0 7px; border: 0; border-radius: 999px; box-shadow: none; background: transparent; color: var(--muted); font-size: .73rem; letter-spacing: .045em; }
+.language-switch button[aria-pressed="true"] { color: var(--ink); background: linear-gradient(transparent 8px, color-mix(in srgb, currentColor 12%, transparent) 8px, color-mix(in srgb, currentColor 12%, transparent) calc(100% - 8px), transparent calc(100% - 8px)); }
+.language-switch button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }

@@ -8,7 +8,7 @@ function loadJsZip() {
   if (window.JSZip) return Promise.resolve();
   return new Promise((res, rej) => {
     const s = document.createElement('script');
-    s.src = 'vendor/jszip.min.js'; s.onload = () => res(); s.onerror = () => rej(new Error('Nie udało się wczytać modułu skoroszytu.'));
+    s.src = 'vendor/jszip.min.js'; s.onload = () => res(); s.onerror = () => rej(new Error(tr('Nie udało się wczytać modułu skoroszytu.')));
     document.head.appendChild(s);
   });
 }
@@ -164,11 +164,11 @@ async function buildXlsx(title, sheets) {
 const imgSize = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res([i.naturalWidth || 1, i.naturalHeight || 1]); i.onerror = () => res([4, 3]); i.src = src; });
 
 function rateOf(name) {
-  if (!ku || !ku.idx) return ['Spoza listy', S.unk];
+  if (!ku || !ku.idx) return [tr('Spoza listy'), S.unk];
   const m = ZdsRecipes.matchRule(ku.idx, name);
-  if (!m) return ['Spoza listy', S.unk];
-  if (m.amb) return ['Zależy od rodzaju', S.lim];
-  return { ok: ['Można', S.ok], lim: ['Z ograniczeniami', S.lim], no: ['Nie można', S.no] }[m.st];
+  if (!m) return [tr('Spoza listy'), S.unk];
+  if (m.amb) return [tr('Zależy od rodzaju'), S.lim];
+  return { ok: [tr('Można'), S.ok], lim: [tr('Z ograniczeniami'), S.lim], no: [tr('Nie można'), S.no] }[m.st];
 }
 
 // Dane do raportu dla bieżącego profilu i wybranego zakresu dni.
@@ -176,30 +176,31 @@ async function reportWorkbook(n) {
   const p = cur(), t = dayKey(), map = typeof byIdMap === 'function' ? byIdMap() : {};
   const days = []; for (let i = n - 1; i >= 0; i--) days.push(ZdsRecipes.dayAfter(t, -i));
   const fmtD = (iso) => `${iso.slice(8)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
-  const wd = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('pl-PL', { weekday: 'long' });
+  const wd = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString(appLocale(), { weekday: 'long' });
   const goal = p.kcal || 0, kg = weightOf(p);
   const period = `${fmtD(days[0])} – ${fmtD(days[days.length - 1])}`;
+  const yes = tr('tak'), no = tr('nie');
   const H = (arr) => ({ h: 34, c: arr.map((x) => [x, S.head]) });
 
   // --- Posiłki (wiersz na danie) ---
-  const meals = { name: 'Posiłki', cols: [12, 13, 14, 8, 32, 13, 17, 11, 14, 10, 12, 10, 18, 18], rows: [], freeze: 3, merges: ['A1:N1', 'A2:N2'], images: [] };
-  meals.rows.push({ h: 30, c: [['Posiłki dzień po dniu', S.title], ...Array(13).fill(['', S.title])] });
-  meals.rows.push({ h: 30, c: [['Kcal przyjęte = podane, a jeśli ich brak: wpisane w żółtej kolumnie, a jeśli i tego brak: szacunek typowej porcji. Wpisz dokładne kcal w żółtej kolumnie (pomogą zdjęcia), podsumowanie przeliczy się samo. Liczą się zjedzone posiłki i wszystko, co syn dopisał sam.', S.sub]] });
-  meals.rows.push(H(['Data', 'Dzień', 'Posiłek', 'Pora', 'Danie', 'Kto wpisał', 'Ocena wg zaleceń', 'Kcal podane', 'Kcal do uzupełnienia', 'Kcal szac.', 'Kcal przyjęte', 'Liczone', 'Zdjęcie posiłku', 'Zdjęcie 2']));
+  const meals = { name: tr('Posiłki'), cols: [12, 13, 14, 8, 32, 13, 17, 11, 14, 10, 12, 10, 18, 18], rows: [], freeze: 3, merges: ['A1:N1', 'A2:N2'], images: [] };
+  meals.rows.push({ h: 30, c: [[tr('Posiłki dzień po dniu'), S.title], ...Array(13).fill(['', S.title])] });
+  meals.rows.push({ h: 30, c: [[tr('Kcal przyjęte = podane, a jeśli ich brak: wpisane w żółtej kolumnie, a jeśli i tego brak: szacunek typowej porcji. Wpisz dokładne kcal w żółtej kolumnie (pomogą zdjęcia), podsumowanie przeliczy się samo. Liczą się zjedzone posiłki i wszystko, co syn dopisał sam.'), S.sub]] });
+  meals.rows.push(H([tr('Data'), tr('Dzień'), tr('Posiłek'), tr('Pora'), tr('Danie'), tr('Kto wpisał'), tr('Ocena wg zaleceń'), tr('Kcal podane'), tr('Kcal do uzupełnienia'), tr('Kcal szac.'), tr('Kcal przyjęte'), tr('Liczone'), tr('Zdjęcie posiłku'), tr('Zdjęcie 2')]));
   // --- Zdjęcia ---
-  const photos = { name: 'Zdjęcia', cols: [12, 13, 14, 9, 40, 30], rows: [], freeze: 3, merges: ['A1:F1', 'A2:F2'], images: [] };
-  photos.rows.push({ h: 30, c: [['Zdjęcia zjedzonych dań', S.title], ...Array(5).fill(['', S.title])] });
-  photos.rows.push({ h: 30, c: [['Na ich podstawie oszacuj kalorie i wpisz je w żółtej kolumnie w zakładce „Posiłki”.', S.sub]] });
-  photos.rows.push(H(['Data', 'Dzień', 'Posiłek', 'Godzina', 'Co było w posiłku', 'Zdjęcie']));
+  const photos = { name: tr('Zdjęcia'), cols: [12, 13, 14, 9, 40, 30], rows: [], freeze: 3, merges: ['A1:F1', 'A2:F2'], images: [] };
+  photos.rows.push({ h: 30, c: [[tr('Zdjęcia zjedzonych dań'), S.title], ...Array(5).fill(['', S.title])] });
+  photos.rows.push({ h: 30, c: [[tr('Na ich podstawie oszacuj kalorie i wpisz je w żółtej kolumnie w zakładce „Posiłki”.'), S.sub]] });
+  photos.rows.push(H([tr('Data'), tr('Dzień'), tr('Posiłek'), tr('Godzina'), tr('Co było w posiłku'), tr('Zdjęcie')]));
   // --- Napoje ---
-  const drinks = { name: 'Napoje', cols: [12, 13, 30, 10, 18, 14], rows: [], freeze: 2, merges: ['A1:F1'] };
-  drinks.rows.push({ h: 30, c: [['Napoje (poza wodą)', S.title], ...Array(5).fill(['', S.title])] });
-  drinks.rows.push(H(['Data', 'Dzień', 'Napój', 'ml', 'Ocena wg zaleceń', 'Kto wpisał']));
+  const drinks = { name: tr('Napoje'), cols: [12, 13, 30, 10, 18, 14], rows: [], freeze: 2, merges: ['A1:F1'] };
+  drinks.rows.push({ h: 30, c: [[tr('Napoje (poza wodą)'), S.title], ...Array(5).fill(['', S.title])] });
+  drinks.rows.push(H([tr('Data'), tr('Dzień'), tr('Napój'), 'ml', tr('Ocena wg zaleceń'), tr('Kto wpisał')]));
   // --- Aktywność ---
-  const act = { name: 'Aktywność', cols: [12, 13, 28, 10, 10, 18], rows: [], freeze: 3, merges: ['A1:F1', 'C2:F2'] };
-  act.rows.push({ h: 30, c: [['Aktywność fizyczna', S.title], ...Array(5).fill(['', S.title])] });
-  act.rows.push({ h: 22, c: [['Waga (kg):', S.label], [kg, S.fill], ['← zmień, a spalone kcal przeliczą się same (MET × waga × godziny)', S.note]] });
-  act.rows.push(H(['Data', 'Dzień', 'Aktywność', 'Minuty', 'MET', 'Spalone kcal (szac.)']));
+  const act = { name: tr('Aktywność'), cols: [12, 13, 28, 10, 10, 18], rows: [], freeze: 3, merges: ['A1:F1', 'C2:F2'] };
+  act.rows.push({ h: 30, c: [[tr('Aktywność fizyczna'), S.title], ...Array(5).fill(['', S.title])] });
+  act.rows.push({ h: 22, c: [[tr('Waga (kg):'), S.label], [kg, S.fill], [tr('← zmień, a spalone kcal przeliczą się same (MET × waga × godziny)'), S.note]] });
+  act.rows.push(H([tr('Data'), tr('Dzień'), tr('Aktywność'), tr('Minuty'), 'MET', tr('Spalone kcal (szac.)')]));
 
   let z = 0;
   for (const iso of days) {
@@ -213,8 +214,8 @@ async function reportWorkbook(n) {
       if (items.length) for (const it of items) rowsHere.push([it.name, it.kid ? p.name : it.by === 'rodzic' ? 'rodzic' : '—', Number(it.kcal) || null, m.done || it.kid]);
       else if (m.done) {
         const pl = state.plan[iso + '|' + mk] || [];
-        if (pl.length) for (const e of pl) { const r = e.rid ? map[e.rid] : null; rowsHere.push([(r ? r.name : e.name) + ' (z planu)', 'plan', r ? r.kcal || null : Number(e.kcal) || null, true]); }
-        else rowsHere.push(['(nie wpisano, sprawdź zdjęcie)', '—', null, true]);
+        if (pl.length) for (const e of pl) { const r = e.rid ? map[e.rid] : null; rowsHere.push([(r ? r.name : e.name) + tr(' (z planu)'), 'plan', r ? r.kcal || null : Number(e.kcal) || null, true]); }
+        else rowsHere.push([tr('(nie wpisano, sprawdź zdjęcie)'), '—', null, true]);
       }
       let first = true;
       for (const [nm, who, kc, cnt] of rowsHere) {
@@ -222,7 +223,7 @@ async function reportWorkbook(n) {
         const R = meals.rows.length + 1, est = kc ? null : nm.startsWith('(') ? null : estKcal(nm.replace(/ \(z planu\)$/, ''));
         meals.rows.push({ h: 20, c: [[iso, zz ? S.txtZ : S.txt], [wd(iso), zz ? S.txtZ : S.txt], [mn, zz ? S.txtZ : S.txt], [hr, zz ? S.txtZ : S.txt], [nm, zz ? S.txtZ : S.txt],
           [who, zz ? S.txtZ : S.txt], [rt, rs], [kc, zz ? S.numZ : S.num], [kc ? null : '', S.fill], [est, S.unk], [{ f: `IF(N(H${R})>0,H${R},IF(N(I${R})>0,I${R},N(J${R})))` }, S.numB],
-          [cnt ? 'tak' : 'nie', cnt ? S.ok : S.unk], [first && phs.length > 2 ? `+${phs.length - 2} w „Zdjęcia”` : '', zz ? S.txtZ : S.txt], ['', zz ? S.txtZ : S.txt]] });
+          [cnt ? yes : no, cnt ? S.ok : S.unk], [first && phs.length > 2 ? iMessage`+${phs.length - 2} w „Zdjęcia”` : '', zz ? S.txtZ : S.txt], ['', zz ? S.txtZ : S.txt]] });
         if (first && phs.length) {
           meals.rows[meals.rows.length - 1].h = 80;
           for (let k = 0; k < Math.min(2, phs.length); k++) {
@@ -235,60 +236,60 @@ async function reportWorkbook(n) {
       for (const ph of phs) {
         const [w, h] = await imgSize(ph.src), sc = Math.min(200 / w, 140 / h, 1);
         const r = photos.rows.length;
-        photos.rows.push({ h: 115, c: [[iso, S.txt], [wd(iso), S.txt], [mn, S.txt], [ph.at ? new Date(ph.at).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) : '', S.txt],
+        photos.rows.push({ h: 115, c: [[iso, S.txt], [wd(iso), S.txt], [mn, S.txt], [ph.at ? new Date(ph.at).toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' }) : '', S.txt],
           [rowsHere.map((x) => x[0]).join(', ') || '—', S.txt], ['', S.txt]] });
         photos.images.push({ row: r, col: 5, src: ph.src, w: Math.round(w * sc), h: Math.round(h * sc), alt: `${mn} ${iso}` });
       }
     }
     for (const x of d.drinks || []) {
       const [rt, rs] = rateOf(x.name);
-      drinks.rows.push({ h: 20, c: [[iso, S.txt], [wd(iso), S.txt], [x.name, S.txt], [Number(x.ml) || null, S.num], [rt, rs], [x.kid ? p.name : 'rodzic / —', S.txt]] });
+      drinks.rows.push({ h: 20, c: [[iso, S.txt], [wd(iso), S.txt], [x.name, S.txt], [Number(x.ml) || null, S.num], [rt, rs], [x.kid ? p.name : tr('rodzic / —'), S.txt]] });
     }
     for (const x of d.activities || []) {
       const r = act.rows.length + 1;
       act.rows.push({ h: 20, c: [[iso, S.txt], [wd(iso), S.txt], [x.name, S.txt], [x.min, S.num], [metOf(x.name), S.dec], [{ f: `ROUND(E${r}*$B$2*D${r}/60,0)` }, S.num]] });
     }
   }
-  if (meals.rows.length === 3) meals.rows.push({ c: [['Brak wpisów w tym okresie.', S.txt]] });
-  if (photos.rows.length === 3) photos.rows.push({ c: [['Brak zdjęć w tym okresie.', S.txt]] });
-  if (drinks.rows.length === 2) drinks.rows.push({ c: [['Brak napojów w tym okresie.', S.txt]] });
-  if (act.rows.length === 3) act.rows.push({ c: [['Brak aktywności w tym okresie.', S.txt]] });
+  if (meals.rows.length === 3) meals.rows.push({ c: [[tr('Brak wpisów w tym okresie.'), S.txt]] });
+  if (photos.rows.length === 3) photos.rows.push({ c: [[tr('Brak zdjęć w tym okresie.'), S.txt]] });
+  if (drinks.rows.length === 2) drinks.rows.push({ c: [[tr('Brak napojów w tym okresie.'), S.txt]] });
+  if (act.rows.length === 3) act.rows.push({ c: [[tr('Brak aktywności w tym okresie.'), S.txt]] });
   meals.filter = `A3:N${meals.rows.length}`;
 
   // --- Podsumowanie ---
   const rows = statsData(p.id, n), used = rows.filter((r) => r.has), nn = used.length || 1, s = streaks(rows);
-  const sum = { name: 'Podsumowanie', cols: [13, 13, 12, 12, 13, 12, 10, 10, 11, 13, 11], rows: [], merges: ['A1:K1', 'A2:K2', 'A3:K3'] };
-  sum.rows.push({ h: 38, c: [[`Raport diety: ${p.name}`, S.title], ...Array(10).fill(['', S.title])] });
-  sum.rows.push({ h: 20, c: [[`Okres: ${period}  ·  cel: ${goal ? goal + ' kcal dziennie' : 'nie ustawiono'}  ·  wygenerowano ${new Date().toLocaleString('pl-PL')}`, S.sub]] });
-  sum.rows.push({ h: 18, c: [['Zalecenia: dietetyk LUX MED · 5 posiłków co 3,5–4 h · 2 l wody · owoce do 16:00. Kalorie: zjedzone posiłki i wszystko, co syn dopisał sam. Brakujące kcal są szacowane; dokładne wpisz w żółtej kolumnie w zakładce „Posiłki”.', S.note]] });
+  const sum = { name: tr('Podsumowanie'), cols: [13, 13, 12, 12, 13, 12, 10, 10, 11, 13, 11], rows: [], merges: ['A1:K1', 'A2:K2', 'A3:K3'] };
+  sum.rows.push({ h: 38, c: [[iMessage`Raport diety: ${p.name}`, S.title], ...Array(10).fill(['', S.title])] });
+  sum.rows.push({ h: 20, c: [[iMessage`Okres: ${period}  ·  cel: ${goal ? goal + tr(' kcal dziennie') : tr('nie ustawiono')}  ·  wygenerowano ${new Date().toLocaleString(appLocale())}`, S.sub]] });
+  sum.rows.push({ h: 18, c: [[tr('Zalecenia: dietetyk LUX MED · 5 posiłków co 3,5–4 h · 2 l wody · owoce do 16:00. Kalorie: zjedzone posiłki i wszystko, co syn dopisał sam. Brakujące kcal są szacowane; dokładne wpisz w żółtej kolumnie w zakładce „Posiłki”.'), S.note]] });
   sum.rows.push({ c: [] });
   const k = (l, v, st = S.kpi) => [[l, S.label], [v, st]];
   const dataStart = 13, dataEnd = dataStart + days.length - 1;
-  sum.rows.push({ h: 26, c: [...k('Śr. kcal dziennie', { f: `IFERROR(AVERAGEIF(F${dataStart}:F${dataEnd},">0"),0)` }), ['', 0], ...k('Seria zgodnych dni', s.curr), ['', 0], ...k('Najdłuższa seria', s.best)] });
-  sum.rows.push({ h: 26, c: [...k('Posiłki zjedzone', `${used.reduce((a, r) => a + r.done, 0)} z ${used.length * MEALS.length}`), ['', 0], ...k('Woda średnio (l)', Number((used.reduce((a, r) => a + r.water, 0) / nn / 1000).toFixed(1)), S.kpiDec), ['', 0], ...k('Dni z 2 l wody', used.filter((r) => r.water >= WATER_GOAL * GLASS_ML).length)] });
-  sum.rows.push({ h: 26, c: [...k('Aktywność (min)', rows.reduce((a, r) => a + r.act, 0)), ['', 0], ...k('Spalone kcal (szac.)', { f: `IFERROR(SUM(J${dataStart}:J${dataEnd}),0)` }), ['', 0], ...k('Wpisy syna', rows.reduce((a, r) => a + r.kid, 0))] });
+  sum.rows.push({ h: 26, c: [...k(tr('Śr. kcal dziennie'), { f: `IFERROR(AVERAGEIF(F${dataStart}:F${dataEnd},">0"),0)` }), ['', 0], ...k(tr('Seria zgodnych dni'), s.curr), ['', 0], ...k(tr('Najdłuższa seria'), s.best)] });
+  sum.rows.push({ h: 26, c: [...k(tr('Posiłki zjedzone'), iMessage`${used.reduce((a, r) => a + r.done, 0)} z ${used.length * MEALS.length}`), ['', 0], ...k(tr('Woda średnio (l)'), Number((used.reduce((a, r) => a + r.water, 0) / nn / 1000).toFixed(1)), S.kpiDec), ['', 0], ...k(tr('Dni z 2 l wody'), used.filter((r) => r.water >= WATER_GOAL * GLASS_ML).length)] });
+  sum.rows.push({ h: 26, c: [...k(tr('Aktywność (min)'), rows.reduce((a, r) => a + r.act, 0)), ['', 0], ...k(tr('Spalone kcal (szac.)'), { f: `IFERROR(SUM(J${dataStart}:J${dataEnd}),0)` }), ['', 0], ...k(tr('Wpisy syna'), rows.reduce((a, r) => a + r.kid, 0))] });
   const q = rows.reduce((a, r) => ({ ok: a.ok + r.ok, lim: a.lim + r.lim, no: a.no + r.no, unk: a.unk + r.unk }), { ok: 0, lim: 0, no: 0, unk: 0 });
-  sum.rows.push({ h: 26, c: [['Dozwolone', S.label], [q.ok, S.ok], ['', 0], ['Ograniczone', S.label], [q.lim, S.lim], ['', 0], ['Zakazane', S.label], [q.no, S.no], ['', 0], ['Spoza listy', S.label], [q.unk, S.unk]] });
+  sum.rows.push({ h: 26, c: [[tr('Dozwolone'), S.label], [q.ok, S.ok], ['', 0], [tr('Ograniczone'), S.label], [q.lim, S.lim], ['', 0], [tr('Zakazane'), S.label], [q.no, S.no], ['', 0], [tr('Spoza listy'), S.label], [q.unk, S.unk]] });
   const bad = [...new Set(rows.flatMap((r) => r.bad))];
-  sum.rows.push({ h: 20, c: [[bad.length ? 'Zakazane w tym okresie: ' + bad.join(', ') : 'W tym okresie nie było zakazanych produktów.', bad.length ? S.no : S.ok]] });
+  sum.rows.push({ h: 20, c: [[bad.length ? tr('Zakazane w tym okresie: ') + bad.join(', ') : tr('W tym okresie nie było zakazanych produktów.'), bad.length ? S.no : S.ok]] });
   sum.merges.push('A9:K9');
   sum.rows.push({ c: [] }, { c: [] });
-  sum.rows.push(H(['Data', 'Dzień', 'Posiłki (z 5)', 'Kcal podane', 'Kcal szac. i uzupełn.', 'Kcal razem', 'Cel', 'Woda (l)', 'Ruch (min)', 'Spalone kcal (szac.)', 'Dzień zgodny']));
+  sum.rows.push(H([tr('Data'), tr('Dzień'), tr('Posiłki (z 5)'), tr('Kcal podane'), tr('Kcal szac. i uzupełn.'), tr('Kcal razem'), tr('Cel'), tr('Woda (l)'), tr('Ruch (min)'), tr('Spalone kcal (szac.)'), tr('Dzień zgodny')]));
   days.forEach((iso, i) => {
     const r = rows[i], R = dataStart + i, zz = i % 2 === 1;
-    const kc = { f: `SUMIFS('Posiłki'!H:H,'Posiłki'!A:A,A${R},'Posiłki'!L:L,"tak")` }, kf = { f: `SUMIFS('Posiłki'!K:K,'Posiłki'!A:A,A${R},'Posiłki'!L:L,"tak")-D${R}` };
+    const kc = { f: `SUMIFS('${meals.name}'!H:H,'${meals.name}'!A:A,A${R},'${meals.name}'!L:L,"${yes}")` }, kf = { f: `SUMIFS('${meals.name}'!K:K,'${meals.name}'!A:A,A${R},'${meals.name}'!L:L,"${yes}")-D${R}` };
     sum.rows.push({ h: 20, c: [[iso, S.dateB], [wd(iso), zz ? S.txtZ : S.txt], [r.done, zz ? S.numZ : S.num], [kc, zz ? S.numZ : S.num], [kf, S.unk], [{ f: `D${R}+E${R}` }, S.numB],
-      [goal || '', zz ? S.numZ : S.num], [Number((r.water / 1000).toFixed(1)), S.dec], [r.act, zz ? S.numZ : S.num], [{ f: `SUMIFS('Aktywność'!F:F,'Aktywność'!A:A,A${R})` }, zz ? S.numZ : S.num],
-      [r.good ? 'tak' : r.has ? 'nie' : '—', r.good ? S.ok : r.has ? S.lim : S.unk]] });
+      [goal || '', zz ? S.numZ : S.num], [Number((r.water / 1000).toFixed(1)), S.dec], [r.act, zz ? S.numZ : S.num], [{ f: `SUMIFS('${act.name}'!F:F,'${act.name}'!A:A,A${R})` }, zz ? S.numZ : S.num],
+      [r.good ? yes : r.has ? no : '—', r.good ? S.ok : r.has ? S.lim : S.unk]] });
   });
   const T = dataEnd + 1;
-  sum.rows.push({ h: 22, c: [['Razem / średnio', S.label], ['', S.label], [{ f: `SUM(C${dataStart}:C${dataEnd})` }, S.numB], [{ f: `SUM(D${dataStart}:D${dataEnd})` }, S.numB], [{ f: `SUM(E${dataStart}:E${dataEnd})` }, S.numB],
+  sum.rows.push({ h: 22, c: [[tr('Razem / średnio'), S.label], ['', S.label], [{ f: `SUM(C${dataStart}:C${dataEnd})` }, S.numB], [{ f: `SUM(D${dataStart}:D${dataEnd})` }, S.numB], [{ f: `SUM(E${dataStart}:E${dataEnd})` }, S.numB],
     [{ f: `SUM(F${dataStart}:F${dataEnd})` }, S.numB], ['', S.label], [{ f: `ROUND(AVERAGE(H${dataStart}:H${dataEnd}),1)` }, S.decB], [{ f: `SUM(I${dataStart}:I${dataEnd})` }, S.numB],
-    [{ f: `SUM(J${dataStart}:J${dataEnd})` }, S.numB], [{ f: `COUNTIF(K${dataStart}:K${dataEnd},"tak")&" dni"` }, S.numB]] });
+    [{ f: `SUM(J${dataStart}:J${dataEnd})` }, S.numB], [{ f: `COUNTIF(K${dataStart}:K${dataEnd},"${yes}")&" ${tr('dni')}"` }, S.numB]] });
   sum.merges.push(`A${T}:B${T}`);
   sum.freeze = 0;
 
-  const title = `Raport diety ${p.name} ${period}`;
+  const title = iMessage`Raport diety ${p.name} ${period}`;
   const blob = await buildXlsx(title, [sum, meals, photos, drinks, act]);
   const fname = `raport-diety-${p.name.toLowerCase().replace(/\s+/g, '-')}-${days[0]}_${days[days.length - 1]}.xlsx`;
   return new File([blob], fname, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -297,11 +298,11 @@ async function reportWorkbook(n) {
 // Krok 1: przygotuj (to trwa), krok 2: wyślij (iPhone wymaga, żeby udostępnianie było od razu po dotknięciu).
 async function reportPrepare() {
   if (rep.busy) return;
-  rep.busy = true; rep.file = null; rep.msg = 'Przygotowuję raport…'; render();
+  rep.busy = true; rep.file = null; rep.msg = tr('Przygotowuję raport…'); render();
   try {
     rep.file = await reportWorkbook(st.range);
-    rep.msg = `Raport gotowy: ${rep.file.name} (${Math.max(1, Math.round(rep.file.size / 1024))} KB).`;
-  } catch (e) { rep.msg = 'Nie udało się przygotować raportu: ' + (e.message || e); }
+    rep.msg = iMessage`Raport gotowy: ${rep.file.name} (${Math.max(1, Math.round(rep.file.size / 1024))} KB).`;
+  } catch (e) { rep.msg = tr('Nie udało się przygotować raportu: ') + (e.message || e); }
   rep.busy = false; render();
 }
 async function reportSend() {
@@ -309,11 +310,11 @@ async function reportSend() {
   const to = (document.getElementById('smail') || {}).value || state.statsMail || '';
   if (to && navigator.clipboard) navigator.clipboard.writeText(to).catch(() => {});
   if (navigator.canShare && navigator.canShare({ files: [f] })) {
-    try { await navigator.share({ files: [f], title: 'Raport diety', text: `Raport diety (${cur().name})${to ? ' dla ' + to : ''}` }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [f], title: tr('Raport diety'), text: iMessage`Raport diety (${cur().name})${to ? tr(' dla ') + to : ''}` }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
   document.body.appendChild(a); a.click(); a.remove();
-  rep.msg = `Zapisano ${f.name}. Dołącz plik do maila${to ? ' do ' + to : ''}.`; render();
+  rep.msg = iMessage`Zapisano ${f.name}. Dołącz plik do maila${to ? ' do ' + to : ''}.`; render();
 }
 
 if (typeof module !== 'undefined') module.exports = { colL, cellXml, sheetXml, drawingXml, XE };

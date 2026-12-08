@@ -24,3 +24,7 @@ Demo ma własne API i magazyn. Migracje Supabase z PR-ów ZDS-010 i ZDS-013 słu
 ## Zakres weryfikacji przed App Store
 
 Demo ma konta testowe bez poczty, odzyskiwania hasła i natywnego Keychain. OCR uruchamia się na urządzeniu, a rozpoznany materiał wymaga ręcznego potwierdzenia. OCR nie gwarantuje wykrycia każdego identyfikatora. Demo nie przechowuje oryginalnych zdjęć zaleceń. Fizyczny iPhone, instalacja PWA na iOS i natywny proces App Store wymagają osobnej weryfikacji.
+
+## Język
+
+Przełącznik **PL / EN** jest w prawym górnym rogu Ustawień i na ekranie logowania. Wybór zostaje na urządzeniu po przeładowaniu i wylogowaniu. Katalog `data/en.json` zawiera angielskie odpowiedniki interfejsu oraz wbudowanych przepisów i produktów. Wyszukiwanie w EN obsługuje obie wersje nazw. Dane wpisywane przez rodzinę, identyfikatory oraz polskie źródła zasad dietetycznych pozostają w oryginalnej postaci. Zasoby języka angielskiego trafiają do pamięci podręcznej PWA.
