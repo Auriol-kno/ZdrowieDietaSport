@@ -1,0 +1,74 @@
+name: VitaUp iOS
+
+on:
+  push:
+    branches:
+      - release/vitaup
+    tags:
+      - vitaup-testflight-*
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vitaup-ios-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-ios:
+    name: Testy i kompilacja symulatora
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Zainstaluj zależności i uruchom testy
+        run: |
+          npm ci
+          npm test
+      - name: Przygotuj pakiet iOS do testów
+        run: npm run ios:sync
+      - name: Skompiluj aplikację dla symulatora
+        run: |
+          xcodebuild -version
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme VitaUp \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/vitaup-derived" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Sprawdź pakiet i uruchom VitaUp
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/vitaup-derived/Build/Products/Debug-iphonesimulator/App.app"
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
+          display_name=$(/usr/libexec/PlistBuddy -c 'Print CFBundleDisplayName' "$app/Info.plist")
+          test "$bundle" = pl.knoflow.vitaup
+          test "$display_name" = VitaUp
+          test -f "$app/public/index.html"
+          test -f "$app/public/vendor/supabase-umd.js"
+          test '!' -f "$app/public/demo.js"
+
+          devices=$(xcrun simctl list devices available --json)
+          device=$(jq -er '[.devices | to_entries[] | select(.key | contains(".iOS-")) | .value[] | select(.name | startswith("iPhone")) | .udid][0]' <<< "$devices")
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" "$bundle"
+
+          mkdir -p "$RUNNER_TEMP/vitaup-artifacts"
+          ditto -c -k --keepParent "$app" "$RUNNER_TEMP/vitaup-artifacts/VitaUp-iOS-simulator.zip"
+      - name: Zapisz aplikację dla symulatora
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: VitaUp-iOS-simulator
+          path: ${{ runner.temp }}/vitaup-artifacts/VitaUp-iOS-simulator.zip
+          if-no-files-found: error
+          retention-days: 14
