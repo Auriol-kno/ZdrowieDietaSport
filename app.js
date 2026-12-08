@@ -595,7 +595,7 @@ function applyTheme() {
   const v = t === 'system' ? (darkMq && darkMq.matches ? 'dark' : 'light') : t;
   document.documentElement.dataset.theme = v;
   document.documentElement.dataset.tone = v === 'dark' || v === 'ocean' ? 'dark' : 'light';
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { dark: '#1C3944', warm: '#CFC5B8', gray: '#D4D4D6', green: '#E3ECE3', blue: '#E2EAF3', ocean: '#0F3A55', laur: '#E9E5D8', light: '#F7FBFA' }[v] || '#F7FBFA';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { dark: '#27434E', warm: '#CFC5B8', gray: '#D4D4D6', green: '#E3ECE3', blue: '#E2EAF3', ocean: '#0F3A55', laur: '#E9E5D8', light: '#F7FBFA' }[v] || '#F7FBFA';
 }
 if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', () => applyTheme());
 
@@ -629,16 +629,17 @@ function render() {
     }
   }
   document.body.classList.toggle('kid', isKid());
-  document.body.classList.toggle('previewing', previewing());
+  const showPreview = previewing() && !(VITAUP && parent && tab === 'profile');
+  document.body.classList.toggle('previewing', showPreview);
   document.querySelectorAll('.tabs button').forEach((b) => {
     if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   const views = { dzis: viewToday, sprawdz: viewCheck, przepisy: typeof viewRecipes === 'function' ? viewRecipes : viewToday, plan: typeof viewPlan === 'function' ? viewPlan : viewToday, profile: viewProfiles };
-  const controls = (DEMO || VITAUP) && tab === 'profile'
+  const controls = VITAUP || tab === 'dzis' ? '' : DEMO && tab === 'profile'
     ? `<div class="demo-settings-tools">${gearBtn()}${languageSwitch()}</div>`
-    : tab === 'dzis' || VITAUP ? '' : `<div class="topgear">${gearBtn()}</div>`;
+    : `<div class="topgear">${gearBtn()}</div>`;
   const view = $("#view");
-  view.innerHTML = (VITAUP ? vitaupContext(tab) : '') + controls + previewBar() + (views[tab] || viewToday)();
+  view.innerHTML = (VITAUP ? vitaupContext(tab) : '') + controls + (showPreview ? previewBar() : '') + (views[tab] || viewToday)();
   if (VITAUP) vitaupLimit(view);
 }
 
@@ -776,7 +777,7 @@ document.addEventListener('click', (e) => {
   if (VITAUP) {
     if (!vitaup.connected) return vitaupGuestAction(a);
     if (!vitaupActions.has(a) || (a === 'bk-download' && !parent)) return;
-    if (a.startsWith('vitaup-')) return vitaupAction(a);
+    if (a.startsWith('vitaup-')) return vitaupAction(a, t.dataset.id);
   }
   if (DEMO && a.startsWith('demo-')) return demoAction(a, t);
   if (DEMO && (!demo.base || !demo.session?.family)) return;
@@ -860,6 +861,7 @@ document.addEventListener('submit', (e) => {
   if (VITAUP) {
     e.preventDefault();
     if (e.target.id === 'vitaup-login') vitaupLogin(e.target);
+    if (e.target.id === 'vitaup-pair') vitaupConnectPhone(new FormData(e.target).get('code'));
     return;
   }
   if (DEMO && e.target.matches('[data-demo-form]')) { e.preventDefault(); return demoSubmit(e.target); }

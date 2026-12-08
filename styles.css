@@ -1186,7 +1186,7 @@ html[data-tone="dark"] .demo-gate { background: radial-gradient(ellipse at 70% 0
 
 /* Jasny i ciemny wygląd VitaUp. Pozostałe motywy zachowują własne akcenty. */
 html[data-theme="dark"] {
-  --bg: #1c3944; --ink: #f0f5f6; --muted: #c8dce2; --line: #4a6872; --card: #254652; --track: #31515d;
+  --bg: #27434e; --ink: #f8fcfd; --muted: #d3e6eb; --line: #60808b; --card: #31515d; --track: #41616c;
   --blue: var(--lavender); --blue-d: #dadff6; --blue-t: #323d56;
   --sage-d: #285660; --sage-t: #264b4d; --rose-d: #ffb8bf;
   --green: #a4dfd1; --green-t: #264b4d; --teal: #afe0e4; --teal-t: #223f4b;
@@ -1244,10 +1244,13 @@ html:is([data-theme="light"], [data-theme="dark"]) .meal.m-kolacja { background:
 .vitaup-shell { padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
 .vitaup-shell:not(.demo-gate) #view { padding-top: max(12px, env(safe-area-inset-top)); }
 .vitaup-shell .tabs { bottom: max(12px, env(safe-area-inset-bottom)); }
-.vitaup-shell .demo-settings-tools { margin-bottom: 0; }
 html[data-theme="light"] .vitaup-shell.demo-gate {
   background: radial-gradient(ellipse at 87% 2%, #d2f3ee, transparent 57%),
               radial-gradient(ellipse at 0% 40%, #fff0e4, transparent 50%), var(--bg);
+}
+html[data-theme="dark"] .vitaup-shell.demo-gate {
+  background: radial-gradient(ellipse at 87% 1%, #426672, transparent 62%),
+              radial-gradient(ellipse at 0% 40%, #394d62, transparent 52%), var(--bg);
 }
 .vitaup-welcome { width: 100%; }
 .vitaup-welcome .demo-intro { margin: 20px 0 16px; }
@@ -1263,7 +1266,7 @@ html[data-theme="light"] .vitaup-shell.demo-gate {
 .vitaup-demo-button :is(strong, small) { display: block; }
 .vitaup-demo-button small { font-size: .8rem; font-weight: 600; }
 .vitaup-demo-button > span:last-child { font-size: 1.4rem; }
-.vitaup-context, .vitaup-context-name, .vitaup-context-actions { display: flex; align-items: center; gap: 8px; }
+.vitaup-context, .vitaup-context-name, .vitaup-context-tools { display: flex; align-items: center; gap: 8px; }
 .vitaup-context { justify-content: space-between; padding: 0 2px 3px; }
 .vitaup-context-name { min-width: 0; }
 .vitaup-context-name > span { min-width: 0; }
@@ -1271,17 +1274,24 @@ html[data-theme="light"] .vitaup-shell.demo-gate {
 .vitaup-context-name :is(strong, small) { display: block; line-height: 1.2; overflow-wrap: anywhere; }
 .vitaup-context-name strong { font-size: .94rem; }
 .vitaup-context-name small { color: var(--muted); font-size: .72rem; margin-top: 3px; }
-.vitaup-context-actions { flex: 0 1 auto; }
+.vitaup-context-tools { flex: none; }
+.vitaup-parent-bar { position: sticky; top: env(safe-area-inset-top); z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; background: var(--bg); }
 .vitaup-panel-button {
   min-height: 44px; padding: 6px 10px; white-space: normal; border: 1px solid var(--line);
   border-radius: 14px; background: var(--card); color: var(--ink); font-size: .8rem; box-shadow: none;
 }
-.vitaup-panel-button[aria-pressed="true"] { background: var(--blue-t); }
+.vitaup-settings-entry { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left;
+  min-height: 60px; padding: 10px 16px; background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.vitaup-settings-entry strong, .vitaup-settings-entry .ps-txt span { color: var(--ink); }
+.vitaup-settings-entry > span:last-child { font-size: 1.4rem; }
 .vitaup-shell .ask { background: var(--card); }
 .vitaup-shell .ask button[data-ask="1"] { background: var(--petrol); }
-html[data-theme="light"] .vitaup-shell.kid .hero {
+html:is([data-theme="light"], [data-theme="dark"]) .vitaup-shell.kid .hero {
   background: linear-gradient(118deg, #c8f0e9, #e6e9fa); border: 1px solid #cfebe7;
 }
 html[data-theme="light"] .vitaup-shell.kid .widget:first-child { background: #effaf8; }
 html[data-theme="light"] .vitaup-shell.kid .widget:last-child { background: #fff5ec; }
 .vitaup-shell .widget .row:has(> [data-vitaup-hidden]) { display: none; }
+.vitaup-pair-link { width: 100%; margin-top: 12px; box-shadow: none; border: 1px solid var(--line); background: var(--aqua-surface, var(--card)); color: var(--ink); }
+.vitaup-pair-form { margin-top: 12px; }
+.vitaup-pairing-card .demo-invite { margin-top: 12px; }

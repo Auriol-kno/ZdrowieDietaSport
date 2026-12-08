@@ -38,20 +38,19 @@ function assemble(existing) {
   // Katalog generowany przez skrypt, pozbawiony starych zasobów poprzedniego pakietu.
   fs.rmSync(out, { recursive: true, force: true });
   copyAssets(out, new Set(['demo.js']));
-  fs.rmSync(path.join(out, 'vendor', 'qrcode-1.4.4.js'), { force: true });
   const sdk = path.dirname(require.resolve('@supabase/supabase-js/package.json'));
   fs.copyFileSync(path.join(sdk, 'dist/umd/supabase.js'), path.join(out, 'vendor/supabase-umd.js'));
   fs.copyFileSync(path.join(sdk, 'LICENSE'), path.join(out, 'vendor/supabase-LICENSE.txt'));
   fs.writeFileSync(path.join(out, 'config.js'), 'window.ZDS_CONFIG = ' + JSON.stringify({ VITAUP: true, ...config }) + ';\n');
   const index = path.join(out, 'index.html');
   let html = fs.readFileSync(index, 'utf8');
-  html = html.replace(/^<script src="(?:demo.js|vendor\/qrcode-1.4.4.js)"><\/script>\n/gm, '');
+  html = html.replace(/^<script src="demo\.js"><\/script>\n/gm, '');
   const origin = config.SUPABASE_URL ? " " + config.SUPABASE_URL : '';
   const csp = `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'${origin}; object-src 'none'; base-uri 'self'; form-action 'self'`;
   html = html.replace('<head>', '<head>\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">');
   fs.writeFileSync(index, html);
   const worker = path.join(out, 'sw.js');
-  const script = fs.readFileSync(worker, 'utf8').replace("'demo.js', ", "").replace("'vendor/qrcode-1.4.4.js', ", "");
+  const script = fs.readFileSync(worker, 'utf8').replace("'demo.js', ", "");
   fs.writeFileSync(worker, script.replace("'sync.js',", "'sync.js', 'vendor/supabase-umd.js',"));
   console.log(config.SUPABASE_URL ? 'VitaUp: złożono pakiet z odczytem bazy ZDS.' : 'VitaUp: złożono pakiet bez połączenia z bazą.');
 }

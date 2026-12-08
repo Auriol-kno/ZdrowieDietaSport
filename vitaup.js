@@ -1,5 +1,5 @@
 /* global state, tr, esc, render, su, tab, setTab, parent, ZdsSync, iHtml */
-const vitaup = { ready: false, connected: false, busy: false, message: '', notice: false, screen: 'login', email: '', demo: false };
+const vitaup = { ready: false, connected: false, busy: false, message: '', notice: false, screen: 'login', email: '', demo: false, deviceKey: null };
 const vitaupThemes = [['light','Jasny'], ['system','Systemowy'], ['dark','Ciemny'], ['green','Zielony'], ['blue','Błękitny'],
   ['ocean','Morski'], ['laur','Leśny'], ['warm','Ciepły'], ['gray','Szary']];
 const vitaupThemeKey = 'vitaup.theme';
@@ -7,6 +7,7 @@ const vitaupThemeKey = 'vitaup.theme';
 const vitaupActions = new Set([
   'open-settings', 'pick-profile', 'parent-toggle', 'set-tab', 'theme', 'language',
   'hero-sync', 'vitaup-refresh', 'vitaup-logout', 'cal-peek', 'journal-today', 'photo-view',
+  'vitaup-issue-qr', 'vitaup-revoke-phones',
   'chat-open', 'chk-top', 'measure-month', 'doc-propose', 'bk-download',
   'st-range', 'rep-prep', 'rep-send', 'stats-share',
   'k-back', 'k-open', 'k-kat', 'k-diet', 'k-port', 'k-cook', 'k-cook-exit', 'k-timer',
@@ -15,7 +16,7 @@ const vitaupActions = new Set([
 
 function vitaupEmpty() {
   const placeholder = { id: 'guest', role: 'dorosły', name: '', kcal: 0 };
-  let theme = 'light';
+  let theme = 'system';
   try {
     const saved = localStorage.getItem(vitaupThemeKey);
     if (vitaupThemes.some(([id]) => id === saved)) theme = saved;
@@ -40,21 +41,23 @@ function vitaupError(error) {
   if (error?.code === 'NO_PROFILE') return 'Połącz konto z profilem w ZDS, a potem zaloguj się w VitaUp. Możesz też wypróbować demo.';
   if (error?.code === 'signup_disabled') return 'Rejestracja jest teraz wyłączona w ZDS. Możesz zalogować się istniejącym kontem lub wybrać demo.';
   if (error?.code === 'weak_password') return 'Wybierz silniejsze hasło i spróbuj ponownie.';
+  if (['VITAUP_PAIR_DISABLED', 'VITAUP_PAIR_INVALID', 'VITAUP_PAIR_FAILED', 'VITAUP_DEVICE_INVALID'].includes(error?.code)) return message;
   if (['NO_SESSION', 'MULTIPLE', 'SESSION_CHANGED', 'READ_ONLY'].includes(error?.code)) return message;
   return 'Nie udało się połączyć z bazą ZDS. Spróbuj ponownie.';
 }
 
 function vitaupWelcome() {
   const registering = vitaup.screen === 'register';
+  const pairing = vitaup.screen === 'pair';
   const configured = ZdsSync.enabled();
-  const heading = registering ? 'Utwórz konto w VitaUp' : 'Zaloguj się do VitaUp';
-  const help = registering ? 'Jeśli masz już konto ZDS, użyj go, aby zachować dostęp do profilu dziecka.' : 'Użyj konta ZDS, aby otworzyć dziennik dziecka lub swój profil.';
+  const heading = pairing ? 'Połącz telefon dziecka' : registering ? 'Utwórz konto w VitaUp' : 'Zaloguj się do VitaUp';
+  const help = pairing ? 'Poproś rodzica o kod QR z panelu rodzica.' : registering ? 'Jeśli masz już konto ZDS, użyj go, aby zachować dostęp do profilu dziecka.' : 'Użyj konta ZDS, aby otworzyć dziennik dziecka lub swój profil.';
   const disabled = vitaup.busy || !vitaup.ready ? ' disabled' : '';
   const status = vitaup.message ? iHtml`<p class="note${vitaup.notice ? '' : ' warn'}" role="status">${esc(tr(vitaup.message))}</p>` : '';
   return iHtml`<div class="demo-welcome vitaup-welcome"><header class="demo-brand"><img class="vitaup-brand-logo" src="icons/icon-192.png" width="84" height="84" alt="VitaUp">
     ${languageSwitch()}</header>
     <section class="demo-intro"><p class="vitaup-eyebrow">Dziennik dziecka</p><h1>${esc(tr(heading))}</h1><p>${esc(tr(help))}</p></section>
-    <section class="card demo-panel">${status}
+    ${pairing && configured ? vitaupPairingForm(status, disabled) : iHtml`<section class="card demo-panel">${status}
       ${!vitaup.ready ? iHtml`<p role="status">Sprawdzam sesję…</p>`
         : !configured ? iHtml`<p role="status">Ta instalacja nie ma jeszcze konfiguracji połączenia z bazą rodziny.</p>`
           : iHtml`<form class="demo-form" id="vitaup-login">
@@ -63,7 +66,8 @@ function vitaupWelcome() {
               <button type="submit"${disabled}>${esc(tr(registering ? 'Utwórz konto' : 'Zaloguj się'))}</button>
             </form>`}
       <button type="button" class="ghost vitaup-account-link" data-action="${registering ? 'vitaup-show-login' : 'vitaup-show-register'}"${disabled}>${esc(tr(registering ? 'Mam już konto ZDS' : 'Utwórz konto'))}</button>
-    </section>
+    </section>`}
+    ${!pairing && configured ? iHtml`<button type="button" class="ghost vitaup-pair-link" data-action="vitaup-show-pair"${disabled}>Połącz telefon dziecka</button>` : ''}
     <button type="button" class="vitaup-demo-button" data-action="vitaup-demo"${disabled}>
       <span><strong>Wypróbuj demo</strong><small>Przykładowy dziennik dziecka bez logowania</small></span><span aria-hidden="true">→</span>
     </button>
@@ -71,46 +75,59 @@ function vitaupWelcome() {
 }
 
 function vitaupContext(activeTab) {
+  const gear = activeTab === 'dzis' ? '' : gearBtn();
+  const language = activeTab === 'profile' ? languageSwitch() : '';
+  const status = vitaup.message && activeTab !== 'profile' ? iHtml`<p class="note warn" role="status">${esc(tr(vitaup.message))}</p>` : '';
+  if (parent) return iHtml`<div class="vitaup-parent-bar">
+    <button type="button" class="vitaup-panel-button" data-action="parent-toggle">${esc(tr(kidOf() ? 'Wróć do widoku dziecka' : 'Zamknij panel rodzica'))}</button>
+    ${language || gear}</div>${status}`;
   const child = cur().role === 'dziecko';
-  const label = parent ? 'Panel rodzica' : child ? 'Dieta dziecka' : 'Profil osobisty';
+  const label = child ? 'Dieta dziecka' : 'Profil osobisty';
   return iHtml`<div class="vitaup-context"><div class="vitaup-context-name">
     <img src="icons/icon-192.png" width="42" height="42" alt="VitaUp"><span><strong>${esc(tr(label))}</strong>
     <small>${esc(vitaup.demo ? tr('Dane przykładowe') : pName(cur()))}</small></span></div>
-    <div class="vitaup-context-actions">
-      ${canParent() ? iHtml`<button type="button" class="vitaup-panel-button" data-action="parent-toggle" aria-pressed="${parent}">${esc(tr(parent ? (kidOf() ? 'Wróć do widoku dziecka' : 'Zamknij panel rodzica') : 'Panel rodzica'))}</button>` : ''}
-      ${activeTab !== 'dzis' && activeTab !== 'profile' ? gearBtn() : ''}
-    </div></div>${vitaup.message && activeTab !== 'profile' ? iHtml`<p class="note warn" role="status">${esc(tr(vitaup.message))}</p>` : ''}`;
+    <div class="vitaup-context-tools">${gear}${language}</div></div>${status}`;
+}
+
+function vitaupParentPanel() {
+  const sections = [['ust', 'Rodzina'], ['pomiary', 'Pomiary'], ['lekarz', 'Notatki lekarza']];
+  const header = iHtml`<header class="demo-settings-head"><h1>Panel rodzica</h1><p>${esc(state.fam.name || '')}</p></header>
+    <section class="card"><h2>Profil w panelu</h2><div class="chips">
+    ${state.profiles.map((p) => iHtml`<button type="button" class="chip" data-action="pick-profile" data-id="${esc(p.id)}" aria-pressed="${state.current === p.id}">${esc(pName(p))}</button>`).join('')}
+    </div></section>
+    <div class="seg tabsseg" role="group" aria-label="Sekcje panelu rodzica">
+    ${sections.map(([key, title]) => iHtml`<button type="button" class="${setTab === key ? 'on' : ''}" data-action="set-tab" data-t="${key}" aria-pressed="${setTab === key}">${esc(tr(title))}</button>`).join('')}
+    </div>`;
+  if (setTab === 'pomiary') return header + viewMeasurements();
+  if (setTab === 'lekarz') return header + viewDoctor();
+  const status = vitaup.message ? iHtml`<p class="note${vitaup.notice ? '' : ' warn'}" role="status">${esc(tr(vitaup.message))}</p>` : '';
+  if (vitaup.demo) return header + status + statsCard();
+  return header + status + vitaupPairingCard() + statsCard() + iHtml`<section class="card"><h2>Kopia zapasowa</h2>
+    <button type="button" class="ghost" data-action="bk-download">Pobierz kopię do pliku</button></section>`;
 }
 
 function vitaupSettings() {
+  if (parent) return vitaupParentPanel();
   const family = state.fam;
   const roles = { rodzic: 'Rodzic', 'dorosły': 'Dorosły', dziecko: 'Dziecko' };
   let h = iHtml`<header class="demo-settings-head"><h1>Ustawienia i profile</h1>
     <p>${esc(family.name || '')} · ${tr(roles[family.role])}</p></header>`;
   if (canParent()) {
-    h += iHtml`<button type="button" class="parentsw ${parent ? 'on' : ''}" role="switch" aria-checked="${parent}" data-action="parent-toggle">
+    h += iHtml`<button type="button" class="vitaup-settings-entry" data-action="parent-toggle">
       <span class="ps-txt"><strong>Panel rodzica</strong><span>Profile, pomiary i notatki rodziny</span></span>
-      <span class="ps-track" aria-hidden="true"><span class="ps-knob"></span></span>
-    </button>` + parentPanels();
-    if (parent && setTab === 'pomiary') return h + viewMeasurements();
-    if (parent && setTab === 'lekarz') return h + viewDoctor();
+      <span aria-hidden="true">›</span>
+    </button>`;
   }
   h += iHtml`<section class="card"><h2>Wygląd</h2><div class="chips">
     ${vitaupThemes.map(([id, name]) => iHtml`<button type="button" class="chip" data-action="theme" data-v="${id}" aria-pressed="${state.theme === id}">${tr(name)}</button>`).join('')}
     </div></section>`;
-  if (parent) {
-    h += iHtml`<section class="card"><h2>Osoby w rodzinie</h2><div class="chips">
-      ${state.profiles.map((p) => iHtml`<button type="button" class="chip" data-action="pick-profile" data-id="${p.id}" aria-pressed="${state.current === p.id}">${esc(p.name)}</button>`).join('')}
-      </div></section>`;
-    if (!vitaup.demo) h += iHtml`<section class="card"><h2>Kopia zapasowa</h2><button type="button" class="ghost" data-action="bk-download">Pobierz kopię do pliku</button></section>`;
-  }
   if (!isKid()) h += statsCard();
   if (vitaup.demo) return h + iHtml`<section class="card"><h2>Dane przykładowe</h2><button type="button" class="ghost" data-action="vitaup-logout">Zakończ demo</button></section>`;
-  return h + iHtml`<section class="card"><h2>Konto ZDS</h2>
+  return h + iHtml`<section class="card"><h2>${esc(tr(vitaup.deviceKey ? 'Połączony telefon dziecka' : 'Konto ZDS'))}</h2>
     <p>Odczyt danych z istniejącej bazy. Zapisy wprowadź w ZDS.</p>
-    ${vitaup.message ? iHtml`<p class="note warn" role="status">${esc(tr(vitaup.message))}</p>` : ''}
+    ${vitaup.message ? iHtml`<p class="note${vitaup.notice ? '' : ' warn'}" role="status">${esc(tr(vitaup.message))}</p>` : ''}
     <div class="chips"><button type="button" data-action="vitaup-refresh">Odśwież dane</button>
-    <button type="button" class="ghost" data-action="vitaup-logout">Wyloguj się</button></div></section>`;
+    <button type="button" class="ghost" data-action="vitaup-logout">${esc(tr(vitaup.deviceKey ? 'Odłącz ten telefon' : 'Wyloguj się'))}</button></div></section>`;
 }
 
 function vitaupLimit(view) {
@@ -139,6 +156,8 @@ function vitaupClear() {
   parent = false;
   vitaup.connected = false;
   vitaup.demo = false;
+  vitaup.deviceKey = null;
+  vitaupPairing.invite = null;
   vitaup.screen = 'login';
   vitaup.email = '';
   vitaup.notice = false;
@@ -151,7 +170,7 @@ function vitaupClear() {
 
 async function vitaupLoad(parentPanel = parent) {
   const previous = vitaup.connected ? state.current : null;
-  const snapshot = await ZdsSync.vitaUpRead(parentPanel);
+  const snapshot = vitaup.deviceKey ? await ZdsSync.vitaUpReadChild(vitaup.deviceKey) : await ZdsSync.vitaUpRead(parentPanel);
   state = { ...snapshot, theme: state.theme };
   setParent(parentPanel);
   if (canParent()) {
@@ -184,13 +203,15 @@ function vitaupStartDemo() {
 
 function vitaupGuestAction(action) {
   if (!vitaup.ready || vitaup.busy) return;
+  if (action === 'vitaup-scan') return vitaupConnectPhone('', true);
+  if (action === 'vitaup-retry-pair') return vitaupRetryPhone();
   if (action === 'vitaup-demo') {
     vitaup.message = '';
     return vitaupStartDemo();
   }
-  if (action !== 'vitaup-show-login' && action !== 'vitaup-show-register') return;
+  if (!['vitaup-show-login', 'vitaup-show-register', 'vitaup-show-pair'].includes(action)) return;
   vitaup.email = document.querySelector('#vitaup-login input[name="email"]')?.value.trim() || vitaup.email;
-  vitaup.screen = action === 'vitaup-show-register' ? 'register' : 'login';
+  vitaup.screen = action.slice('vitaup-show-'.length);
   vitaup.message = '';
   render();
 }
@@ -207,9 +228,12 @@ async function vitaupToggleParent() {
       tab = 'profile';
     } else {
       vitaupCloseOverlays();
+      vitaupPairing.invite = null;
       setParent(false);
-      state.current = state.meId;
-      openKidPreview();
+      if (cur().role !== 'dziecko') {
+        state.current = state.meId;
+        openKidPreview();
+      }
       delete state.measurements;
       delete state.docInfo;
       for (const profile of state.profiles) delete profile.kg;
@@ -225,14 +249,25 @@ async function vitaupToggleParent() {
 }
 
 async function vitaupInit() {
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && vitaup.connected && !vitaup.demo) vitaupAction('vitaup-refresh');
-  });
+  const refresh = () => {
+    const editing = document.activeElement?.matches('input, select, textarea');
+    if (!document.hidden && tab === 'dzis' && vitaup.connected && !vitaup.demo && !editing && !document.querySelector('.askbg, .sheetbg, .photoview')) vitaupAction('vitaup-refresh');
+  };
+  document.addEventListener('visibilitychange', refresh);
+  setInterval(refresh, 60_000);
   try {
-    if (await ZdsSync.init() && await ZdsSync.session()) await vitaupLoad();
+    if (ZdsSync.enabled()) vitaup.deviceKey = await ZdsSync.vitaUpChildSession();
+    if (vitaup.deviceKey) await vitaupLoad(false);
+    else if (await ZdsSync.init() && await ZdsSync.session()) await vitaupLoad();
   } catch (e) {
     vitaup.message = vitaupError(e);
-    try { await ZdsSync.signOut(); } catch (_) { /* klient czyści swój magazyn sesji również przy błędzie */ }
+    if (vitaup.deviceKey) {
+      vitaup.screen = 'pair';
+      if (e.code === 'VITAUP_DEVICE_INVALID') {
+        vitaup.deviceKey = null;
+        await ZdsSync.vitaUpForgetChild().catch(() => {});
+      }
+    } else await ZdsSync.signOut().catch(() => {});
   }
   finally { vitaup.ready = true; render(); }
 }
@@ -257,6 +292,10 @@ async function vitaupLogin(form) {
         return;
       }
     } else await ZdsSync.signInPw(vitaup.email, password);
+    if (vitaup.deviceKey) {
+      await ZdsSync.vitaUpForgetChild();
+      vitaup.deviceKey = null;
+    }
     await vitaupLoad();
   } catch (e) {
     vitaup.message = vitaupError(e);
@@ -264,19 +303,29 @@ async function vitaupLogin(form) {
   } finally { vitaup.busy = false; render(); }
 }
 
-async function vitaupAction(action) {
+async function vitaupAction(action, id) {
   if (vitaup.busy || !vitaup.connected) return;
+  if (action === 'vitaup-issue-qr' || action === 'vitaup-revoke-phones') return vitaupManagePairing(action, id);
   vitaup.busy = true;
   vitaup.message = '';
+  vitaup.notice = false;
   try {
     if (action === 'vitaup-logout') {
       const wasDemo = vitaup.demo;
+      const paired = Boolean(vitaup.deviceKey);
       vitaupClear(); render();
-      if (!wasDemo) await ZdsSync.signOut();
+      if (paired) await ZdsSync.vitaUpForgetChild(true);
+      else if (!wasDemo) await ZdsSync.signOut();
     } else if (!vitaup.demo) await vitaupLoad();
   } catch (e) {
-    vitaupClear();
+    if (e.code === 'VITAUP_DEVICE_INVALID') {
+      vitaupClear();
+      vitaup.screen = 'pair';
+      await ZdsSync.vitaUpForgetChild().catch(() => {});
+    } else if (['NO_SESSION', 'MULTIPLE', 'NO_PROFILE', 'SESSION_CHANGED'].includes(e.code)) {
+      vitaupClear();
+      await ZdsSync.signOut().catch(() => {});
+    }
     vitaup.message = vitaupError(e);
-    try { await ZdsSync.signOut(); } catch (_) { /* klient czyści swój magazyn sesji */ }
   } finally { vitaup.busy = false; render(); }
 }

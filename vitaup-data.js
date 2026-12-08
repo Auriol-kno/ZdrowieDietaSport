@@ -3,6 +3,8 @@
 const VitaUpData = (() => {
   const pageSize = 250;
   const roles = ['rodzic', 'dorosły', 'dziecko'];
+  const childRpc = new Set(['vitaup_connect_child', 'vitaup_read_child_device', 'vitaup_disconnect_child']);
+  const pairingRpc = new Set([...childRpc, 'vitaup_issue_child_code', 'vitaup_revoke_child_devices']);
 
   function fail(code, message) {
     return Object.assign(new Error(message), { code });
@@ -26,10 +28,55 @@ const VitaUpData = (() => {
       };
       const projection = '/rest/v1/rpc/vitaup_legacy_profile';
       const allowed = (method === 'GET' && (tables.test(target.pathname) || target.pathname === projection))
+        || (method === 'POST' && target.pathname.startsWith('/rest/v1/rpc/') && pairingRpc.has(target.pathname.slice(13)))
         || auth[target.pathname] === method;
       if (target.origin !== origin || !allowed) throw fail('READ_ONLY', 'Ten tryb VitaUp umożliwia wyłącznie odczyt danych.');
       return request(input, { ...init, redirect: 'error' });
     };
+  }
+
+  function pairingCode(input) {
+    const code = String(input).trim().replace(/^vitaup:/i, '').replace(/[\s-]/g, '').toLowerCase();
+    return /^[a-f0-9]{32}$/.test(code) ? code : null;
+  }
+
+  async function childRequest(config, action, body, request = fetch) {
+    if (!childRpc.has(action) || !config.SUPABASE_URL || !config.SUPABASE_ANON_KEY) {
+      throw fail('VITAUP_PAIR_DISABLED', 'Parowanie wymaga połączenia z bazą ZDS.');
+    }
+    const base = new URL(config.SUPABASE_URL).origin;
+    const key = config.SUPABASE_ANON_KEY;
+    const response = await readOnlyFetch(base, request)(`${base}/rest/v1/rpc/${action}`, {
+      method: 'POST', cache: 'no-store',
+      headers: { apikey: key, 'Content-Type': 'application/json', ...(key.startsWith('sb_publishable_') ? {} : { Authorization: `Bearer ${key}` }) },
+      body: JSON.stringify(body),
+    });
+    if (response.status === 204) return null;
+    const data = await response.json();
+    if (response.ok) return data;
+    if (missing(data)) throw fail('VITAUP_PAIR_DISABLED', 'Parowanie trzeba włączyć w bazie ZDS.');
+    if (data.message === 'VITAUP_DEVICE_INVALID') throw fail(data.message, 'Połączenie tego telefonu wygasło. Poproś rodzica o nowy kod.');
+    if (data.message === 'VITAUP_PAIR_INVALID') throw fail(data.message, 'Kod wygasł, został użyty lub jest nieprawidłowy.');
+    throw fail('VITAUP_PAIR_FAILED', 'Nie udało się połączyć telefonu. Spróbuj ponownie.');
+  }
+
+  async function childSnapshot(config, key, request = fetch) {
+    let after = null, member, profile;
+    const days = [];
+    for (;;) {
+      const page = await childRequest(config, 'vitaup_read_child_device', { p_key: key, p_after: after }, request);
+      if (page?.member?.role !== 'dziecko' || !page.member.id || !page.member.family_id || !Array.isArray(page.journal)
+        || (member && (member.id !== page.member.id || member.family_id !== page.member.family_id))
+        || page.journal.some((row) => row.member_id !== page.member.id)) {
+        throw fail('VITAUP_DEVICE_INVALID', 'Połączenie tego telefonu wygasło. Poproś rodzica o nowy kod.');
+      }
+      if (!member) { member = page.member; profile = page.profile; }
+      days.push(...page.journal);
+      if (page.journal.length < pageSize) return { membership: member, members: [member], days, familyData: [], shared: profile, protectedRows: [], measures: [] };
+      const last = page.journal.at(-1)?.day;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(last || '') || (after && last <= after)) throw fail('VITAUP_PAIR_FAILED', 'Nie udało się odczytać dziennika. Spróbuj ponownie.');
+      after = last;
+    }
   }
 
   function authOptions(capacitor) {
@@ -122,7 +169,7 @@ const VitaUpData = (() => {
     return parts;
   }
 
-  return { readOnlyFetch, authOptions, snapshot };
+  return { readOnlyFetch, authOptions, snapshot, pairingCode, childRequest, childSnapshot };
 })();
 
 if (typeof module !== 'undefined') module.exports = VitaUpData;

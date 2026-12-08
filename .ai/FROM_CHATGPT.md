@@ -2,6 +2,12 @@
 
 Tu ChatGPT (lub inny agent spoza Claude) zostawia przekazania dla kolejnego wykonawcy. Format: `.ai/HANDOFF_TEMPLATE.md`. Najnowsze na górze.
 
+## 2026-12-08 · Codex · Panel rodzica, motyw systemowy i parowanie telefonu
+
+- **Gałąź:** `release/vitaup`, cache `zds-v82`. Zębatka prowadzi do Ustawień. Po potwierdzeniu panelu rodzica jeden przycisk wraca do dziennika dziecka. Profil i podsekcja wybierane są w panelu. Motyw Systemowy jest domyślny, a ręczne ustawienie jest zapamiętane.
+- **Parowanie:** `supabase/vitaup/parowanie-dziecka.sql` dodaje jednorazowe kody i odwoływalne połączenia telefonów. To ten sam identyfikator dziecka i ten sam dziennik `day_logs`. Klucz telefonu pozostaje w Keychain na iOS. Wersja rodzinna odświeża odczyt na ekranie Dziś. Dotychczasowy ZDS nadal obsługuje zapisy dziennika.
+- **Weryfikacja:** testy Node, izolowany PostgreSQL i test mobilny Chromium z symulacją skanu. Działający projekt Supabase i fizyczny aparat iPhone’a pozostają do wdrożenia i sprawdzenia.
+
 ## 2026-12-08 · Codex · Jasny widok dziecka w VitaUp
 
 - **Gałąź:** `release/vitaup`, cache `zds-v81`. Pierwszy wybór motywu to jasny. Systemowy i ciemny są dostępne w ustawieniach. Rodzic otwiera dziennik dziecka i potwierdza wejście do panelu przed pobraniem danych prywatnych. Dziecko ma własny dziennik i uproszczone menu.

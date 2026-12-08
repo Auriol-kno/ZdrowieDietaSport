@@ -13,6 +13,7 @@ public struct CapacitorView: UIViewControllerRepresentable {
 final class VitaUpViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(VitaUpKeychain())
+        bridge?.registerPluginInstance(VitaUpScanner())
     }
 }
 
@@ -27,7 +28,7 @@ public final class VitaUpKeychain: CAPPlugin, CAPBridgedPlugin {
     ]
 
     private func query(_ call: CAPPluginCall) -> [String: Any]? {
-        guard let key = call.getString("key"), key == "vitaup.auth" || key.hasPrefix("vitaup.auth-") else {
+        guard let key = call.getString("key"), key == "vitaup.auth" || key.hasPrefix("vitaup.auth-") || key == "vitaup.child-device" else {
             call.reject("Invalid session key")
             return nil
         }

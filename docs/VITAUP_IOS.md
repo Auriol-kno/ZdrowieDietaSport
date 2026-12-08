@@ -64,6 +64,13 @@ Po zalogowaniu kontem rodzica VitaUp otwiera dziennik dziecka, jeśli rodzina ma
 
 Wariant z wcześniejszym schematem ZDS może opcjonalnie udostępnić czat i ustawienia wspólne w widoku dziecka przez funkcję z `supabase/vitaup/odczyt-profilu.sql`. Funkcja zwraca projekcję bez danych medycznych i zachowuje dotychczasowe tabele i polityki ZDS. Jej brak nie blokuje logowania ani odczytu dziennika. Test należy wykonać na odrębnej bazie przed wdrożeniem produkcyjnym.
 
+## Telefon dziecka i odświeżanie dziennika
+
+1. Na odseparowanej bazie uruchom `supabase/vitaup/parowanie-dziecka.sql` po schemacie ZDS i przetestuj parowanie. Skrypt dodaje tabele kodów i urządzeń oraz celowe funkcje RPC. Dotychczasowe konta, profile i dzienniki zachowują identyfikatory i reguły dostępu.
+2. Na telefonie rodzica otwórz **Ustawienia → Panel rodzica**, potwierdź przejście, wybierz dziecko w sekcji **Rodzina** i stuknij **Wygeneruj kod QR**. Kod jest ważny 15 minut i może zostać użyty raz.
+3. Na telefonie dziecka otwórz **Połącz telefon dziecka → Zeskanuj kod QR**. Skaner używa aparatu na obsługiwanym iPhonie. Kod można także wpisać ręcznie. Połączenie na iOS jest zapisywane w Keychain, jest ważne do 90 dni i można je wcześniej odwołać z panelu rodzica.
+4. VitaUp odczytuje ten sam dziennik w ZDS. Ekran **Dziś** odświeża się po powrocie do aplikacji i co minutę, gdy jest otwarty. Dodawanie i edycja wpisów odbywa się w działającym ZDS. Przed włączeniem zapisu z VitaUp trzeba sprawdzić jednoczesne edycje z dwóch klientów na danych testowych.
+
 ## Przed udostępnieniem w App Store
 
 - Potwierdzić na fizycznym iPhonie Keychain, odświeżanie sesji, odczyt danych każdej roli, wylogowanie i przywracanie kopii. Klient web przechowuje sesję w pamięci, a wersja iOS w Keychain dostępnej po odblokowaniu urządzenia.

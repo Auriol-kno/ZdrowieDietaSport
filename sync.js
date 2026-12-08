@@ -5,7 +5,8 @@
 const ZdsSync = (() => {
   const cfg = (typeof window !== 'undefined' && window.ZDS_CONFIG) || {};
   const LIB = cfg.VITAUP ? 'vendor/supabase-umd.js' : 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  let sb = null, vitaUpAuth;
+  let sb = null, vitaUpAuth, childStorage;
+  const childStorageKey = 'vitaup.child-device';
 
   const normName = (s) => String(s).trim().toLowerCase();
   const enabled = () => cfg.DEMO || Boolean(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
@@ -401,7 +402,10 @@ const ZdsSync = (() => {
   }
 
   async function vitaUpRead(parentPanel = false) {
-    const { membership, members, days, familyData, shared, protectedRows, measures } = await VitaUpData.snapshot(sb, parentPanel);
+    return vitaUpState(await VitaUpData.snapshot(sb, parentPanel), parentPanel);
+  }
+
+  function vitaUpState({ membership, members, days, familyData, shared, protectedRows, measures }, parentPanel) {
     const parent = parentPanel && membership.role === 'rodzic';
     const st = {
       profiles: members.map((p) => ({ id: p.id, remoteId: p.id, name: p.name, role: p.role, kcal: p.kcal_goal || 0 })),
@@ -423,6 +427,38 @@ const ZdsSync = (() => {
     return st;
   }
 
+  function vitaUpChildStorage() {
+    return childStorage ||= VitaUpData.authOptions(window.Capacitor).storage;
+  }
+
+  async function vitaUpChildSession() {
+    return vitaUpChildStorage().getItem(childStorageKey);
+  }
+
+  async function vitaUpConnectChild(code) {
+    const reply = await VitaUpData.childRequest(cfg, 'vitaup_connect_child', { p_code: code });
+    if (!/^[0-9a-f]{64}$/.test(reply?.device_key || '')) throw new Error('Nie udało się połączyć telefonu. Spróbuj ponownie.');
+    await vitaUpChildStorage().setItem(childStorageKey, reply.device_key);
+    return reply.device_key;
+  }
+
+  async function vitaUpReadChild(key) {
+    return vitaUpState(await VitaUpData.childSnapshot(cfg, key), false);
+  }
+
+  async function vitaUpForgetChild(revoke = false) {
+    const key = await vitaUpChildSession();
+    try { if (key && revoke) await VitaUpData.childRequest(cfg, 'vitaup_disconnect_child', { p_key: key }); }
+    finally { await vitaUpChildStorage().removeItem(childStorageKey); }
+  }
+
+  async function vitaUpParentPairing(action, memberId) {
+    const { data, error } = await sb.rpc(action, { p_member_id: memberId });
+    if (error?.code === 'PGRST202') throw Object.assign(new Error('Parowanie trzeba włączyć w bazie ZDS.'), { code: 'VITAUP_PAIR_DISABLED' });
+    if (error) throw new Error(error.message);
+    return data;
+  }
+
   // ---------- kopie zapasowe w bazie ----------
   const missingTable = (e) => /family_backups|schema cache|does not exist/i.test((e && e.message) || '');
   async function backupList(fid) {
@@ -441,7 +477,7 @@ const ZdsSync = (() => {
   return {
     enabled, init, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,
     inviteCode, newInviteCode, pushMember, removeMember, syncAll,
-    vitaUpRead,
+    vitaUpRead, vitaUpChildSession, vitaUpConnectChild, vitaUpReadChild, vitaUpForgetChild, vitaUpParentPairing,
     measList, measUpsert, measDelete, mergeMeasurements,
     mergeMembers, dayRowsToPush, applyRemoteDays, mergeMap, mergeFamily,
     _setClient: (c) => { sb = c; }, // tylko do testów

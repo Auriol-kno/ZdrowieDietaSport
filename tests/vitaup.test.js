@@ -36,6 +36,35 @@ test('VitaUp blokuje zapis PostgREST, obce domeny i starsze RPC zapisu', async (
   assert.equal(calls.length, 4);
 });
 
+test('parowanie dopuszcza wyłącznie określone operacje i wysyła klucz telefonu w treści żądania', async () => {
+  const url = 'https://test-zds.supabase.co';
+  const calls = [];
+  const guarded = VitaUpData.readOnlyFetch(url, (...args) => { calls.push(args); });
+  await guarded(url + '/rest/v1/rpc/vitaup_issue_child_code', { method: 'POST' });
+  assert.throws(() => guarded(url + '/rest/v1/rpc/vitaup_connect_child'), /odczyt/);
+  assert.throws(() => guarded(url + '/rest/v1/rpc/vitaup_connect_child_extra', { method: 'POST' }), /odczyt/);
+  assert.throws(() => guarded(url + '/rest/v1/day_logs', { method: 'POST' }), /odczyt/);
+  const code = 'a'.repeat(32);
+  assert.equal(VitaUpData.pairingCode(`VITAUP:${code.toUpperCase().match(/.{1,4}/g).join('-')}`), code);
+  assert.equal(VitaUpData.pairingCode(`https://test.invalid/${code}`), null);
+  const profile = { id: 'existing-child', family_id: 'existing-family', role: 'dziecko' };
+  const key = 'b'.repeat(64);
+  const config = { SUPABASE_URL: url, SUPABASE_ANON_KEY: 'sb_publishable_fake' };
+  const request = async (target, options) => {
+    assert.equal(target, url + '/rest/v1/rpc/vitaup_read_child_device');
+    assert.equal(options.cache, 'no-store');
+    assert.deepEqual(JSON.parse(options.body), { p_key: key, p_after: null });
+    return Response.json({ member: profile, journal: [{ member_id: profile.id, day: '2026-12-08' }], profile: {} });
+  };
+  const snapshot = await VitaUpData.childSnapshot(config, key, request);
+  assert.equal(snapshot.membership.family_id, 'existing-family');
+  assert.deepEqual(snapshot.members, [profile]);
+  assert.deepEqual(snapshot.measures, []);
+  await assert.rejects(() => VitaUpData.childSnapshot(config, key, () => Response.json({
+    member: profile, journal: [{ member_id: 'someone-else' }],
+  })), (error) => error.code === 'VITAUP_DEVICE_INVALID');
+});
+
 test('natywna sesja używa pluginu Keychain, sesja web pozostaje w pamięci', async () => {
   const keys = new Map(), plugin = {
     get: async ({key}) => ({value: keys.get(key)}),
