@@ -64,6 +64,7 @@ function applyState(ns) {
   const now = Date.now();
   // nowsze znaczniki czasu: przywrócone dni wygrywają przy synchronizacji z rodziną
   for (const d of Object.values(ns.days || {})) if (d) d.u = now;
+  for (const m of Object.values(ns.measurements || {})) if (m) m.u = Math.max(now, (m.u || 0) + 1);
   ns.famBase = {}; ns.synced = {};
   ns.plan = ns.plan || {}; ns.pantry = ns.pantry || []; ns.shop = ns.shop || { checked: {} }; ns.shop.checked = ns.shop.checked || {}; ns.recipes = ns.recipes || []; ns.days = ns.days || {};
   if (keepFam) ns.fam = keepFam;
