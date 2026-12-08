@@ -1,5 +1,5 @@
 /* global state, parent, cur, esc, dayKey, save, render, askConfirm, DOC_SCAN, docNum, docDate */
-let measureMonth = '', measureEdit = null;
+let measureMonth = '', measureEdit = null, measureReading = false, measureMessage = '';
 
 function copyVisitMeasurements(st, profile) {
   if (!profile) return false;
@@ -54,14 +54,19 @@ function measureCalendar(list) {
 }
 
 function measureFields(m) {
-  const field = ([k, label, unit]) => `<label class="field">${label}${unit ? ' (' + unit + ')' : ''}<input name="${k}" type="number" step="0.1" min="0"
+  const field = ([k, label, unit]) => `<label class="field">${label}${unit ? ' (' + unit + ')' : ''}<input name="${k}"${m.ocr && m[k] == null ? ' class="ocr-empty"' : ''} type="number" step="0.1" min="0"
     max="${({height: 300, weight: 9999, fat: 100, tbwPct: 100, clothes: 99.9, imp: 99999.9})[k] || 9999}" inputmode="decimal" value="${esc(m[k] ?? '')}"></label>`;
   return `<div class="grid">${DOC_SCAN.filter(([k]) => k === 'height' || k === 'weight').map(field).join('')}</div>
-    <details><summary>Skład ciała</summary><div class="grid">${DOC_SCAN.filter(([k]) => !['height', 'weight', 'bmi'].includes(k)).map(field).join('')}</div></details>`;
+    <details${m.ocr ? ' open' : ''}><summary>Skład ciała</summary><div class="grid">${DOC_SCAN.filter(([k]) => !['height', 'weight', 'bmi'].includes(k)).map(field).join('')}</div></details>`;
 }
 
 function measureForm(m) {
   return `<form class="card measure-form"><h2>${m.id ? 'Edytuj pomiar' : 'Dodaj pomiar'}</h2>
+    <button type="button" class="ghost" data-action="measure-photo"${measureReading ? ' disabled' : ''}>📷 Ze zdjęcia wydruku</button>
+    ${measureMessage ? `<p class="note" role="status">${esc(measureMessage)}</p>` : ''}
+    ${m.ocr ? `<h3>Sprawdź odczytane wartości</h3><p class="muted small">Uzupełnij zaznaczone pola, jeśli są na wydruku.${m.bmi != null ? ' Odczytane BMI: ' + esc(m.bmi) + '. Przy zapisie BMI zostanie przeliczone z wagi i wzrostu.' : ''}</p>
+      ${m.time ? `<p class="small">Godzina na wydruku: ${esc(m.time)}</p>` : ''}
+      ${m.range ? `<p class="small">Zakres z wydruku: ${esc(Object.entries(m.range).map(([k, v]) => (k === 'fat' ? 'tłuszcz (%) ' : 'masa tłuszczu (kg) ') + v).join(' · '))}</p>` : ''}` : ''}
     <label class="field">Data<input name="day" type="date" required max="${dayKey()}" value="${esc(m.day || dayKey())}"></label>
     <label class="field">Źródło<select name="source"><option value="dom">🏠 Pomiar w domu</option><option value="lekarz"${m.source === 'lekarz' ? ' selected' : ''}>🩺 Badanie u lekarza</option></select></label>
     ${measureFields(m)}<label class="field">Urządzenie<input name="device" maxlength="100" value="${esc(m.device || '')}"></label>
@@ -95,8 +100,32 @@ function viewMeasurements() {
     }).reverse().join('')}`;
 }
 
+function measurePhoto() {
+  const draft = measureEdit;
+  const activeState = state;
+  if (!draft || measureReading) return;
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/*';
+  input.addEventListener('change', async () => {
+    const file = input.files[0];
+    if (!file || !parent || measureEdit !== draft || state !== activeState) return;
+    measureReading = true; measureMessage = 'Odczytuję zdjęcie na urządzeniu…'; render();
+    try {
+      const parsed = parseTanita(await readText(file));
+      if (!parent || measureEdit !== draft || state !== activeState) return;
+      measureEdit = { ...draft, ...parsed, source: 'lekarz', device: 'Tanita BC-420MA', ocr: true };
+      measureMessage = Object.keys(parsed).length ? '' : 'Brak rozpoznanych pól. Wpisz wartości ręcznie.';
+    } catch (e) {
+      if (measureEdit === draft) measureMessage = 'Odczyt nie powiódł się. Możesz wpisać wartości ręcznie.';
+    } finally { measureReading = false; render(); }
+  }, { once: true });
+  input.click();
+}
+
 async function measureAction(a, t) {
   if (!parent) return;
+  if (a === 'measure-photo') return measurePhoto();
+  measureMessage = '';
   if (a === 'measure-month') {
     const [y, m] = (measureMonth || dayKey().slice(0, 7)).split('-').map(Number);
     measureMonth = new Date(y, m - 1 + Number(t.dataset.d), 1).toLocaleDateString('sv-SE').slice(0, 7);
@@ -116,7 +145,7 @@ async function measureAction(a, t) {
 }
 
 function measureSubmit(form) {
-  if (!parent || !measureEdit || measureEdit.profile !== cur().id) return;
+  if (measureReading || !parent || !measureEdit || measureEdit.profile !== cur().id) return;
   const fd = new FormData(form);
   const m = { id: measureEdit.id || crypto.randomUUID(), profile: cur().id, day: fd.get('day'),
     source: fd.get('source'), device: fd.get('device').trim(), note: fd.get('note').trim(),

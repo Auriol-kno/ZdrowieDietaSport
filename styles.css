@@ -1130,3 +1130,4 @@ html[data-tone="dark"] .mt-grid input[type="time"] { color-scheme: dark; }
 .measure-values dd { margin: 0; font-weight: 700; }
 .measure-form details { margin: 10px 0; }
 .tabsseg { flex-wrap: wrap; }
+.measure-form .ocr-empty { border: 2px dashed #aa7b28; }
