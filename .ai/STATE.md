@@ -24,5 +24,5 @@ Aktualizacja: 2026-12-07 · ostatni commit funkcji: `1ad1ea1` · cache service w
 
 ## Kierunek
 
-- W toku (zlecone ChatGPT): pomiary dziecka, odczyt wydruku z wagi, notatki ze skanów – `docs/HANDOFF_POMIARY_NOTATKI.md`.
+- W przeglądzie na osobnych gałęziach: ZDS-010–013 (pomiary, OCR, notatki, dane rodzica). Cache gałęzi ZDS-013: `zds-v74`.
 - Przygotowanie do App Store: `docs/APPSTORE_ROADMAP.md`.
