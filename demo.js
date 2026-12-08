@@ -188,18 +188,18 @@ function demoWelcome() {
     const register = demo.page === 'register';
     body = `${demo.code ? '<p class="note">Masz zaproszenie. Zaloguj się lub utwórz konto testowe, aby dołączyć.</p>' : ''}
       <form class="demo-form" data-demo-form="${register ? 'register' : 'login'}"><label class="field">Login testowy
-        <input name="login" required minlength="3" maxlength="40" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="np. tester-123"></label>
+        <input type="text" name="login" required minlength="3" maxlength="40" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="np. tester-123"></label>
       <label class="field">Hasło<input name="password" type="password" required minlength="10" maxlength="128" autocomplete="${register ? 'new-password' : 'current-password'}"></label>
       <button type="submit"${disabled}>${register ? 'Utwórz konto' : 'Zaloguj się'}</button></form>
       <button type="button" class="ghost" data-action="demo-${register ? 'login' : 'register'}"${disabled}>${register ? 'Mam już konto' : 'Utwórz konto testowe'}</button>`;
   } else if (demo.ready && demo.session) {
     if (demo.session.family) body = '<p class="note">Nie udało się pobrać przestrzeni.</p><button type="button" data-action="demo-reload">Spróbuj ponownie</button>';
     else if (demo.mode === 'join' || demo.code) body = `<form class="demo-form" data-demo-form="join"><label class="field">Kod zaproszenia
-      <input name="code" required maxlength="24" autocapitalize="characters" spellcheck="false" value="${esc(demo.code)}"></label><button type="submit"${disabled}>Dołącz do rodziny</button></form>
+      <input type="text" name="code" required maxlength="24" autocapitalize="characters" spellcheck="false" value="${esc(demo.code)}"></label><button type="submit"${disabled}>Dołącz do rodziny</button></form>
       <button type="button" class="ghost" data-action="demo-back"${disabled}>Wróć do wyboru</button>`;
     else if (demo.mode) body = `<form class="demo-form" data-demo-form="create"><label class="field">Jak mamy się do Ciebie zwracać?
-      <input name="name" required maxlength="80" autocomplete="off"></label>
-      ${demo.mode === 'family' ? '<label class="field">Nazwa rodziny<input name="familyName" required maxlength="80" autocomplete="off"></label>' : ''}
+      <input type="text" name="name" required maxlength="80" autocomplete="off"></label>
+      ${demo.mode === 'family' ? '<label class="field">Nazwa rodziny<input type="text" name="familyName" required maxlength="80" autocomplete="off"></label>' : ''}
       <button type="submit"${disabled}>${demo.mode === 'family' ? 'Utwórz rodzinę' : 'Zacznij korzystać'}</button></form>
       <button type="button" class="ghost" data-action="demo-back"${disabled}>Wróć do wyboru</button>`;
     else body = `<div class="demo-options">
@@ -255,8 +255,8 @@ function demoSettings() {
 function demoPersonForm(p) {
   const label = p ? 'Zapisz profil' : 'Dodaj osobę';
   return `<form class="demo-form" data-demo-form="member" data-id="${p?.id || ''}">
-    <div class="grid"><label class="field">Imię<input name="name" required maxlength="80" value="${esc(p?.name || '')}"></label>
-      <label class="field">Powitanie<input name="nick" maxlength="80" value="${esc(p?.nick || '')}"></label>
+    <div class="grid"><label class="field">Imię<input type="text" name="name" required maxlength="80" value="${esc(p?.name || '')}"></label>
+      <label class="field">Powitanie<input type="text" name="nick" maxlength="80" value="${esc(p?.nick || '')}"></label>
       <label class="field">Rola<select name="role"${p?.linked ? ' disabled' : ''}>${Object.entries(demoRoles).map(([v, n]) =>
         `<option value="${v}"${(p?.role || 'dorosły') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="field">Cel (kcal)<input type="number" name="kcal" min="0" max="20000" value="${p?.kcal || 0}"></label>
@@ -320,7 +320,10 @@ async function demoAction(a, t) {
     }
     demo.message = ''; demo.error = false;
   } catch (e) { demo.message = e.message; demo.error = true; }
-  finally { demo.pending = false; render(); }
+  finally {
+    demo.pending = false; render();
+    if (a === 'demo-invite' && demo.invite) document.querySelector('.demo-invite')?.scrollIntoView({ block: 'center' });
+  }
 }
 
 async function demoSubmit(form) {

@@ -1165,7 +1165,7 @@ html[data-tone="dark"] .demo-gate { background: radial-gradient(ellipse at 70% 0
 .demo-members details > .demo-form { margin-bottom: 8px; }
 .demo-team > .demo-form { margin-top: 14px; }
 .demo-avatar { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 13px; background: #d6e8df; color: #174e38; font-weight: 800; }
-.demo-invite { text-align: center; padding: 12px; border-radius: 16px; background: var(--bg); }
+.demo-invite { scroll-margin-block: 20px 105px; text-align: center; padding: 12px; border-radius: 16px; background: var(--bg); }
 .demo-invite img { display: block; margin: 0 auto 8px; border-radius: 8px; }
 .demo-invite strong { font-family: ui-monospace, monospace; letter-spacing: .035em; overflow-wrap: anywhere; }
 .demo-invite .chips { justify-content: center; }

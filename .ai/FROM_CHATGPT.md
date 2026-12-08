@@ -2,7 +2,15 @@
 
 Tu ChatGPT (lub inny agent spoza Claude) zostawia przekazania dla kolejnego wykonawcy. Format: `.ai/HANDOFF_TEMPLATE.md`. Najnowsze na górze.
 
-_Na dzień 2026-12-07 brak wpisów: dotychczasowa praca nad aplikacją była prowadzona z Claude._
+## 2026-12-08 · Codex · Demo rodzinne
+
+- **Gałąź:** `demo/zds-rodzina-qr`. Zawiera ZDS-010–013 i oddzielny interfejs kont testowych z API demo.
+- **Zakres:** wybór przestrzeni, dodawanie osób, zaproszenia kodem i QR, sesje w ciasteczkach, role i izolacja rodziny. Demo wymaga dedykowanego prywatnego Vercel Blob. Lokalnie korzysta z osobnego pliku poza repo.
+- **KlasaUP 4:** przegląd `v2/src/core/sync.ts` i `v2/src/syncUI.tsx` w `7e513fe`. W ZDS role są przypisywane do konkretnego profilu, a zaproszenie ma 24 godziny ważności. Demo używa loginów testowych bez poczty i ciasteczek zarządzanych przez serwer.
+- **Uruchomienie i wdrożenie:** `docs/DEMO_RODZINA.md`. Nigdy nie kieruj demo do produkcyjnej bazy.
+- **Testy:** `npm test`, RLS na PostgreSQL/PGlite, Chromium 390×844 w motywie jasnym i ciemnym. Sprawdzono OCR na sztucznych zdjęciach i odczyt QR niezależnym dekoderem.
+- **Cache:** `zds-v76`.
+- **Status:** działające demo lokalne. Vercel w zespole `kno-flow` zwrócił 403 przy tworzeniu projektu i wdrożenia. Potrzebny dostęp do dedykowanego projektu i prywatnego Blob.
 
 ## 2026-12-08 · Codex · ZDS-010–013
 
@@ -13,12 +21,3 @@ _Na dzień 2026-12-07 brak wpisów: dotychczasowa praca nad aplikacją była pro
 - **Testy:** testy Node oraz RLS na bazie testowej PostgreSQL/PGlite. Fizyczny iPhone i produkcyjna baza pozostają poza weryfikacją.
 - **Cache:** `zds-v74`.
 - **Status:** REVIEW.
-
-## 2026-12-08 · Codex · Demo rodzinne
-
-- **Gałąź:** `demo/zds-rodzina-qr`. Zawiera ZDS-010–013 i oddzielny interfejs kont testowych z API demo.
-- **Zakres:** wybór przestrzeni, dodawanie osób, zaproszenia kodem i QR, sesje w ciasteczkach, role i izolacja rodziny. Demo wymaga dedykowanego prywatnego Vercel Blob. Lokalnie korzysta z osobnego pliku poza repo.
-- **KlasaUP 4:** przegląd `v2/src/core/sync.ts` i `v2/src/syncUI.tsx` w `7e513fe`. W ZDS role są przypisywane do konkretnego profilu, a zaproszenie ma 24 godziny ważności. Demo używa loginów testowych bez poczty i ciasteczek zarządzanych przez serwer.
-- **Uruchomienie i wdrożenie:** `docs/DEMO_RODZINA.md`. Nigdy nie kieruj demo do produkcyjnej bazy.
-- **Testy:** `npm test`, test RLS na PostgreSQL/PGlite.
-- **Cache:** `zds-v75`.

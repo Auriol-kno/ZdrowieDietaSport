@@ -29,4 +29,4 @@ Aktualizacja: 2026-12-07 · ostatni commit funkcji: `1ad1ea1` · cache service w
 
 ## Demo rodzinne
 
-Gałąź `demo/zds-rodzina-qr` zawiera ZDS-010–013, konta testowe i odseparowany backend. Cache `zds-v75`. Opis uruchomienia i konfiguracji znajduje się w `docs/DEMO_RODZINA.md`.
+Gałąź `demo/zds-rodzina-qr` zawiera ZDS-010–013, konta testowe i odseparowany backend. Cache `zds-v76`. Testy lokalne przeszły. Publikacja na Vercel jest zablokowana przez uprawnienia zespołu (HTTP 403). Opis uruchomienia i konfiguracji znajduje się w `docs/DEMO_RODZINA.md`.
