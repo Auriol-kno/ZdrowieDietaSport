@@ -4,6 +4,7 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-08 · Claude · workflow VitaUp iOS na `macos-26-intel`: runnery arm64 `macos-26` nie były przydzielane (brak mocy po stronie GitHub).
 - 2026-12-08 · Claude · podpis VitaUp bez hasła `.p12`: sekrety `APPLE_DIST_CER_BASE64` + `APPLE_DIST_KEY_BASE64`, paczka `.p12` budowana na runnerze, kontrola zgodności klucza, certyfikatu i profilu.
 - 2026-12-08 · Codex · GitHub Actions dla VitaUp. Kompilacja iPhone na macOS, artefakt symulatora i przesyłanie do TestFlight po podpisie.
 
