@@ -2,6 +2,12 @@
 
 Tu ChatGPT (lub inny agent spoza Claude) zostawia przekazania dla kolejnego wykonawcy. Format: `.ai/HANDOFF_TEMPLATE.md`. Najnowsze na górze.
 
+## 2026-12-08 · Codex · VitaUp iOS w GitHub Actions
+
+- **Gałąź:** `release/vitaup`. Workflow uruchamia testy i składa aplikację iOS na runnerze macOS. Artefakt symulatora ma pustą konfigurację bazy.
+- **TestFlight:** tag `vitaup-testflight-*` uruchamia podpis i wysyłkę przez App Store Connect. Konfiguracja podpisu jest odseparowana w środowisku GitHub `vitaup-testflight`.
+- **Instrukcja:** `docs/VITAUP_IOS.md`. Nie uruchomiono wysyłki do Apple w tej zmianie.
+
 ## 2026-12-08 · Codex · VitaUp na iOS
 
 - **Gałąź:** `release/vitaup`. Projekt iOS Capacitor/SPM, schemat VitaUp i skupiony na odczycie klient bazy ZDS.

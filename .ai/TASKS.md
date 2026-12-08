@@ -20,3 +20,4 @@ Statusy: TODO / IN_PROGRESS / BLOCKED / REVIEW / VERIFIED / RELEASED.
 | ZDS-014 | Interfejs PL / EN w demo i przełącznik u góry Ustawień | VERIFIED | Chromium i testy Node. iPhone pozostaje do sprawdzenia. |
 | ZDS-015 | Nazwa VitaUp w nowym demo i metadanych PWA | VERIFIED | Identyfikator formatu 1 kopii zapasowej zachowany. |
 | ZDS-016 | VitaUp odczytuje profile i dzienniki istniejących kont ZDS | REVIEW | Testy syntetyczne. Porównanie rodzinnych danych na iPhonie przed włączeniem zapisu. |
+| ZDS-017 | Kompilacja iOS VitaUp w GitHub Actions i automatyzacja TestFlight | REVIEW | Wysyłka wymaga podpisu i konfiguracji App Store Connect. |

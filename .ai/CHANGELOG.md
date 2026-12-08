@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-08 · Codex · GitHub Actions dla VitaUp. Kompilacja iPhone na macOS, artefakt symulatora i przesyłanie do TestFlight po podpisie.
+
 - 2026-12-08 · Codex · VitaUp na gałęzi wydania, projekt iOS, sesja Keychain i odczyt istniejących profili ZDS. Cache `zds-v79`.
 
 - 2026-12-08 · Codex · nazwa VitaUp w demo, PWA i raportach. Cache `zds-v78`.

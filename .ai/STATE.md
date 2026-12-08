@@ -34,3 +34,5 @@ Gałąź `demo/zds-rodzina-qr` zawiera ZDS-010–013, konta testowe i odseparowa
 ## VitaUp na iOS
 
 Gałąź `release/vitaup`, nazwa **VitaUp**, identyfikator `pl.knoflow.vitaup` do potwierdzenia w zespole Apple. Pierwsza wersja rodzinna odczytuje istniejące dzienniki, profile i dane dostępne w zależności od roli. Transport blokuje zapisy. Projekt iOS otrzymuje pakiet przez `npm run ios:prepare`. Produkcyjnej bazy nie modyfikowano. Podpis, kompilacja Xcode i fizyczny iPhone wymagają oddzielnej weryfikacji. Zobacz `docs/VITAUP_IOS.md`.
+
+Kompilację iOS obsługuje GitHub Actions. Wysyłka do TestFlight wymaga rekordu VitaUp w App Store Connect i sekretów podpisu w środowisku `vitaup-testflight`.

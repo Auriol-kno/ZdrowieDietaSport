@@ -17,6 +17,40 @@ open ios/App/App.xcodeproj
 
 W Xcode wybierz schemat **VitaUp** i zespół w **Signing & Capabilities**. Uruchom aplikację na iPhonie, następnie zarchiwizuj z ustawieniem **Any iOS Device**. Przesłanie do TestFlight wymaga powiązanego rekordu VitaUp w App Store Connect, podpisu i konta Apple Developer. Pierwszą kompilację przeznacz do wewnętrznych testów. Wyeksportowane środowisko projektu nie zawiera podpisu ani danych Apple.
 
+## Kompilacja w GitHub Actions
+
+Workflow **VitaUp iOS** uruchamia testy Node oraz kompiluje i uruchamia aplikację na symulatorze iPhone’a po zmianach na `release/vitaup`. W wynikach zadania **Testy i kompilacja symulatora** jest archiwum `VitaUp-iOS-simulator`. Pakiet symulatora nie zawiera konfiguracji bazy i wymaga symulatora na Macu. Nie da się go zainstalować bezpośrednio na iPhonie. [Przebiegi VitaUp](https://github.com/Auriol-kno/ZdrowieDietaSport/actions?query=branch%3Arelease%2Fvitaup)
+
+### Jednorazowe przygotowanie TestFlight
+
+1. W App Store Connect utwórz rekord **VitaUp** dla identyfikatora projektu (`pl.knoflow.vitaup`, chyba że wymaga zmiany przed pierwszą wysyłką).
+2. Przygotuj certyfikat **Apple Distribution** z pasującym kluczem prywatnym w pliku `.p12`, hasło do `.p12` oraz profil dystrybucji **App Store Connect** dla tego samego identyfikatora i certyfikatu.
+3. Wygeneruj klucz API App Store Connect z prawem wysłania kompilacji, zapisz plik `.p8`, **Key ID** i **Issuer ID**.
+4. W GitHub otwórz **Settings → Environments** i utwórz `vitaup-testflight`. W **Deployment branches and tags** pozwól na tagi `vitaup-testflight-*`. Dodaj sekrety bezpośrednio w tym środowisku.
+
+| Sekret | Wartość |
+| --- | --- |
+| `APPLE_CERTIFICATE_BASE64` | Plik `.p12` zapisany jako Base64 |
+| `APPLE_CERTIFICATE_PASSWORD` | Hasło chroniące `.p12` |
+| `APPLE_PROFILE_BASE64` | Plik `.mobileprovision` zapisany jako Base64 |
+| `ASC_KEY_BASE64` | Klucz API `.p8` zapisany jako Base64 |
+| `ASC_KEY_ID` | Key ID z App Store Connect |
+| `ASC_ISSUER_ID` | Issuer ID z App Store Connect |
+
+Na macOS komenda `base64 -i plik.p12 | pbcopy` kopiuje zakodowany plik do schowka. Wklej wartość wyłącznie w pole sekretu GitHub. Pliki, ich wersje Base64 i hasło trzymaj poza repozytorium i czatem.
+
+### Wysłanie kompilacji
+
+Zatwierdź wybraną wersję z gałęzi wydania, a potem utwórz tag. Dla kolejnego wydania użyj następnej nazwy.
+
+```sh
+git fetch origin release/vitaup
+git tag vitaup-testflight-1 origin/release/vitaup
+git push origin refs/tags/vitaup-testflight-1
+```
+
+Tag uruchamia testy, podpis, eksport IPA i wysyłkę do App Store Connect. Kompilacja jest przypisywana do TestFlight przez Apple po przetworzeniu. Przypisz ją do swojej grupy testerów w App Store Connect. Ten krok nie składa wersji do publicznej recenzji ani nie publikuje jej w App Store. Build przesyłany do Apple jest rodzinną wersją VitaUp w trybie odczytu ZDS.
+
 ## Odbiór danych istniejącej rodziny
 
 1. Na każdym używanym urządzeniu ZDS zsynchronizuj wpisy i zapisz kopię w formacie 1. Porównaj stan kopii z dziennikiem, zdjęciami i notatkami na telefonie. Test przywracania wykonaj na odizolowanych danych.

@@ -65,6 +65,17 @@ jobs:
 
           mkdir -p "$RUNNER_TEMP/vitaup-artifacts"
           ditto -c -k --keepParent "$app" "$RUNNER_TEMP/vitaup-artifacts/VitaUp-iOS-simulator.zip"
+      - name: Zarchiwizuj wydanie iPhone bez podpisu
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme VitaUp \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/VitaUp-unsigned.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+          test -f "$RUNNER_TEMP/VitaUp-unsigned.xcarchive/Products/Applications/App.app/Info.plist"
       - name: Zapisz aplikację dla symulatora
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
@@ -72,3 +83,64 @@ jobs:
           path: ${{ runner.temp }}/vitaup-artifacts/VitaUp-iOS-simulator.zip
           if-no-files-found: error
           retention-days: 14
+
+  testflight:
+    name: Podpis i wysłanie do TestFlight
+    needs: verify-ios
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/vitaup-testflight-')
+    runs-on: macos-26
+    timeout-minutes: 30
+    environment: vitaup-testflight
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Sprawdź gałąź wydania
+        run: git merge-base --is-ancestor HEAD refs/remotes/origin/release/vitaup
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Przygotuj pakiet VitaUp
+        run: |
+          npm ci
+          npm run ios:prepare
+      - name: Podpisz i wyeksportuj IPA
+        env:
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_PROFILE_BASE64: ${{ secrets.APPLE_PROFILE_BASE64 }}
+        run: bash .github/scripts/vitaup-archive.sh
+      - name: Wyślij IPA do App Store Connect
+        env:
+          ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          : "${ASC_KEY_BASE64:?Ustaw ASC_KEY_BASE64 w środowisku vitaup-testflight}"
+          [[ "${ASC_KEY_ID:-}" =~ ^[A-Z0-9]{10}$ ]] || { echo 'Sprawdź ASC_KEY_ID.' >&2; exit 1; }
+          [[ "${ASC_ISSUER_ID:-}" =~ ^[a-fA-F0-9-]{36}$ ]] || { echo 'Sprawdź ASC_ISSUER_ID.' >&2; exit 1; }
+          work="$(mktemp -d "$RUNNER_TEMP/vitaup-upload.XXXXXXXX")"
+          trap 'rm -rf "$work"' EXIT
+          umask 077
+          mkdir "$work/private_keys"
+          cd "$work"
+          python3 - <<'PY'
+          import base64
+          import os
+          from pathlib import Path
+
+          try:
+              key = base64.b64decode(''.join(os.environ['ASC_KEY_BASE64'].split()), validate=True)
+          except ValueError:
+              raise SystemExit('Niepoprawny format Base64 w ASC_KEY_BASE64')
+          if not key.startswith(b'-----BEGIN PRIVATE KEY-----'):
+              raise SystemExit('ASC_KEY_BASE64 musi zawierać klucz API App Store Connect (.p8)')
+          Path('private_keys', f"AuthKey_{os.environ['ASC_KEY_ID']}.p8").write_bytes(key)
+          PY
+          unset ASC_KEY_BASE64
+          xcrun altool --upload-app --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" \
+            --type ios --file "$RUNNER_TEMP/vitaup-export/VitaUp.ipa"
+          echo 'VitaUp wysłano do App Store Connect. Apple przetwarza kompilację przed udostępnieniem w TestFlight.' >> "$GITHUB_STEP_SUMMARY"

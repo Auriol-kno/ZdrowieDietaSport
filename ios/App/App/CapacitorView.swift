@@ -20,7 +20,7 @@ final class VitaUpViewController: CAPBridgeViewController {
 public final class VitaUpKeychain: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "VitaUpKeychain"
     public let jsName = "VitaUpKeychain"
-    public let pluginMethods = [
+    public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "get", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "remove", returnType: CAPPluginReturnPromise)
