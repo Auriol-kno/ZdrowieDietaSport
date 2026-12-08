@@ -20,7 +20,12 @@ insert into public.members (family_id, name, role) values (:'fid', 'Rodzic 2 (be
 select id as kid from public.members where name = 'Dziecko testowe' \gset
 select public.get_invite_code(:'fid') as code \gset
 insert into public.day_logs (member_id, day, data) values (:'kid', '2026-11-20', '{"water":3}');
-insert into public.measurements (member_id, day, weight_kg, fat_pct, height_cm, source) values (:'kid', '2026-11-19', 40.0, 25.0);
+insert into public.measurements (member_id, day, weight_kg, fat_pct, height_cm, source) values (:'kid', '2026-11-19', 40.0, 25.0, 155.0, 'lekarz');
+
+insert into public.parent_data(family_id, key, data) values
+  (:'fid', '_doc_demo', '{}'), (:'fid', '_times', '{}'), (:'fid', '_kg_demo', '42');
+insert into public.family_data(family_id, key, data) values (:'fid', 'prof', '{"_doc_demo":{}}');
+insert into public.family_backups(family_id, data) values (:'fid', '{}');
 
 -- Rodzic 2 dołącza kodem, przejmując swój profil.
 set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a2';
@@ -41,6 +46,17 @@ select (:'widzi_czlonkow' = 't' and :'nie_widzi_dziennika' = 't' and :'nie_widzi
 \if :dorosly_ok
 \else
   \echo 'BŁĄD: dorosły widzi za dużo albo za mało'
+  \quit
+\endif
+
+select (select count(*) from public.parent_data) = 1
+  and (select count(*) from public.family_data where key = 'prof') = 0
+  and (select count(*) from public.family_backups) = 0
+  and public.t_fails(format('insert into public.parent_data(family_id, key, data) values (%L, %L, %L)', :'fid', '_reward', '{}'))
+  as rodzic_prywatne \gset
+\if :rodzic_prywatne
+\else
+  \echo 'BŁĄD: dorosły ma dostęp do chronionych danych'
   \quit
 \endif
 

@@ -199,6 +199,11 @@ const ZdsSync = (() => {
   // Pełna synchronizacja. `app` to { state, mkId } z aplikacji; zwraca podsumowanie.
   async function syncAll(fid, myRole, app) {
     const st = app.state;
+    if (myRole !== 'rodzic') {
+      delete st.docInfo; delete st.measurements; delete st.parentBase;
+      if (st.famBase?.prof) st.famBase.prof = sharedProf(st.famBase.prof);
+      for (const p of st.profiles) delete p.kg;
+    }
     st.synced = st.synced || {};
     const remote = unwrap(await sb.from('members').select('id, user_id, name, role, kcal_goal').eq('family_id', fid));
     const { profiles, toInsert } = mergeMembers(st.profiles, remote, app.mkId);
@@ -223,7 +228,7 @@ const ZdsSync = (() => {
         pushed++;
       }
     }
-    const fam = await syncFamily(fid, st);
+    const fam = await syncFamily(fid, st, myRole);
     if (myRole === 'rodzic') await syncMeasurements(st, ids);
     return { pulled, pushed, members: st.profiles.length, famMissing: fam.missing, famPushed: fam.pushed };
   }
@@ -273,9 +278,13 @@ const ZdsSync = (() => {
     }
   }
   const FAM_KEYS = ['plan', 'recipes', 'pantry', 'shop', 'prof'];
-  function mergeFamily(st, remoteRows) {
+  function mergeFamily(st, remoteRows, protectedProf = false) {
     st.famBase = st.famBase || {};
     const local = famLocal(st), remote = {}, toPush = [];
+    if (protectedProf) {
+      local.prof = sharedProf(local.prof);
+      if (st.famBase.prof) st.famBase.prof = sharedProf(st.famBase.prof);
+    }
     for (const r of remoteRows || []) remote[r.key] = r.data || {};
     for (const key of FAM_KEYS) {
       const whole = key === 'pantry' || key === 'shop';
@@ -284,22 +293,94 @@ const ZdsSync = (() => {
       let m = mergeMap(L, B, R, key === 'plan');
       if (key === 'plan') for (const k of Object.keys(m)) if (!m[k].length) delete m[k];
       const val = whole ? m._ || local[key] : m;
-      famApply(st, key, val);
+      famApply(st, key, protectedProf && key === 'prof' ? { ...val, ...parentLocal(st) } : val);
       if (J(val) !== J(R0)) toPush.push({ key, data: val });
       st.famBase[key] = whole ? { _: val } : JSON.parse(J(val));
     }
     return toPush;
   }
-  async function syncFamily(fid, st) {
+  function sharedProf(prof) {
+    return Object.fromEntries(Object.entries(prof || {}).filter(([k]) =>
+      k.startsWith('_m_') || k.startsWith('_w_') || /^[0-9a-f-]{36}$/i.test(k)
+    ).map(([k, v]) => [k, k.startsWith('_') ? v : { nick: v?.nick || '' }]));
+  }
+
+  function parentLocal(st) {
+    const data = {};
+    if (st.reward) data._reward = st.reward;
+    if (st.mealTimes || st.mealTimesReset) data._times = st.mealTimes || { reset: st.mealTimesReset };
+    for (const [id, e] of Object.entries(st.docInfo || {})) if (e) data['_doc_' + id] = e;
+    for (const p of st.profiles || []) if (p.remoteId && p.kg != null) data['_kg_' + p.remoteId] = Number(p.kg) || 0;
+    return data;
+  }
+
+  function parentApply(st, data, role) {
+    if (data._reward) st.reward = data._reward;
+    if (data._times?.sniadanie) st.mealTimes = data._times;
+    else if (data._times) { delete st.mealTimes; st.mealTimesReset = data._times.reset; }
+    if (role !== 'rodzic') return;
+    st.docInfo = {};
+    for (const [k, v] of Object.entries(data)) if (k.startsWith('_doc_') && v) st.docInfo[k.slice(5)] = v;
+    for (const p of st.profiles || []) if (p.remoteId && data['_kg_' + p.remoteId] != null) p.kg = data['_kg_' + p.remoteId];
+  }
+
+  function parentRemoteLegacy(rows) {
+    const legacy = rows.find((r) => r.key === 'prof')?.data || {};
+    const data = {};
+    for (const [key, value] of Object.entries(legacy)) {
+      if (key === '_reward' || key === '_times' || key.startsWith('_doc_')) data[key] = value;
+      else if (value?.kg != null && /^[0-9a-f-]{36}$/i.test(key)) data['_kg_' + key] = value.kg;
+    }
+    return data;
+  }
+
+  async function syncFamily(fid, st, role) {
     let rows;
     try { rows = unwrap(await sb.from('family_data').select('key, data, updated_at').eq('family_id', fid)); }
     catch (e) {
       if (/family_data|schema cache|does not exist/i.test(e.message || '')) return { missing: true, pushed: 0 };
       throw e;
     }
-    const up = mergeFamily(st, rows);
-    for (const u of up) unwrap(await sb.from('family_data').upsert({ family_id: fid, key: u.key, data: u.data }, { onConflict: 'family_id,key' }));
-    return { missing: false, pushed: up.length, pulled: (rows || []).length };
+    let secure = true, protectedRows = [], profiles = [];
+    try {
+      protectedRows = unwrap(await sb.from('parent_data').select('key,data').eq('family_id', fid));
+      profiles = unwrap(await sb.from('family_profiles').select('data').eq('family_id', fid));
+    } catch (e) {
+      if (!/parent_data|family_profiles|schema cache|does not exist/i.test(e.message)) throw e;
+      secure = false;
+    }
+    const legacy = rows.find((r) => r.key === 'prof')?.data || {};
+    const remoteParent = { ...(role === 'rodzic' && secure ? parentRemoteLegacy(rows) : {}),
+      ...Object.fromEntries(protectedRows.map((r) => [r.key, r.data])) };
+    if (secure || role !== 'rodzic') {
+      rows = rows.filter((r) => r.key !== 'prof');
+      rows.push({ key: 'prof', data: profiles[0]?.data || sharedProf(legacy) });
+    }
+    const up = mergeFamily(st, rows, secure || role !== 'rodzic');
+    for (const u of up) {
+      if (secure && u.key === 'prof') {
+        unwrap(await sb.from('family_profiles').upsert({ family_id: fid, data: u.data }, { onConflict: 'family_id' }));
+      } else if (role === 'rodzic' || u.key !== 'prof') {
+        unwrap(await sb.from('family_data').upsert({ family_id: fid, key: u.key, data: u.data }, { onConflict: 'family_id,key' }));
+      } else {
+        unwrap(await sb.from('family_data').upsert({ family_id: fid, key: u.key, data: { ...legacy, ...u.data } }, { onConflict: 'family_id,key' }));
+      }
+    }
+    if (secure) {
+      let parentData = remoteParent;
+      if (role === 'rodzic') {
+        parentData = mergeMap(parentLocal(st), st.parentBase || {}, remoteParent);
+        const existing = Object.fromEntries(protectedRows.map((r) => [r.key, r.data]));
+        const changes = Object.entries(parentData).filter(([key, data]) => J(existing[key]) !== J(data));
+        if (changes.length) unwrap(await sb.from('parent_data').upsert(
+          changes.map(([key, data]) => ({ family_id: fid, key, data })), { onConflict: 'family_id,key' }));
+        st.parentBase = JSON.parse(J(parentData));
+      }
+      parentApply(st, parentData, role);
+    } else if (role !== 'rodzic') {
+      parentApply(st, { _reward: legacy._reward, _times: legacy._times }, role);
+    }
+    return { missing: false, pushed: up.length, pulled: rows.length };
   }
 
   // ---------- kopie zapasowe w bazie ----------

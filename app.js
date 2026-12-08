@@ -58,7 +58,9 @@ function load() {
 let state = load();
 // Tryb rodzica zostaje włączony (także po odświeżeniu), dopóki rodzic sam go nie wyłączy.
 let parent = (() => { try { return localStorage.getItem('zds.parent') === '1'; } catch (e) { return false; } })();
-const setParent = (v) => { parent = v; try { if (v) localStorage.setItem('zds.parent', '1'); else localStorage.removeItem('zds.parent'); } catch (e) { /* tryb prywatny */ } };
+const canParent = () => !state.fam || state.fam.role === 'rodzic';
+if (!canParent()) parent = false;
+const setParent = (v) => { v = Boolean(v && canParent()); parent = v; try { if (v) localStorage.setItem('zds.parent', '1'); else localStorage.removeItem('zds.parent'); } catch (e) { /* tryb prywatny */ } };
 let tab = 'dzis';
 let setTab = 'ust';   // w ustawieniach rodzica: 'ust' albo 'lekarz'
 const kidOf = () => state.profiles.find((p) => p.role === 'dziecko');
@@ -527,9 +529,9 @@ function parentPanels() {
 function viewProfiles() {
   const kd = state.profiles.find((p) => p.id === state.kidDevice);
   let html = '<h1>Ustawienia i profile</h1>' +
-    `<button type="button" class="parentsw${parent ? ' on' : ''}" data-action="parent-toggle" role="switch" aria-checked="${parent}">` +
+    (canParent() ? `<button type="button" class="parentsw${parent ? ' on' : ''}" data-action="parent-toggle" role="switch" aria-checked="${parent}">` +
     `<span class="ps-txt"><strong>Tryb rodzica</strong><span>${parent ? 'Włączony. Zostaje włączony, dopóki go nie wyłączysz.' : 'Wyłączony: widok dziecka. Włączenie wymaga PIN-u.'}</span></span>` +
-    '<span class="ps-track" aria-hidden="true"><span class="ps-knob"></span></span></button>' + parentPanels();
+    '<span class="ps-track" aria-hidden="true"><span class="ps-knob"></span></span></button>' : '') + parentPanels();
   if (parent && setTab === 'pomiary') return html + viewMeasurements();
   if (parent && setTab === 'lekarz' && typeof viewDoctor === 'function') return html + viewDoctor();
   html += '<div class="card"><h2>Kto korzysta</h2>' + (isKid()
@@ -542,7 +544,7 @@ function viewProfiles() {
     '<div class="card"><h2>Wygląd</h2><div class="chips">' + [['light', 'Jasny'], ['green', 'Zielony'], ['blue', 'Błękitny'], ['ocean', 'Morski (Pelagia)'], ['laur', 'Leśny (Laur)'], ['warm', 'Ciepły przygaszony'], ['gray', 'Szary'], ['dark', 'Ciemny'], ['system', 'Jak w systemie']].map(([v, n]) =>
       `<button type="button" class="chip" data-action="theme" data-v="${v}" aria-pressed="${(state.theme || 'system') === v}">${n}</button>`).join('') + '</div></div>' +
     '';
-  if (isKid()) return html + '<div class="note warn">Reszta profili jest widoczna tylko w trybie rodzica.</div>';
+  if (isKid()) return html + '<div class="note warn">Reszta profili jest widoczna tylko w trybie rodzica.</div>' + (state.fam ? syncCard() : '');
   const kids = state.profiles.filter((p) => p.role === 'dziecko');
   if (kids.length) {
     html += '<div class="card"><h2>Telefon dziecka</h2>' +
@@ -551,6 +553,7 @@ function viewProfiles() {
         : '<p class="muted">Na telefonie syna włącz to raz. Wtedy bez PIN-u nie da się przełączyć na profil rodzica.</p><div class="chips">' +
           kids.map((p) => `<button type="button" class="chip" data-action="kid-device" data-id="${p.id}">To telefon: ${esc(p.name)}</button>`).join('') + '</div>') + '</div>';
   }
+  if (!canParent()) return html + syncCard();
   if (typeof rewardCard === 'function') html += rewardCard();
   html += mealTimesCard();
   if (typeof statsCard === 'function') html += statsCard();
@@ -561,7 +564,7 @@ function viewProfiles() {
       `<div class="field"><label for="pr-${p.id}">Rola</label><select id="pr-${p.id}" data-field="role">` +
       ['dziecko', 'dorosły', 'rodzic'].map((r) => `<option${r === p.role ? ' selected' : ''}>${r}</option>`).join('') + '</select></div>' +
       `<div class="field"><label for="pk-${p.id}">Cel kcal (0 = brak)</label><input type="number" id="pk-${p.id}" data-field="kcal" min="0" value="${p.kcal}"></div>` +
-      `<div class="field"><label for="pw-${p.id}">Waga (kg), do spalonych kcal</label><input type="number" id="pw-${p.id}" data-field="kg" min="0" max="300" step="0.5" inputmode="decimal" value="${esc(p.kg || '')}" placeholder="np. ${p.role === 'dziecko' ? 40 : 75}"></div>` +
+      (parent ? `<div class="field"><label for="pw-${p.id}">Waga (kg), do spalonych kcal</label><input type="number" id="pw-${p.id}" data-field="kg" min="0" max="300" step="0.5" inputmode="decimal" value="${esc(p.kg || '')}" placeholder="np. ${p.role === 'dziecko' ? 40 : 75}"></div>` : '') +
       `<div class="field"><span>&nbsp;</span><button type="button" class="ghost" data-action="rm-profile" data-id="${p.id}">Usuń profil</button></div></div></div>`;
   }
   html += '<button type="button" data-action="add-profile">Dodaj profil</button>' + syncCard() + (!isKid() && typeof backupCard === 'function' ? backupCard() : '');
@@ -604,6 +607,7 @@ function render() {
 
 // ---------- zdarzenia ----------
 function toggleParent() {
+  if (!canParent()) return;
   if (parent) { setParent(false); lockKidDevice(); save(true); render(); return; }
   pinPad(!state.pin).then((ok) => { if (ok) { setParent(true); openKidPreview(); setTab = 'ust'; save(true); render(); } });
 }
@@ -713,6 +717,7 @@ document.addEventListener('click', (e) => {
   if (a === 'parent-toggle') return toggleParent();
   if (a.startsWith('k-')) return kAction(a, t);
   if (a.startsWith('sync-')) return syncAction(a);
+  if (!canParent() && (a.startsWith('doc-') || a.startsWith('bk-') || a.startsWith('rw-') || ['add-profile', 'rm-profile', 'mt-reset'].includes(a))) return;
   if (a.startsWith('measure-')) return measureAction(a, t);
   const d = day();
   if (['water', 'done', 'del', 'prop-ok', 'prop-no', 'prop-rm'].includes(a)) d.u = Date.now();
@@ -890,6 +895,7 @@ document.addEventListener('change', (e) => {
   if (box && e.target.dataset.field) {
     const p = state.profiles.find((x) => x.id === box.dataset.pid);
     const f = e.target.dataset.field;
+    if (!p || !canParent() || (f === 'kg' && !parent)) return;
     p[f] = f === 'kcal' ? Math.max(0, Number(e.target.value) || 0) : f === 'kg' ? Math.max(0, Number(e.target.value) || 0) : f === 'nick' ? e.target.value.trim() : e.target.value.trim() || p[f];
     save(); render();
     if (p.remoteId && state.fam && state.fam.role === 'rodzic') ZdsSync.pushMember(state.fam.id, p).catch(() => {});
@@ -973,7 +979,10 @@ const val = (id) => { const el = document.getElementById(id); return el ? el.val
 
 async function setMembership() {
   const m = await ZdsSync.myMembership();
-  if (m) state.fam = { id: m.family_id, role: m.role, name: m.families && m.families.name };
+  if (m) {
+    state.fam = { id: m.family_id, role: m.role, name: m.families && m.families.name };
+    if (!canParent()) setParent(false);
+  }
   save(true);
 }
 
