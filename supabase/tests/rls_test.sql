@@ -20,7 +20,7 @@ insert into public.members (family_id, name, role) values (:'fid', 'Rodzic 2 (be
 select id as kid from public.members where name = 'Dziecko testowe' \gset
 select public.get_invite_code(:'fid') as code \gset
 insert into public.day_logs (member_id, day, data) values (:'kid', '2026-11-20', '{"water":3}');
-insert into public.measurements (member_id, day, weight_kg, fat_pct) values (:'kid', '2026-11-19', 40.0, 25.0);
+insert into public.measurements (member_id, day, weight_kg, fat_pct, height_cm, source) values (:'kid', '2026-11-19', 40.0, 25.0, 155.0, 'lekarz');
 
 -- Rodzic 2 dołącza kodem, przejmując swój profil.
 set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a2';
@@ -92,7 +92,7 @@ set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
 update public.members set role = 'rodzic' where user_id = '00000000-0000-0000-0000-0000000000a2';
 select count(*) = 1 as widzi_dziennik from public.day_logs \gset
-select count(*) = 1 as widzi_pomiary from public.measurements \gset
+select count(*) = 1 as widzi_pomiary from public.measurements where height_cm = 155.0 and source = 'lekarz' \gset
 select (:'widzi_dziennik' = 't' and :'widzi_pomiary' = 't') as rodzic_ok \gset
 \if :rodzic_ok
 \else

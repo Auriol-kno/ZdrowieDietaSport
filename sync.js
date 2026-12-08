@@ -138,6 +138,64 @@ const ZdsSync = (() => {
   }
   async function removeMember(remoteId) { unwrap(await sb.from('members').delete().eq('id', remoteId)); }
 
+  const MEAS_FIELDS = {
+    height: 'height_cm', weight: 'weight_kg', fat: 'fat_pct', fatMass: 'fat_kg',
+    ffm: 'ffm_kg', muscle: 'muscle_kg', tbw: 'tbw_kg', tbwPct: 'tbw_pct', bmi: 'bmi',
+    imp: 'impedance', clothes: 'clothes_kg', source: 'source', device: 'device', docId: 'doc_id', note: 'note',
+  };
+
+  function measList(ids) {
+    return sb.from('measurements').select('*').in('member_id', ids).then(unwrap);
+  }
+
+  async function measUpsert(profile, m) {
+    const row = { member_id: profile.remoteId, client_id: m.id, day: m.day,
+      deleted: Boolean(m.del), updated_at: new Date(m.u).toISOString() };
+    for (const [k, column] of Object.entries(MEAS_FIELDS)) row[column] = m[k] ?? (k === 'source' ? 'dom' : null);
+    if (m.id.startsWith('row-')) {
+      delete row.client_id;
+      unwrap(await sb.from('measurements').update(row).eq('id', m.id.slice(4)).eq('member_id', profile.remoteId));
+    } else {
+      unwrap(await sb.from('measurements').upsert(row, { onConflict: 'member_id,client_id' }));
+    }
+  }
+
+  function measDelete(profile, m) { return measUpsert(profile, { ...m, del: true }); }
+
+  function mergeMeasurements(st, rows) {
+    st.measurements ||= {};
+    const remoteTimes = new Map();
+    for (const row of rows) {
+      const profile = st.profiles.find((p) => p.remoteId === row.member_id);
+      if (!profile) continue;
+      const id = row.client_id || 'row-' + row.id;
+      const u = Date.parse(row.updated_at || row.created_at) || 0;
+      remoteTimes.set(id, u);
+      if (st.measurements[id] && st.measurements[id].u >= u) continue;
+      const m = { id, profile: profile.id, day: row.day, u };
+      if (row.deleted) m.del = true;
+      else for (const [k, col] of Object.entries(MEAS_FIELDS)) if (row[col] != null) m[k] = row[col];
+      st.measurements[id] = m;
+    }
+    return Object.values(st.measurements).filter((m) => m.u > (remoteTimes.get(m.id) || 0));
+  }
+
+  async function syncMeasurements(st, ids) {
+    if (!ids.length) return;
+    let rows;
+    try { rows = await measList(ids); }
+    catch (e) { if (/schema cache|does not exist/i.test(e.message)) return; throw e; }
+    // Starszy schemat zwraca rekordy bez kolumny updated_at.
+    if (rows.length && !('updated_at' in rows[0])) return;
+    const pending = mergeMeasurements(st, rows);
+    for (const m of pending) {
+      const profile = st.profiles.find((p) => p.id === m.profile && p.remoteId);
+      if (!profile) continue;
+      try { await (m.del ? measDelete : measUpsert)(profile, m); }
+      catch (e) { if (/schema cache|does not exist/i.test(e.message)) return; throw e; }
+    }
+  }
+
   // Pełna synchronizacja. `app` to { state, mkId } z aplikacji; zwraca podsumowanie.
   async function syncAll(fid, myRole, app) {
     const st = app.state;
@@ -166,6 +224,7 @@ const ZdsSync = (() => {
       }
     }
     const fam = await syncFamily(fid, st);
+    if (myRole === 'rodzic') await syncMeasurements(st, ids);
     return { pulled, pushed, members: st.profiles.length, famMissing: fam.missing, famPushed: fam.pushed };
   }
 
@@ -259,6 +318,7 @@ const ZdsSync = (() => {
   return {
     enabled, init, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,
     inviteCode, newInviteCode, pushMember, removeMember, syncAll,
+    measList, measUpsert, measDelete, mergeMeasurements,
     mergeMembers, dayRowsToPush, applyRemoteDays, mergeMap, mergeFamily,
     _setClient: (c) => { sb = c; }, // tylko do testów
   };
