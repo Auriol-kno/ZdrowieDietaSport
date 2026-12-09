@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - release/vitaup
+      - work/vitaup-journal-restore
     tags:
       - vitaup-testflight-*
   workflow_dispatch:

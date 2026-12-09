@@ -75,18 +75,22 @@ function vitaupWelcome() {
 }
 
 function vitaupContext(activeTab) {
+  const quickPanel = activeTab === 'dzis' && canParent() && !parent
+    ? iHtml`<button type="button" class="ghost" data-action="parent-toggle">Panel rodzica</button>` : '';
+  const readOnly = activeTab === 'dzis' && !vitaup.demo && !window.VitaUpLocal
+    ? iHtml`<p class="note">Dziennik tylko do odczytu. <a href="https://auriol-kno.github.io/ZdrowieDietaSport/" target="_blank" rel="noopener noreferrer">Otwórz ZDS, aby edytować wpisy</a></p>` : '';
   const gear = activeTab === 'dzis' ? '' : gearBtn();
   const language = activeTab === 'profile' ? languageSwitch() : '';
   const status = vitaup.message && activeTab !== 'profile' ? iHtml`<p class="note warn" role="status">${esc(tr(vitaup.message))}</p>` : '';
   if (parent) return iHtml`<div class="vitaup-parent-bar">
     <button type="button" class="vitaup-panel-button" data-action="parent-toggle">${esc(tr(kidOf() ? 'Wróć do widoku dziecka' : 'Zamknij panel rodzica'))}</button>
-    ${language || gear}</div>${status}`;
+    ${language || gear}</div>${readOnly}${status}`;
   const child = cur().role === 'dziecko';
   const label = child ? 'Dieta dziecka' : 'Profil osobisty';
   return iHtml`<div class="vitaup-context"><div class="vitaup-context-name">
     <img src="icons/icon-192.png" width="42" height="42" alt="VitaUp"><span><strong>${esc(tr(label))}</strong>
     <small>${esc(vitaup.demo ? tr('Dane przykładowe') : pName(cur()))}</small></span></div>
-    <div class="vitaup-context-tools">${gear}${language}</div></div>${status}`;
+    <div class="vitaup-context-tools">${quickPanel}${gear}${language}</div></div>${readOnly}${status}`;
 }
 
 function vitaupParentPanel() {
@@ -156,6 +160,7 @@ function vitaupCloseOverlays() {
 }
 
 function vitaupClear() {
+  window.VitaUpLocal?.clear();
   vitaupCloseOverlays();
   state = { ...vitaupEmpty(), theme: state.theme };
   parent = false;
@@ -235,6 +240,7 @@ async function vitaupToggleParent() {
       vitaupCloseOverlays();
       vitaupPairing.invite = null;
       setParent(false);
+      if (window.VitaUpLocal) await vitaupLoad(false);
       if (cur().role !== 'dziecko') {
         state.current = state.meId;
         openKidPreview();

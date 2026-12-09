@@ -421,7 +421,7 @@ function viewToday() {
   html += iFragment('<div class="card"><h2>Posiłki</h2>');
   for (const [key, name, time] of MEALS) {
     const m = meal(d, key);
-    html += `<div class="meal m-${key}"><div class="row sb"><div class="mealname"><strong>${name}</strong> <span>${time}</span></div>` +
+    html += `<div class="meal m-${key}"><div class="row sb"><div class="mealname"><strong>${esc(tr(name))}</strong> <span>${time}</span></div>` +
       '<span class="row">' +
       `<span class="eatpill${m.done ? ' on' : ''}"><button type="button" class="eat" data-action="done" data-meal="${key}" aria-pressed="${m.done}">${m.done ? tr('✓ Zjedzone') : tr('Zjedzone')}</button>` +
       iHtml`<button type="button" class="cam" data-action="photo" data-meal="${key}" aria-label="Dodaj zdjęcie: ${esc(tr(name))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>${photosOf(m).length ? `<b>${photosOf(m).length}</b>` : ''}</button></span></span></div>`;
@@ -508,7 +508,7 @@ function viewCheck() {
   return `<h1>${esc(tr(heading))}</h1><div class="grid">` +
     iHtml`<div class="field"><label for="q" class="muted">Szukaj produktu</label><input type="text" id="q" value="${esc(chk.q)}" placeholder="np. kefir, płatki" autocomplete="off"></div>` +
     iFragment('<div class="field"><label for="ccat" class="muted">Kategoria</label><select id="ccat"><option value="">Wszystkie</option>') +
-    rules.kategorie.map((c) => `<option${c.nazwa === chk.cat ? ' selected' : ''}>${esc(tr(c.nazwa))}</option>`).join('') + '</select></div></div>' +
+    rules.kategorie.map((c) => `<option value="${esc(c.nazwa)}"${c.nazwa === chk.cat ? ' selected' : ''}>${esc(tr(c.nazwa))}</option>`).join('') + '</select></div></div>' +
     `<div id="cols">${colsHtml()}</div>`;
 }
 let mtMsg = '', mtErr = false;
@@ -642,7 +642,7 @@ function render() {
     : `<div class="topgear">${gearBtn()}</div>`;
   const view = $("#view");
   view.innerHTML = (VITAUP ? vitaupContext(tab) : '') + controls + (showPreview ? previewBar() : '') + (views[tab] || viewToday)();
-  if (VITAUP) vitaupLimit(view);
+  if (VITAUP) { vitaupLimit(view); window.VitaUpLocal?.decorate(view); }
 }
 
 // ---------- zdarzenia ----------
