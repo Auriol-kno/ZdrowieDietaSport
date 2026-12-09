@@ -7,6 +7,10 @@ module.exports = async ({owner,db,actor,member,item,saved,port}) => {
   await owner.query("insert into vitaup_child_devices(key_hash, member_id,family_id,expires_at) select sha256(convert_to($1,'UTF8')),id,family_id,now()+interval '1 hour' from members where id=$2",[key,member]);
   await owner.query('grant execute on function vitaup_device_meal(text,date,text,uuid,uuid,text,uuid),vitaup_meal_versions(uuid,date,text) to anon, authenticated');
   await owner.query("create or replace function auth.uid() returns uuid language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.sub',true),''),nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid $$");
+  await owner.query(require('node:fs').readFileSync('supabase/tests/journal-restore-fixture.sql','utf8'));
+  const parentId=randomUUID();
+  await owner.query('insert into auth.users(id) values($1)',[parentId]);
+  await owner.query("insert into members(user_id,family_id,name,role) select $1,family_id,'Backup tester','rodzic' from members where id=$2",[parentId,member]);
   const binary=spawn(process.env.POSTGREST_BIN,[],{env:{PATH:process.env.PATH,
     PGRST_DB_URI:'postgresql://'+require('node:os').userInfo().username+'@127.0.0.1:'+port+'/'+db,
     PGRST_DB_ANON_ROLE:'anon',PGRST_SERVER_HOST:'127.0.0.1',PGRST_SERVER_PORT:'29872',PGRST_JWT_SECRET:secret},stdio:'ignore'});
@@ -53,6 +57,34 @@ module.exports = async ({owner,db,actor,member,item,saved,port}) => {
     } finally { global.fetch=realFetch; }
     const again=await (await rpc('vitaup_meal_versions',args)).json();
     assert.equal(again.filter(e=>e.item===add.p_item && e.version===add.p_request).length,1);
+    const parentPayload=enc({alg:'HS256',typ:'JWT'})+'.'+enc({role:'authenticated',sub:parentId});
+    const parentToken=parentPayload+'.'+createHmac('sha256',secret).update(parentPayload).digest('base64url');
+    const parentRpc=(name,body)=>post('rpc/'+name,body,{Authorization:'Bearer '+parentToken});
+    const exported=async()=>{const r=await parentRpc('fixture_export',{fid:family});assert(r.ok);return r.json();};
+    const original=await exported();
+    assert(!(await post('rpc/fixture_export',{fid:family},{Authorization:'Bearer '+token})).ok);
+    const later={...add,p_meal:'przekaska',p_name:'Restore fixture',p_item:randomUUID(),p_request:randomUUID()};
+    assert((await rpc('vitaup_device_meal',later)).ok);
+    const updated=await exported();
+    const restore=(archive,preview,file=archive.file)=>parentRpc('fixture_restore',{fid:family,backup_id:archive.id,file,preview_id:preview});
+    assert(!(await restore(original,original.id)).ok);
+    assert(!(await restore(original,updated.id,{...original.file,format:2})).ok);
+    assert.deepEqual((await exported()).file,updated.file);
+    const preview=await (await restore(original,null)).json();
+    const restored=await restore(original,preview.id);
+    assert(restored.ok);
+    const undo=await restored.json();
+    assert.deepEqual((await exported()).file,original.file);
+    assert(!(await (await rpc('vitaup_meal_versions',args)).json()).some(e=>e.version===later.p_request));
+    assert((await restore(undo,(await exported()).id)).ok);
+    assert.deepEqual((await exported()).file,updated.file);
+    console.log('PASS parent HTTP application journal restore and undo including receipt versions');
+    if(process.env.VITAUP_IOS_API==='1'){
+      const invitation=await parentRpc('vitaup_issue_child_code',{p_member_id:member});
+      assert(invitation.ok);
+      await require('../../tools/vitaup-local/ios-api.cjs')((await invitation.json()).code);
+      console.log('PASS WKWebView real API pairing, meal, process restart, conflict, labels');
+    }
     const legacy=await post('day_logs?on_conflict=member_id,day',{member_id:member,day:args.p_day,data:{water:1}},{Authorization:'Bearer '+token,Prefer:'resolution=merge-duplicates'});
     assert.equal((await legacy.json()).code,'40001');
     assert(!(await rpc('vitaup_meal_versions',{...args,p_member:randomUUID()})).ok);

@@ -1,0 +1,44 @@
+-- Tylko w izolowanej bazie testów. Kopia aplikacyjna dziennika, bez kont i kluczy urządzeń.
+create table vitaup_journal.archive (id uuid primary key, family uuid, payload jsonb not null);
+revoke all on vitaup_journal.archive from public,anon,authenticated;
+
+create function vitaup_journal.capture(fid uuid) returns jsonb language sql stable set search_path=pg_catalog as $$
+ select jsonb_build_object('app','ZdrowieDietaSport','format',1,'state',jsonb_build_object(
+ 'fam',jsonb_build_object('id',fid),'profiles',(select jsonb_agg(jsonb_build_object('id',id,'role',role,'name',name) order by id) from public.members where family_id=fid),
+ 'days',(select coalesce(jsonb_object_agg(day::text||'|'||member_id::text,data),'{}') from public.day_logs join public.members on members.id=member_id where family_id=fid)),
+ 'journalVersions',(select coalesce(jsonb_agg(to_jsonb(r) order by seq),'[]') from vitaup_journal.receipts r join public.members m on m.id=r.member_id where m.family_id=fid),
+ 'managed',(select coalesce(jsonb_agg(day::text||'|'||member_id::text order by day,member_id),'[]') from public.day_logs join public.members on members.id=member_id where family_id=fid and vitaup_managed))
+$$;
+
+create function public.fixture_export(fid uuid) returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
+declare ref uuid:=gen_random_uuid(); file jsonb;
+begin
+ if not public.is_parent(fid) then raise insufficient_privilege; end if;
+ file:=vitaup_journal.capture(fid);
+ insert into vitaup_journal.archive values(ref,fid,file);
+ return jsonb_build_object('id',ref,'file',file);
+end $$;
+
+create function public.fixture_restore(fid uuid, backup_id uuid, file jsonb, preview_id uuid)
+returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
+declare before_file jsonb; safety jsonb;
+begin
+ if not public.is_parent(fid) then raise insufficient_privilege; end if;
+ lock table public.members in share mode;
+ lock table public.day_logs,vitaup_journal.receipts in share row exclusive mode;
+ if not exists(select from vitaup_journal.archive a where a.id=backup_id and family=fid and a.payload=file) then raise exception 'Unknown or damaged archive'; end if;
+ before_file:=vitaup_journal.capture(fid);
+ if file#>'{state,profiles}' is distinct from before_file#>'{state,profiles}' then raise exception 'Membership changed'; end if;
+ if preview_id is null then return public.fixture_export(fid); end if;
+ if not exists(select from vitaup_journal.archive a where a.id=preview_id and family=fid and a.payload=before_file) then raise exception 'Expired preview'; end if;
+ safety:=public.fixture_export(fid);
+ delete from vitaup_journal.receipts where member_id in(select id from public.members where family_id=fid);
+ delete from public.day_logs where member_id in(select id from public.members where family_id=fid);
+ insert into public.day_logs(member_id,day,data,vitaup_managed)
+ select split_part(key,'|',2)::uuid,split_part(key,'|',1)::date,value,(file->'managed') ? key from jsonb_each(file#>'{state,days}');
+ insert into vitaup_journal.receipts overriding system value
+ select * from jsonb_populate_recordset(null::vitaup_journal.receipts,file->'journalVersions');
+ return safety;
+end $$;
+revoke all on function public.fixture_restore(uuid,uuid,jsonb,uuid), public.fixture_export(uuid) from public,anon;
+grant execute on function public.fixture_restore(uuid,uuid,jsonb,uuid), public.fixture_export(uuid) to authenticated;

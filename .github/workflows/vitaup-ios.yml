@@ -20,7 +20,7 @@ jobs:
   verify-ios:
     name: Testy i kompilacja symulatora
     runs-on: macos-26-intel
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -94,6 +94,10 @@ jobs:
       - name: Zapis i odczyt fikcyjnego posiłku w WKWebView
         if: github.ref == 'refs/heads/work/vitaup-journal-restore'
         run: bash tools/vitaup-local/ios-test.sh
+
+      - name: WKWebView z odseparowanym PostgreSQL i PostgREST
+        if: github.ref == 'refs/heads/work/vitaup-journal-restore'
+        run: bash tools/vitaup-local/ios-api-test.sh
 
   testflight:
     name: Podpis i wysłanie do TestFlight
