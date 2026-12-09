@@ -77,3 +77,13 @@ Wariant z wcześniejszym schematem ZDS może opcjonalnie udostępnić czat i ust
 - Uzgodnić i przetestować zasady zapisu równoległego oraz uprawnienia serwera dla starego i nowego klienta. Starszy ZDS może mieć szeroki dostęp do dawnych rekordów `family_data.prof` i kopii. Ograniczenia klienta VitaUp nie zmieniają tych uprawnień. Migracja ZDS-013 wymaga weryfikacji zgodności z działającym ZDS.
 - Ustalić proces usuwania współdzielonego konta i danych, politykę prywatności, etykiety App Store oraz odseparowane konto recenzenckie z wymyślonymi danymi.
 - Zatwierdzić podpis, dostępność nazwy w App Store Connect i wydanie. TestFlight i App Store użyją tego samego identyfikatora aplikacji VitaUp.
+
+## Wydanie lokalne · 9 grudnia 2026
+
+- Ikona: zatwierdzony plik „Neonowa ikona jabłka z zegarem.png” (jabłko, timer, dynamiczna strzałka, limonka/czerń). Zmieniono wyłącznie rozmiary, bez nowego projektu. Katalog zawiera 18 wpisów iPhone/iPad/App Store, RGB bez alfa. `tools/vitaup-icons.py <oryginał.png>` odtwarza warianty (Pillow).
+- Lokalny magazyn nadal używa `vitaup.local.v1`; ZDS `zds.v1` i baza rodzinna nie są modyfikowane. Istniejący tryb rodzinny pozostaje tylko do odczytu.
+- Ustawienia → Moje dane: eksport JSON formatu 1 z identyfikatorem `ZdrowieDietaSport` i `source: VitaUp-local`. Obsługiwane są też poprzednie kopie `app: VitaUp`. iOS eksportuje plik przez natywny arkusz udostępniania (Zapisz w Plikach).
+- Przywrócenie wymaga wyboru profilu i potwierdzenia. Kopia VitaUp odtwarza stan lokalny. Import ZDS kopiuje wyłącznie wybrany profil, jego dziennik (w tym zdjęcia, wodę, napoje, aktywności) i godziny posiłków; nie kopiuje rodziny, synchronizacji, wspólnego planu ani prywatnych notatek innych osób. Identyfikator profilu lokalnego pozostaje `local-user`.
+- Przed podmianą zapisywana jest kopia `vitaup.local.before-restore.v1`. Brak miejsca przerywa operację bez podmiany aktywnych danych. Cofnięcie zachowuje także stan sprzed cofnięcia. Kopie mają limit importu 20 MB, nieobsługiwane wersje i niepoprawne struktury są odrzucane.
+- Poprzednie tagi TestFlight pozostają bez zmian. Powrót: wybór poprzedniego dostępnego buildu w TestFlight lub nowe wydanie z poprzedniego commita. Przed zmianą wersji należy wyeksportować lokalny dziennik; nie odinstalowywać aplikacji.
+- CI: zwiększono limit rozruchu symulatora z 5 do 10 minut po potwierdzonym timeout migracji LaunchServices/Keychain. Podpis nadal dotyczy tylko celu App. Dodano deklarację używania wyłącznie szyfrowania zwolnionego (HTTPS/systemowe).

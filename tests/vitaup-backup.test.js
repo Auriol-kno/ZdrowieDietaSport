@@ -1,0 +1,25 @@
+'use strict';
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const stored=new Map([['zds.v1','DO NOT CHANGE']]);let failKey;
+const ctx={console,localStorage:{getItem:k=>stored.get(k)||null,setItem(k,v){if(k===failKey)throw Error('quota');stored.set(k,v);}},state:{},journalDate:null};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../vitaup.js'),'utf8'),ctx);
+const run=s=>vm.runInContext(s,ctx);
+const backup={app:'ZdrowieDietaSport',format:1,state:{profiles:[{id:'one',name:'Test A',role:'dziecko'},{id:'two',name:'Test B'}],fam:{id:'private'},days:{'2026-12-09|one':{meals:{obiad:{items:[{name:'Zupa'}],photos:[{src:'data:image/jpeg;base64,AAAA'}]}},water:3,activities:[{name:'Spacer',min:20}],drinks:[{name:'Mleko',ml:200}]},'2026-12-09|two':{meals:{}}},mealTimes:{obiad:'13:00'},docInfo:{two:'private'},plan:{private:true}}};
+ctx.backup=backup;
+const next=run('vuImportState(backup,"one")');
+assert.equal(Object.keys(next.days).length,1);assert.equal(next.days['2026-12-09|local-user'].water,3);
+assert.equal(next.days['2026-12-09|local-user'].meals.obiad.photos.length,1);
+assert.equal(next.fam,null);assert.equal(next.docInfo,undefined);assert.equal(next.plan.private,undefined);
+assert.equal(backup.state.profiles[0].id,'one');assert.throws(()=>run('vuImportState(backup,"missing")'));
+for(const bad of [{...backup,format:2},{...backup,state:{...backup.state,days:[]}},JSON.parse('{"app":"VitaUp","format":1,"state":{"profiles":[],"days":{},"__proto__":{}}}')]){ctx.bad=bad;assert.throws(()=>run('vuValidateBackup(bad)'));}
+ctx.state=next;run('vitaup.local=true');
+const payload=run('vuBackupPayload()');ctx.payload=payload;
+assert.equal(JSON.stringify(run('vuImportState(payload,"local-user")')),JSON.stringify(next));
+const original=JSON.stringify(ctx.state);ctx.next=run('vuImportState(backup,"two")');
+failKey='vitaup.local.before-restore.v1';assert.throws(()=>run('vuCommitRestore(next)'));assert.equal(JSON.stringify(ctx.state),original);
+failKey='vitaup.local.v1';assert.throws(()=>run('vuCommitRestore(next)'));assert.equal(JSON.stringify(ctx.state),original);
+failKey=null;run('vuCommitRestore(next)');assert.equal(ctx.state.profiles[0].name,'Test B');
+run('vuCommitRestore(vuImportState(JSON.parse(localStorage.getItem(VU_SAFE)),"local-user"))');assert.equal(JSON.stringify(ctx.state),original);
+assert.equal(stored.get('zds.v1'),'DO NOT CHANGE');run('vitaup.local=false');assert.throws(()=>run('vuCommitRestore(next)'));
+assert.equal(stored.get('zds.v1'),'DO NOT CHANGE');
+console.log('VitaUp backup: round-trip, selected ZDS profile, photos, quota rollback, undo, isolation — OK');

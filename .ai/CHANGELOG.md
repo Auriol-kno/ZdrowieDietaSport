@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-09 · Codex · VitaUp: zatwierdzona ikona limonka/czerń (pełny katalog iOS), import/eksport formatu 1 i cofnięcie lokalnego przywracania, natywny eksport pliku, testy izolacji i quota. Cache v87.
+
 - 2026-12-09 · ChatGPT · VitaUp Sport Energy: ciemna paleta carbon/volt, nowy dashboard, kalendarz, Posiłki, Move Zone, Hydro, Vita Club, Family Hub i zapisy wyłącznie w fikcyjnym demo. Cache `zds-v84`. Bez zmian `main` i transportu odczytu ZDS.
 
 - 2026-12-08 · Codex · VitaUp: jedno wejście do panelu rodzica w Ustawieniach, powrót do dziennika dziecka, domyślny motyw systemowy i czytelniejsza paleta ciemna. Dodano jednorazowe parowanie telefonu dziecka przez QR, odczyt tego samego dziennika ZDS i automatyczne odświeżanie na ekranie Dziś. Cache `zds-v82`.

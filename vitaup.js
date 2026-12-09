@@ -163,6 +163,7 @@ function vitaupCloseOverlays() {
 function vitaupClear() {
   vitaupCloseOverlays();
   vitaupSportReset();
+  vuBackupPreview = null;
   state = { ...vitaupEmpty(), theme: state.theme };
   parent = false;
   vitaup.connected = false;
@@ -550,6 +551,10 @@ function vitaupSportClick(t){
     vu.edit=null;vu.meal=t.dataset.key;return vuGo('add-meal');
   }
   if(a==='local-backup'&&vitaup.local)return vuExport();
+  if(a==='local-import'&&vitaup.local)return vuPickBackup();
+  if(a==='local-restore'&&vitaup.local)return vuRestoreBackup();
+  if(a==='local-undo'&&vitaup.local)return vuUndoBackup();
+  if(a==='local-cancel'&&vitaup.local){vuBackupPreview=null;return render();}
   if(a==='local-reset'&&vitaup.local)return vuResetLocal();
   const before=JSON.parse(JSON.stringify(state));
   const d=day();
@@ -653,7 +658,7 @@ function vuPersist(){
 }
 function vuStartLocal(){
   let stored;
-  try{const raw=localStorage.getItem(VU_LOCAL);if(raw){const data=JSON.parse(raw);if(data.format!==1||!data.state||!Array.isArray(data.state.profiles)||data.state.profiles.length!==1||data.state.profiles[0].id!=='local-user'||!data.state.days||data.state.fam)throw Error('Nieprawidłowy lokalny dziennik');stored=data.state;}}
+  try{const raw=localStorage.getItem(VU_LOCAL);if(raw){const data=JSON.parse(raw);if(data.format!==1||!data.state||!Array.isArray(data.state.profiles)||data.state.profiles.length!==1||data.state.profiles[0].id!=='local-user'||!data.state.days||data.state.fam)throw Error('Nieprawidłowy lokalny dziennik');vuValidateBackup({app:'VitaUp',format:1,state:data.state});stored=data.state;}}
   catch(e){vitaup.message='Nie można odczytać lokalnego dziennika. Dane nie zostały nadpisane.';return render();}
   vitaupClear();
   const profile={id:'local-user',name:'Mój profil',role:'dorosły',kcal:0};
@@ -668,7 +673,7 @@ function vuLocalWelcome(){
 }
 function vuLocalSettings(){
   const p=cur();
-  return '<header class="demo-settings-head"><h1>Mój profil</h1><p>Tryb samodzielny · bez synchronizacji</p></header><form class="vu-form" data-vu-form="settings"><label>Nazwa profilu<input name="name" maxlength="60" required value="'+esc(p.name)+'"></label><h2>Godziny posiłków</h2>'+MEALS.map(([k,n,t])=>'<label>'+vuT(n)+'<input type="time" name="time-'+k+'" value="'+esc(t.padStart(5,'0'))+'" required></label>').join('')+'<p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz ustawienia</button></form><section class="card"><h2>Wygląd</h2><div class="chips">'+vitaupThemes.map(([id,n])=>'<button type="button" class="chip" data-action="theme" data-v="'+id+'" aria-pressed="'+(state.theme===id)+'">'+vuT(n)+'</button>').join('')+'</div></section><section class="card"><h2>Moje dane</h2><p>Dane lokalne nie są kopiowane do rodziny. Kopię możesz zapisać w Plikach.</p><button type="button" class="vu-secondary" data-vu="local-backup">Eksportuj kopię JSON</button><button type="button" class="vu-secondary" data-vu="local-reset">Usuń lokalne dane</button></section><section class="card"><h2>Połączenie z rodziną</h2><p>Na razie tylko odczyt ZDS. Twoje lokalne wpisy pozostaną oddzielne.</p><button type="button" class="vu-secondary" data-action="vitaup-logout">Wróć do ekranu startowego</button></section>'+(vu.notice?'<p role="status">'+esc(vu.notice)+'</p>':'');
+  return '<header class="demo-settings-head"><h1>Mój profil</h1><p>Tryb samodzielny · bez synchronizacji</p></header><form class="vu-form" data-vu-form="settings"><label>Nazwa profilu<input name="name" maxlength="60" required value="'+esc(p.name)+'"></label><h2>Godziny posiłków</h2>'+MEALS.map(([k,n,t])=>'<label>'+vuT(n)+'<input type="time" name="time-'+k+'" value="'+esc(t.padStart(5,'0'))+'" required></label>').join('')+'<p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz ustawienia</button></form><section class="card"><h2>Wygląd</h2><div class="chips">'+vitaupThemes.map(([id,n])=>'<button type="button" class="chip" data-action="theme" data-v="'+id+'" aria-pressed="'+(state.theme===id)+'">'+vuT(n)+'</button>').join('')+'</div></section><section class="card"><h2>Moje dane</h2><p>Dane lokalne nie są kopiowane do rodziny. Kopię możesz zapisać w Plikach.</p><button type="button" class="vu-secondary" data-vu="local-backup">Eksportuj kopię JSON</button><button type="button" class="vu-secondary" data-vu="local-import">Wczytaj kopię VitaUp / ZDS</button>'+vuBackupCard()+'<button type="button" class="vu-secondary" data-vu="local-reset">Usuń lokalne dane</button></section><section class="card"><h2>Połączenie z rodziną</h2><p>Na razie tylko odczyt ZDS. Twoje lokalne wpisy pozostaną oddzielne.</p><button type="button" class="vu-secondary" data-action="vitaup-logout">Wróć do ekranu startowego</button></section>'+(vu.notice?'<p role="status">'+esc(vu.notice)+'</p>':'');
 }
 function vuSaveSettings(data,fail){
   if(!vitaup.local)return;
@@ -680,11 +685,105 @@ function vuSaveSettings(data,fail){
 }
 async function vuExport(){
   if(!vitaup.local)return;
-  const file=new File([JSON.stringify({app:'VitaUp',format:1,createdAt:new Date().toISOString(),state})],'vitaup-local-backup.json',{type:'application/json'});
-  try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return;}const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}catch(e){if(e.name!=='AbortError'){vu.notice='Nie udało się wyeksportować kopii.';render();}}
+  const native=window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins?.VitaUpBackup;
+  if(native){try{await native.export({json:JSON.stringify(vuBackupPayload())});}catch(e){vu.notice='Nie udało się wyeksportować kopii: '+e.message;render();}return;}
+  const file=new File([JSON.stringify(vuBackupPayload())],'vitaup-local-backup.json',{type:'application/json'});
+  try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return;}const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}catch(e){if(e.name!=='AbortError'){vu.notice='Nie udało się wyeksportować kopii.';render();}}
 }
 async function vuResetLocal(){
   if(!vitaup.local)return;
   if(!await askConfirm({title:'Usunąć lokalne dane?',text:'Wszystkie wpisy na tym urządzeniu zostaną usunięte. ZDS pozostanie bez zmian. Najpierw zapisz kopię.',yes:'Usuń'}))return;
   if(!vitaup.local)return;try{localStorage.removeItem(VU_LOCAL);localStorage.removeItem(VU_MODE);vitaupClear();render();}catch(e){vu.notice='Nie udało się usunąć danych.';render();}
+}
+
+// Import never calls the legacy restore/sync path or writes zds.v1.
+const VU_SAFE='vitaup.local.before-restore.v1';
+let vuBackupPreview=null;
+function vuBackupPayload(){return {app:'ZdrowieDietaSport',source:'VitaUp-local',format:1,createdAt:new Date().toISOString(),state:JSON.parse(JSON.stringify(state))};}
+function vuValidateBackup(o){
+  const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+  const fail=()=>{throw Error('Nieprawidłowa lub nieobsługiwana kopia (wymagany format 1).');};
+  if(!obj(o)||!['VitaUp','ZdrowieDietaSport'].includes(o.app)||o.format!==1||!obj(o.state))fail();
+  // Reject prototype keys even inside nested records before copying anything.
+  const visit=(x,depth=0)=>{if(depth>40)fail();if(x&&typeof x==='object')for(const [k,v] of Object.entries(x)){if(['__proto__','prototype','constructor'].includes(k))fail();visit(v,depth+1);}};visit(o);
+  const st=o.state;
+  if(!Array.isArray(st.profiles)||!st.profiles.length||!obj(st.days))fail();
+  const ids=new Set();
+  for(const p of st.profiles){if(!obj(p)||typeof p.id!=='string'||!p.id||p.id.includes('|')||ids.has(p.id)||typeof p.name!=='string')fail();ids.add(p.id);}
+  for(const [k,d] of Object.entries(st.days)){
+    const parts=k.split('|');if(parts.length!==2||!/^\d{4}-\d{2}-\d{2}$/.test(parts[0])||!ids.has(parts[1])||!obj(d)||!obj(d.meals))fail();
+    for(const key of ['activities','drinks'])if(d[key]!==undefined&&(!Array.isArray(d[key])||d[key].some(x=>!obj(x)||typeof x.name!=='string')))fail();
+    for(const m of Object.values(d.meals)){
+      if(!obj(m))fail();
+      if(m.items!==undefined&&(!Array.isArray(m.items)||m.items.some(x=>!obj(x)||typeof x.name!=='string')))fail();
+      if(m.photos!==undefined&&(!Array.isArray(m.photos)||m.photos.some(x=>!obj(x)||typeof x.src!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(x.src))))fail();
+    }
+  }
+  if(st.mealTimes!==undefined&&(!obj(st.mealTimes)||Object.values(st.mealTimes).some(x=>!/^\d{1,2}:\d{2}$/.test(x)||!vuValidTime(x.padStart(5,'0')))))fail();
+  return o;
+}
+function vuImportState(o,id){
+  vuValidateBackup(o);
+  const source=o.state,profile=source.profiles.find(p=>p.id===id);
+  if(!profile)throw Error('Wybierz profil z kopii.');
+  // Full round-trip for our local format. ZDS imports only the selected journal,
+  // profile and meal times: shared family/medical/auth state is not imported.
+  const local=(o.source==='VitaUp-local'||o.app==='VitaUp')&&source.profiles.length===1&&id==='local-user'&&!source.fam;
+  const next=local?JSON.parse(JSON.stringify(source)):vitaupEmpty();
+  next.profiles=[{...JSON.parse(JSON.stringify(profile)),id:'local-user'}];
+  next.current=next.meId='local-user';next.fam=null;next.synced={};next.famBase={};
+  next.days=Object.fromEntries(Object.entries(source.days).filter(([k])=>k.split('|')[1]===id).map(([k,v])=>[k.slice(0,10)+'|local-user',JSON.parse(JSON.stringify(v))]));
+  if(source.mealTimes)next.mealTimes={...source.mealTimes};
+  return next;
+}
+function vuBackupCard(){
+  let safe=false;try{safe=!!localStorage.getItem(VU_SAFE);}catch(e){}
+  let h=safe?'<button type="button" class="vu-secondary" data-vu="local-undo">Cofnij ostatnie przywrócenie</button>':'';
+  if(vuBackupPreview)h+='<div class="vu-form"><p>Kopia: '+esc(vuBackupPreview.name)+'. Wybierz profil. Import ZDS obejmuje jego dziennik i godziny posiłków; nie obejmuje danych wspólnych ani prywatnych notatek rodziny.</p><label>Profil<select id="vu-backup-profile">'+vuBackupPreview.data.state.profiles.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' ('+Object.keys(vuBackupPreview.data.state.days).filter(k=>k.split('|')[1]===p.id).length+' dni)</option>').join('')+'</select></label><button type="button" class="vu-secondary" data-vu="local-restore">Przywróć wybrany profil</button><button type="button" class="ghost" data-vu="local-cancel">Anuluj</button></div>';
+  return h;
+}
+function vuPickBackup(){
+  if(!vitaup.local)return;
+  const original=state,input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;document.body.appendChild(input);
+  input.addEventListener('cancel',()=>input.remove(),{once:true});
+  input.addEventListener('change',async()=>{
+    const file=input.files?.[0];input.remove();if(!file)return;
+    try{
+      if(file.size>20*1024*1024)throw Error('Kopia jest za duża (maksymalnie 20 MB).');
+      const data=vuValidateBackup(JSON.parse(await file.text()));
+      if(!vitaup.local||state!==original)return;
+      vuBackupPreview={data,name:file.name};vu.notice='';
+    }catch(e){if(!vitaup.local||state!==original)return;vuBackupPreview=null;vu.notice=e.message;}
+    render();
+  },{once:true});input.click();
+}
+function vuCommitRestore(next){
+  if(!vitaup.local)throw Error('Przywracanie jest dostępne tylko w trybie lokalnym.');
+  // Both setItem operations are atomic. If either fails, active state is untouched.
+  localStorage.setItem(VU_SAFE,JSON.stringify(vuBackupPayload()));
+  localStorage.setItem(VU_LOCAL,JSON.stringify({format:1,state:next}));
+  state=next;vuBackupPreview=null;vu.edit=null;vu.formToken++;journalDate=null;
+}
+async function vuRestoreBackup(){
+  if(!vitaup.local||!vuBackupPreview)return;
+  const preview=vuBackupPreview,original=state,id=document.getElementById('vu-backup-profile')?.value;
+  try{
+    const next=vuImportState(preview.data,id);
+    if(!await askConfirm({title:'Przywrócić lokalny dziennik?',text:'Zastąpimy lokalne wpisy wybranym profilem ('+Object.keys(next.days).length+' dni). Najpierw zapiszemy kopię do cofnięcia. Dane ZDS pozostaną bez zmian.',yes:'Przywróć'}))return;
+    if(!vitaup.local||state!==original||vuBackupPreview!==preview)return;
+    vuCommitRestore(next);vu.notice='Przywrócono kopię. Możesz cofnąć tę operację.';
+  }catch(e){vu.notice='Nie przywrócono kopii: '+e.message;}
+  render();
+}
+async function vuUndoBackup(){
+  if(!vitaup.local)return;
+  const original=state;
+  try{
+    const raw=localStorage.getItem(VU_SAFE);if(!raw)return;
+    const next=vuImportState(JSON.parse(raw),'local-user');
+    if(!await askConfirm({title:'Cofnąć przywrócenie?',text:'Wróci poprzedni lokalny dziennik. Obecny stan zachowamy jako kolejną kopię do cofnięcia.',yes:'Cofnij'}))return;
+    if(!vitaup.local||state!==original)return;
+    vuCommitRestore(next);vu.notice='Przywrócono poprzedni lokalny dziennik.';
+  }catch(e){vu.notice='Nie cofnięto przywrócenia: '+e.message;}
+  render();
 }

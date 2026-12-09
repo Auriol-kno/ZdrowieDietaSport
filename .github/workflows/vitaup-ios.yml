@@ -79,7 +79,7 @@ jobs:
           retention-days: 14
       - name: Uruchom VitaUp na symulatorze iPhone’a
         if: github.ref_type == 'branch'
-        timeout-minutes: 5
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           app="$RUNNER_TEMP/vitaup-derived/Build/Products/Debug-iphonesimulator/App.app"

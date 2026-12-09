@@ -1,6 +1,7 @@
 import SwiftUI
 import Capacitor
 import Security
+import UIKit
 
 public struct CapacitorView: UIViewControllerRepresentable {
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
@@ -14,6 +15,7 @@ final class VitaUpViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(VitaUpKeychain())
         bridge?.registerPluginInstance(VitaUpScanner())
+        bridge?.registerPluginInstance(VitaUpBackup())
     }
 }
 
@@ -81,5 +83,46 @@ public final class VitaUpKeychain: CAPPlugin, CAPBridgedPlugin {
         let status = SecItemDelete(query as CFDictionary)
         if status == errSecSuccess || status == errSecItemNotFound { call.resolve() }
         else { call.reject("Keychain removal failed", String(status)) }
+    }
+}
+
+
+@objc(VitaUpBackup)
+public final class VitaUpBackup: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "VitaUpBackup"
+    public let jsName = "VitaUpBackup"
+    public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "export", returnType: CAPPluginReturnPromise)]
+
+    @objc public func export(_ call: CAPPluginCall) {
+        guard let json = call.getString("json"), let data = json.data(using: .utf8),
+              data.count <= 20 * 1024 * 1024,
+              (try? JSONSerialization.jsonObject(with: data)) != nil else {
+            call.reject("Nieprawidłowa kopia JSON lub rozmiar powyżej 20 MB.")
+            return
+        }
+        DispatchQueue.main.async {
+            guard let presenter = self.bridge?.viewController, presenter.presentedViewController == nil else {
+                call.reject("Zamknij otwarte okno i spróbuj ponownie.")
+                return
+            }
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+            do {
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                let file = directory.appendingPathComponent("VitaUp-backup.json")
+                try data.write(to: file, options: [.atomic, .completeFileProtection])
+                let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+                sheet.popoverPresentationController?.sourceView = presenter.view
+                sheet.popoverPresentationController?.sourceRect = CGRect(x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 1, height: 1)
+                sheet.completionWithItemsHandler = { _, completed, _, error in
+                    try? FileManager.default.removeItem(at: directory)
+                    if let error = error { call.reject(error.localizedDescription) }
+                    else { call.resolve(["completed": completed]) }
+                }
+                presenter.present(sheet, animated: true)
+            } catch {
+                try? FileManager.default.removeItem(at: directory)
+                call.reject("Nie udało się przygotować pliku kopii.")
+            }
+        }
     }
 }

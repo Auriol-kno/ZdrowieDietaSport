@@ -51,3 +51,6 @@ Gałąź `release/vitaup` — nowy ciemny interfejs carbon/volt na podstawie zaa
 
 ## VitaUp Local · 2026-12-09
 Tryb samodzielny z osobnym magazynem vitaup.local.v1, bez zapisu do ZDS. Ekran startowy z lokalnym wejściem i logowaniem rodzinnym w stopce. Dodawanie, edycja i usuwanie posiłków, zdjęć (dodawanie/usuwanie), wody, napojów i aktywności, profil, godziny, eksport kopii. Cache v86. Odczyt rodziny zachowany. CI/iPhone wymagają weryfikacji. Import kopii i dokładny plik nowej ikony jeszcze do wykonania.
+
+## VitaUp lokalne kopie i ikona · 2026-12-09
+Cache v87. Pełny zestaw zatwierdzonej limonkowo-czarnej ikony, natywny eksport JSON na iOS, import formatu 1 VitaUp/ZDS z wyborem profilu i cofnięciem. Testy Node (w tym quota/izolacja/round-trip) i ios:prepare przechodzą. Brak zmian main, bazy i odczytowego transportu rodzinnego. Dokumentacja zakresu importu i powrotu do wcześniejszego buildu: docs/VITAUP_IOS.md. Xcode/podpis/wysyłkę weryfikuje workflow wydania.
