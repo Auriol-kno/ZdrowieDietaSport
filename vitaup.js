@@ -345,7 +345,8 @@ const VU_ICONS = {"home":"<path d=\"M3 10 12 3l9 7v10H3z\"/><path d=\"M9 20v-6h6
 const VU_ACTS = [["Rower","bike","outside",45],["Piłka nożna","ball","outside",60],["Spacer","walk","outside",30],["Pływanie","swim","water",45],["Ćwiczenia w domu","dumbbell","home",20],["Judo","judo","school",60],["W-F w szkole","school","school",45],["Bieganie","move","outside",30],["Koszykówka","basket","outside",60]];
 const vu = {page:'home',filter:'all',sport:'Rower',duration:30,meal:'obiad',notice:'',nav:null,formToken:0};
 function vitaupSportReset(){
-  Object.assign(vu,{page:'home',filter:'all',sport:'Rower',duration:30,meal:'obiad',notice:'',nav:null,formToken:0});
+  // Zachowaj oryginalną nawigację także przy wylogowaniu z ekranu Sport Energy.
+  Object.assign(vu,{page:'home',filter:'all',sport:'Rower',duration:30,meal:'obiad',notice:'',formToken:vu.formToken+1});
 }
 
 function vuIcon(name, cls=''){

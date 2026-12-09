@@ -45,4 +45,14 @@ assert.doesNotMatch(run('vuHydro()'),/data-vu="water"/);
 assert.doesNotMatch(run('vuMove()'),/data-vu-form=/);
 run('vitaup.demo=true;parent=true;vitaupSportClick({dataset:{vu:"water",delta:"1"}})');
 assert.equal(sandbox.day().water,0,'panel rodzica nie korzysta z mutacji demo nastolatka');
+
+run('parent=false;vu.nav="<button data-tab=dzis>Dziś</button>";vu.formToken=4;vitaupSportReset()');
+assert.equal(run('vu.formToken'),5,'wylogowanie unieważnia asynchroniczny zapis zdjęcia');
+assert.equal(run('vu.nav'),'<button data-tab=dzis>Dziś</button>','wylogowanie zachowuje oryginalną nawigację');
+const fakeNav={dataset:{vuNav:'1'},innerHTML:'Sport Energy'};
+sandbox.fakeNav=fakeNav;
+run('vitaupSportRestoreNav(fakeNav)');
+assert.equal(fakeNav.innerHTML,'<button data-tab=dzis>Dziś</button>');
+assert.equal(fakeNav.dataset.vuNav,undefined);
+
 console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');
