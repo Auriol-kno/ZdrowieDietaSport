@@ -61,20 +61,28 @@ module.exports = async ({owner,db,actor,member,item,saved,port}) => {
     const parentToken=parentPayload+'.'+createHmac('sha256',secret).update(parentPayload).digest('base64url');
     const parentRpc=(name,body)=>post('rpc/'+name,body,{Authorization:'Bearer '+parentToken});
     const exported=async()=>{const r=await parentRpc('fixture_export',{fid:family});assert(r.ok);return r.json();};
+    await owner.query("insert into family_data(family_id,key,data) values($1,'plan',$2)",[family,{'meal':['Synthetic soup']}]);
     const original=await exported();
     assert(!(await post('rpc/fixture_export',{fid:family},{Authorization:'Bearer '+token})).ok);
     const later={...add,p_meal:'przekaska',p_name:'Restore fixture',p_item:randomUUID(),p_request:randomUUID()};
     assert((await rpc('vitaup_device_meal',later)).ok);
+    await owner.query("update family_data set data=$2 where family_id=$1 and key='plan'",[family,{'meal':['Synthetic bread']}]);
     const updated=await exported();
     const restore=(archive,preview,file=archive.file)=>parentRpc('fixture_restore',{fid:family,backup_id:archive.id,file,preview_id:preview});
     assert(!(await restore(original,original.id)).ok);
     assert(!(await restore(original,updated.id,{...original.file,format:2})).ok);
     assert.deepEqual((await exported()).file,updated.file);
     const preview=await (await restore(original,null)).json();
+    // Błąd po usunięciu dni, przy odtwarzaniu wersji: cała transakcja musi się wycofać.
+    await owner.query("create function vitaup_journal.test_abort() returns trigger language plpgsql as $$ begin raise exception 'Synthetic restore fault'; end $$; create trigger test_abort before insert on vitaup_journal.receipts for each row execute function vitaup_journal.test_abort()");
+    assert(!(await restore(original,preview.id)).ok);
+    assert.deepEqual((await exported()).file,updated.file);
+    await owner.query('drop trigger test_abort on vitaup_journal.receipts; drop function vitaup_journal.test_abort()');
     const restored=await restore(original,preview.id);
     assert(restored.ok);
     const undo=await restored.json();
     assert.deepEqual((await exported()).file,original.file);
+    assert.equal((await (await rpc('vitaup_device_meal',later)).json()).code,'40001');
     assert(!(await (await rpc('vitaup_meal_versions',args)).json()).some(e=>e.version===later.p_request));
     assert((await restore(undo,(await exported()).id)).ok);
     assert.deepEqual((await exported()).file,updated.file);
