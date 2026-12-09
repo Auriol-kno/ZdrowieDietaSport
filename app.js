@@ -411,7 +411,12 @@ function viewToday() {
   } else {
     side = iHtml`<div class="card widget"><h2>Posiłki</h2>${mealGauge(d)}<span class="muted">${kid ? tr('Dobra robota!') : tr('Zjedzone dziś')}</span></div>`;
   }
-  if (historical) html += iHtml`<div class="card journal-past"><h2>Uzupełniasz: ${esc(now.toLocaleDateString(appLocale(), {day:'numeric', month:'long', year:'numeric'}))}</h2><p class="muted">Wpisy zapiszą się w wybranym dniu.</p><button type="button" class="small" data-action="journal-today">Wróć do dzisiaj</button></div>`;
+  if (historical) {
+    const readOnly = VITAUP && !window.VitaUpLocal;
+    const label = readOnly ? tr('Dziennik') : tr('Uzupełniasz');
+    const hint = readOnly ? tr('Dziennik tylko do odczytu.') : tr('Wpisy zapiszą się w wybranym dniu.');
+    html += iHtml`<div class="card journal-past"><h2>${esc(label)} · ${esc(now.toLocaleDateString(appLocale(), {day:'numeric', month:'long', year:'numeric'}))}</h2><p class="muted">${esc(hint)}</p><button type="button" class="small" data-action="journal-today">Wróć do dzisiaj</button></div>`;
+  }
   html += historical ? `<div class="widgets">${waterW}${side}</div>` : nextMealCard(d) + `<div class="widgets coins">${waterW}${typeof coinColumn === 'function' ? coinColumn(d) : ''}${side}</div>` + (typeof todayCoinCard === 'function' ? todayCoinCard() : '');
 
   if (!historical && (!VITAUP || p.role === 'dziecko') && new Date().getHours() >= FRUIT_DEADLINE_HOUR) {

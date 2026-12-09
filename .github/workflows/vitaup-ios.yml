@@ -80,7 +80,7 @@ jobs:
           retention-days: 14
       - name: Uruchom VitaUp na symulatorze iPhone’a
         if: github.ref_type == 'branch'
-        timeout-minutes: 5
+        timeout-minutes: 12
         run: |
           set -euo pipefail
           app="$RUNNER_TEMP/vitaup-derived/Build/Products/Debug-iphonesimulator/App.app"
@@ -90,6 +90,10 @@ jobs:
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" "$app"
           xcrun simctl launch "$device" "$bundle"
+
+      - name: Zapis i odczyt fikcyjnego posiłku w WKWebView
+        if: github.ref == 'refs/heads/work/vitaup-journal-restore'
+        run: bash tools/vitaup-local/ios-test.sh
 
   testflight:
     name: Podpis i wysłanie do TestFlight

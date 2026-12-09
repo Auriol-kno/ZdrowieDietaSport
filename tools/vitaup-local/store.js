@@ -92,18 +92,52 @@ function validateDays(days) {
           object(m) &&
           typeof m.done === 'boolean' &&
           Array.isArray(m.items) &&
-          Object.keys(m).every((k) => ['done', 'items'].includes(k)),
+          Object.keys(m).every((k) =>
+            ['done', 'items', 'photo', 'photos'].includes(k),
+          ),
         'Unsupported meal',
       );
+      const photos = m.photos ?? [];
+      requireThat(Array.isArray(photos), 'Invalid photos');
+      for (const photo of [...photos, ...(m.photo ? [m.photo] : [])])
+        requireThat(
+          object(photo) &&
+            typeof photo.src === 'string' &&
+            /^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(
+              photo.src,
+            ),
+          'Invalid photo',
+        );
       for (const item of m.items) {
         requireThat(
           object(item) &&
             typeof item.name === 'string' &&
             item.name.trim() &&
             item.name.length <= 240 &&
-            Object.keys(item).every((k) => ['name', 'id', 'kcal'].includes(k)),
+            Object.keys(item).every((k) =>
+              [
+                'name',
+                'id',
+                'kcal',
+                'by',
+                'from',
+                'kid',
+                'prop',
+                'acc',
+                'rej',
+              ].includes(k),
+            ),
           'Unsupported entry',
         );
+        for (const flag of ['kid', 'prop', 'acc', 'rej'])
+          if (flag in item)
+            requireThat(typeof item[flag] === 'boolean', 'Invalid flag');
+        for (const role of ['by', 'from'])
+          if (role in item)
+            requireThat(
+              ['rodzic', 'dziecko', 'dorosły'].includes(item[role]),
+              'Invalid role',
+            );
         if ('id' in item) {
           requireThat(
             typeof item.id === 'string' &&

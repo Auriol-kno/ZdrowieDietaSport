@@ -6,7 +6,11 @@ const path = require('node:path');
 const { randomUUID, randomBytes } = require('node:crypto');
 const { Journal, profiles } = require('./store');
 const { staticFile } = require('../demo-static');
-const journal = new Journal(process.argv[2] || ':memory:');
+const journal = new Journal(
+  process.argv[2] === '--ios-probe'
+    ? ':memory:'
+    : process.argv[2] || ':memory:',
+);
 const sessions = new Map();
 const accounts = new Map();
 const invites = new Map();
@@ -20,6 +24,7 @@ for (const [email, profile] of [
 }
 const port = Number(process.env.PORT || 8765);
 const origin = 'http://127.0.0.1:' + port;
+const iosProbe = process.argv[2] === '--ios-probe';
 const root = path.resolve(__dirname, '../../.vitaup-web');
 const types = {
   '.html': 'text/html',
@@ -36,6 +41,12 @@ http
       if (req.headers.host !== '127.0.0.1:' + port) throw Error('Invalid host');
       const pathname = new URL(req.url, origin).pathname;
       res.setHeader('Cache-Control', 'no-store');
+      if (iosProbe && pathname === '/ios-probe.js') {
+        res.setHeader('Content-Type', 'text/javascript');
+        return res.end(
+          fs.readFileSync(path.join(__dirname, 'ios-probe.js'), 'utf8'),
+        );
+      }
       if (!pathname.startsWith('/local/')) {
         if (req.method !== 'GET') throw Error('Unsupported request');
         const file =
@@ -53,15 +64,33 @@ http
         if (pathname === '/config.js')
           return res.end('window.ZDS_CONFIG={VITAUP:true};');
         if (pathname === '/sw.js') return res.writeHead(404).end();
-        if (pathname === '/')
+        if (pathname === '/') {
+          if (iosProbe && !req.headers.cookie) {
+            const id = randomUUID();
+            sessions.set(id, {
+              id: profiles[1].id,
+              role: 'dziecko',
+              panel: false,
+            });
+            res.setHeader(
+              'Set-Cookie',
+              'vu=' + id + '; HttpOnly; SameSite=Strict; Path=/',
+            );
+          }
           return res.end(
             fs
               .readFileSync(file, 'utf8')
               .replace(
                 '<script src="app.js">',
                 '<script src="local-client.js"></script><script src="app.js">',
+              )
+              .replace(
+                '</body>',
+                (iosProbe ? '<script src="ios-probe.js"></script>' : '') +
+                  '</body>',
               ),
           );
+        }
         return fs.createReadStream(file).pipe(res);
       }
       if (
@@ -115,6 +144,20 @@ http
       else {
         if (!actor) throw Error('Sign in');
         switch (endpoint) {
+          case 'probe':
+            if (!iosProbe) throw Error('Unknown action');
+            if (
+              data.passed &&
+              journal.snapshot(actor).days[data.day]?.meals?.sniadanie
+                ?.items?.[0]?.name === 'Simulator meal'
+            )
+              console.log('IOS_PROBE_PASS');
+            else
+              console.log(
+                'IOS_PROBE_FAIL',
+                String(data.error || 'invalid journal').slice(0, 200),
+              );
+            break;
           case 'issue':
             if (
               !actor.panel ||
