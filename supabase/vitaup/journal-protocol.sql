@@ -32,17 +32,13 @@ end $$;
 create trigger vitaup_guard before insert or update or delete on public.day_logs
 for each row execute function vitaup_journal.guard_day();
 
-create function public.vitaup_meal_change(p_member uuid,p_day date,p_meal text,p_item uuid,
+create function vitaup_journal.change(actor_id uuid,p_member uuid,p_day date,p_meal text,p_item uuid,
     p_previous uuid,p_name text,p_request uuid) returns void language plpgsql security definer
 set search_path = pg_catalog as $$
 declare
-  actor_id uuid := auth.uid();
   doc jsonb; meals jsonb; slot jsonb; items jsonb; pos integer;
   last_version uuid; receipt vitaup_journal.receipts%rowtype;
 begin
-  if actor_id is null or not public.can_access_member(p_member) then
-    raise exception using errcode='42501',message='Profile access denied';
-  end if;
   if p_day is null or p_request is null or p_item is null or p_meal is null or
      p_meal not in ('sniadanie','ii','obiad','przekaska','kolacja') or
      p_name is null or length(trim(p_name)) not between 1 and 240 then raise exception 'Invalid operation'; end if;
@@ -78,6 +74,12 @@ begin
   update public.day_logs set data=doc,vitaup_managed=true where member_id=p_member and day=p_day;
   insert into vitaup_journal.receipts(request_id,actor,member_id,day,meal,item,previous,name)
     values(p_request,actor_id,p_member,p_day,p_meal,p_item,p_previous,p_name);
+end $$;
+create function public.vitaup_meal_change(p_member uuid,p_day date,p_meal text,p_item uuid,
+    p_previous uuid,p_name text,p_request uuid) returns void language plpgsql security definer set search_path = pg_catalog as $$
+begin
+  if auth.uid() is null or not public.can_access_member(p_member) then raise insufficient_privilege; end if;
+  perform vitaup_journal.change(auth.uid(),p_member,p_day,p_meal,p_item,p_previous,p_name,p_request);
 end $$;
 revoke all on function public.vitaup_meal_change(uuid,date,text,uuid,uuid,text,uuid) from public, anon, authenticated;
 commit;

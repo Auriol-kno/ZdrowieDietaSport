@@ -340,3 +340,45 @@ async function vitaupAction(action, id) {
     vitaup.message = vitaupError(e);
   } finally { vitaup.busy = false; render(); }
 }
+
+// Włączane wyłącznie w konfiguracji zgodnego backendu.
+async function vitaupJournalControls(view) {
+  if (window.ZDS_CONFIG?.VITAUP_JOURNAL_WRITE !== true || tab !== 'dzis' || !vitaup.connected || vitaup.demo) return;
+  const member = state.current, date = journalKey(), key = vitaup.deviceKey;
+  if (!parent && member !== state.meId) return;
+  const cards = [...view.querySelectorAll('.meal')];
+  const en = ZdsI18n.lang() === 'en';
+  let versions;
+  try { versions = await ZdsSync.journalVersions(member,date,key); }
+  catch { if (cards[0]?.isConnected) cards[0].append(document.createTextNode(en ? 'Journal unavailable' : 'Dziennik niedostępny')); return; }
+  for (const [index,card] of cards.entries()) {
+    if (!card.isConnected) return;
+    const meal = MEALS[index][0];
+    function button(entry) {
+      const b=document.createElement('button');
+      b.textContent=entry ? (en ? 'Edit ' : 'Edytuj ')+entry.name : (en ? 'Add meal entry' : 'Dodaj wpis posiłku');
+      b.onclick=async () => {
+        const cache=JSON.stringify(['vu.pending.meal',member,date,meal,entry?.item || 'add']);
+        let op=JSON.parse(sessionStorage.getItem(cache) || 'null');
+        if (!op) {
+          const name=window.prompt(en ? 'Meal entry' : 'Wpis posiłku',entry?.name || '')?.trim();
+          if (!name) return;
+          op={p_day:date,p_meal:meal,p_item:entry?.item || crypto.randomUUID(),p_name:name,p_previous:entry?.version || null,p_request:crypto.randomUUID()};
+          sessionStorage.setItem(cache,JSON.stringify(op));
+        }
+        b.disabled=true;
+        try {
+          await ZdsSync.journalChange(member,op,key);
+          sessionStorage.removeItem(cache);
+          await vitaupLoad(); render();
+        } catch(e) {
+          if (e.code==='40001') sessionStorage.removeItem(cache);
+          window.alert(e.message); b.disabled=false;
+        }
+      };
+      card.append(b);
+    }
+    button(null);
+    versions.filter(v=>v.meal===meal).forEach(button);
+  }
+}

@@ -10,7 +10,7 @@ const ZdsSync = (() => {
 
   const normName = (s) => String(s).trim().toLowerCase();
   const enabled = () => cfg.DEMO || Boolean(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
-  const unwrap = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+  const unwrap = ({ data, error }) => { if (error) throw Object.assign(new Error(error.message), {code:error.code}); return data; };
   // Dane dnia, które się synchronizują. Napoje dołączamy tylko gdy są, żeby stare wpisy wyglądały jak dawniej.
   const core = (d) => {
     const o = { meals: (d && d.meals) || {}, water: (d && d.water) || 0 };
@@ -99,7 +99,7 @@ const ZdsSync = (() => {
       sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
         auth: cfg.VITAUP ? vitaUpAuth
           : { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-        ...(cfg.VITAUP ? { global: { fetch: VitaUpData.readOnlyFetch(cfg.SUPABASE_URL, fetch) } } : {}),
+        ...(cfg.VITAUP ? { global: { fetch: VitaUpData.readOnlyFetch(cfg.SUPABASE_URL, fetch, cfg.VITAUP_JOURNAL_WRITE === true) } } : {}),
       });
     }
     return true;
@@ -237,11 +237,20 @@ const ZdsSync = (() => {
     const ids = st.profiles.filter((p) => p.remoteId).map((p) => p.remoteId);
     let pulled = 0, pushed = 0;
     if (ids.length) {
-      const rows = unwrap(await sb.from('day_logs').select('member_id, day, data, updated_at').in('member_id', ids));
+      const rows = unwrap(await sb.from('day_logs').select('*').in('member_id', ids));
+      const pending = dayRowsToPush(st.days, st.synced, st.profiles);
+      for (const item of pending) {
+        const row = rows.find(r => r.member_id === item.row.member_id && r.day === item.row.day);
+        if (row?.vitaup_managed && !sameDay(row.data, item.row.data)) {
+          throw Object.assign(new Error('Konflikt dziennika. Lokalne zmiany pozostają na telefonie. Otwórz synchronizację, aby ponownie zastosować wpis posiłku.'), {journalDraft:item});
+        }
+      }
       pulled = applyRemoteDays(st.days, st.synced, rows, st.profiles);
       const up = dayRowsToPush(st.days, st.synced, st.profiles);
       for (const item of up) {
-        unwrap(await sb.from('day_logs').upsert(item.row, { onConflict: 'member_id,day' }));
+        const reply = await sb.from('day_logs').upsert(item.row, { onConflict: 'member_id,day' });
+        if (reply.error?.code === '40001') throw Object.assign(new Error('Konflikt dziennika. Lokalne zmiany pozostają na telefonie.'), {journalDraft:item});
+        unwrap(reply);
         st.synced[item.key] = item.u;
         pushed++;
       }
@@ -442,6 +451,16 @@ const ZdsSync = (() => {
     return reply.device_key;
   }
 
+  async function journalVersions(member, date, key) {
+    const args = {p_member:member, p_day:date, p_key:key || null};
+    return key ? VitaUpData.childRequest(cfg, 'vitaup_meal_versions', args) : unwrap(await sb.rpc('vitaup_meal_versions', args));
+  }
+  async function journalChange(member, change, key) {
+    if (cfg.VITAUP_JOURNAL_WRITE !== true) throw new Error('Zapis dziennika jest wyłączony.');
+    if (key) return VitaUpData.childRequest(cfg, 'vitaup_device_meal', {...change, p_key:key});
+    return unwrap(await sb.rpc('vitaup_meal_change', {...change, p_member:member}));
+  }
+
   async function vitaUpReadChild(key) {
     return vitaUpState(await VitaUpData.childSnapshot(cfg, key), false);
   }
@@ -476,7 +495,7 @@ const ZdsSync = (() => {
 
   return {
     enabled, init, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,
-    inviteCode, newInviteCode, pushMember, removeMember, syncAll,
+    journalVersions, journalChange, inviteCode, newInviteCode, pushMember, removeMember, syncAll,
     vitaUpRead, vitaUpChildSession, vitaUpConnectChild, vitaUpReadChild, vitaUpForgetChild, vitaUpParentPairing,
     measList, measUpsert, measDelete, mergeMeasurements,
     mergeMembers, dayRowsToPush, applyRemoteDays, mergeMap, mergeFamily,

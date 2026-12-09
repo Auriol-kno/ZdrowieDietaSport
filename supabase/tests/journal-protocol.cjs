@@ -19,10 +19,11 @@ async function run() {
     await admin.query('create database ' + db);
     const owner = await connect(db);
     const sql = (path) => owner.query(readFileSync('supabase/' + path, 'utf8'));
-    const up = () => sql('vitaup/journal-protocol.sql');
+    const up = async () => { await sql('vitaup/journal-protocol.sql'); await sql('vitaup/journal-device.sql'); };
     const down = () => sql('vitaup/journal-rollback.sql');
     await sql('tests/stub_supabase.sql');
     await sql('schema.sql');
+    await sql('vitaup/parowanie-dziecka.sql');
     await up();
     await down();
     await up();
@@ -56,8 +57,12 @@ async function run() {
     assert.equal(saved.meals.kolacja.items.length,1);
     await b.query("select set_config('request.jwt.claim.sub',$1,false)",[uuid()]);
     await assert.rejects(change(b,'ii',uuid(),null,'Foreign',uuid()),{code:'42501'});
+    if (process.env.POSTGREST_BIN) {
+      await require('./journal-http.cjs')({owner,db,actor,member,item,saved,port:Number(process.argv[3])});
+    }
+    const beforeRollback = await read();
     await down();
-    assert.deepEqual(await read(),saved);
+    assert.deepEqual(await read(),beforeRollback);
     await assert.rejects(a.query('delete from day_logs where member_id=$1',[member]),{code:'40001'});
     console.log('PASS', (await owner.query('show server_version')).rows[0], db);
   } finally { await Promise.all(clients.map(c=>c.end())); }

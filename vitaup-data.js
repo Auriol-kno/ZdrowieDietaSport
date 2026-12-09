@@ -14,7 +14,7 @@ const VitaUpData = (() => {
 
   // Wydanie rodzinne może utworzyć konto Auth, uwierzytelnić użytkownika i wykonać odczyt.
   // Wszystkie wywołania PostgREST przechodzą przez ten sam filtr.
-  function readOnlyFetch(url, request) {
+  function readOnlyFetch(url, request, journal = false) {
     const origin = new URL(url).origin;
     return (input, init) => {
       const target = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
@@ -29,6 +29,7 @@ const VitaUpData = (() => {
       const projection = '/rest/v1/rpc/vitaup_legacy_profile';
       const allowed = (method === 'GET' && (tables.test(target.pathname) || target.pathname === projection))
         || (method === 'POST' && target.pathname.startsWith('/rest/v1/rpc/') && pairingRpc.has(target.pathname.slice(13)))
+        || (journal && method === 'POST' && ['/rest/v1/rpc/vitaup_meal_change','/rest/v1/rpc/vitaup_device_meal','/rest/v1/rpc/vitaup_meal_versions'].includes(target.pathname))
         || auth[target.pathname] === method;
       if (target.origin !== origin || !allowed) throw fail('READ_ONLY', 'Ten tryb VitaUp umożliwia wyłącznie odczyt danych.');
       return request(input, { ...init, redirect: 'error' });
@@ -41,12 +42,13 @@ const VitaUpData = (() => {
   }
 
   async function childRequest(config, action, body, request = fetch) {
-    if (!childRpc.has(action) || !config.SUPABASE_URL || !config.SUPABASE_ANON_KEY) {
+    const journal = config.VITAUP_JOURNAL_WRITE === true;
+    if (!(childRpc.has(action) || (journal && ['vitaup_device_meal','vitaup_meal_versions'].includes(action))) || !config.SUPABASE_URL || !config.SUPABASE_ANON_KEY) {
       throw fail('VITAUP_PAIR_DISABLED', 'Parowanie wymaga połączenia z bazą ZDS.');
     }
     const base = new URL(config.SUPABASE_URL).origin;
     const key = config.SUPABASE_ANON_KEY;
-    const response = await readOnlyFetch(base, request)(`${base}/rest/v1/rpc/${action}`, {
+    const response = await readOnlyFetch(base, request, journal)(`${base}/rest/v1/rpc/${action}`, {
       method: 'POST', cache: 'no-store',
       headers: { apikey: key, 'Content-Type': 'application/json', ...(key.startsWith('sb_publishable_') ? {} : { Authorization: `Bearer ${key}` }) },
       body: JSON.stringify(body),

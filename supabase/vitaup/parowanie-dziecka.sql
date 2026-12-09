@@ -101,7 +101,20 @@ begin
 
   -- Ponowne żądania stronicują tylko dziennik przypisanego dziecka.
   select coalesce(pg_catalog.jsonb_agg(d order by d.day), '[]'::jsonb) into journal
-  from (select l.member_id, l.day, l.data, l.updated_at from public.day_logs l
+  from (select l.member_id, l.day, pg_catalog.jsonb_build_object(
+    'water', l.data->'water',
+    'meals', (select coalesce(pg_catalog.jsonb_object_agg(m.key, pg_catalog.jsonb_build_object(
+      'done', m.value->'done', 'items', (select coalesce(pg_catalog.jsonb_agg(
+        pg_catalog.jsonb_build_object('id', i.value->'id','name',i.value->'name') order by i.ordinality),'[]'::jsonb)
+        from pg_catalog.jsonb_array_elements(case when pg_catalog.jsonb_typeof(m.value->'items')='array'
+          then m.value->'items' else '[]'::jsonb end) with ordinality i))), '{}'::jsonb)
+      from pg_catalog.jsonb_each(case when pg_catalog.jsonb_typeof(l.data->'meals')='object'
+        then l.data->'meals' else '{}'::jsonb end) m where m.key in ('sniadanie','ii','obiad','przekaska','kolacja')),
+    'drinks', (select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('name',i.value->'name','ml',i.value->'ml') order by i.ordinality),'[]'::jsonb)
+      from pg_catalog.jsonb_array_elements(case when pg_catalog.jsonb_typeof(l.data->'drinks')='array' then l.data->'drinks' else '[]'::jsonb end) with ordinality i),
+    'activities', (select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('name',i.value->'name','min',i.value->'min') order by i.ordinality),'[]'::jsonb)
+      from pg_catalog.jsonb_array_elements(case when pg_catalog.jsonb_typeof(l.data->'activities')='array' then l.data->'activities' else '[]'::jsonb end) with ordinality i)
+  ) as data, l.updated_at from public.day_logs l
     where l.member_id = target.id and (p_after is null or l.day > p_after)
     order by l.day limit 250) d;
 

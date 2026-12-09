@@ -647,7 +647,7 @@ function render() {
     : `<div class="topgear">${gearBtn()}</div>`;
   const view = $("#view");
   view.innerHTML = (VITAUP ? vitaupContext(tab) : '') + controls + (showPreview ? previewBar() : '') + (views[tab] || viewToday)();
-  if (VITAUP) { vitaupLimit(view); window.VitaUpLocal?.decorate(view); }
+  if (VITAUP) { vitaupLimit(view); window.VitaUpLocal?.decorate(view); if (!window.VitaUpLocal) vitaupJournalControls(view); }
 }
 
 // ---------- zdarzenia ----------
@@ -796,7 +796,7 @@ document.addEventListener('click', (e) => {
   if (a === 'journal-today') return openJournalDate(dayKey());
   if (a === 'parent-toggle') return toggleParent();
   if (a.startsWith('k-')) return kAction(a, t);
-  if (a.startsWith('sync-')) return syncAction(a);
+  if (a.startsWith('sync-')) return syncAction(a, t);
   if (!canParent() && (a.startsWith('doc-') || a.startsWith('bk-') || a.startsWith('rw-') || ['add-profile', 'rm-profile', 'mt-reset'].includes(a))) return;
   if (a.startsWith('measure-')) return measureAction(a, t);
   const d = day();
@@ -1000,6 +1000,18 @@ function syncCard() {
   }
   let h = iFragment('<div class="card"><h2>Synchronizacja</h2>');
   if (su.msg) h += `<p class="note${su.err ? ' warn' : ''}">${esc(su.msg)}</p>`;
+  const draft = su.journalDraft;
+  if (draft && su.session && draft.family === state.fam?.id && draft.key.endsWith('|' + state.current) && (parent || state.current === state.meId)) {
+    h += '<p class="note warn">' + esc(tr('Lokalny dzień zachowano. Wybierz wpis, aby dodać go jako nowy do aktualnego dziennika.')) + '</p>';
+    if (window.ZDS_CONFIG?.VITAUP_JOURNAL_WRITE === true) {
+      for (const [meal, slot] of Object.entries(draft.row.data.meals)) {
+        for (const [index, entry] of (slot.items || []).entries()) {
+          if (!entry.name) continue;
+          h += '<button data-action="sync-reapply" data-meal="'+esc(meal)+'" data-i="'+index+'">'+esc(entry.name)+'</button>';
+        }
+      }
+    }
+  }
   if (su.famMissing && su.session) h += iFragment('<p class="note warn">Plan, własne przepisy i zakupy nie są jeszcze wspólne. Rodzic musi raz uruchomić w Supabase (SQL Editor) plik <strong>supabase/migracja-2-wspolne-dane.sql</strong>.</p>');
   if (!su.session) {
     h += iHtml`<div class="field"><label for="s-email">E-mail</label><input type="email" id="s-email" autocomplete="email" value="${esc(su.email || '')}"></div>` +
@@ -1059,6 +1071,7 @@ async function runSync(silent) {
     su.famMissing = r.famMissing;
     if (!silent) { su.msg = iMessage`Zsynchronizowano: wysłano ${r.pushed}, pobrano ${r.pulled}.` + (r.famMissing ? tr(' Plan, przepisy i zakupy jeszcze się nie synchronizują: uruchom w Supabase plik supabase/migracja-2-wspolne-dane.sql.') : tr(' Plan, przepisy i zakupy są wspólne.')); su.err = false; }
   } catch (e) {
+    if (e.journalDraft) su.journalDraft = {...e.journalDraft, family:state.fam.id};
     su.msg = tr('Synchronizacja nie powiodła się: ') + e.message; su.err = true;
   }
   su.busy = false;
@@ -1077,9 +1090,19 @@ async function setMembership() {
   save(true);
 }
 
-async function syncAction(a) {
+async function syncAction(a, target) {
   try {
-    if (a === 'sync-login') {
+    if (a === 'sync-reapply') {
+      const d = su.journalDraft;
+      if (!su.session || !d || d.family !== state.fam?.id || !d.key.endsWith('|'+state.current) || (!parent && state.current !== state.meId)) return;
+      const meal=target.dataset.meal, index=Number(target.dataset.i), name=d.row.data.meals[meal]?.items?.[index]?.name;
+      if (!name || !confirm(tr('Dodać nazwę tego posiłku jako nowy wpis?'))) return;
+      const storageKey=JSON.stringify(['journal-reapply',d.family,d.key,d.row.member_id,d.u,meal,index,name]);
+      let request=localStorage.getItem(storageKey);
+      if (!request) { request=crypto.randomUUID(); localStorage.setItem(storageKey,request); }
+      await ZdsSync.journalChange(d.row.member_id,{p_day:d.row.day,p_meal:meal,p_item:request,p_previous:null,p_request:request,p_name:name});
+      su.msg=tr('Wpis zastosowano. Lokalna kopia dnia pozostaje na telefonie.'); su.err=false;
+    } else if (a === 'sync-login') {
       const email = val('s-email');
       if (!email) throw new Error(tr('Wpisz e-mail.'));
       await ZdsSync.signIn(email);
