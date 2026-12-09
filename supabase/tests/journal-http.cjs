@@ -23,6 +23,20 @@ module.exports = async ({owner,db,actor,member,item,saved,port}) => {
     const safe=await snapshot.json();
     assert(!JSON.stringify(safe).includes('kcal'));
     assert.equal(safe.journal[0].data.meals.obiad.items.length,1);
+    // Supabase Gateway wstawia prefiks /rest/v1, samodzielny PostgREST obsługuje /.
+    const realFetch=global.fetch;
+    const clientFetch=(url,opts)=>realFetch(String(url).replace(api+'/rest/v1/',api+'/'),opts);
+    const config={SUPABASE_URL:api,SUPABASE_ANON_KEY:'sb_publishable_fixture',VITAUP_JOURNAL_WRITE:true};
+    global.window={ZDS_CONFIG:config};
+    global.VitaUpData=require('../../vitaup-data.js');
+    const sync=require('../../sync.js');
+    const {PostgrestClient}=require('@supabase/postgrest-js');
+    sync._setClient(new PostgrestClient(api,{headers:{Authorization:'Bearer '+token}}));
+    const family=(await owner.query('select family_id from members where id=$1',[member])).rows[0].family_id;
+    const localKey='2026-01-03|fixture';
+    const st={profiles:[{id:'fixture',name:'Fixture',role:'dziecko',remoteId:member}],current:'fixture',synced:{},days:{[localKey]:{water:7,u:1,meals:{}}}};
+    await assert.rejects(sync.syncAll(family,'dziecko',{state:st,mkId:randomUUID}),e=>e.journalDraft?.row.data.water===7);
+    assert.equal(st.days[localKey].water,7);
     const args={p_member:member,p_day:'2026-01-03',p_key:key};
     const read=await rpc('vitaup_meal_versions',args);
     assert.equal(read.status,200);
@@ -30,8 +44,13 @@ module.exports = async ({owner,db,actor,member,item,saved,port}) => {
     assert.equal(entry.name,saved.meals.obiad.items[0].name);
     assert.deepEqual(Object.keys(entry).sort(),['item','meal','name','version']);
     const add={p_key:key,p_day:args.p_day,p_meal:'ii',p_item:randomUUID(),p_previous:null,p_name:'Fruit',p_request:randomUUID()};
-    assert((await rpc('vitaup_device_meal',add)).ok);
-    assert((await rpc('vitaup_device_meal',add)).ok);
+    global.fetch=clientFetch;
+    try {
+      const {p_key,...change}=add;
+      await sync.journalChange(member,change,key);
+      await sync.journalChange(member,change,key);
+      assert((await sync.journalVersions(member,args.p_day,key)).some(x=>x.version===change.p_request));
+    } finally { global.fetch=realFetch; }
     const again=await (await rpc('vitaup_meal_versions',args)).json();
     assert.equal(again.filter(e=>e.item===add.p_item && e.version===add.p_request).length,1);
     const legacy=await post('day_logs?on_conflict=member_id,day',{member_id:member,day:args.p_day,data:{water:1}},{Authorization:'Bearer '+token,Prefer:'resolution=merge-duplicates'});
