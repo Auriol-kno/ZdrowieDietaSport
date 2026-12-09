@@ -596,8 +596,8 @@ function applyTheme() {
   const t = state.theme || 'system';
   const v = t === 'system' ? (darkMq && darkMq.matches ? 'dark' : 'light') : t;
   document.documentElement.dataset.theme = v;
-  document.documentElement.dataset.tone = v === 'dark' || v === 'ocean' ? 'dark' : 'light';
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { dark: '#27434E', warm: '#CFC5B8', gray: '#D4D4D6', green: '#E3ECE3', blue: '#E2EAF3', ocean: '#0F3A55', laur: '#E9E5D8', light: '#F7FBFA' }[v] || '#F7FBFA';
+  document.documentElement.dataset.tone = v === 'dark' || v === 'ocean' || v === 'sport' ? 'dark' : 'light';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { sport: '#0C0E12', dark: '#27434E', warm: '#CFC5B8', gray: '#D4D4D6', green: '#E3ECE3', blue: '#E2EAF3', ocean: '#0F3A55', laur: '#E9E5D8', light: '#F7FBFA' }[v] || '#F7FBFA';
 }
 if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', () => applyTheme());
 
@@ -606,6 +606,7 @@ function render() {
   const labels = { dzis: 'Dziś', plan: 'Plan', przepisy: 'Przepisy', sprawdz: 'Sprawdź' };
   const nav = document.querySelector('.tabs');
   if (nav) {
+    if (VITAUP) vitaupSportRestoreNav(nav);
     nav.setAttribute('aria-label', tr('Nawigacja'));
     for (const button of nav.querySelectorAll('[data-tab]')) button.querySelector('span').textContent = tr(labels[button.dataset.tab]);
   }
@@ -636,13 +637,13 @@ function render() {
   document.querySelectorAll('.tabs button').forEach((b) => {
     if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  const views = { dzis: viewToday, sprawdz: viewCheck, przepisy: typeof viewRecipes === 'function' ? viewRecipes : viewToday, plan: typeof viewPlan === 'function' ? viewPlan : viewToday, profile: viewProfiles };
+  const views = { dzis: VITAUP && !parent ? vitaupSportRender : viewToday, sprawdz: viewCheck, przepisy: typeof viewRecipes === 'function' ? viewRecipes : viewToday, plan: typeof viewPlan === 'function' ? viewPlan : viewToday, profile: viewProfiles };
   const controls = VITAUP || tab === 'dzis' ? '' : DEMO && tab === 'profile'
     ? `<div class="demo-settings-tools">${gearBtn()}${languageSwitch()}</div>`
     : `<div class="topgear">${gearBtn()}</div>`;
   const view = $("#view");
   view.innerHTML = (VITAUP ? vitaupContext(tab) : '') + controls + (showPreview ? previewBar() : '') + (views[tab] || viewToday)();
-  if (VITAUP) vitaupLimit(view);
+  if (VITAUP) { vitaupLimit(view); vitaupSportNav(nav); }
 }
 
 // ---------- zdarzenia ----------
@@ -748,6 +749,7 @@ function askConfirm(o) {
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button');
   if (!t) return;
+  if (VITAUP && t.dataset.vu) return vitaupSportClick(t);
   if (t.dataset.tab) {
     if ((DEMO && !demo.base) || (VITAUP && !vitaup.connected)) return;
     if (isKid() && t.dataset.tab === 'plan') return;
@@ -862,6 +864,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('submit', (e) => {
   if (VITAUP) {
     e.preventDefault();
+    if (e.target.hasAttribute('data-vu-form')) return vitaupSportSubmit(e.target);
     if (e.target.id === 'vitaup-login') vitaupLogin(e.target);
     if (e.target.id === 'vitaup-pair') vitaupConnectPhone(new FormData(e.target).get('code'));
     return;
@@ -956,6 +959,7 @@ function showSugg(inp) {
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.target.closest && e.target.closest('.dishform')) { addOpen = null; editOpen = null; render(); } });
 
 document.addEventListener('input', (e) => {
+  if (VITAUP && vitaupSportInput(e.target)) return;
   if (e.target.matches && e.target.matches('form[data-meal] input[type=text], form[data-edit] input[type=text], form[data-drink] input[type=text]')) showSugg(e.target);
   if ((e.target.id === 'an' || e.target.id === 'am') && $('#aest')) $('#aest').innerHTML = actEst();
   if (e.target.id === 'q') { chk.q = e.target.value; $('#cols').innerHTML = colsHtml(); }

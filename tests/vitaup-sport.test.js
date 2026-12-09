@@ -1,0 +1,48 @@
+'use strict';
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const fs=require('node:fs');
+const path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'..','vitaup.js'),'utf8');
+const sandbox={console,Date,Set,Map,Math,Number,Array,Object,String,Intl,FormData,URL,
+  localStorage:{getItem(){return null;},setItem(){}},
+  window:{scrollTo(){}},
+  document:{getElementById(){return null;}},
+  MEALS:[['sniadanie','Śniadanie','7:00'],['obiad','Obiad','13:00']],
+  WATER_GOAL:8,GLASS_ML:250,
+  state:{days:{},plan:{},profiles:[{id:'demo-child',role:'dziecko'}]},
+  tab:'dzis',parent:false,journalDate:null,addOpen:null,editOpen:null,
+  tr:x=>x,esc:x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]),appLocale:()=> 'pl-PL',
+  dayKey:()=> '2026-12-09',journalKey:()=> '2026-12-09',
+  cur:()=>sandbox.state.profiles[0],
+  day:(date='2026-12-09',profile='demo-child')=>sandbox.state.days[date+'|'+profile]??={meals:{},water:0},
+  meal:(d,k)=>d.meals[k]??={done:false,items:[]},
+  render(){},openJournalDate(){},gearBtn:()=>'',syncBtn:()=>'',nextMealCard:()=>'',photosOf:m=>m.photos||[],
+};
+vm.createContext(sandbox);vm.runInContext(src,sandbox);
+const run=x=>vm.runInContext(x,sandbox);
+assert.equal(run('vitaupEmpty().theme'),'sport');
+assert.equal(run('vuValidTime("23:59")'),true);
+assert.equal(run('vuValidTime("24:00")'),false);
+run('vitaup.connected=true;vitaup.demo=false;vitaupSportClick({dataset:{vu:"water",delta:"1"}})');
+assert.equal(sandbox.day().water,0,'konto ZDS nie może zapisywać');
+run('vitaup.demo=true;vitaupSportClick({dataset:{vu:"water",delta:"1"}})');
+assert.equal(sandbox.day().water,1);
+run('vitaupSportClick({dataset:{vu:"water",delta:"-1"}});vitaupSportClick({dataset:{vu:"water",delta:"-1"}})');
+assert.equal(sandbox.day().water,0);
+run('vitaupSportClick({dataset:{vu:"filter",filter:"water"}})');
+assert.equal(run('vu.sport'),'Pływanie');
+run('vitaupSportClick({dataset:{vu:"sport",name:"Rower"}})');
+assert.equal(run('vu.duration'),45);
+assert.equal(run('vuCount({meals:{obiad:{done:false,items:[{kid:true,prop:false}]}}})'),1);
+assert.equal(run('vuCount({meals:{obiad:{done:false,items:[{kid:true,prop:true}]}}})'),0);
+assert.match(run('vuHome()'),/Twój dzień/);
+assert.match(run('vuFood()'),/Moje posiłki/);
+assert.match(run('vuHydro()'),/Dodaj szklankę/);
+run('vitaup.demo=false');
+assert.doesNotMatch(run('vuFood()'),/data-vu="meal"/);
+assert.doesNotMatch(run('vuHydro()'),/data-vu="water"/);
+assert.doesNotMatch(run('vuMove()'),/data-vu-form=/);
+run('vitaup.demo=true;parent=true;vitaupSportClick({dataset:{vu:"water",delta:"1"}})');
+assert.equal(sandbox.day().water,0,'panel rodzica nie korzysta z mutacji demo nastolatka');
+console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');

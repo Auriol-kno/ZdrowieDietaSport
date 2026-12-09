@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-09 · ChatGPT · VitaUp Sport Energy: ciemna paleta carbon/volt, nowy dashboard, kalendarz, Posiłki, Move Zone, Hydro, Vita Club, Family Hub i zapisy wyłącznie w fikcyjnym demo. Cache `zds-v84`. Bez zmian `main` i transportu odczytu ZDS.
+
 - 2026-12-08 · Codex · VitaUp: jedno wejście do panelu rodzica w Ustawieniach, powrót do dziennika dziecka, domyślny motyw systemowy i czytelniejsza paleta ciemna. Dodano jednorazowe parowanie telefonu dziecka przez QR, odczyt tego samego dziennika ZDS i automatyczne odświeżanie na ekranie Dziś. Cache `zds-v82`.
 - 2026-12-08 · Codex · VitaUp otwiera się w jasnym motywie i pokazuje najpierw dietę dziecka. Panel rodzica wymaga potwierdzenia, a pomiary i notatki są pobierane dopiero po jego włączeniu. Na ekranie startowym są rejestracja w ZDS oraz demo bez połączenia z bazą. Cache `zds-v81`.
 - 2026-12-08 · Codex · VitaUp, wariant A/02: jabłko z falą i napisem VitaUp na iOS i w PWA, jasna i ciemna paleta oraz podgląd web z przykładowymi profilami. Cache `zds-v80`.

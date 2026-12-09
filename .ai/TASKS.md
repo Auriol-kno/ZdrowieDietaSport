@@ -24,3 +24,5 @@ Statusy: TODO / IN_PROGRESS / BLOCKED / REVIEW / VERIFIED / RELEASED.
 | ZDS-018 | Paleta VitaUp i ikona A/02 w aplikacji iOS oraz PWA | VERIFIED | Cache `zds-v80`, testy Node oraz Chromium 390 × 844 w obu motywach i obu rolach. Podgląd Cloud używa przykładowych danych. |
 | ZDS-019 | Jasny VitaUp, dieta dziecka na starcie, świadomy panel rodzica, rejestracja i demo | REVIEW | Cache `zds-v81`. Przetestowano odczyt ról, opóźnione pobranie danych rodzica, rejestrację na atrapie Auth, PL/EN i demo bez sieci. Test na iPhonie i potwierdzenie e-maila produkcyjnego pozostają do sprawdzenia. |
 | ZDS-020 | Nawigacja panelu rodzica, motyw systemowy i parowanie telefonu dziecka | REVIEW | Cache `zds-v82`. Testy Node, Chromium 390 × 844 i odseparowana migracja przeszły. Wymagane wdrożenie migracji, wydanie TestFlight właściciela i próba aparatu na iPhonie. |
+
+| ZDS-021 | VitaUp Sport Energy: nowy wygląd i nawigacja, funkcjonalne izolowane demo, zachowany odczyt ZDS | REVIEW | Tylko `release/vitaup`, bez migracji i bez zmian `main`; CI i iPhone do weryfikacji. |
