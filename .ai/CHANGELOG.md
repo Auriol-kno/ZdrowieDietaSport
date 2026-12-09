@@ -127,3 +127,5 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 - `ec5790b` Wpisy syna na szarym tle (wzór od użytkownika)
 - `2dbb62b` Ocena wpisu po prawej, przy przycisku usuwania
 - `7ca718a` Wpisy syna na jasnoszarym tle pasującym do palety
+
+- 2026-12-09 · VitaUp: samodzielny tryb lokalny, edycja i usuwanie wpisów, profil, godziny, eksport kopii. Bez zmian main i bazy.

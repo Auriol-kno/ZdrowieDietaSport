@@ -84,7 +84,7 @@ let rules = { kategorie: [] };
 
 let syncTimer = null;
 function save(noSync) {
-  if (VITAUP) return true;
+  if (VITAUP) return vitaup.local ? vuPersist() : true;
   let ok = true;
   try { if (!DEMO) localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { ok = false; /* pamięć pełna albo niedostępna */ }
   if (!noSync && state.fam && typeof ZdsSync !== 'undefined' && ZdsSync.enabled()) {

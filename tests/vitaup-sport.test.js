@@ -55,4 +55,8 @@ run('vitaupSportRestoreNav(fakeNav)');
 assert.equal(fakeNav.innerHTML,'<button data-tab=dzis>Dziś</button>');
 assert.equal(fakeNav.dataset.vuNav,undefined);
 
+run('parent=false;vitaup.demo=false;vitaup.local=true;vitaupSportClick({dataset:{vu:"water",delta:"1"}})');
+assert.equal(sandbox.day().water,1,'tryb lokalny pozwala na zapis');
+run('vitaup.local=false;vitaupSportClick({dataset:{vu:"water",delta:"1"}})');
+assert.equal(sandbox.day().water,1,'tryb rodzinny pozostaje tylko do odczytu');
 console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');

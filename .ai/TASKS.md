@@ -26,3 +26,5 @@ Statusy: TODO / IN_PROGRESS / BLOCKED / REVIEW / VERIFIED / RELEASED.
 | ZDS-020 | Nawigacja panelu rodzica, motyw systemowy i parowanie telefonu dziecka | REVIEW | Cache `zds-v82`. Testy Node, Chromium 390 × 844 i odseparowana migracja przeszły. Wymagane wdrożenie migracji, wydanie TestFlight właściciela i próba aparatu na iPhonie. |
 
 | ZDS-021 | VitaUp Sport Energy: nowy wygląd i nawigacja, funkcjonalne izolowane demo, zachowany odczyt ZDS | REVIEW | Tylko `release/vitaup`, bez migracji i bez zmian `main`; CI i iPhone do weryfikacji. |
+
+| ZDS-022 | VitaUp lokalny dziennik i ekran startowy | REVIEW | Tylko release/vitaup. Testy CI i fizyczny iPhone; import kopii i ikona do uzupełnienia. |

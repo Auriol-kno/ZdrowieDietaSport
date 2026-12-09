@@ -47,3 +47,7 @@ Cache `zds-v82`: motyw Systemowy jest ponownie domyślny, ciemna paleta ma jaśn
 ## VitaUp Sport Energy · 2026-12-09
 
 Gałąź `release/vitaup` — nowy ciemny interfejs carbon/volt na podstawie zaakceptowanej planszy. Ekrany Dziś, Posiłki, Move Zone, Hydro, Vita Club, szybkie dodawanie i Więcej; Family Hub zachowuje dotychczasowe sekcje rodzica. PL i istniejące tłumaczenia zachowane; nowe etykiety EN wymagają uzupełnienia. Nowe operacje zapisu dostępne tylko w sesji z fikcyjnymi danymi demo; konto ZDS nadal ma transport odczytu. Nie uruchomiono migracji ani zapisów na produkcji; `main` nietknięty. Cache `zds-v84`. Wymagane CI, weryfikacja układu na iPhonie i nowy tag po akceptacji. Ikony aktywności są wektorowe, nie fotograficzne; ikona instalacji iOS A/02 nie była zmieniana.
+
+
+## VitaUp Local · 2026-12-09
+Tryb samodzielny z osobnym magazynem vitaup.local.v1, bez zapisu do ZDS. Ekran startowy z lokalnym wejściem i logowaniem rodzinnym w stopce. Dodawanie, edycja i usuwanie posiłków, zdjęć (dodawanie/usuwanie), wody, napojów i aktywności, profil, godziny, eksport kopii. Cache v86. Odczyt rodziny zachowany. CI/iPhone wymagają weryfikacji. Import kopii i dokładny plik nowej ikony jeszcze do wykonania.
