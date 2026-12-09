@@ -1000,9 +1000,10 @@ function syncCard() {
   }
   let h = iFragment('<div class="card"><h2>Synchronizacja</h2>');
   if (su.msg) h += `<p class="note${su.err ? ' warn' : ''}">${esc(su.msg)}</p>`;
-  const draft = su.journalDraft;
+  const draft = su.journalDraft || lastJournalDraft();
   if (draft && su.session && draft.family === state.fam?.id && draft.key.endsWith('|' + state.current) && (parent || state.current === state.meId)) {
     h += '<p class="note warn">' + esc(tr('Lokalny dzień zachowano. Wybierz wpis, aby dodać go jako nowy do aktualnego dziennika.')) + '</p>';
+    if (!draft.archived) h += '<button data-action="sync-use-remote">'+esc(tr('Zachowaj kopię lokalną i wczytaj dzień z serwera'))+'</button>';
     if (window.ZDS_CONFIG?.VITAUP_JOURNAL_WRITE === true) {
       for (const [meal, slot] of Object.entries(draft.row.data.meals)) {
         for (const [index, entry] of (slot.items || []).entries()) {
@@ -1090,10 +1091,31 @@ async function setMembership() {
   save(true);
 }
 
+function draftArchiveKey() {
+  return JSON.stringify(['zds-journal-drafts',state.fam?.id,state.meId,state.current]);
+}
+function lastJournalDraft() {
+  if (!su.session || !state.fam || (!parent && state.current !== state.meId)) return null;
+  try { return JSON.parse(localStorage.getItem(draftArchiveKey()) || '[]').at(-1); } catch { return null; }
+}
 async function syncAction(a, target) {
   try {
-    if (a === 'sync-reapply') {
-      const d = su.journalDraft;
+    if (a === 'sync-use-remote') {
+      const d=su.journalDraft;
+      if (!su.session || !d || d.family!==state.fam?.id || !d.key.endsWith('|'+state.current) || (!parent && state.current!==state.meId)) return;
+      if (!confirm(tr('Zachować pełną lokalną kopię tego dnia i otworzyć wersję z serwera?'))) return;
+      const profile=state.current, family=state.fam.id;
+      const remote=await ZdsSync.journalDay(d.row.member_id,d.row.day);
+      if (state.current!==profile || state.fam?.id!==family || state.days[d.key]?.u!==d.u) throw Error(tr('Dzień zmienił się. Ponów synchronizację.'));
+      const archiveKey=draftArchiveKey();
+      const copies=JSON.parse(localStorage.getItem(archiveKey)||'[]');
+      copies.push({...d,archived:true});
+      localStorage.setItem(archiveKey,JSON.stringify(copies));
+      state.days[d.key]={...remote.data,u:Date.parse(remote.updated_at)};
+      state.synced[d.key]=state.days[d.key].u;
+      save(true); su.journalDraft=null; su.err=false; su.msg=tr('Wczytano dzień z serwera. Kopia lokalna jest dostępna.');
+    } else if (a === 'sync-reapply') {
+      const d = su.journalDraft || lastJournalDraft();
       if (!su.session || !d || d.family !== state.fam?.id || !d.key.endsWith('|'+state.current) || (!parent && state.current !== state.meId)) return;
       const meal=target.dataset.meal, index=Number(target.dataset.i), name=d.row.data.meals[meal]?.items?.[index]?.name;
       if (!name || !confirm(tr('Dodać nazwę tego posiłku jako nowy wpis?'))) return;

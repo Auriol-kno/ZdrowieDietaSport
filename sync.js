@@ -451,6 +451,9 @@ const ZdsSync = (() => {
     return reply.device_key;
   }
 
+  async function journalDay(member,date) {
+    return unwrap(await sb.from('day_logs').select('data,updated_at').eq('member_id',member).eq('day',date).single());
+  }
   async function journalVersions(member, date, key) {
     const args = {p_member:member, p_day:date, p_key:key || null};
     return key ? VitaUpData.childRequest(cfg, 'vitaup_meal_versions', args) : unwrap(await sb.rpc('vitaup_meal_versions', args));
@@ -495,7 +498,7 @@ const ZdsSync = (() => {
 
   return {
     enabled, init, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,
-    journalVersions, journalChange, inviteCode, newInviteCode, pushMember, removeMember, syncAll,
+    journalDay, journalVersions, journalChange, inviteCode, newInviteCode, pushMember, removeMember, syncAll,
     vitaUpRead, vitaUpChildSession, vitaUpConnectChild, vitaUpReadChild, vitaUpForgetChild, vitaUpParentPairing,
     measList, measUpsert, measDelete, mergeMeasurements,
     mergeMembers, dayRowsToPush, applyRemoteDays, mergeMap, mergeFamily,

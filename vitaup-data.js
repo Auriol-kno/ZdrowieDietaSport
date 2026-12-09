@@ -56,6 +56,7 @@ const VitaUpData = (() => {
     if (response.status === 204) return null;
     const data = await response.json();
     if (response.ok) return data;
+    if (journal && data.code === '40001') throw fail('40001', 'Wpis zmienił się na innym urządzeniu. Odśwież dziennik.');
     if (missing(data)) throw fail('VITAUP_PAIR_DISABLED', 'Parowanie trzeba włączyć w bazie ZDS.');
     if (data.message === 'VITAUP_DEVICE_INVALID') throw fail(data.message, 'Połączenie tego telefonu wygasło. Poproś rodzica o nowy kod.');
     if (data.message === 'VITAUP_PAIR_INVALID') throw fail(data.message, 'Kod wygasł, został użyty lub jest nieprawidłowy.');
