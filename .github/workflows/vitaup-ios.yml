@@ -93,7 +93,7 @@ jobs:
   testflight:
     name: Podpis i wysłanie do TestFlight
     needs: verify-ios
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/vitaup-testflight-')
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/tags/vitaup-testflight-')
     runs-on: macos-26-intel
     timeout-minutes: 30
     environment: vitaup-testflight
@@ -154,3 +154,21 @@ jobs:
           xcrun altool --upload-app --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" \
             --type ios --file "$RUNNER_TEMP/vitaup-export/VitaUp.ipa"
           echo 'VitaUp wysłano do App Store Connect. Apple przetwarza kompilację przed udostępnieniem w TestFlight.' >> "$GITHUB_STEP_SUMMARY"
+
+  tag-testflight-11:
+    name: Utwórz tag i uruchom wydanie 11
+    needs: verify-ios
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/vitaup' && contains(github.event.head_commit.message, '[testflight-11]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - name: Oznacz sprawdzoną wersję i uruchom wysyłkę
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref='refs/tags/vitaup-testflight-11' -f sha="$GITHUB_SHA"
+          gh workflow run vitaup-ios.yml --repo "$GITHUB_REPOSITORY" --ref vitaup-testflight-11
