@@ -6,6 +6,10 @@ Onboarding lokalny ma dwa ekrany zgodne z zatwierdzonym wzorem: wybór profilu i
 
 Zapis rodzinny **nie jest jeszcze włączony**. `supabase/vitaup/sync-dnia.sql` zawiera funkcję atomowego zapisu dziennika z kontrolą wersji i uprawnieniami RLS; 10 grudnia wdrożono ją do ZDS po wykonaniu prywatnej kopii sześciu tabel. Sprawdzono sumę kontrolną kopii, zgodność liczby rekordów i odmowę dostępu do niej obu rolom aplikacji. Zapis, konflikt i odmowę dostępu obcemu profilowi sprawdzono w transakcji z wycofaniem; suma danych dziennika po teście jest niezmieniona. Klient ma kolejkę offline przypisaną do konta, scalanie niezależnych zmian i ręczne rozstrzygnięcie konfliktu tego samego pola, ale transport i interfejs pozostają tylko do odczytu, dopóki jawna flaga `VITAUP_FAMILY_WRITE` nie zostanie ustawiona na `true`. Przed włączeniem trzeba sprawdzić przywracanie kopii, plan rodzinny, motywację oraz pracę rodzica i dziecka na dwóch urządzeniach. Nie tworzyć tagu TestFlight z tej gałęzi przed zakończeniem tych punktów.
 
+Plan i nagrody: `sync-planu-nagrod.sql` dodaje funkcje zapisu z kontrolą wersji oraz bezpieczny odczyt reguły nagród bez prywatnej zawartości `family_data.prof`. Wdrożono 10 grudnia, sprawdzono zapis i konflikt w transakcji z wycofaniem. Aplikacja nadal ma wyłączoną flagę zapisu.
+
+Telefon dziecka: w produkcji profil dziecka nie ma konta Auth. Funkcje z `parowanie-dziecka.sql` oraz przygotowany `sync-telefonu-dziecka.sql` wymagają odrębnej autoryzacji przed wdrożeniem. Automatyczny przegląd odrzucił migrację parowania, ponieważ publiczne funkcje oparte na tokenie urządzenia rozszerzają granicę dostępu do danych dziecka. Nie wykonywać tej migracji innym kanałem bez zgody na tę konkretną zmianę. Do czasu weryfikacji telefon dziecka pozostaje bez rodzinnego zapisu.
+
 VitaUp jest oddzielną aplikacją z projektem iOS w `ios/App/App.xcodeproj`. Przyjęty identyfikator to `pl.knoflow.vitaup`. Trzeba potwierdzić jego dostępność po wybraniu zespołu Apple Developer. Projekt używa Capacitor 9 i wymaga Node 24, Xcode z aktualnym SDK oraz iOS 16 lub nowszego na urządzeniu.
 
 ## Złożenie aplikacji i test na iPhonie

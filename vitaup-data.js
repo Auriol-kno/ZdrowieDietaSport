@@ -3,8 +3,10 @@
 const VitaUpData = (() => {
   const pageSize = 250;
   const roles = ['rodzic', 'dorosły', 'dziecko'];
-  const childRpc = new Set(['vitaup_connect_child', 'vitaup_read_child_device', 'vitaup_disconnect_child']);
+  const childRpc = new Set(['vitaup_connect_child', 'vitaup_read_child_device', 'vitaup_read_child_plan',
+    'vitaup_write_child_day', 'vitaup_write_child_plan', 'vitaup_disconnect_child']);
   const pairingRpc = new Set([...childRpc, 'vitaup_issue_child_code', 'vitaup_revoke_child_devices']);
+  const childWrites = new Set(['vitaup_write_child_day','vitaup_write_child_plan']);
 
   function fail(code, message) {
     return Object.assign(new Error(message), { code });
@@ -27,9 +29,11 @@ const VitaUpData = (() => {
         '/auth/v1/logout': 'POST',
       };
       const projection = '/rest/v1/rpc/vitaup_legacy_profile';
-      const allowed = (method === 'GET' && (tables.test(target.pathname) || target.pathname === projection))
-        || (allowDayWrite && method === 'POST' && target.pathname === '/rest/v1/rpc/vitaup_write_day')
-        || (method === 'POST' && target.pathname.startsWith('/rest/v1/rpc/') && pairingRpc.has(target.pathname.slice(13)))
+      const allowed = (method === 'GET' && (tables.test(target.pathname) || target.pathname === projection || target.pathname === '/rest/v1/rpc/vitaup_read_reward'))
+        || (allowDayWrite && method === 'POST' && ['/rest/v1/rpc/vitaup_write_day',
+          '/rest/v1/rpc/vitaup_write_plan', '/rest/v1/rpc/vitaup_write_reward'].includes(target.pathname))
+        || (method === 'POST' && target.pathname.startsWith('/rest/v1/rpc/') && pairingRpc.has(target.pathname.slice(13))
+          && (allowDayWrite || !childWrites.has(target.pathname.slice(13))))
         || auth[target.pathname] === method;
       if (target.origin !== origin || !allowed) throw fail('READ_ONLY', 'Ten tryb VitaUp umożliwia wyłącznie odczyt danych.');
       return request(input, { ...init, redirect: 'error' });
@@ -63,13 +67,24 @@ const VitaUpData = (() => {
     return { data: out, conflicts };
   }
 
+  function mergePlan(base, local, remote) {
+    const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b),data={},conflicts=[];
+    const slots=new Set([...Object.keys(base||{}),...Object.keys(local||{}),...Object.keys(remote||{})]);
+    for(const slot of slots){
+      const b=base?.[slot],l=local?.[slot],r=remote?.[slot];
+      if(!equal(l,b)&&!equal(r,b)&&!equal(l,r))conflicts.push(slot);
+      else if((equal(l,b)?r:l)!==undefined)data[slot]=equal(l,b)?r:l;
+    }
+    return {data,conflicts};
+  }
+
   async function childRequest(config, action, body, request = fetch) {
     if (!childRpc.has(action) || !config.SUPABASE_URL || !config.SUPABASE_ANON_KEY) {
       throw fail('VITAUP_PAIR_DISABLED', 'Parowanie wymaga połączenia z bazą ZDS.');
     }
     const base = new URL(config.SUPABASE_URL).origin;
     const key = config.SUPABASE_ANON_KEY;
-    const response = await readOnlyFetch(base, request)(`${base}/rest/v1/rpc/${action}`, {
+    const response = await readOnlyFetch(base, request, config.VITAUP_FAMILY_WRITE===true)(`${base}/rest/v1/rpc/${action}`, {
       method: 'POST', cache: 'no-store',
       headers: { apikey: key, 'Content-Type': 'application/json', ...(key.startsWith('sb_publishable_') ? {} : { Authorization: `Bearer ${key}` }) },
       body: JSON.stringify(body),
@@ -95,7 +110,10 @@ const VitaUpData = (() => {
       }
       if (!member) { member = page.member; profile = page.profile; }
       days.push(...page.journal);
-      if (page.journal.length < pageSize) return { membership: member, members: [member], days, familyData: [], shared: profile, protectedRows: [], measures: [] };
+      if (page.journal.length < pageSize) {
+        const plan=await childRequest(config,'vitaup_read_child_plan',{p_key:key},request);
+        return { membership:member,members:[member],days,familyData:[{key:'plan',data:plan?.data||{},updated_at:plan?.updated_at||null}],shared:profile,protectedRows:[],measures:[] };
+      }
       const last = page.journal.at(-1)?.day;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(last || '') || (after && last <= after)) throw fail('VITAUP_PAIR_FAILED', 'Nie udało się odczytać dziennika. Spróbuj ponownie.');
       after = last;
@@ -160,10 +178,10 @@ const VitaUpData = (() => {
 
     const ids = members.map(({ id }) => id);
     const familyRows = () => {
-      const q = sb.from('family_data').select('key,data').eq('family_id', family);
+      const q = sb.from('family_data').select('key,data,updated_at').eq('family_id', family);
       return privateParent ? q : q.neq('key', 'prof');
     };
-    const [journalPages, familyData, sharedProfiles, protectedRows, measures, legacyProjection] = await Promise.all([
+    const [journalPages, familyData, sharedProfiles, protectedRows, measures, legacyProjection, safeReward] = await Promise.all([
       Promise.all(chunks(ids).map((part) => rows(() => sb.from('day_logs').select('member_id,day,data,updated_at')
         .in('member_id', part), ['member_id','day']))),
       rows(familyRows, ['key'], true),
@@ -175,10 +193,17 @@ const VitaUpData = (() => {
       privateParent ? Promise.all(chunks(ids).map((part) => rows(() => sb.from('measurements').select('*')
         .in('member_id', part), ['id'], true))) : [],
       privateParent ? null : readProjection(sb, family),
+      privateParent ? null : readReward(sb, family),
     ]);
     return { membership, members, days: journalPages.flat(), familyData: familyData || [],
       shared: sharedProfiles?.[0]?.data || legacyProjection || null, protectedRows: protectedRows || [],
+      safeReward,
       measures: measures.flatMap((part) => part || []) };
+  }
+
+  async function readReward(sb, fid) {
+    const response=await sb.rpc('vitaup_read_reward',{fid},{get:true});
+    return missing(response.error)?null:result(response);
   }
 
   async function readProjection(sb, fid) {
@@ -192,7 +217,7 @@ const VitaUpData = (() => {
     return parts;
   }
 
-  return { readOnlyFetch, authOptions, snapshot, pairingCode, childRequest, childSnapshot, mergeDay };
+  return { readOnlyFetch, authOptions, snapshot, pairingCode, childRequest, childSnapshot, mergeDay, mergePlan };
 })();
 
 if (typeof module !== 'undefined') module.exports = VitaUpData;

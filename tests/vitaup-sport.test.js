@@ -4,9 +4,10 @@ const vm=require('node:vm');
 const fs=require('node:fs');
 const path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'..','vitaup.js'),'utf8');
+const deviceStore=new Map();
 const sandbox={console,Date,Set,Map,Math,Number,Array,Object,String,Intl,FormData,URL,
-  localStorage:{getItem(){return null;},setItem(){}},
-  window:{scrollTo(){}},
+  localStorage:{getItem:k=>deviceStore.get(k)||null,setItem:(k,v)=>deviceStore.set(k,v)},
+  window:{scrollTo(){},ZDS_CONFIG:{VITAUP_FAMILY_WRITE:false}},navigator:{onLine:false},
   document:{getElementById(){return null;}},
   MEALS:[['sniadanie','Śniadanie','7:00'],['obiad','Obiad','13:00']],
   WATER_GOAL:8,GLASS_ML:250,
@@ -59,4 +60,10 @@ run('parent=false;vitaup.demo=false;vitaup.local=true;vitaupSportClick({dataset:
 assert.equal(sandbox.day().water,1,'tryb lokalny pozwala na zapis');
 run('vitaup.local=false;vitaupSportClick({dataset:{vu:"water",delta:"1"}})');
 assert.equal(sandbox.day().water,1,'tryb rodzinny pozostaje tylko do odczytu');
+run('state.meId="demo-child";state.fam={id:"family",role:"dziecko"};state.familyVersions={};state.familyBase={plan:{}};window.ZDS_CONFIG.VITAUP_FAMILY_WRITE=true');
+run('vitaupSportClick({dataset:{vu:"water",delta:"1"}})');
+assert.equal(sandbox.day().water,2,'zapis rodzinny trafia najpierw do widoku lokalnego');
+assert.equal(JSON.parse(deviceStore.get('vitaup.pending.demo-child'))['2026-12-09|demo-child'].data.water,2,'kolejka offline zachowuje zmianę pod identyfikatorem istniejącego profilu');
+run('state.plan={"2026-12-09|obiad":[{name:"Zupa"}]};vuPersistFamily("plan",{familyVersions:{},familyBase:{plan:{}}})');
+assert.equal(JSON.parse(deviceStore.get('vitaup.family.pending.demo-child')).plan.data['2026-12-09|obiad'][0].name,'Zupa');
 console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');

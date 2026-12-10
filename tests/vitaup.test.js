@@ -47,6 +47,7 @@ test('parowanie dopuszcza wyłącznie określone operacje i wysyła klucz telefo
   await guarded(url + '/rest/v1/rpc/vitaup_issue_child_code', { method: 'POST' });
   assert.throws(() => guarded(url + '/rest/v1/rpc/vitaup_connect_child'), /odczyt/);
   assert.throws(() => guarded(url + '/rest/v1/rpc/vitaup_connect_child_extra', { method: 'POST' }), /odczyt/);
+  assert.throws(() => guarded(url + '/rest/v1/rpc/vitaup_write_child_day',{method:'POST'}),/odczyt/);
   assert.throws(() => guarded(url + '/rest/v1/day_logs', { method: 'POST' }), /odczyt/);
   const code = 'a'.repeat(32);
   assert.equal(VitaUpData.pairingCode(`VITAUP:${code.toUpperCase().match(/.{1,4}/g).join('-')}`), code);
@@ -55,14 +56,20 @@ test('parowanie dopuszcza wyłącznie określone operacje i wysyła klucz telefo
   const key = 'b'.repeat(64);
   const config = { SUPABASE_URL: url, SUPABASE_ANON_KEY: 'sb_publishable_fake' };
   const request = async (target, options) => {
-    assert.equal(target, url + '/rest/v1/rpc/vitaup_read_child_device');
+    assert(['/rest/v1/rpc/vitaup_read_child_device','/rest/v1/rpc/vitaup_read_child_plan']
+      .some(path=>target===url+path));
     assert.equal(options.cache, 'no-store');
+    if(target.endsWith('vitaup_read_child_plan')){
+      assert.deepEqual(JSON.parse(options.body),{p_key:key});
+      return Response.json({data:{'2026-12-08|obiad':[{name:'Owsianka'}]},updated_at:'2026-12-08T10:00:00Z'});
+    }
     assert.deepEqual(JSON.parse(options.body), { p_key: key, p_after: null });
     return Response.json({ member: profile, journal: [{ member_id: profile.id, day: '2026-12-08' }], profile: {} });
   };
   const snapshot = await VitaUpData.childSnapshot(config, key, request);
   assert.equal(snapshot.membership.family_id, 'existing-family');
   assert.deepEqual(snapshot.members, [profile]);
+  assert.equal(snapshot.familyData[0].key,'plan');
   assert.deepEqual(snapshot.measures, []);
   await assert.rejects(() => VitaUpData.childSnapshot(config, key, () => Response.json({
     member: profile, journal: [{ member_id: 'someone-else' }],
@@ -98,6 +105,16 @@ test('równoległe zmiany dwóch różnych posiłków scalają się, ten sam wpi
   const conflicting=VitaUpData.mergeDay(base,{...base,water:4},{...base,water:3});
   assert.deepEqual(conflicting.conflicts,['water']);
   assert.deepEqual(VitaUpData.mergeDay(base,{...base,meals:{}},{...base,meals:{obiad:{items:[{name:'Makaron'}]}}}).conflicts,['meals.obiad']);
+});
+
+test('plan scala niezależne pozycje i zachowuje usunięcia bez duplikatów', () => {
+  const base={a:[{name:'Ryż'}],b:[{name:'Zupa'}]};
+  const local={b:base.b,c:[{name:'Owsianka'}]};
+  const remote={...base,d:[{name:'Jogurt'}]};
+  const result=VitaUpData.mergePlan(base,local,remote);
+  assert.deepEqual(result.conflicts,[]);
+  assert.deepEqual(Object.keys(result.data).sort(),['b','c','d']);
+  assert.deepEqual(VitaUpData.mergePlan(base,{...base,a:[{name:'Makaron'}]},{...base,a:[{name:'Kasza'}]}).conflicts,['a']);
 });
 
 test('migawka korzysta z istniejącego członkostwa, wszystkich stron dziennika i ogranicza zapytania roli', async () => {

@@ -414,12 +414,23 @@ const ZdsSync = (() => {
     return response.data;
   }
 
-  function vitaUpState({ membership, members, days, familyData, shared, protectedRows, measures }, parentPanel) {
+  async function vitaUpWriteFamily(kind, family, expected, data) {
+    if (!cfg.VITAUP || !sb || !await session() || !['plan','reward'].includes(kind)) throw new Error('Zaloguj się do rodziny ZDS.');
+    const payload = kind === 'plan' ? { p_family:family, p_expected:expected||null, p_plan:data }
+      : { p_family:family, p_expected:expected||null, p_reward:data };
+    const response = await sb.rpc('vitaup_write_'+kind,payload);
+    if(response.error) throw response.error;
+    return response.data;
+  }
+
+  function vitaUpState({ membership, members, days, familyData, shared, protectedRows, measures, safeReward }, parentPanel) {
     const parent = parentPanel && membership.role === 'rodzic';
     const st = {
       profiles: members.map((p) => ({ id: p.id, remoteId: p.id, name: p.name, role: p.role, kcal: p.kcal_goal || 0 })),
       meId: membership.id, current: membership.id, days: {}, synced: {}, plan: {}, recipes: [], pantry: [], shop: { checked: {} },
       fam: { id: membership.family_id, name: membership.families?.name, role: membership.role, mode: 'family' },
+      familyVersions: Object.fromEntries(familyData.filter(r=>['plan','prof'].includes(r.key)).map(r=>[r.key,r.updated_at])),
+      familyBase: Object.fromEntries(familyData.filter(r=>r.key==='plan').map(r=>[r.key,r.data])),
     };
     for (const row of familyData) if (FAM_KEYS.includes(row.key) && row.key !== 'prof') famApply(st, row.key, row.data || {});
     const legacy = parent ? familyData.find((r) => r.key === 'prof')?.data || {} : {};
@@ -431,6 +442,7 @@ const ZdsSync = (() => {
       if (!settings._reward && shared._reward) settings._reward = shared._reward;
     }
     parentApply(st, settings, parent ? 'rodzic' : 'dziecko');
+    if(!parent&&safeReward)st.reward=safeReward;
     applyRemoteDays(st.days, st.synced, days, st.profiles);
     if (parent) mergeMeasurements(st, measures);
     return st;
@@ -453,6 +465,15 @@ const ZdsSync = (() => {
 
   async function vitaUpReadChild(key) {
     return vitaUpState(await VitaUpData.childSnapshot(cfg, key), false);
+  }
+
+  async function vitaUpWriteChildDay(key, iso, expected, data) {
+    return VitaUpData.childRequest(cfg,'vitaup_write_child_day',
+      {p_key:key,p_day:iso,p_expected:expected||null,p_data:data});
+  }
+  async function vitaUpWriteChildPlan(key, expected, data) {
+    return VitaUpData.childRequest(cfg,'vitaup_write_child_plan',
+      {p_key:key,p_expected:expected||null,p_plan:data});
   }
 
   async function vitaUpForgetChild(revoke = false) {
@@ -486,7 +507,8 @@ const ZdsSync = (() => {
   return {
     enabled, init, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,
     inviteCode, newInviteCode, pushMember, removeMember, syncAll,
-    vitaUpRead, vitaUpWriteDay, vitaUpChildSession, vitaUpConnectChild, vitaUpReadChild, vitaUpForgetChild, vitaUpParentPairing,
+    vitaUpRead, vitaUpWriteDay, vitaUpWriteFamily, vitaUpWriteChildDay, vitaUpWriteChildPlan,
+    vitaUpChildSession, vitaUpConnectChild, vitaUpReadChild, vitaUpForgetChild, vitaUpParentPairing,
     measList, measUpsert, measDelete, mergeMeasurements,
     mergeMembers, dayRowsToPush, applyRemoteDays, mergeMap, mergeFamily,
     _setClient: (c) => { sb = c; }, // tylko do testów
