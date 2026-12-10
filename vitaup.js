@@ -1,7 +1,6 @@
 /* global state, tr, esc, render, su, tab, setTab, parent, ZdsSync, iHtml */
 const vitaup = { ready: false, connected: false, busy: false, message: '', notice: false, screen: 'welcome', email: '', demo: false, local: false, deviceKey: null };
-const vitaupThemes = [['sport','Sport Energy'], ['light','Jasny'], ['system','Systemowy'], ['dark','Ciemny'], ['green','Zielony'], ['blue','Błękitny'],
-  ['ocean','Morski'], ['laur','Leśny'], ['warm','Ciepły'], ['gray','Szary']];
+const vitaupThemes = [['sport','Ciemny · limonka'], ['blush','Jasny · róż']];
 const vitaupThemeKey = 'vitaup.sport.theme';
 
 const vitaupActions = new Set([
@@ -398,7 +397,7 @@ function vuHeader(title,sub){
 }
 
 function vuCount(d){
-  return MEALS.filter(([k])=>{const m=d.meals?.[k];return m&&(m.done||(m.items||[]).some(i=>i.kid&&!i.prop));}).length;
+  return MEALS.filter(([k])=>!!d.meals?.[k]?.done).length;
 }
 
 function vuMinutes(d){return (d.activities||[]).reduce((sum,a)=>sum+Math.max(0,Number(a.min)||0),0);}
@@ -413,12 +412,13 @@ function vuRing(value,total,content,cls=''){
 function vuHome(){
   const d=day(), count=vuCount(d),water=vuWater(d),minutes=vuMinutes(d);
   const recent=d.activities?.at(-1)?.name;
-  const waterBars=Array.from({length:WATER_GOAL},(_,i)=>`<i class="${i<water?'on':''}"></i>`).join('');
+  const progress=(vitaup.local||state.reward)?dayCheck(cur().id,journalKey()):null;
+  const remaining=progress?.steps.filter(s=>!s.ok)||[];
   return vuHeader(`Cześć, ${cur().nick || cur().name}!`,'Twój dzień. Twój rytm.')+
-    `<section class="vu-feature" aria-label="${vuT('Zapisane posiłki')}">${vuRing(count,MEALS.length,`<strong>${count}<small>/${MEALS.length}</small></strong>`)}<div class="vu-feature-copy"><small>VITAUP / DAILY</small><h2>${vuT('Mój dzień')}</h2><p>${count} ${vuT('zapisanych posiłków')}</p><button type="button" data-vu="page" data-page="food">${vuT('Otwórz dziennik')} ${vuIcon('chevron')}</button></div><div class="vu-stripes" aria-hidden="true"></div></section>`+
+    `<section class="vu-daily" aria-label="Dzisiejsze cele"><button type="button" class="vu-daily-card vu-daily-water" data-vu="page" data-page="water">${vuRing(water,WATER_GOAL,`${vuIcon('water')}<strong>${water}<small>/${WATER_GOAL}</small></strong>`,'vu-ring-aqua')}<span><small>NAWODNIENIE</small><strong>Woda</strong><em>${water>=WATER_GOAL?'Cel osiągnięty':`${Math.max(0,WATER_GOAL-water)} szklanek do celu`}</em></span></button><button type="button" class="vu-daily-card" data-vu="page" data-page="food">${vuRing(count,MEALS.length,`<strong>${count}<small>/${MEALS.length}</small></strong>`)}<span><small>POSIŁKI</small><strong>Mój dzień</strong><em>${count===MEALS.length?'Wszystkie zapisane':`${MEALS.length-count} do zapisania`}</em></span></button></section>`+
+    (progress?`<button type="button" class="vu-motivation" data-vu="page" data-page="club"><span>${vuIcon(progress.good?'check':'bolt')}<strong>${progress.good?'Cel na dziś osiągnięty!':`Jeszcze ${remaining.length} ${remaining.length===1?'krok':'kroki'} do celu`}</strong><small>${progress.good?'Dobra robota · zobacz postępy':remaining.slice(0,2).map(s=>esc(s.miss)).join(' · ')}</small></span>${vuIcon('chevron')}</button>`:'')+
     (journalKey()===dayKey()?`<section class="vu-next">${nextMealCard(d)}</section>`:'')+
-    ((vitaup.local||state.reward)?`<p class="vu-reward-progress">${dayCheck(cur().id,journalKey()).steps.filter(s=>s.ok).length}/${dayCheck(cur().id,journalKey()).steps.length} kroków do celu · ${Number(rw().perDay).toFixed(2)} zł według ${vitaup.local?'Twoich zasad':'zasad rodzica'}</p>`:'')+
-    `<div class="vu-stack">${vuPage('food','Moje posiłki','food',`${count} / ${MEALS.length} · ${tr('dziennik')}`)}<button type="button" class="vu-link vu-hydro-link" data-vu="page" data-page="water">${vuIcon('water')}<span><strong>${vuT('Hydro')}</strong><small>${water} ${vuT('szklanek')}</small><span class="vu-water-bars" aria-hidden="true">${waterBars}</span></span>${vuIcon('chevron','vu-arrow')}</button>${vuPage('move','Move Zone','move',minutes?`${recent||tr('Aktywność')} · ${minutes} min`:tr('Co dzisiaj robiłeś?'))}${vuPage('plan','Plan dnia','calendar')}${vuPage('progress','Postępy','bolt')}${vuPage('club','Vita Club','club',tr('Twoje odkrycia i kolekcja'))}</div>`;
+    `<div class="vu-stack">${vuPage('move','Move Zone','move',minutes?`${recent||tr('Aktywność')} · ${minutes} min`:tr('Co dzisiaj robiłeś?'))}${vuPage('plan','Plan dnia','calendar')}${vuPage('progress','Postępy','bolt')}${vuPage('club','Vita Club','club',tr('Twoje odkrycia i kolekcja'))}</div>`;
 }
 
 function vuPlan(){
@@ -448,11 +448,12 @@ function vuFood(){
   const d=day();
   return vuHeader('Moje posiłki','Plan i rzeczywiste wpisy z dziennika.')+
     `<section class="vu-timeline" aria-label="${vuT('Dziennik posiłków')}">${MEALS.map(([key,name,time])=>{
-      const m=d.meals?.[key]||{},status=!!m.done||(m.items||[]).some(i=>i.kid&&!i.prop);
+      const m=d.meals?.[key]||{},status=!!m.done;
       const label=vuMealLabel(m,key);
       const photo=photosOf(m)[0];
       const thumb=photo&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(photo.src||'');
-      return `<article class="vu-meal ${status?'logged':''}"><time>${esc(time)}</time><div class="vu-meal-thumb">${thumb?`<button type="button" data-action="photo-view" data-meal="${key}" data-i="0" aria-label="${vuT('Powiększ zdjęcie')}"><img src="${esc(photo.src)}" alt="${vuT(name)}"></button>`:vuIcon('food')}</div><div class="vu-meal-info"><h2>${vuT(name)}</h2><p>${esc(label.text)}</p><small>${m.sportTime?`${vuT('Zapisano o')} ${esc(m.sportTime)}`:label.planned&&!status?vuT('Plan'):status?vuT('Zapisano'):vuT('Brak wpisu')}</small></div><span class="vu-status" aria-label="${status?vuT('Zapisano'):vuT('Brak wpisu')}">${status?vuIcon('check'):''}</span>${vuWritable()?`<button type="button" class="vu-edit-meal" data-vu="meal" data-key="${key}" aria-label="${vuT('Dodaj posiłek')}: ${vuT(name)}">${vuIcon('plus')}</button>${status?`<div class="vu-row-actions"><button type="button" data-vu="edit-meal" data-key="${key}">Edytuj</button><button type="button" data-vu="remove-meal" data-key="${key}">Usuń posiłek</button>${photosOf(m).map((_,i)=>`<button type="button" data-vu="remove-photo" data-key="${key}" data-index="${i}">Usuń zdjęcie ${i+1}</button>`).join('')}</div>`:''}`:''}</article>`;
+      const hasEntry=!!(m.items?.length||photosOf(m).length);
+      return `<article class="vu-meal ${status?'logged':''}"><time>${esc(state.mealTimes?.[key]||time)}</time><div class="vu-meal-thumb">${thumb?`<button type="button" data-action="photo-view" data-meal="${key}" data-i="0" aria-label="${vuT('Powiększ zdjęcie')}"><img src="${esc(photo.src)}" alt="${vuT(name)}"></button>`:vuIcon('food')}</div><div class="vu-meal-info"><h2>${vuT(name)}</h2><p>${esc(label.text)}</p><small>${status?vuT('Zjedzone'):hasEntry?vuT('Do potwierdzenia'):label.planned?vuT('Plan'):vuT('Brak wpisu')}</small></div>${vuWritable()?`<button type="button" class="vu-status" data-vu="toggle-meal" data-key="${key}" aria-label="${status?'Cofnij potwierdzenie':'Potwierdź zjedzenie'}: ${vuT(name)}" aria-pressed="${status}">${status?vuIcon('check'):''}</button><button type="button" class="vu-edit-meal" data-vu="${hasEntry?'edit-meal':'meal'}" data-key="${key}" aria-label="${hasEntry?'Edytuj szczegóły':'Dodaj szczegóły'}: ${vuT(name)}">${hasEntry?vuIcon('food'):vuIcon('plus')}<span>${hasEntry?'Edytuj':'Dodaj szczegóły'}</span></button>${hasEntry?`<div class="vu-row-actions"><button type="button" data-vu="remove-meal" data-key="${key}">Usuń wpis</button>${photosOf(m).map((_,i)=>`<button type="button" data-vu="remove-photo" data-key="${key}" data-index="${i}">Usuń zdjęcie ${i+1}</button>`).join('')}</div>`:''}`:`<span class="vu-status" aria-label="${status?vuT('Zjedzone'):vuT('Niepotwierdzone')}">${status?vuIcon('check'):''}</span>`}</article>`;
     }).join('')}</section>`+
     (vuWritable()?`<button type="button" class="vu-primary" data-vu="page" data-page="add-meal">${vuIcon('plus')}${vuT('Zapisz posiłek')}</button>`:`<p class="vu-footnote">${vuT('Nowe wpisy wprowadź w ZDS. Tutaj odświeżysz i obejrzysz dziennik.')}</p>`)+
     `<button type="button" class="vu-secondary" data-tab="przepisy">${vuIcon('recipe')}${vuT('Dania dla mnie')}</button>`;
@@ -475,8 +476,8 @@ function vuMove(){
   const items=VU_ACTS.filter(a=>vu.filter==='all'||a[2]===vu.filter);
   const selected=VU_ACTS.find(a=>a[0]===vu.sport)||VU_ACTS[0];
   return vuHeader('Move Zone','Wybierz to, co lubisz robić.')+
-    `<div class="vu-filters" role="group" aria-label="${vuT('Rodzaj aktywności')}">${filters.map(([k,l])=>`<button type="button" data-vu="filter" data-filter="${k}" aria-pressed="${vu.filter===k}">${vuT(l)}</button>`).join('')}</div><div class="vu-actgrid">${items.map(([name,ic,cat,min])=>`<button type="button" class="vu-acttile vu-cat-${cat}" data-vu="sport" data-name="${esc(name)}" aria-pressed="${name===vu.sport}"><div class="vu-actart">${vuIcon(ic)}<i></i></div><strong>${vuT(name)}</strong>${name===vu.sport?`<span class="vu-selected">${vuIcon('check')}</span>`:''}</button>`).join('')}</div>`+
-    (vuWritable()?`<form class="vu-form vu-duration" data-vu-form="activity"><div class="vu-duration-line"><label for="vu-duration">${vuT('Czas aktywności')}</label><output id="vu-minutes" for="vu-duration">${vu.duration} min</output></div><input id="vu-duration" type="range" min="5" max="180" step="5" name="minutes" value="${vu.duration}"><label>${vuT('Aktywność')}<input type="text" name="name" maxlength="100" value="${vu.edit?.kind==='activity'?esc(vu.edit.row.name):vuT(selected[0])}" required></label><label>${vuT('Godzina')}<input type="time" name="time" value="${esc(vu.edit?.row?.sportTime||vuLocalTime())}" required></label><p class="vu-form-error" role="alert"></p><button type="submit" class="vu-primary">${vuIcon('plus')}${vuT(vu.edit?.kind==='activity'?'Zapisz zmianę':'Dodaj aktywność')}</button></form>`:`<p class="vu-footnote">${vuT('Podgląd aktywności. Dodawanie wpisów pozostaje w ZDS.')}</p>`)+
+    `<div class="vu-filters" role="group" aria-label="${vuT('Rodzaj aktywności')}">${filters.map(([k,l])=>`<button type="button" data-vu="filter" data-filter="${k}" aria-pressed="${vu.filter===k}">${vuT(l)}</button>`).join('')}</div><div class="vu-actgrid">${items.map(([name,ic,cat,min])=>`<button type="button" class="vu-acttile vu-cat-${cat}" data-vu="sport" data-name="${esc(name)}" aria-pressed="${name===vu.sport}" aria-label="Wybierz ${vuT(name)} · ${min} min"><div class="vu-actart">${vuIcon(ic)}<i></i></div><strong>${vuT(name)}</strong><small>${name===vu.sport?vu.duration:min} min</small>${name===vu.sport?`<span class="vu-selected">${vuIcon('check')}</span>`:''}</button>`).join('')}</div>`+
+    (vuWritable()?`<form class="vu-form vu-duration" data-vu-form="activity"><div class="vu-duration-line"><label for="vu-duration">${vuT('Czas aktywności')}</label><output id="vu-minutes" for="vu-duration">${vu.duration} min</output></div><input id="vu-duration" type="range" min="5" max="180" step="5" name="minutes" value="${vu.duration}"><label>${vuT('Minuty (wpisz dokładnie)')}<input id="vu-duration-number" type="number" min="5" max="180" step="1" inputmode="numeric" value="${vu.duration}"></label><label>${vuT('Aktywność')}<input type="text" name="name" maxlength="100" value="${vu.edit?.kind==='activity'?esc(vu.edit.row.name):vuT(selected[0])}" required></label><label>${vuT('Godzina')}<input type="time" name="time" value="${esc(vu.edit?.row?.sportTime||vuLocalTime())}" required></label><p class="vu-form-error" role="alert"></p><button type="submit" class="vu-primary">${vuIcon('check')}${vuT(vu.edit?.kind==='activity'?'Zapisz zmianę':'Potwierdź aktywność')}</button></form>`:`<p class="vu-footnote">${vuT('Podgląd aktywności. Dodawanie wpisów pozostaje w ZDS.')}</p>`)+
     `<section class="vu-log"><h2>${vuT('Moje aktywności')} <span>${vuMinutes(d)} min</span></h2>${(d.activities||[]).map((a,i)=>`<div class="vu-log-row">${vuIcon('move')}<span><strong>${esc(a.name||'')}</strong><small>${a.sportTime?esc(a.sportTime)+' · ':''}${Math.max(0,Number(a.min)||0)} min</small></span>${vuWritable()?`<button type="button" data-vu="edit-activity" data-index="${i}" aria-label="Edytuj aktywność">✎</button><button type="button" data-vu="remove-activity" data-index="${i}" aria-label="${vuT('Usuń aktywność')}">×</button>`:''}</div>`).join('')||`<p>${vuT('Nie ma jeszcze wpisów.')}</p>`}</section>`;
 }
 
@@ -585,7 +586,10 @@ function vitaupSportClick(t){
   if(a==='local-reset'&&vitaup.local)return vuResetLocal();
   const before=JSON.parse(JSON.stringify(state));
   const d=day();
-  if(a==='water'){
+  if(a==='toggle-meal'){
+    const key=t.dataset.key;if(!MEALS.some(x=>x[0]===key))return;
+    const m=meal(d,key);m.done=!m.done;if(m.done)m.sportTime=vuLocalTime();
+  }else if(a==='water'){
     const delta=Number(t.dataset.delta);if(![-1,1].includes(delta))return;
     d.water=Math.max(0,vuWater(d)+delta);
   }else if(a==='remove-meal'){
@@ -606,9 +610,12 @@ function vitaupSportClick(t){
 }
 
 function vitaupSportInput(t){
-  if(t.id!=='vu-duration')return false;
-  vu.duration=Math.max(5,Math.min(180,Number(t.value)||30));
+  if(!['vu-duration','vu-duration-number'].includes(t.id))return false;
+  const n=Number(t.value);
+  if(!Number.isInteger(n)||n<5||n>180)return true;
+  vu.duration=n;
   const out=document.getElementById('vu-minutes');if(out)out.value=`${vu.duration} min`;
+  const other=document.getElementById(t.id==='vu-duration'?'vu-duration-number':'vu-duration');if(other)other.value=String(vu.duration);
   return true;
 }
 
@@ -671,7 +678,7 @@ async function vitaupSportSubmit(form){
       if(photo){m.photos=photosOf(m).concat(photo);delete m.photo;}
       m.done=true;m.sportTime=time;d.u=Date.now();vu.page='food';
     }else if(kind==='activity'){
-      const min=Number(data.get('minutes'));
+      const min=Number(form.querySelector('#vu-duration-number')?.value||data.get('minutes'));
       if(!name||name.length>100||!Number.isInteger(min)||min<5||min>180)return fail('Podaj aktywność i poprawny czas.');
       const d=day(originalDate,profile);const entry={name,min,sportTime:time};if(vu.edit?.kind==='activity')d.activities[vu.edit.index]=entry;else (d.activities||=[]).push(entry);d.u=Date.now();vu.page='move';
     }else if(kind==='drink'){
@@ -825,6 +832,8 @@ function vuStartLocal(){
   vitaupClear();
   const profile={id:'local-user',name:vuIntro?.name || 'Mój profil',gender:vuIntro?.gender || '',role:'dorosły',kcal:0};
   state={...state,profiles:[profile],current:profile.id,meId:profile.id,sound:'off',reward:{perDay:1,bonus:0,crit:{meals:true,water:true,clean:false,move:true,photo:false},mealsMin:3,waterMin:6,moveMin:20,swapOn:false,start:dayKey(),paid:0,manual:{}},...stored,fam:null,synced:{}};
+  if(!stored){state.theme=profile.gender==='Dziewczyna'?'blush':'sport';vitaupSaveTheme(state.theme);}
+  if(!vitaupThemes.some(([id])=>id===state.theme))state.theme='sport';
   vitaup.local=true;vitaup.connected=true;
   vuIntro=null;
   if(!vuPersist()){vitaupClear();vitaup.message='Pamięć urządzenia jest niedostępna.';return render();}
@@ -832,8 +841,8 @@ function vuStartLocal(){
   render();
 }
 function vuLocalWelcome(){
-  if (vitaup.screen === 'intro' && vuIntro) return '<div class="vu-onboard vu-onboard-plan"><button type="button" class="vu-skip" data-action="vitaup-intro-back">Wstecz</button><main><h1>Cześć, '+esc(vuIntro.name)+'! 👋</h1><h2>Twój codzienny plan<br>na <em>energię i formę</em></h2><div class="vu-intro-cards">'+[['food','Posiłki','Jedz regularnie i zdrowo'],['water','Woda','Nawadniaj organizm'],['move','Ruch','Bądź aktywny każdego dnia'],['club','Motywacja','Realizuj cele i buduj nawyki']].map(([icon,title,sub])=>'<div class="vu-intro-card">'+vuIcon(icon)+'<span><strong>'+title+'</strong><small>'+sub+'</small></span></div>').join('')+'</div></main><footer><div class="vu-intro-dots">● <span>●</span></div><button type="button" class="vu-primary" data-action="vitaup-intro-start">Zaczynam →</button><button type="button" class="ghost" data-action="vitaup-show-login">Masz już konto? Zaloguj się</button></footer></div>';
-  return '<div class="vu-onboard"><main><img class="vu-onboard-logo" src="icons/icon-512.png" alt="VitaUp"><h1>Witaj w <em>VitaUp</em></h1><p>Zdrowe nawyki · Energia · Motywacja</p><img class="vu-onboard-people" src="icons/vitaup-onboarding-characters.webp" alt="Rysunkowe postacie dziewczyny i chłopca"><h2>Wybierz profil i wpisz swoje imię</h2><p>aby dopasować aplikację do Ciebie.</p><form id="vitaup-intro"><fieldset><legend>Wybierz profil</legend><label><input type="radio" name="gender" value="Dziewczyna" required><span>♀<small>Dziewczyna</small></span></label><label><input type="radio" name="gender" value="Chłopiec" required><span>♂<small>Chłopiec</small></span></label></fieldset><label class="vu-intro-name">Jak masz na imię?<input name="name" maxlength="60" autocomplete="given-name" required placeholder="Twoje imię"></label><small>Użyjemy Twojego imienia w aplikacji.</small><p role="alert"></p><button type="submit" class="vu-primary"'+(!vitaup.ready?' disabled':'')+'>Dalej →</button></form></main><footer><div class="vu-intro-dots"><span>●</span> ●</div><button type="button" class="ghost" data-action="vitaup-show-login">Masz już konto? Zaloguj się</button></footer></div>';
+  if (vitaup.screen === 'intro' && vuIntro) return '<div class="vu-onboard vu-onboard-plan"><button type="button" class="vu-skip" data-action="vitaup-intro-back">← Wróć do profilu</button><main><h1>Cześć, '+esc(vuIntro.name)+'! 👋</h1><h2>Twój codzienny plan<br>na <em>energię i formę</em></h2><div class="vu-intro-cards">'+[['food','Posiłki','Jedz regularnie i zdrowo'],['water','Woda','Nawadniaj organizm'],['move','Ruch','Bądź aktywny każdego dnia'],['club','Motywacja','Realizuj cele i buduj nawyki']].map(([icon,title,sub])=>'<div class="vu-intro-card">'+vuIcon(icon)+'<span><strong>'+title+'</strong><small>'+sub+'</small></span></div>').join('')+'</div></main><footer><p class="vu-intro-step">Krok 2 z 2 · Twój plan</p><button type="button" class="vu-primary" data-action="vitaup-intro-start">Zaczynam →</button><button type="button" class="ghost" data-action="vitaup-show-login">Masz już konto? Zaloguj się</button></footer></div>';
+  return '<div class="vu-onboard"><main><img class="vu-onboard-logo" src="icons/icon-512.png" alt="VitaUp"><h1>Witaj w <em>VitaUp</em></h1><p>Zdrowe nawyki · Energia · Motywacja</p><img class="vu-onboard-people" src="icons/vitaup-onboarding-characters.webp" alt="Rysunkowe postacie dziewczyny i chłopca"><h2>Wybierz profil i wpisz swoje imię</h2><p>aby dopasować aplikację do Ciebie.</p><form id="vitaup-intro"><fieldset><legend>Wybierz profil</legend><label><input type="radio" name="gender" value="Dziewczyna" required><span><b aria-hidden="true">♀</b><small>Dziewczyna</small></span></label><label><input type="radio" name="gender" value="Chłopiec" required><span><b aria-hidden="true">♂</b><small>Chłopiec</small></span></label></fieldset><label class="vu-intro-name">Jak masz na imię?<input name="name" maxlength="60" autocomplete="given-name" required placeholder="Twoje imię"></label><small>Użyjemy Twojego imienia w aplikacji.</small><p role="alert"></p><button type="submit" class="vu-primary"'+(!vitaup.ready?' disabled':'')+'>Dalej →</button></form></main><footer><p class="vu-intro-step">Krok 1 z 2 · Wybierz profil</p><button type="button" class="ghost" data-action="vitaup-show-login">Masz już konto? Zaloguj się</button></footer></div>';
 }
 function vuLocalSettings(){
   const p=cur();

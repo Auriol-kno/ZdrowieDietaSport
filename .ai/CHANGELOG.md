@@ -130,4 +130,5 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 - `2dbb62b` Ocena wpisu po prawej, przy przycisku usuwania
 - `7ca718a` Wpisy syna na jasnoszarym tle pasującym do palety
 
+- 2026-12-10 · VitaUp UX: woda przed posiłkami na Dziś, widoczny brakujący krok motywacji, działające potwierdzenie posiłku i podpisane dodawanie szczegółów, dokładny czas aktywności, czytelne kroki onboardingu zamiast pozornych kropek. Dwie spójne palety aplikacji i panelu rodzica: ciemna oraz jasna z różowym akcentem. Gałąź feature/vitaup-ux-fixes, bez zmian main i bazy.
 - 2026-12-09 · VitaUp: samodzielny tryb lokalny, edycja i usuwanie wpisów, profil, godziny, eksport kopii. Bez zmian main i bazy.

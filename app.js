@@ -594,10 +594,10 @@ function viewProfiles() {
 const darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 function applyTheme() {
   const t = state.theme || 'system';
-  const v = t === 'system' ? (darkMq && darkMq.matches ? 'dark' : 'light') : t;
+  const v = VITAUP ? (t === 'blush' ? 'blush' : 'sport') : t === 'system' ? (darkMq && darkMq.matches ? 'dark' : 'light') : t;
   document.documentElement.dataset.theme = v;
   document.documentElement.dataset.tone = v === 'dark' || v === 'ocean' || v === 'sport' ? 'dark' : 'light';
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { sport: '#0C0E12', dark: '#27434E', warm: '#CFC5B8', gray: '#D4D4D6', green: '#E3ECE3', blue: '#E2EAF3', ocean: '#0F3A55', laur: '#E9E5D8', light: '#F7FBFA' }[v] || '#F7FBFA';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { sport: '#0C0E12', blush: '#FFF8FB', dark: '#27434E', warm: '#CFC5B8', gray: '#D4D4D6', green: '#E3ECE3', blue: '#E2EAF3', ocean: '#0F3A55', laur: '#E9E5D8', light: '#F7FBFA' }[v] || '#F7FBFA';
 }
 if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', () => applyTheme());
 
