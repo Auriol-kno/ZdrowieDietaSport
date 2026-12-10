@@ -1562,3 +1562,9 @@ html[data-theme="blush"] .vu-week button[aria-pressed="true"]{background:#5fbabd
 .vu-context-brand .vu-wordmark{font-size:18px;}
 .vu-week .vu-day-coin{top:-5px;right:-4px;bottom:auto;width:17px;height:17px;border-width:1.5px;font-size:8px;z-index:1;}
 .vitaup-shell .pk-day .coin.on.mini{top:-5px;right:-4px;background:radial-gradient(circle at 35% 30%,#fff5b8,#eebd4d 50%,#ba7f19);}
+html[data-theme="blush"] .vitaup-shell .vu-ring{--ring-color:#ffa8b0;}
+html[data-theme="blush"] .vitaup-shell .vu-ring-aqua{--ring-color:#5fbabd;}
+html[data-theme="blush"] .vitaup-shell .vu-ring-aqua svg{color:#5fbabd;}
+html[data-theme="blush"] .vitaup-shell .tabs[data-vu-nav="1"] button.vu-nav-plus svg{background:#f7cb9e;color:#24343c;}
+html[data-theme="blush"] .vitaup-shell .vu-acttile[aria-pressed="true"]{outline-color:#a64559;border-color:#a64559;}
+html[data-theme="blush"] .vitaup-shell .vu-selected{background:#f7cb9e;color:#24343c;}

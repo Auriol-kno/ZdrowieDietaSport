@@ -166,7 +166,7 @@ function calHtml() {
     iFragment('<div class="row sb pk-nav"><button type="button" class="small ghost" data-c="prev" aria-label="Poprzedni miesiąc">‹</button>') +
     iHtml`<div class="pk-sum"><span><i class="coin on mini">${(typeof rw === 'function' ? rw().perDay : 2)}</i> ${coins}</span><span><i class="pk-full"></i> ${full} pełnych dni</span><span><em class="pk-w"></em> ${water} dni z wodą</span></div>` +
     iFragment('<button type="button" class="small ghost" data-c="next" aria-label="Następny miesiąc">›</button></div>') + h +
-    iFragment('<p class="pk-leg small muted"><span class="pk-dots"><i class="on"></i><i class="on"></i><i></i></span> zjedzone posiłki · <em class="pk-w"></em> 2 l wody · <i class="coin on mini">2</i> moneta</p>');
+    iHtml`<p class="pk-leg small muted"><span class="pk-dots"><i class="on"></i><i class="on"></i><i></i></span> zjedzone posiłki · <em class="pk-w"></em> 2 l wody · <i class="coin on mini">${typeof rw === 'function' ? rw().perDay : 2}</i> moneta</p>`;
 }
 function calOpen() {
   if (calEl) return;
