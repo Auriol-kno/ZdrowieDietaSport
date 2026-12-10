@@ -99,7 +99,7 @@ const ZdsSync = (() => {
       sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
         auth: cfg.VITAUP ? vitaUpAuth
           : { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-        ...(cfg.VITAUP ? { global: { fetch: VitaUpData.readOnlyFetch(cfg.SUPABASE_URL, fetch) } } : {}),
+        ...(cfg.VITAUP ? { global: { fetch: VitaUpData.readOnlyFetch(cfg.SUPABASE_URL, fetch, cfg.VITAUP_FAMILY_WRITE === true) } } : {}),
       });
     }
     return true;
@@ -405,6 +405,15 @@ const ZdsSync = (() => {
     return vitaUpState(await VitaUpData.snapshot(sb, parentPanel), parentPanel);
   }
 
+  async function vitaUpWriteDay(member, iso, expected, data) {
+    if (!cfg.VITAUP || !sb || !await session()) throw new Error('Zaloguj się do rodziny ZDS.');
+    const response = await sb.rpc('vitaup_write_day', {
+      p_member: member, p_day: iso, p_expected: expected || null, p_data: data,
+    });
+    if (response.error) throw response.error;
+    return response.data;
+  }
+
   function vitaUpState({ membership, members, days, familyData, shared, protectedRows, measures }, parentPanel) {
     const parent = parentPanel && membership.role === 'rodzic';
     const st = {
@@ -477,7 +486,7 @@ const ZdsSync = (() => {
   return {
     enabled, init, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,
     inviteCode, newInviteCode, pushMember, removeMember, syncAll,
-    vitaUpRead, vitaUpChildSession, vitaUpConnectChild, vitaUpReadChild, vitaUpForgetChild, vitaUpParentPairing,
+    vitaUpRead, vitaUpWriteDay, vitaUpChildSession, vitaUpConnectChild, vitaUpReadChild, vitaUpForgetChild, vitaUpParentPairing,
     measList, measUpsert, measDelete, mergeMeasurements,
     mergeMembers, dayRowsToPush, applyRemoteDays, mergeMap, mergeFamily,
     _setClient: (c) => { sb = c; }, // tylko do testów

@@ -127,7 +127,7 @@ function vitaupSettings() {
 
   if (vitaup.demo) return h + iHtml`<section class="card"><h2>Dane przykładowe</h2><button type="button" class="ghost" data-action="vitaup-logout">Zakończ demo</button></section>`;
   return h + iHtml`<section class="card"><h2>${esc(tr(vitaup.deviceKey ? 'Połączony telefon dziecka' : 'Konto ZDS'))}</h2>
-    <p>Odczyt danych z istniejącej bazy. Zapisy wprowadź w ZDS.</p>
+    <p>Dziennik synchronizuje się z ZDS po włączeniu zapisu. Sprawdzaj status oczekujących zmian.</p>
     ${vitaup.message ? iHtml`<p class="note${vitaup.notice ? '' : ' warn'}" role="status">${esc(tr(vitaup.message))}</p>` : ''}
     <div class="chips"><button type="button" data-action="vitaup-refresh">Odśwież dane</button>
     <button type="button" class="ghost" data-action="vitaup-logout">${esc(tr(vitaup.deviceKey ? 'Odłącz ten telefon' : 'Wyloguj się'))}</button></div></section>`;
@@ -185,6 +185,7 @@ async function vitaupLoad(parentPanel = parent) {
   const previous = vitaup.connected ? state.current : null;
   const snapshot = vitaup.deviceKey ? await ZdsSync.vitaUpReadChild(vitaup.deviceKey) : await ZdsSync.vitaUpRead(parentPanel);
   state = { ...snapshot, theme: state.theme };
+  vuOverlayPending();
   setParent(parentPanel);
   if (canParent()) {
     const profile = state.profiles.find((p) => p.id === previous);
@@ -194,6 +195,7 @@ async function vitaupLoad(parentPanel = parent) {
   vitaup.connected = true;
   su.session = true;
   su.last = Date.now();
+  if (!parentPanel) void vuFlushPending();
 }
 
 function vitaupStartDemo() {
@@ -215,6 +217,8 @@ function vitaupStartDemo() {
 }
 
 function vitaupGuestAction(action) {
+  if (action === 'vitaup-intro-start') return vuStartLocal();
+  if (action === 'vitaup-intro-back') { vitaup.screen = 'welcome'; return render(); }
   if (!vitaup.ready || vitaup.busy) return;
   if(action==='vitaup-local') return vuStartLocal();
   if(action==='vitaup-welcome'){vitaup.screen='welcome';return render();}
@@ -271,6 +275,7 @@ async function vitaupInit() {
     if (!document.hidden && tab === 'dzis' && vitaup.connected && !vitaup.demo && !vitaup.local && !editing && !document.querySelector('.askbg, .sheetbg, .photoview')) vitaupAction('vitaup-refresh');
   };
   document.addEventListener('visibilitychange', refresh);
+  window.addEventListener('online', () => { if (vitaup.connected && !vitaup.local && !vitaup.demo) void vuFlushPending(); });
   setInterval(refresh, 60_000);
   setInterval(()=>{if(!vitaup.connected||!vitaup.local||tab!=='dzis'||vu.page!=='home'||journalKey()!==dayKey())return;const el=document.querySelector('.vu-next');if(el)el.innerHTML=nextMealCard(day());},30000);
   if(vitaup.local)return;
@@ -386,7 +391,9 @@ function vuWeek(){
 
 function vuHeader(title,sub){
   const home=vu.page==='home';
-  return `<header class="vu-head"><div class="vu-head-top"><div class="vu-wordmark" aria-label="VitaUp">VITA<span>UP.</span></div><div class="vu-head-tools">${!vuWritable() && typeof chatPill==='function'?chatPill():''}${!vuWritable()?syncBtn():''}${gearBtn()}</div></div><div class="vu-date"><button type="button" class="vu-date-btn" data-action="cal-peek">${vuIcon('calendar')}${esc(vuFormatDate(journalKey()))}</button>${journalKey()!==dayKey()?`<button type="button" class="vu-today" data-vu="date" data-date="${dayKey()}">${vuT('Wróć do dzisiaj')}</button>`:''}</div><h1>${vuT(title)}${home?` <span class="vu-bolt">${vuIcon('bolt')}</span>`:''}</h1><p>${vuT(sub)}</p></header>${vuWeek()}${vitaup.local?`<div class="vu-mode">${vuIcon('shield')} ${vuT('Na urządzeniu · bez synchronizacji')}</div>`:vuWritable()?`<div class="vu-mode">${vuIcon('shield')} ${vuT('DEMO · dane przykładowe · zapisy tylko w tej sesji')}</div>`:`<div class="vu-mode">${vuIcon('shield')} ${vuT('Podgląd ZDS · bez zapisu do wspólnej bazy')}</div>`}${vu.notice?`<div class="vu-notice" role="status">${esc(vu.notice)}</div>`:''}`;
+  const conflict=vuFamilyWritable()?vuQueue()[journalKey()+'|'+cur().id]?.conflict:null;
+  const pending=vuFamilyWritable()&&Object.keys(vuQueue()).length;
+  return `<header class="vu-head"><div class="vu-head-top"><div class="vu-wordmark" aria-label="VitaUp">VITA<span>UP.</span></div><div class="vu-head-tools">${!vuWritable() && typeof chatPill==='function'?chatPill():''}${!vuWritable()?syncBtn():''}${gearBtn()}</div></div><div class="vu-date"><button type="button" class="vu-date-btn" data-action="cal-peek">${vuIcon('calendar')}${esc(vuFormatDate(journalKey()))}</button>${journalKey()!==dayKey()?`<button type="button" class="vu-today" data-vu="date" data-date="${dayKey()}">${vuT('Wróć do dzisiaj')}</button>`:''}</div><h1>${vuT(title)}${home?` <span class="vu-bolt">${vuIcon('bolt')}</span>`:''}</h1><p>${vuT(sub)}</p></header>${vuWeek()}${vitaup.local?`<div class="vu-mode">${vuIcon('shield')} ${vuT('Na urządzeniu · bez synchronizacji')}</div>`:vitaup.demo?`<div class="vu-mode">${vuIcon('shield')} ${vuT('DEMO · dane przykładowe · zapisy tylko w tej sesji')}</div>`:vuFamilyWritable()?`<div class="vu-mode">${vuIcon('shield')} ZDS · ${pending?'zmiany oczekują na synchronizację':'zsynchronizowano'}</div>`:`<div class="vu-mode">${vuIcon('shield')} Podgląd ZDS · bez zapisu</div>`}${conflict?`<div class="vu-notice" role="alert">Dzień zmienił się również w ZDS. Wybierz wersję: <button type="button" data-vu="resolve" data-choice="server">Użyj ZDS</button><button type="button" data-vu="resolve" data-choice="mine">Zachowaj mój wpis</button></div>`:''}${vu.notice?`<div class="vu-notice" role="status">${esc(vu.notice)}</div>`:''}`;
 }
 
 function vuCount(d){
@@ -406,12 +413,27 @@ function vuHome(){
   const d=day(), count=vuCount(d),water=vuWater(d),minutes=vuMinutes(d);
   const recent=d.activities?.at(-1)?.name;
   const waterBars=Array.from({length:WATER_GOAL},(_,i)=>`<i class="${i<water?'on':''}"></i>`).join('');
-  return vuHeader('Twój dzień','Twój dzień. Twój rytm.')+
+  return vuHeader(`Cześć, ${cur().nick || cur().name}!`,'Twój dzień. Twój rytm.')+
     `<section class="vu-feature" aria-label="${vuT('Zapisane posiłki')}">${vuRing(count,MEALS.length,`<strong>${count}<small>/${MEALS.length}</small></strong>`)}<div class="vu-feature-copy"><small>VITAUP / DAILY</small><h2>${vuT('Mój dzień')}</h2><p>${count} ${vuT('zapisanych posiłków')}</p><button type="button" data-vu="page" data-page="food">${vuT('Otwórz dziennik')} ${vuIcon('chevron')}</button></div><div class="vu-stripes" aria-hidden="true"></div></section>`+
     (journalKey()===dayKey()?`<section class="vu-next">${nextMealCard(d)}</section>`:'')+
-    `<div class="vu-stack">${vuPage('food','Moje posiłki','food',`${count} / ${MEALS.length} · ${tr('dziennik')}`)}<button type="button" class="vu-link vu-hydro-link" data-vu="page" data-page="water">${vuIcon('water')}<span><strong>${vuT('Hydro')}</strong><small>${water} ${vuT('szklanek')}</small><span class="vu-water-bars" aria-hidden="true">${waterBars}</span></span>${vuIcon('chevron','vu-arrow')}</button>${vuPage('move','Move Zone','move',minutes?`${recent||tr('Aktywność')} · ${minutes} min`:tr('Co dzisiaj robiłeś?'))}${vuPage('club','Vita Club','club',tr('Twoje odkrycia i kolekcja'))}</div>`;
+    (vitaup.local?`<p class="vu-reward-progress">${dayCheck(cur().id,journalKey()).steps.filter(s=>s.ok).length}/${dayCheck(cur().id,journalKey()).steps.length} kroków do celu · ${Number(rw().perDay).toFixed(2)} zł według Twoich zasad</p>`:'')+
+    `<div class="vu-stack">${vuPage('food','Moje posiłki','food',`${count} / ${MEALS.length} · ${tr('dziennik')}`)}<button type="button" class="vu-link vu-hydro-link" data-vu="page" data-page="water">${vuIcon('water')}<span><strong>${vuT('Hydro')}</strong><small>${water} ${vuT('szklanek')}</small><span class="vu-water-bars" aria-hidden="true">${waterBars}</span></span>${vuIcon('chevron','vu-arrow')}</button>${vuPage('move','Move Zone','move',minutes?`${recent||tr('Aktywność')} · ${minutes} min`:tr('Co dzisiaj robiłeś?'))}${vuPage('plan','Plan dnia','calendar')}${vuPage('progress','Postępy','bolt')}${vuPage('club','Vita Club','club',tr('Twoje odkrycia i kolekcja'))}</div>`;
 }
 
+function vuPlan(){
+  const iso=journalKey();
+  return vuHeader('Plan dnia','Zaplanuj własny rytm dnia.')+`<section class="vu-log"><h2>Posiłki na ${esc(vuFormatDate(iso))}</h2>${MEALS.map(([key,name,time])=>{
+    const planned=state.plan?.[iso+'|'+key]||[];
+    return `<div class="vu-log-row">${vuIcon('clock')}<span><strong>${vuT(name)} · ${esc(state.mealTimes?.[key]||time)}</strong><small>${planned.map(x=>esc(x.name||'')).join(' · ')||'Bez planu'}</small></span>${vitaup.local?`<button type="button" data-vu="plan-meal" data-key="${key}" aria-label="Edytuj plan: ${vuT(name)}">✎</button>`:''}</div>`;
+  }).join('')}</section>`+(vitaup.local&&vu.planMeal?`<form class="vu-form" data-vu-form="plan"><h2>${vuT(MEALS.find(x=>x[0]===vu.planMeal)?.[1]||'Posiłek')}</h2><label>Co planujesz?<input name="name" maxlength="160" value="${esc((state.plan[iso+'|'+vu.planMeal]||[]).map(x=>x.name).join(' · '))}" placeholder="Puste pole usuwa plan"></label><p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz plan</button><button type="button" class="vu-secondary" data-vu="plan-cancel">Anuluj</button></form>`:'');
+}
+function vuProgress(){
+  const today=dayKey(),days=Array.from({length:7},(_,i)=>ZdsRecipes.dayAfter(today,i-6));
+  return vuHeader('Postępy','Twoje codzienne nawyki w ostatnich 7 dniach.')+`<section class="vu-log"><h2>Ostatni tydzień</h2>${days.map(iso=>{
+    const d=state.days[iso+'|'+cur().id]||{meals:{},water:0};
+    return `<div class="vu-log-row">${vuIcon('calendar')}<span><strong>${esc(vuFormatDate(iso))}</strong><small>${vuCount(d)} posiłków · ${vuWater(d)} szklanek · ${vuMinutes(d)} min ruchu</small></span></div>`;
+  }).join('')}</section>`;
+}
 function vuMealLabel(m,key){
   const own=(m?.items||[]).filter(i=>!i.prop).map(i=>String(i.name||'').trim()).filter(Boolean);
   if(own.length)return {text:own.join(' · '),planned:!m.done&&!(m.items||[]).some(i=>i.kid)};
@@ -444,7 +466,7 @@ function vuMealForm(){
   if(!vuWritable())return vuFood();
   const options=MEALS.map(([k,n])=>`<option value="${k}"${k===vu.meal?' selected':''}>${vuT(n)}</option>`).join('');
   return vuHeader('Zapisz posiłek','Co było na Twoim talerzu?')+
-    `<form class="vu-form" data-vu-form="meal"><label>${vuT('Posiłek')}<select name="meal">${options}</select></label><label>${vuT('Co jadłeś?')}<input type="text" name="name" maxlength="160" value="${esc(vu.edit?.kind==='meal'?(vu.edit.row.items||[]).map(x=>x.name).join(' · '):'')}" placeholder="${vuT('Nazwa dania')}"></label><label>${vuT('Rzeczywista godzina')}<input type="time" name="time" value="${esc(vu.edit?.kind==='meal'?vu.edit.row.sportTime||vuLocalTime():vuLocalTime())}" required></label><label class="vu-photo-label">${vuIcon('camera')} ${vuT('Zdjęcie (opcjonalnie)')}<input type="file" name="photo" accept="image/*"></label><p class="vu-footnote">${vuT('Wpisz nazwę lub dodaj zdjęcie. Wpisy nie są wysyłane do ZDS.')}</p><p class="vu-form-error" role="alert"></p><button type="submit" class="vu-primary">${vuIcon('check')}${vuT('Zapisz posiłek')}</button><button type="button" class="vu-secondary" data-vu="page" data-page="food">${vuT('Anuluj')}</button></form>`;
+    `<form class="vu-form" data-vu-form="meal"><label>${vuT('Posiłek')}<select name="meal">${options}</select></label><label>${vuT('Co jadłeś?')}<input type="text" name="name" maxlength="160" value="${esc(vu.edit?.kind==='meal'?(vu.edit.row.items||[]).map(x=>x.name).join(' · '):'')}" placeholder="${vuT('Nazwa dania')}"></label><label>${vuT('Rzeczywista godzina')}<input type="time" name="time" value="${esc(vu.edit?.kind==='meal'?vu.edit.row.sportTime||vuLocalTime():vuLocalTime())}" required></label><label class="vu-photo-label">${vuIcon('camera')} ${vuT('Zdjęcie (opcjonalnie)')}<input type="file" name="photo" accept="image/*"></label><p class="vu-footnote">${vuT('Wpisz nazwę lub dodaj zdjęcie. Zmiany rodzinne zsynchronizują się po połączeniu.')}</p><p class="vu-form-error" role="alert"></p><button type="submit" class="vu-primary">${vuIcon('check')}${vuT('Zapisz posiłek')}</button><button type="button" class="vu-secondary" data-vu="page" data-page="food">${vuT('Anuluj')}</button></form>`;
 }
 
 function vuMove(){
@@ -478,7 +500,9 @@ function vuClub(){
     ['camera','Reporter','Zdjęcie w dzienniku',days.some(d=>Object.values(d.meals||{}).some(m=>photosOf(m).length>0))],
     ['calendar','Mój kalendarz','Wpisy z różnych dni',days.filter(d=>vuCount(d)||vuMinutes(d)||vuWater(d)).length>=2]
   ];
+  const completed=Object.entries(state.days||{}).filter(([k])=>k.endsWith('|'+cur().id)).filter(([k])=>dayCheck(cur().id,k.slice(0,10)).good).sort(([a],[b])=>b.localeCompare(a));
   return vuHeader('Vita Club','Odkrywaj, próbuj i zapisuj swoje doświadczenia.')+
+    (vitaup.local?`<section class="vu-log"><h2>Postęp i nagrody</h2><p>${completed.length} dni z celem · ${Number(rw().perDay).toFixed(2)} zł za dzień</p><p>To zestawienie celów, bez wypłat.</p></section><section class="vu-log"><h2>Historia</h2>${completed.slice(0,30).map(([k])=>`<div class="vu-log-row">${vuIcon('check')}<span>${esc(vuFormatDate(k.slice(0,10)))}</span><strong>${Number(rw().perDay).toFixed(2)} zł</strong></div>`).join('')||'<p>Historia pojawi się po osiągnięciu pierwszego celu.</p>'}</section>`:'')+
     `<section class="vu-log"><h2>${vuT('Moja kolekcja')}</h2><div class="vu-badges">${badges.map(([ic,name,desc,on],i)=>`<article class="vu-badge ${on?'earned':'locked'}" style="--badge-h:${[65,192,258,104,34,205][i]}"><div class="vu-medal">${vuIcon(ic)}</div><strong>${vuT(name)}</strong><small>${vuT(desc)}</small><span>${on?vuT('Odkryto'):vuT('Do odkrycia')}</span></article>`).join('')}</div></section>`+
     (cur().role==='dziecko'&&typeof coinColumn==='function'&&state.reward?`<section class="vu-log vu-coins"><h2>${vuT('Moje monetki')}</h2>${coinColumn(day())}<p>${vuT('Według ustawień Twojej rodziny.')}</p></section>`:'')+
     `<p class="vu-footnote">${vuT('Odznaki nie oceniają wagi, kalorii ani ilości jedzenia.')}</p>`;
@@ -486,7 +510,7 @@ function vuClub(){
 
 function vuMore(){
   return vuHeader('Moje VitaUp','Wszystkie Twoje funkcje w jednym miejscu.')+
-    `<div class="vu-stack">${vuPage('water','Hydro','water')}${vuPage('club','Vita Club','club')}<button type="button" class="vu-link" data-tab="przepisy">${vuIcon('recipe')}<span><strong>${vuT('Dania dla mnie')}</strong><small>${vuT('Przepisy i pomysły')}</small></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-tab="sprawdz">${vuIcon('search')}<span><strong>${vuT('Sprawdź produkt')}</strong><small>${vuT('Zalecenia specjalisty')}</small></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-action="cal-peek">${vuIcon('calendar')}<span><strong>${vuT('Kalendarz')}</strong></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-action="open-settings">${vuIcon('family')}<span><strong>${vuT('Rodzina i ustawienia')}</strong></span>${vuIcon('chevron','vu-arrow')}</button></div>`;
+    `<div class="vu-stack">${vuPage('water','Hydro','water')}${vuPage('plan','Plan dnia','calendar')}${vuPage('progress','Postępy','bolt')}${vuPage('club','Vita Club','club')}<button type="button" class="vu-link" data-tab="przepisy">${vuIcon('recipe')}<span><strong>${vuT('Dania dla mnie')}</strong><small>${vuT('Przepisy i pomysły')}</small></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-tab="sprawdz">${vuIcon('search')}<span><strong>${vuT('Sprawdź produkt')}</strong><small>${vuT('Zalecenia specjalisty')}</small></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-action="cal-peek">${vuIcon('calendar')}<span><strong>${vuT('Kalendarz')}</strong></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-action="open-settings">${vuIcon('family')}<span><strong>${vuT('Rodzina i ustawienia')}</strong></span>${vuIcon('chevron','vu-arrow')}</button></div>`;
 }
 
 function vuQuick(){
@@ -496,7 +520,7 @@ function vuQuick(){
 }
 
 function vitaupSportRender(){
-  const pages={home:vuHome,food:vuFood,move:vuMove,water:vuHydro,club:vuClub,more:vuMore,quick:vuQuick,'add-meal':vuMealForm};
+  const pages={home:vuHome,food:vuFood,move:vuMove,water:vuHydro,plan:vuPlan,progress:vuProgress,club:vuClub,more:vuMore,quick:vuQuick,'add-meal':vuMealForm};
   return `<div class="vu-app">${(pages[vu.page]||vuHome)()}</div>`;
 }
 
@@ -515,7 +539,7 @@ function vitaupSportNav(nav){
 
 function vuGo(page,keepEdit=false){
   if(!keepEdit)vu.edit=null;
-  if(!['home','food','move','water','club','more','quick','add-meal'].includes(page))return;
+  if(!['home','food','move','water','plan','progress','club','more','quick','add-meal'].includes(page))return;
   vu.notice='';vu.formToken++;vu.page=page;tab='dzis';addOpen=null;editOpen=null;
   render();window.scrollTo(0,0);
 }
@@ -524,6 +548,7 @@ function vitaupSportClick(t){
   if(!vitaup.connected||parent)return;
   const a=t.dataset.vu;
   if(a==='page')return vuGo(t.dataset.page);
+  if(a==='resolve')return vuResolveConflict(t.dataset.choice);
   if(a==='date'){
     const date=t.dataset.date;
     if(/^\d{4}-\d{2}-\d{2}$/.test(date||'')&&date<=dayKey()){
@@ -546,6 +571,8 @@ function vitaupSportClick(t){
   }
   // Żadna czynność poniżej nie może wykonać się na danych zalogowanej rodziny.
   if(!vuWritable())return;
+  if(a==='plan-meal'&&vitaup.local){if(!MEALS.some(x=>x[0]===t.dataset.key))return;vu.planMeal=t.dataset.key;return render();}
+  if(a==='plan-cancel'&&vitaup.local){vu.planMeal=null;return render();}
   if(a==='meal'){
     if(!MEALS.some(x=>x[0]===t.dataset.key))return;
     vu.edit=null;vu.meal=t.dataset.key;return vuGo('add-meal');
@@ -575,7 +602,7 @@ function vitaupSportClick(t){
     if(!Array.isArray(list)||!Number.isInteger(i)||i<0||i>=list.length)return;
     list.splice(i,1);
   }else return;
-  d.u=Date.now();if(!vuPersist()){state=before;vu.notice=tr('Brak miejsca. Zmiana nie została zapisana.');}else vu.notice=tr(vitaup.local?'Zapisano na urządzeniu.':'Zmieniono wpis.');render();
+  d.u=Date.now();if(!vuPersist(before)){state=before;vu.notice=tr('Brak miejsca lub nierozwiązany konflikt. Zmiana nie została zapisana.');}else vu.notice=tr(vitaup.local?'Zapisano na urządzeniu.':vitaup.demo?'Zmieniono wpis.':'Wpis czeka na synchronizację.');render();
 }
 
 function vitaupSportInput(t){
@@ -611,6 +638,13 @@ async function vitaupSportSubmit(form){
   const error=form.querySelector('.vu-form-error'), button=form.querySelector('[type=submit]');
   const fail=(msg)=>{if(error)error.textContent=tr(msg);};
   if(kind==='settings')return vuSaveSettings(data,fail);
+  if(kind==='plan'&&vitaup.local&&vu.planMeal){
+    if(name.length>160)return fail('Plan może mieć najwyżej 160 znaków.');
+    const before=JSON.parse(JSON.stringify(state)),slot=journalKey()+'|'+vu.planMeal;
+    if(name)state.plan[slot]=[{name}];else delete state.plan[slot];
+    if(!vuPersist()){state=before;return fail('Brak miejsca na urządzeniu.');}
+    vu.planMeal=null;vu.notice='Plan zapisany na urządzeniu.';return render();
+  }
   if(!vuValidTime(time))return fail('Podaj poprawną godzinę.');
   if(button?.disabled)return;
   const before=JSON.parse(JSON.stringify(state));
@@ -638,8 +672,8 @@ async function vitaupSportSubmit(form){
       if(!name||name.length>100||!Number.isInteger(ml)||ml<1||ml>3000)return fail('Podaj napój i poprawną ilość.');
       const d=day(originalDate,profile);const entry={id:'wlasny',name,ml,kid:true,sportTime:time};if(vu.edit?.kind==='drink')d.drinks[vu.edit.index]=entry;else (d.drinks||=[]).push(entry);d.u=Date.now();vu.page='water';
     }else return;
-    if(!vuPersist()){state=before;return fail('Brak miejsca na urządzeniu. Wpis nie został zapisany.');}
-    vu.edit=null;vu.notice=tr(vitaup.local?'Zapisano na urządzeniu.':'Zapisano w demo.');render();
+    if(!vuPersist(before)){state=before;return fail('Brak miejsca lub nierozwiązany konflikt. Wpis nie został zapisany.');}
+    vu.edit=null;vu.notice=tr(vitaup.local?'Zapisano na urządzeniu.':vitaup.demo?'Zapisano w demo.':'Wpis czeka na synchronizację.');render();
   }catch(e){fail(e.message||'Nie udało się zapisać wpisu.');}
   finally{if(button)button.disabled=false;}
 }
@@ -651,8 +685,77 @@ function vitaupSportFamilyOverview(){
 
 /* Lokalny dziennik: nigdy nie używa magazynu ZDS ani transportu Supabase. */
 const VU_LOCAL='vitaup.local.v1', VU_MODE='vitaup.mode.v1';
-function vuWritable(){return vitaup.demo||vitaup.local;}
-function vuPersist(){
+let vuIntro = null;
+function vuIntroSubmit(form) {
+  const data = new FormData(form), name = String(data.get('name') || '').trim();
+  const gender = String(data.get('gender') || '');
+  if (!name || name.length > 60 || !['Dziewczyna', 'Chłopiec'].includes(gender)) {
+    form.querySelector('[role=alert]').textContent = 'Wpisz imię i wybierz profil.';
+    return;
+  }
+  vuIntro = { name, gender };
+  vitaup.screen = 'intro';
+  render();
+}
+function vuFamilyWritable(){return window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true&&vitaup.connected&&!vitaup.local&&!vitaup.demo&&!vitaup.deviceKey&&!parent&&
+  (cur().id===state.meId||state.fam?.role==='rodzic');}
+function vuWritable(){return vitaup.demo||vitaup.local||vuFamilyWritable();}
+const vuQueueKey=()=>`vitaup.pending.${state.meId}`;
+let vuFlushing=false;
+function vuQueue(){try{return JSON.parse(localStorage.getItem(vuQueueKey())||'{}');}catch(e){return {};}}
+function vuCore(d){return {meals:d?.meals||{},water:d?.water||0,drinks:d?.drinks||[],activities:d?.activities||[]};}
+function vuOverlayPending(){
+  const queue=vuQueue();
+  for(const [key,entry] of Object.entries(queue)){
+    const [iso,member]=key.split('|');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||!state.profiles.some(p=>p.id===member)||!entry?.data)continue;
+    state.days[key]={...entry.data,u:Date.now()};
+  }
+}
+async function vuFlushPending(){
+  if(window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE!==true||vuFlushing||!vitaup.connected||vitaup.local||vitaup.demo||vitaup.deviceKey||!navigator.onLine)return;
+  vuFlushing=true;
+  try{
+    for(const [key,entry] of Object.entries(vuQueue())){
+      const [iso,member]=key.split('|');
+      if(!state.profiles.some(p=>p.id===member)||entry.conflict)continue;
+      let reply;
+      try{reply=await ZdsSync.vitaUpWriteDay(member,iso,entry.expected,entry.data);}
+      catch(e){vu.notice='Zmiany czekają na synchronizację z ZDS.';break;}
+      const queue=vuQueue(), current=queue[key];if(!current)continue;
+      if(reply?.status==='saved'){
+        if(JSON.stringify(current.data)===JSON.stringify(entry.data)){
+          delete queue[key];if(state.days[key])state.days[key].u=Date.parse(reply.updated_at)||Date.now();
+        }
+        else{current.expected=reply.updated_at;current.base=entry.data;}
+      }else if(reply?.status==='conflict'){
+        const merged=VitaUpData.mergeDay(entry.base,entry.data,reply.data||{meals:{},water:0});
+        current.expected=reply.updated_at;current.base=reply.data;
+        if(merged.conflicts.length){current.conflict={data:reply.data,updated_at:reply.updated_at,fields:merged.conflicts};vu.notice='Konflikt zmian w dzienniku. Wybierz wersję przed dalszą synchronizacją.';}
+        else{current.data=merged.data;state.days[key]={...merged.data,u:Date.now()};}
+      }else{vu.notice='Nieznana odpowiedź synchronizacji. Wpis zachowano na urządzeniu.';break;}
+      try{localStorage.setItem(vuQueueKey(),JSON.stringify(queue));}catch(e){vu.notice='Nie udało się potwierdzić synchronizacji na urządzeniu.';break;}
+    }
+  }finally{vuFlushing=false;render();}
+}
+async function vuResolveConflict(choice){
+  const key=journalKey()+'|'+cur().id,queue=vuQueue(),item=queue[key];
+  if(!item?.conflict)return;
+  if(choice==='mine'&&!await askConfirm({title:'Zachować swój wpis?',text:'Twoja wersja zastąpi zmiany ZDS w tym dniu. Aktualna wersja ZDS pozostanie w kopii zapasowej.',yes:'Zachowaj moją wersję'}))return;
+  if(choice==='server'){state.days[key]={...item.conflict.data,u:Date.parse(item.conflict.updated_at)||0};delete queue[key];}
+  else{item.expected=item.conflict.updated_at;item.base=item.conflict.data;delete item.conflict;}
+  try{localStorage.setItem(vuQueueKey(),JSON.stringify(queue));}catch(e){vu.notice='Nie udało się zapisać decyzji.';return render();}
+  vu.notice='';render();if(choice==='mine')void vuFlushPending();
+}
+function vuPersist(before){
+  if(vuFamilyWritable()){
+    const key=journalKey()+'|'+cur().id, prior=before?.days?.[key], queue=vuQueue();
+    if(queue[key]?.conflict){vu.notice='Rozwiąż konflikt przed kolejną zmianą.';return false;}
+    const base=prior?vuCore(prior):{meals:{},water:0,drinks:[],activities:[]};
+    queue[key]||={expected:prior?.u?new Date(prior.u).toISOString():null,base};
+    queue[key].data=vuCore(state.days[key]);
+    try{localStorage.setItem(vuQueueKey(),JSON.stringify(queue));void vuFlushPending();return true;}catch(e){return false;}
+  }
   if(!vitaup.local)return true;
   try{localStorage.setItem(VU_LOCAL,JSON.stringify({format:1,state}));return true;}catch(e){return false;}
 }
@@ -661,26 +764,29 @@ function vuStartLocal(){
   try{const raw=localStorage.getItem(VU_LOCAL);if(raw){const data=JSON.parse(raw);if(data.format!==1||!data.state||!Array.isArray(data.state.profiles)||data.state.profiles.length!==1||data.state.profiles[0].id!=='local-user'||!data.state.days||data.state.fam)throw Error('Nieprawidłowy lokalny dziennik');vuValidateBackup({app:'VitaUp',format:1,state:data.state});stored=data.state;}}
   catch(e){vitaup.message='Nie można odczytać lokalnego dziennika. Dane nie zostały nadpisane.';return render();}
   vitaupClear();
-  const profile={id:'local-user',name:'Mój profil',role:'dorosły',kcal:0};
-  state={...state,profiles:[profile],current:profile.id,meId:profile.id,sound:'off',...stored,fam:null,synced:{}};
+  const profile={id:'local-user',name:vuIntro?.name || 'Mój profil',gender:vuIntro?.gender || '',role:'dorosły',kcal:0};
+  state={...state,profiles:[profile],current:profile.id,meId:profile.id,sound:'off',reward:{perDay:1,bonus:0,crit:{meals:true,water:true,clean:false,move:true,photo:false},mealsMin:3,waterMin:6,moveMin:20,swapOn:false,start:dayKey(),paid:0,manual:{}},...stored,fam:null,synced:{}};
   vitaup.local=true;vitaup.connected=true;
+  vuIntro=null;
   if(!vuPersist()){vitaupClear();vitaup.message='Pamięć urządzenia jest niedostępna.';return render();}
   try{localStorage.setItem(VU_MODE,'local');}catch(e){vitaup.message='Nie udało się zapamiętać trybu.';}
   render();
 }
 function vuLocalWelcome(){
-  return '<div class="vu-start"><header class="vu-start-top">'+languageSwitch()+'</header><main><img src="icons/icon-512.png" alt="VitaUp"><div class="vu-wordmark">VITA<span>UP.</span></div><p class="vu-start-tag">SPORT ENERGY</p><h1>Twój dzień. Twój rytm.</h1><p>Posiłki, aktywność i zdrowe nawyki w jednym miejscu.</p><button type="button" class="vu-primary" data-action="vitaup-local"'+(!vitaup.ready?' disabled':'')+'>Rozpocznij bez konta →</button><small>Bez synchronizacji. Dane na Twoim urządzeniu.</small>'+(vitaup.message?'<p role="alert">'+esc(vitaup.message)+'</p>':'')+'</main><footer><button type="button" class="ghost" data-action="vitaup-demo">Demo</button><button type="button" class="ghost" data-action="vitaup-show-login">Zaloguj się do rodziny →</button></footer></div>';
+  if (vitaup.screen === 'intro' && vuIntro) return '<div class="vu-onboard vu-onboard-plan"><button type="button" class="vu-skip" data-action="vitaup-intro-back">Wstecz</button><main><h1>Cześć, '+esc(vuIntro.name)+'! 👋</h1><h2>Twój codzienny plan<br>na <em>energię i formę</em></h2><div class="vu-intro-cards">'+[['food','Posiłki','Jedz regularnie i zdrowo'],['water','Woda','Nawadniaj organizm'],['move','Ruch','Bądź aktywny każdego dnia'],['club','Motywacja','Realizuj cele i buduj nawyki']].map(([icon,title,sub])=>'<div class="vu-intro-card">'+vuIcon(icon)+'<span><strong>'+title+'</strong><small>'+sub+'</small></span></div>').join('')+'</div></main><footer><div class="vu-intro-dots">● <span>●</span></div><button type="button" class="vu-primary" data-action="vitaup-intro-start">Zaczynam →</button><button type="button" class="ghost" data-action="vitaup-show-login">Masz już konto? Zaloguj się</button></footer></div>';
+  return '<div class="vu-onboard"><main><img class="vu-onboard-logo" src="icons/icon-512.png" alt="VitaUp"><h1>Witaj w <em>VitaUp</em></h1><p>Zdrowe nawyki · Energia · Motywacja</p><img class="vu-onboard-people" src="icons/vitaup-onboarding-characters.webp" alt="Rysunkowe postacie dziewczyny i chłopca"><h2>Wybierz profil i wpisz swoje imię</h2><p>aby dopasować aplikację do Ciebie.</p><form id="vitaup-intro"><fieldset><legend>Wybierz profil</legend><label><input type="radio" name="gender" value="Dziewczyna" required><span>♀<small>Dziewczyna</small></span></label><label><input type="radio" name="gender" value="Chłopiec" required><span>♂<small>Chłopiec</small></span></label></fieldset><label class="vu-intro-name">Jak masz na imię?<input name="name" maxlength="60" autocomplete="given-name" required placeholder="Twoje imię"></label><small>Użyjemy Twojego imienia w aplikacji.</small><p role="alert"></p><button type="submit" class="vu-primary"'+(!vitaup.ready?' disabled':'')+'>Dalej →</button></form></main><footer><div class="vu-intro-dots"><span>●</span> ●</div><button type="button" class="ghost" data-action="vitaup-show-login">Masz już konto? Zaloguj się</button></footer></div>';
 }
 function vuLocalSettings(){
   const p=cur();
-  return '<header class="demo-settings-head"><h1>Mój profil</h1><p>Tryb samodzielny · bez synchronizacji</p></header><form class="vu-form" data-vu-form="settings"><label>Nazwa profilu<input name="name" maxlength="60" required value="'+esc(p.name)+'"></label><h2>Godziny posiłków</h2>'+MEALS.map(([k,n,t])=>'<label>'+vuT(n)+'<input type="time" name="time-'+k+'" value="'+esc(t.padStart(5,'0'))+'" required></label>').join('')+'<p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz ustawienia</button></form><section class="card"><h2>Wygląd</h2><div class="chips">'+vitaupThemes.map(([id,n])=>'<button type="button" class="chip" data-action="theme" data-v="'+id+'" aria-pressed="'+(state.theme===id)+'">'+vuT(n)+'</button>').join('')+'</div></section><section class="card"><h2>Moje dane</h2><p>Dane lokalne nie są kopiowane do rodziny. Kopię możesz zapisać w Plikach.</p><button type="button" class="vu-secondary" data-vu="local-backup">Eksportuj kopię JSON</button><button type="button" class="vu-secondary" data-vu="local-import">Wczytaj kopię VitaUp / ZDS</button>'+vuBackupCard()+'<button type="button" class="vu-secondary" data-vu="local-reset">Usuń lokalne dane</button></section><section class="card"><h2>Połączenie z rodziną</h2><p>Na razie tylko odczyt ZDS. Twoje lokalne wpisy pozostaną oddzielne.</p><button type="button" class="vu-secondary" data-action="vitaup-logout">Wróć do ekranu startowego</button></section>'+(vu.notice?'<p role="status">'+esc(vu.notice)+'</p>':'');
+  return '<header class="demo-settings-head"><h1>Mój profil</h1><p>Tryb samodzielny · bez synchronizacji</p></header><form class="vu-form" data-vu-form="settings"><label>Nazwa profilu<input name="name" maxlength="60" required value="'+esc(p.name)+'"></label><h2>Moja motywacja</h2><label>Kwota za osiągnięty dzień (zł)<input type="number" name="reward" min="0" max="100" step="0.01" value="'+esc(String(state.reward?.perDay??1))+'" required></label><p>Kwota jest Twoją zasadą motywacji, nie wypłatą.</p><h2>Godziny posiłków</h2>'+MEALS.map(([k,n,t])=>'<label>'+vuT(n)+'<input type="time" name="time-'+k+'" value="'+esc(state.mealTimes?.[k]||t.padStart(5,'0'))+'" required></label>').join('')+'<p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz ustawienia</button></form><section class="card"><h2>Wygląd</h2><div class="chips">'+vitaupThemes.map(([id,n])=>'<button type="button" class="chip" data-action="theme" data-v="'+id+'" aria-pressed="'+(state.theme===id)+'">'+vuT(n)+'</button>').join('')+'</div></section><section class="card"><h2>Moje dane</h2><p>Dane lokalne nie są kopiowane do rodziny. Kopię możesz zapisać w Plikach.</p><button type="button" class="vu-secondary" data-vu="local-backup">Eksportuj kopię JSON</button><button type="button" class="vu-secondary" data-vu="local-import">Wczytaj kopię VitaUp / ZDS</button>'+vuBackupCard()+'<button type="button" class="vu-secondary" data-vu="local-reset">Usuń lokalne dane</button></section><section class="card"><h2>Połączenie z rodziną</h2><p>Na razie tylko odczyt ZDS. Twoje lokalne wpisy pozostaną oddzielne.</p><button type="button" class="vu-secondary" data-action="vitaup-logout">Wróć do ekranu startowego</button></section>'+(vu.notice?'<p role="status">'+esc(vu.notice)+'</p>':'');
 }
 function vuSaveSettings(data,fail){
   if(!vitaup.local)return;
   const name=String(data.get('name')||'').trim(),times=Object.fromEntries(MEALS.map(([k])=>[k,String(data.get('time-'+k)||'')]));
   if(!name||name.length>60||Object.values(times).some(t=>!vuValidTime(t)))return fail('Sprawdź nazwę i godziny.');
   const ordered=MEALS.map(([k])=>times[k]);if(ordered.some((t,i)=>i>0&&t<=ordered[i-1]))return fail('Godziny muszą być w kolejności.');
-  const before=JSON.parse(JSON.stringify(state));cur().name=name;state.mealTimes=times;
+  const amount=Number(data.get('reward'));if(!Number.isFinite(amount)||amount<0||amount>100)return fail('Podaj kwotę od 0 do 100 zł.');
+  const before=JSON.parse(JSON.stringify(state));cur().name=name;state.mealTimes=times;rw().perDay=amount;
   if(!vuPersist()){state=before;return fail('Nie udało się zapisać ustawień.');}vu.notice='Zapisano ustawienia.';render();
 }
 async function vuExport(){

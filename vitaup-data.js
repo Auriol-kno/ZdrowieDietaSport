@@ -14,7 +14,7 @@ const VitaUpData = (() => {
 
   // Wydanie rodzinne może utworzyć konto Auth, uwierzytelnić użytkownika i wykonać odczyt.
   // Wszystkie wywołania PostgREST przechodzą przez ten sam filtr.
-  function readOnlyFetch(url, request) {
+  function readOnlyFetch(url, request, allowDayWrite = false) {
     const origin = new URL(url).origin;
     return (input, init) => {
       const target = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
@@ -28,6 +28,7 @@ const VitaUpData = (() => {
       };
       const projection = '/rest/v1/rpc/vitaup_legacy_profile';
       const allowed = (method === 'GET' && (tables.test(target.pathname) || target.pathname === projection))
+        || (allowDayWrite && method === 'POST' && target.pathname === '/rest/v1/rpc/vitaup_write_day')
         || (method === 'POST' && target.pathname.startsWith('/rest/v1/rpc/') && pairingRpc.has(target.pathname.slice(13)))
         || auth[target.pathname] === method;
       if (target.origin !== origin || !allowed) throw fail('READ_ONLY', 'Ten tryb VitaUp umożliwia wyłącznie odczyt danych.');
@@ -38,6 +39,28 @@ const VitaUpData = (() => {
   function pairingCode(input) {
     const code = String(input).trim().replace(/^vitaup:/i, '').replace(/[\s-]/g, '').toLowerCase();
     return /^[a-f0-9]{32}$/.test(code) ? code : null;
+  }
+
+  // Trójstronne scalenie pól dnia; równoległa edycja tego samego pola wymaga decyzji użytkownika.
+  function mergeDay(base, local, remote) {
+    const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const out = {}, conflicts = [];
+    for (const field of ['meals', 'water', 'drinks', 'activities']) {
+      if (field === 'meals') {
+        out.meals = {};
+        const keys = new Set([...Object.keys(base?.meals || {}), ...Object.keys(local?.meals || {}), ...Object.keys(remote?.meals || {})]);
+        for (const key of keys) {
+          const b = base?.meals?.[key], l = local?.meals?.[key], r = remote?.meals?.[key];
+          if (!equal(l,b) && !equal(r,b) && !equal(l,r)) conflicts.push(`meals.${key}`);
+          else if ((equal(l,b) ? r : l) !== undefined) out.meals[key] = equal(l,b) ? r : l;
+        }
+      } else {
+        const b=base?.[field], l=local?.[field], r=remote?.[field];
+        if (!equal(l,b) && !equal(r,b) && !equal(l,r)) conflicts.push(field);
+        else if ((equal(l,b) ? r : l) !== undefined) out[field] = equal(l,b) ? r : l;
+      }
+    }
+    return { data: out, conflicts };
   }
 
   async function childRequest(config, action, body, request = fetch) {
@@ -169,7 +192,7 @@ const VitaUpData = (() => {
     return parts;
   }
 
-  return { readOnlyFetch, authOptions, snapshot, pairingCode, childRequest, childSnapshot };
+  return { readOnlyFetch, authOptions, snapshot, pairingCode, childRequest, childSnapshot, mergeDay };
 })();
 
 if (typeof module !== 'undefined') module.exports = VitaUpData;

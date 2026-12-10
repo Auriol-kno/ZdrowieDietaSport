@@ -1,5 +1,11 @@
 # VitaUp na iOS
 
+## Gałąź feature/vitaup-sync · stan prac
+
+Onboarding lokalny ma dwa ekrany zgodne z zatwierdzonym wzorem: wybór profilu i imienia, potem plan Posiłki/Woda/Ruch/Motywacja. Postacie pojawiają się tylko na pierwszym ekranie. Lokalny tryb zapisuje imię, plan posiłków, dziennik i nagrodę domyślną 1 zł, pozwala zmienić kwotę oraz zachowuje eksport/import formatu 1.
+
+Zapis rodzinny **nie jest jeszcze włączony**. `supabase/vitaup/sync-dnia.sql` zawiera funkcję atomowego zapisu dziennika z kontrolą wersji i uprawnieniami RLS; nie została wdrożona na produkcji. Klient ma kolejkę offline przypisaną do konta, scalanie niezależnych zmian i ręczne rozstrzygnięcie konfliktu tego samego pola, ale transport i interfejs pozostają tylko do odczytu, dopóki jawna flaga `VITAUP_FAMILY_WRITE` nie zostanie ustawiona na `true` po zakończeniu weryfikacji. Przed włączeniem trzeba sprawdzić aktualną pełną kopię i przywracanie, przetestować funkcję na odizolowanej bazie oraz pracę rodzica i dziecka na dwóch urządzeniach. Plan rodziny i dane motywacyjne potrzebują osobnej kontroli wersji i uprawnień. Nie tworzyć tagu TestFlight z tej gałęzi przed zakończeniem tych punktów.
+
 VitaUp jest oddzielną aplikacją z projektem iOS w `ios/App/App.xcodeproj`. Przyjęty identyfikator to `pl.knoflow.vitaup`. Trzeba potwierdzić jego dostępność po wybraniu zespołu Apple Developer. Projekt używa Capacitor 9 i wymaga Node 24, Xcode z aktualnym SDK oraz iOS 16 lub nowszego na urządzeniu.
 
 ## Złożenie aplikacji i test na iPhonie

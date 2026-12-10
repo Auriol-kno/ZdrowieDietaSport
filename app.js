@@ -864,6 +864,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('submit', (e) => {
   if (VITAUP) {
     e.preventDefault();
+    if (e.target.id === 'vitaup-intro') return vuIntroSubmit(e.target);
     if (e.target.hasAttribute('data-vu-form')) return vitaupSportSubmit(e.target);
     if (e.target.id === 'vitaup-login') vitaupLogin(e.target);
     if (e.target.id === 'vitaup-pair') vitaupConnectPhone(new FormData(e.target).get('code'));

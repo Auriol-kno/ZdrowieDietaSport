@@ -24,16 +24,20 @@ test('VitaUp blokuje zapis PostgREST, obce domeny i starsze RPC zapisu', async (
   await guarded(url + '/auth/v1/signup', { method: 'POST' });
   await guarded(new Request(url + '/rest/v1/day_logs?select=day'));
   await guarded(url + '/rest/v1/rpc/vitaup_legacy_profile?fid=familia');
+  assert.throws(() => guarded(url + '/rest/v1/rpc/vitaup_write_day', {method:'POST'}), /odczyt/);
   assert.equal(calls.length, 4);
   assert.equal(calls[0][1].redirect, 'error');
   for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
     assert.throws(() => guarded(new Request(url + '/rest/v1/day_logs', { method })), /odczyt/);
   }
   assert.throws(() => guarded(url + '/rest/v1/rpc/join_family'), /odczyt/);
+  assert.throws(() => guarded(url + '/rest/v1/rpc/vitaup_write_day_extra', {method:'POST'}), /odczyt/);
   assert.throws(() => guarded(url + '/auth/v1/signup', { method: 'GET' }), /odczyt/);
   assert.throws(() => guarded('https://other.invalid/auth/v1/signup', { method: 'POST' }), /odczyt/);
   assert.throws(() => guarded('https://other.invalid/rest/v1/day_logs'), /odczyt/);
   assert.equal(calls.length, 4);
+  await VitaUpData.readOnlyFetch(url,(...args)=>{calls.push(args);},true)(url+'/rest/v1/rpc/vitaup_write_day',{method:'POST'});
+  assert.equal(calls.length, 5);
 });
 
 test('parowanie dopuszcza wyłącznie określone operacje i wysyła klucz telefonu w treści żądania', async () => {
@@ -80,6 +84,20 @@ test('natywna sesja używa pluginu Keychain, sesja web pozostaje w pamięci', as
   const local = VitaUpData.authOptions();
   await local.storage.setItem(local.storageKey, 'fikcyjna-sesja');
   assert.equal(await VitaUpData.authOptions().storage.getItem(local.storageKey), null);
+});
+
+test('równoległe zmiany dwóch różnych posiłków scalają się, ten sam wpis wymaga decyzji', () => {
+  const base={meals:{obiad:{items:[{name:'Ryż'}]}},water:2,activities:[],drinks:[]};
+  const local={...base,meals:{...base.meals,kolacja:{items:[{name:'Kanapka'}]}}};
+  const remote={...base,water:3,meals:{...base.meals,sniadanie:{items:[{name:'Owsianka'}]}}};
+  const merged=VitaUpData.mergeDay(base,local,remote);
+  assert.deepEqual(merged.conflicts,[]);
+  assert.equal(merged.data.water,3);
+  assert.equal(merged.data.meals.kolacja.items[0].name,'Kanapka');
+  assert.equal(merged.data.meals.sniadanie.items[0].name,'Owsianka');
+  const conflicting=VitaUpData.mergeDay(base,{...base,water:4},{...base,water:3});
+  assert.deepEqual(conflicting.conflicts,['water']);
+  assert.deepEqual(VitaUpData.mergeDay(base,{...base,meals:{}},{...base,meals:{obiad:{items:[{name:'Makaron'}]}}}).conflicts,['meals.obiad']);
 });
 
 test('migawka korzysta z istniejącego członkostwa, wszystkich stron dziennika i ogranicza zapytania roli', async () => {
