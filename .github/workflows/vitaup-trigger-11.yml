@@ -1,0 +1,23 @@
+name: Uruchom wydanie VitaUp 11
+on:
+  push:
+    branches:
+      - feature/vitaup-appstore-colors
+permissions:
+  contents: write
+  actions: write
+jobs:
+  tag:
+    if: contains(github.event.head_commit.message, '[wydanie-11]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Oznacz sprawdzony commit wydania i uruchom TestFlight
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/release/vitaup" --jq '.object.sha')
+          test "$sha" = 'd1d2870e36fe6cd93c07c8be0374faf650c58811'
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref='refs/tags/vitaup-testflight-11' -f sha="$sha"
+          gh workflow run vitaup-ios.yml --repo "$GITHUB_REPOSITORY" --ref vitaup-testflight-11
