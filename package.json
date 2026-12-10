@@ -18,7 +18,8 @@
     "@vercel/blob": "2.3.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "9.1.1"
+    "@capacitor/cli": "9.1.1",
+    "playwright": "^1.58.2"
   },
   "version": "1.0.0"
 }

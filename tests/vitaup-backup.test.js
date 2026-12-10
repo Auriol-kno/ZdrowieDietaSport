@@ -22,4 +22,12 @@ failKey=null;run('vuCommitRestore(next)');assert.equal(ctx.state.profiles[0].nam
 run('vuCommitRestore(vuImportState(JSON.parse(localStorage.getItem(VU_SAFE)),"local-user"))');assert.equal(JSON.stringify(ctx.state),original);
 assert.equal(stored.get('zds.v1'),'DO NOT CHANGE');run('vitaup.local=false');assert.throws(()=>run('vuCommitRestore(next)'));
 assert.equal(stored.get('zds.v1'),'DO NOT CHANGE');
-console.log('VitaUp backup: round-trip, selected ZDS profile, photos, quota rollback, undo, isolation — OK');
+ctx.state={days:{'2026-12-09|target':{meals:{}}},dayVersions:{},meId:'target'};
+ctx.importSource={days:{'2026-12-09|local-user':{meals:{},water:3},'2026-12-08|local-user':{meals:{},water:6}}};
+const first=run('vuFamilyImportRows(importSource,"target")');
+assert.equal(first.rows.length,1);assert.equal(first.skipped,1);
+assert.equal(first.rows[0][0],'2026-12-08|target');assert.equal(first.rows[0][1].water,6);
+ctx.state.dayVersions['2026-12-08|target']='version';
+assert.equal(run('vuFamilyImportRows(importSource,"target")').rows.length,0);
+assert.equal(stored.get('zds.v1'),'DO NOT CHANGE');
+console.log('VitaUp backup: round-trip, migration without overwrite, photos, quota rollback, undo, isolation — OK');

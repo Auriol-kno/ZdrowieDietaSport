@@ -91,7 +91,66 @@ public final class VitaUpKeychain: CAPPlugin, CAPBridgedPlugin {
 public final class VitaUpBackup: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "VitaUpBackup"
     public let jsName = "VitaUpBackup"
-    public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "export", returnType: CAPPluginReturnPromise)]
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "export", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "saveLocal", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readLocal", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "removeLocal", returnType: CAPPluginReturnPromise)
+    ]
+
+    private func localFile() throws -> URL {
+        let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("VitaUp", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        var excludedFolder = folder
+        try excludedFolder.setResourceValues(values)
+        return folder.appendingPathComponent("local-journal.json")
+    }
+
+    @objc public func saveLocal(_ call: CAPPluginCall) {
+        guard let json = call.getString("json"), let data = json.data(using: .utf8),
+              data.count <= 20 * 1024 * 1024,
+              let value = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              value["format"] as? Int == 1, value["state"] is [String: Any] else {
+            call.reject("Nieprawidłowy lokalny dziennik JSON.")
+            return
+        }
+        DispatchQueue.global(qos: .utility).async {
+            do {
+                let file = try self.localFile()
+                try data.write(to: file, options: [.atomic, .completeFileProtection])
+                call.resolve()
+            } catch { call.reject("Nie udało się zapisać lokalnego pliku.") }
+        }
+    }
+
+    @objc public func readLocal(_ call: CAPPluginCall) {
+        DispatchQueue.global(qos: .utility).async {
+            do {
+                let file = try self.localFile()
+                guard FileManager.default.fileExists(atPath: file.path) else {
+                    call.resolve(["json": NSNull()]); return
+                }
+                let data = try Data(contentsOf: file)
+                guard data.count <= 20 * 1024 * 1024, let json = String(data: data, encoding: .utf8) else {
+                    call.reject("Lokalny plik jest nieprawidłowy."); return
+                }
+                call.resolve(["json": json])
+            } catch { call.reject("Nie można odczytać lokalnego pliku.") }
+        }
+    }
+
+    @objc public func removeLocal(_ call: CAPPluginCall) {
+        DispatchQueue.global(qos: .utility).async {
+            do {
+                let file = try self.localFile()
+                if FileManager.default.fileExists(atPath: file.path) { try FileManager.default.removeItem(at: file) }
+                call.resolve()
+            } catch { call.reject("Nie udało się usunąć lokalnego pliku.") }
+        }
+    }
 
     @objc public func export(_ call: CAPPluginCall) {
         guard let json = call.getString("json"), let data = json.data(using: .utf8),

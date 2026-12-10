@@ -1518,3 +1518,14 @@ html[data-theme="sport"] .vitaup-shell .card,html[data-theme="sport"] .vitaup-sh
 .vu-onboard fieldset span{height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;line-height:1.1;}.vu-onboard fieldset span b{display:block;font:normal 30px/1 system-ui;}.vu-onboard fieldset small{display:block;line-height:1.2;}.vu-intro-step{color:#d4e4e6!important;font-size:12px!important;font-weight:700;letter-spacing:.03em;}
 html[data-theme="blush"] .vu-daily-card .vu-ring{--ring-track:#eadbe6;}
 @media(max-width:350px){.vu-meal{grid-template-columns:36px 41px minmax(0,1fr) 44px;}.vu-daily-card{padding:10px;}}
+
+/* Monetki za nawyki na tygodniu, stronie głównej i w historii. */
+.vu-week button{position:relative;}
+.vu-week .vu-day-coin{position:absolute;right:2px;bottom:2px;width:16px;height:16px;font-size:9px;}
+.vu-day-coin,.vu-coin{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;border:2px solid #e8ad41;background:linear-gradient(145deg,#fff1ad,#e8b34f);color:#4b3316;font-weight:900;font-style:normal;line-height:1;box-shadow:0 2px 6px #0003;}
+.vu-day-coin{width:24px;height:24px;font-size:11px;}
+.vu-coin{width:34px;height:34px;flex-direction:column;font-size:12px;opacity:.72;}
+.vu-coin.earned{opacity:1;box-shadow:0 0 0 3px #f4cb6b33,0 2px 8px #0003;}
+.vu-coin small{font-size:8px;color:#4b3316;letter-spacing:0;}
+.vu-motivation>span{grid-template-columns:36px minmax(0,1fr);}
+.vu-motivation>span .vu-coin{grid-row:1/3;}
