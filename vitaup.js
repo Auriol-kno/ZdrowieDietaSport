@@ -741,7 +741,7 @@ async function vuFlushPending(){
 async function vuResolveConflict(choice){
   const key=journalKey()+'|'+cur().id,queue=vuQueue(),item=queue[key];
   if(!item?.conflict)return;
-  if(choice==='mine'&&!await askConfirm({title:'Zachować swój wpis?',text:'Twoja wersja zastąpi zmiany ZDS w tym dniu. Aktualna wersja ZDS pozostanie w kopii zapasowej.',yes:'Zachowaj moją wersję'}))return;
+  if(choice==='mine'&&!await askConfirm({title:'Zachować swój wpis?',text:'Twoja wersja zastąpi bieżące zmiany ZDS w tym dniu.',yes:'Zachowaj moją wersję'}))return;
   if(choice==='server'){state.days[key]={...item.conflict.data,u:Date.parse(item.conflict.updated_at)||0};delete queue[key];}
   else{item.expected=item.conflict.updated_at;item.base=item.conflict.data;delete item.conflict;}
   try{localStorage.setItem(vuQueueKey(),JSON.stringify(queue));}catch(e){vu.notice='Nie udało się zapisać decyzji.';return render();}
