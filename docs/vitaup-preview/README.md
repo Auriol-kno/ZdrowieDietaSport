@@ -15,3 +15,5 @@ Zrzuty pokazują działający interfejs z fikcyjnym lokalnym profilem. GitHub Ac
 | Dziś, jasny | ![Dziś, jasny](09-dzis-jasny.png) |
 | Dane lokalne | ![Ustawienia lokalne](10-ustawienia-lokalne.png) |
 | Panel rodzica, demo | ![Panel rodzica](11-panel-rodzica.png) |
+| Kalendarz, jasny | ![Kalendarz z monetkami](12-kalendarz-jasny.png) |
+| Panel rodzica, jasny | ![Panel rodzica, jasny](13-panel-rodzica-jasny.png) |

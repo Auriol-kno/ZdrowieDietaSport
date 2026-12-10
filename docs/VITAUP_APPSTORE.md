@@ -1,0 +1,22 @@
+# VitaUp — przygotowanie karty App Store
+
+Stan: 10 grudnia 2026. Ta gałąź służy testom wewnętrznym. Wysłanie IPA do TestFlight nie publikuje aplikacji w App Store.
+
+## Propozycja polskich tekstów
+
+- Nazwa: **VitaUp**
+- Podtytuł: **Nawyki, ruch i posiłki**
+- Opis: **VitaUp pomaga zapisywać posiłki, wodę i aktywność w codziennym rytmie. Zobacz postępy w kalendarzu i zdobywaj umowne monetki za cele. Zacznij bez konta z danymi na swoim urządzeniu albo połącz profil z rodzinną bazą ZDS. Rodzic może przeglądać dziennik i ustalać zasady motywacji. Monetki są elementem aplikacji, nie pieniędzmi do wypłaty. Plan żywienia ustalany przez specjalistę pozostaje pod opieką rodziny; aplikacja nie stawia diagnoz.**
+- Słowa kluczowe (do sprawdzenia limitu w App Store Connect): `nawyki,zdrowie,posiłki,woda,ruch,kalendarz,rodzina`
+- Uwagi dla recenzenta: **Na ekranie startowym można utworzyć lokalny profil. Zalogowanie do przykładowego konta rodzinnego nie jest konieczne do oceny podstawowego dziennika. Tryb demo korzysta z fikcyjnych danych. Aparat służy do skanu jednorazowego kodu QR parującego telefon dziecka. Monetki nie są walutą.**
+
+## Warunki przed zgłoszeniem do recenzji
+
+1. Dodać publiczny adres polityki prywatności do App Store Connect **i wewnątrz aplikacji**. Dokument musi opisać osobno tryb lokalny oraz dane rodzinne w ZDS, zdjęcia, czat, retencję i usuwanie danych.
+2. Udostępnić w ustawieniach konta skuteczny proces usunięcia konta ZDS i danych, uwzględniający powiązania rodzinne. Samo wylogowanie i usunięcie lokalnych danych nie spełniają tego wymogu. Przetestować pełny proces przed zgłoszeniem.
+3. Uzupełnić deklarację prywatności App Store Connect zgodnie z rzeczywistymi przepływami danych (w tym dane zdrowotne/fitness, identyfikatory konta, zdjęcia, wiadomości). Potwierdzić z właścicielem i administratorem ZDS politykę retencji.
+4. Wypełnić ankietę kategorii wiekowej i rozważyć konfigurację Kids Category dopiero po analizie jej szczególnych ograniczeń; zadeklarować rzeczywiste funkcje rodzica i dziecka.
+5. Przygotować zrzuty **z aplikacji na odpowiednim symulatorze/urządzeniu** w wymaganych rozdzielczościach. Zrzuty 390 × 844 w `docs/vitaup-preview` służą ocenie projektu, nie są gotowymi plikami karty sklepu. W zrzutach używać tylko fikcyjnych danych.
+6. Zweryfikować na fizycznym iPhonie lokalny plik dziennika, eksport/import, parowanie QR, uprawnienia kont, konflikty synchronizacji i przywracanie danych. Dopiero po tych próbach przygotować konto recenzenta lub udokumentowany tryb demo.
+
+Źródła Apple: [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), [usuwanie konta](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/), [deklaracja prywatności](https://developer.apple.com/app-store/app-privacy-details/), [wymiary zrzutów](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications).

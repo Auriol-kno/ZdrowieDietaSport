@@ -40,8 +40,12 @@ const { serve } = require('./demo-server');
       await page.evaluate(target => vuGo(target), target);
       await shot(name);
     }
-    await page.evaluate(() => { state.theme = 'blush'; vuPersist(); vuGo('home'); });
+    await page.evaluate(() => { state.theme = 'blush'; cur().name = 'Ala'; cur().gender = 'Dziewczyna'; vuPersist(); vuGo('home'); });
     await shot('09-dzis-jasny');
+    await page.locator('[data-action=cal-peek]').click();
+    await page.locator('.pk-grid').waitFor();
+    await shot('12-kalendarz-jasny');
+    await page.locator('[data-c=close]').click();
     await page.evaluate(() => { tab = 'profile'; render(); });
     await shot('10-ustawienia-lokalne');
 
@@ -51,7 +55,9 @@ const { serve } = require('./demo-server');
     await parentPage.locator('#vitaup-intro button[type=submit]:not([disabled])').waitFor();
     await parentPage.evaluate(() => { vitaupStartDemo(); setParent(true); tab = 'profile'; render(); });
     await parentPage.screenshot({ path: path.join(output, '11-panel-rodzica.png'), fullPage: true, animations: 'disabled' });
-    console.log('Zapisano 11 podglądów VitaUp w docs/vitaup-preview.');
+    await parentPage.evaluate(() => { state.theme = 'blush'; render(); });
+    await parentPage.screenshot({ path: path.join(output, '13-panel-rodzica-jasny.png'), fullPage: true, animations: 'disabled' });
+    console.log('Zapisano 13 podglądów VitaUp w docs/vitaup-preview.');
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

@@ -1,7 +1,10 @@
 /* global state, tr, esc, render, su, tab, setTab, parent, ZdsSync, iHtml */
 const vitaup = { ready: false, connected: false, busy: false, message: '', notice: false, screen: 'welcome', email: '', demo: false, local: false, deviceKey: null };
-const vitaupThemes = [['sport','Ciemny · limonka'], ['blush','Jasny · róż']];
+const vitaupThemes = [['sport','Ciemny · limonka'], ['blush','Jasny · turkus i koral']];
 const vitaupThemeKey = 'vitaup.sport.theme';
+function vuBrand(extra=''){
+  return `<div class="vu-brand ${extra}" aria-label="VitaUp"><img src="icons/icon-512.png" alt="" aria-hidden="true"><div class="vu-wordmark">VITA<span>UP.</span></div></div>`;
+}
 
 const vitaupActions = new Set([
   'open-settings', 'pick-profile', 'parent-toggle', 'set-tab', 'theme', 'language',
@@ -54,7 +57,7 @@ function vitaupWelcome() {
   const help = pairing ? 'Poproś rodzica o kod QR z panelu rodzica.' : registering ? 'Jeśli masz już konto ZDS, użyj go, aby zachować dostęp do profilu dziecka.' : 'Użyj konta ZDS, aby otworzyć dziennik dziecka lub swój profil.';
   const disabled = vitaup.busy || !vitaup.ready ? ' disabled' : '';
   const status = vitaup.message ? iHtml`<p class="note${vitaup.notice ? '' : ' warn'}" role="status">${esc(tr(vitaup.message))}</p>` : '';
-  return iHtml`<div class="demo-welcome vitaup-welcome"><header class="demo-brand"><div class="vu-wordmark vu-login-wordmark" aria-label="VitaUp">VITA<span>UP.</span></div>
+  return iHtml`<div class="demo-welcome vitaup-welcome"><header class="demo-brand">${vuBrand('vu-login-brand')}
     ${languageSwitch()}</header>
     <section class="demo-intro"><p class="vitaup-eyebrow">Dziennik dziecka</p><h1>${esc(tr(heading))}</h1><p>${esc(tr(help))}</p></section>
     ${pairing && configured ? vitaupPairingForm(status, disabled) : iHtml`<section class="card demo-panel">${status}
@@ -85,7 +88,7 @@ function vitaupContext(activeTab) {
   const child = cur().role === 'dziecko';
   const label = child ? 'Dieta dziecka' : 'Profil osobisty';
   return iHtml`<div class="vitaup-context"><div class="vitaup-context-name">
-    <div class="vu-wordmark vu-small-wordmark" aria-label="VitaUp">V<span>UP.</span></div><span><strong>${esc(tr(label))}</strong>
+    ${vuBrand('vu-context-brand')}<span><strong>${esc(tr(label))}</strong>
     <small>${esc(vitaup.demo ? tr('Dane przykładowe') : pName(cur()))}</small></span></div>
     <div class="vitaup-context-tools">${gear}${language}</div></div>${status}`;
 }
@@ -394,7 +397,7 @@ function vuHeader(title,sub){
   const home=vu.page==='home';
   const conflict=vuFamilyWritable()?vuQueue()[journalKey()+'|'+cur().id]?.conflict:null;
   const pending=vuFamilyWritable()&&(Object.keys(vuQueue()).length||Object.keys(vuFamilyQueue()).length);
-  return `<header class="vu-head"><div class="vu-head-top"><div class="vu-wordmark" aria-label="VitaUp">VITA<span>UP.</span></div><div class="vu-head-tools">${!vuWritable() && typeof chatPill==='function'?chatPill():''}${!vuWritable()?syncBtn():''}${gearBtn()}</div></div><div class="vu-date"><button type="button" class="vu-date-btn" data-action="cal-peek">${vuIcon('calendar')}${esc(vuFormatDate(journalKey()))}</button>${journalKey()!==dayKey()?`<button type="button" class="vu-today" data-vu="date" data-date="${dayKey()}">${vuT('Wróć do dzisiaj')}</button>`:''}</div><h1>${vuT(title)}${home?` <span class="vu-bolt">${vuIcon('bolt')}</span>`:''}</h1><p>${vuT(sub)}</p></header>${vuWeek()}${vitaup.local?`<div class="vu-mode">${vuIcon('shield')} ${vuT('Na urządzeniu · bez synchronizacji')}</div>`:vitaup.demo?`<div class="vu-mode">${vuIcon('shield')} ${vuT('DEMO · dane przykładowe · zapisy tylko w tej sesji')}</div>`:vuFamilyWritable()?`<div class="vu-mode">${vuIcon('shield')} ZDS · ${pending?'zmiany oczekują na synchronizację':'zsynchronizowano'}</div>`:`<div class="vu-mode">${vuIcon('shield')} Podgląd ZDS · bez zapisu</div>`}${conflict?`<div class="vu-notice" role="alert">Dzień zmienił się również w ZDS. Wybierz wersję: <button type="button" data-vu="resolve" data-choice="server">Użyj ZDS</button><button type="button" data-vu="resolve" data-choice="mine">Zachowaj mój wpis</button></div>`:''}${vu.notice?`<div class="vu-notice" role="status">${esc(vu.notice)}</div>`:''}`;
+  return `<header class="vu-head"><div class="vu-head-top">${vuBrand()}<div class="vu-head-tools">${!vuWritable() && typeof chatPill==='function'?chatPill():''}${!vuWritable()?syncBtn():''}${gearBtn()}</div></div><div class="vu-date"><button type="button" class="vu-date-btn" data-action="cal-peek">${vuIcon('calendar')}${esc(vuFormatDate(journalKey()))}</button>${journalKey()!==dayKey()?`<button type="button" class="vu-today" data-vu="date" data-date="${dayKey()}">${vuT('Wróć do dzisiaj')}</button>`:''}</div><h1>${vuT(title)}${home?` <span class="vu-bolt">${vuIcon('bolt')}</span>`:''}</h1><p>${vuT(sub)}</p></header>${vuWeek()}${vitaup.local?`<div class="vu-mode">${vuIcon('shield')} ${vuT('Na urządzeniu · bez synchronizacji')}</div>`:vitaup.demo?`<div class="vu-mode">${vuIcon('shield')} ${vuT('DEMO · dane przykładowe · zapisy tylko w tej sesji')}</div>`:vuFamilyWritable()?`<div class="vu-mode">${vuIcon('shield')} ZDS · ${pending?'zmiany oczekują na synchronizację':'zsynchronizowano'}</div>`:`<div class="vu-mode">${vuIcon('shield')} Podgląd ZDS · bez zapisu</div>`}${conflict?`<div class="vu-notice" role="alert">Dzień zmienił się również w ZDS. Wybierz wersję: <button type="button" data-vu="resolve" data-choice="server">Użyj ZDS</button><button type="button" data-vu="resolve" data-choice="mine">Zachowaj mój wpis</button></div>`:''}${vu.notice?`<div class="vu-notice" role="status">${esc(vu.notice)}</div>`:''}`;
 }
 
 function vuCount(d){

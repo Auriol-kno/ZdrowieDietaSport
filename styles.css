@@ -1529,3 +1529,36 @@ html[data-theme="blush"] .vu-daily-card .vu-ring{--ring-track:#eadbe6;}
 .vu-coin small{font-size:8px;color:#4b3316;letter-spacing:0;}
 .vu-motivation>span{grid-template-columns:36px minmax(0,1fr);}
 .vu-motivation>span .vu-coin{grid-row:1/3;}
+
+/* Jasna paleta VitaUp z zaakceptowanego czterokolorowego wzornika. */
+html[data-theme="blush"]{
+  --vu-teal:#5fbabd;--vu-lilac:#c3c8db;--vu-pink:#ffa8b0;--vu-peach:#f7cb9e;
+  --bg:#f7f9fa;--card:#fff;--ink:#24343c;--muted:#58636d;--line:#dce4e8;--track:#e3eaec;
+  --blue:#397f83;--blue-d:#29666a;--blue-t:#e8f5f5;--sage:#397f83;--sage-d:#29666a;--sage-t:#e8f5f5;
+  --aqua:#397f83;--lavender:#646d94;--coral:#a8485a;--apricot:#9b602e;--petrol:#397f83;
+  --rose:#a8485a;--rose-d:#813342;--peach:#9b602e;--amber:#9b602e;--amber-t:#fff3e5;
+  --red:#a63858;--red-t:#fff0f2;--green:#397f83;--green-t:#e8f5f5;--teal:#397f83;--teal-t:#e8f5f5;
+  --hero-ink:#24343c;--aqua-surface:#e8f5f5;--apricot-surface:#fff2e4;--coral-surface:#fff0f2;--lavender-surface:#f0f1f8;
+}
+html[data-theme="blush"] body.vitaup-shell{
+  --vu-accent:#5fbabd;--vu-accent-ink:#143438;--vu-aqua:#397f83;--vu-violet:#646d94;--vu-action:#a64559;
+  background:linear-gradient(180deg,#f3f5f9 0,#f8f9fa 280px);
+}
+html[data-theme="blush"] .vitaup-shell .vu-daily-water{background:linear-gradient(155deg,#e7f5f5,#fff 75%);}
+html[data-theme="blush"] .vitaup-shell .vu-daily-card:not(.vu-daily-water){background:linear-gradient(155deg,#fff1f2,#fff 75%);}
+html[data-theme="blush"] .vitaup-shell .vu-motivation{background:linear-gradient(110deg,#fff3e6,#fff 75%);}
+html[data-theme="blush"] .vitaup-shell .vu-family-summary{background:#f0f1f8;border-color:#c3c8db;}
+html[data-theme="blush"] .vitaup-shell .chip[aria-pressed="true"]{background:#5fbabd;color:#143438;border-color:#5fbabd;}
+html[data-theme="blush"] .vu-week button[aria-pressed="true"] small{color:#143438;}
+html[data-theme="blush"] .vu-daily-card .vu-ring{--ring-track:#dae8ea;}
+html[data-theme="blush"] .vu-week button{background:#fff;}
+html[data-theme="blush"] .vu-week button[aria-pressed="true"]{background:#5fbabd;}
+.vu-brand{display:inline-flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;}
+.vu-brand img{display:block;width:34px;height:34px;border-radius:9px;object-fit:cover;box-shadow:0 2px 6px #0002;}
+.vu-brand .vu-wordmark{font-size:23px;}
+.vu-login-brand img{width:46px;height:46px;border-radius:12px;}
+.vu-login-brand .vu-wordmark{font-size:36px;}
+.vu-context-brand img{width:28px;height:28px;border-radius:8px;}
+.vu-context-brand .vu-wordmark{font-size:18px;}
+.vu-week .vu-day-coin{top:-5px;right:-4px;bottom:auto;width:17px;height:17px;border-width:1.5px;font-size:8px;z-index:1;}
+.vitaup-shell .pk-day .coin.on.mini{top:-5px;right:-4px;background:radial-gradient(circle at 35% 30%,#fff5b8,#eebd4d 50%,#ba7f19);}
