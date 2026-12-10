@@ -46,7 +46,7 @@ function vitaupError(error) {
 }
 
 function vitaupWelcome() {
-  if(vitaup.screen==='welcome') return vuLocalWelcome();
+  if(vitaup.screen==='welcome'||vitaup.screen==='intro') return vuLocalWelcome();
   const registering = vitaup.screen === 'register';
   const pairing = vitaup.screen === 'pair';
   const configured = ZdsSync.enabled();
