@@ -748,12 +748,14 @@ async function vuFlushPending(){
       const queue=vuQueue(), current=queue[key];if(!current)continue;
       if(reply?.status==='saved'){
         if(JSON.stringify(current.data)===JSON.stringify(entry.data)){
-          delete queue[key];if(state.days[key])state.days[key].u=Date.parse(reply.updated_at)||Date.now();
+          delete queue[key];state.dayVersions[key]=reply.updated_at;
+          if(state.days[key])state.days[key].u=Date.parse(reply.updated_at)||Date.now();
         }
         else{current.expected=reply.updated_at;current.base=entry.data;}
       }else if(reply?.status==='conflict'){
         const merged=VitaUpData.mergeDay(entry.base,entry.data,reply.data||{meals:{},water:0});
         current.expected=reply.updated_at;current.base=reply.data;
+        state.dayVersions[key]=reply.updated_at;
         if(merged.conflicts.length){current.conflict={data:reply.data,updated_at:reply.updated_at,fields:merged.conflicts};vu.notice='Konflikt zmian w dzienniku. Wybierz wersję przed dalszą synchronizacją.';}
         else{current.data=merged.data;state.days[key]={...merged.data,u:Date.now()};}
       }else{vu.notice='Nieznana odpowiedź synchronizacji. Wpis zachowano na urządzeniu.';break;}
@@ -799,7 +801,7 @@ async function vuResolveConflict(choice){
   const key=journalKey()+'|'+cur().id,queue=vuQueue(),item=queue[key];
   if(!item?.conflict)return;
   if(choice==='mine'&&!await askConfirm({title:'Zachować swój wpis?',text:'Twoja wersja zastąpi bieżące zmiany ZDS w tym dniu.',yes:'Zachowaj moją wersję'}))return;
-  if(choice==='server'){state.days[key]={...item.conflict.data,u:Date.parse(item.conflict.updated_at)||0};delete queue[key];}
+  if(choice==='server'){state.days[key]={...item.conflict.data,u:Date.parse(item.conflict.updated_at)||0};state.dayVersions[key]=item.conflict.updated_at;delete queue[key];}
   else{item.expected=item.conflict.updated_at;item.base=item.conflict.data;delete item.conflict;}
   try{localStorage.setItem(vuQueueKey(),JSON.stringify(queue));}catch(e){vu.notice='Nie udało się zapisać decyzji.';return render();}
   vu.notice='';render();if(choice==='mine')void vuFlushPending();
@@ -809,7 +811,7 @@ function vuPersist(before){
     const key=journalKey()+'|'+cur().id, prior=before?.days?.[key], queue=vuQueue();
     if(queue[key]?.conflict){vu.notice='Rozwiąż konflikt przed kolejną zmianą.';return false;}
     const base=prior?vuCore(prior):{meals:{},water:0,drinks:[],activities:[]};
-    queue[key]||={expected:prior?.u?new Date(prior.u).toISOString():null,base};
+    queue[key]||={expected:before?.dayVersions?.[key]||null,base};
     queue[key].data=vuCore(state.days[key]);
     try{localStorage.setItem(vuQueueKey(),JSON.stringify(queue));void vuFlushPending();return true;}catch(e){return false;}
   }

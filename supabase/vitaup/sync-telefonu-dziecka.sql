@@ -24,7 +24,7 @@ begin
     where d.key_hash=pg_catalog.sha256(pg_catalog.convert_to(p_key,'UTF8'))
       and d.revoked_at is null and d.expires_at>now();
   if mid is null then raise insufficient_privilege using message='VITAUP_DEVICE_INVALID'; end if;
-  if p_day is null or p_day>current_date or pg_catalog.jsonb_typeof(p_data)<>'object'
+  if p_day is null or p_day>(now() at time zone 'Europe/Warsaw')::date or pg_catalog.jsonb_typeof(p_data)<>'object'
     or pg_catalog.jsonb_typeof(p_data->'meals')<>'object' or pg_catalog.pg_column_size(p_data)>1048576
     or (p_data?'water' and pg_catalog.jsonb_typeof(p_data->'water')<>'number')
     or (p_data?'drinks' and pg_catalog.jsonb_typeof(p_data->'drinks')<>'array')

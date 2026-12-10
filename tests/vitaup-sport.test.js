@@ -60,10 +60,11 @@ run('parent=false;vitaup.demo=false;vitaup.local=true;vitaupSportClick({dataset:
 assert.equal(sandbox.day().water,1,'tryb lokalny pozwala na zapis');
 run('vitaup.local=false;vitaupSportClick({dataset:{vu:"water",delta:"1"}})');
 assert.equal(sandbox.day().water,1,'tryb rodzinny pozostaje tylko do odczytu');
-run('state.meId="demo-child";state.fam={id:"family",role:"dziecko"};state.familyVersions={};state.familyBase={plan:{}};window.ZDS_CONFIG.VITAUP_FAMILY_WRITE=true');
+run('state.meId="demo-child";state.fam={id:"family",role:"dziecko"};state.familyVersions={};state.familyBase={plan:{}};state.dayVersions={"2026-12-09|demo-child":"2026-12-09T12:34:56.123456+00:00"};window.ZDS_CONFIG.VITAUP_FAMILY_WRITE=true');
 run('vitaupSportClick({dataset:{vu:"water",delta:"1"}})');
 assert.equal(sandbox.day().water,2,'zapis rodzinny trafia najpierw do widoku lokalnego');
 assert.equal(JSON.parse(deviceStore.get('vitaup.pending.demo-child'))['2026-12-09|demo-child'].data.water,2,'kolejka offline zachowuje zmianę pod identyfikatorem istniejącego profilu');
+assert.equal(JSON.parse(deviceStore.get('vitaup.pending.demo-child'))['2026-12-09|demo-child'].expected,'2026-12-09T12:34:56.123456+00:00','zachowuje pełną precyzję wersji bazy');
 run('state.plan={"2026-12-09|obiad":[{name:"Zupa"}]};vuPersistFamily("plan",{familyVersions:{},familyBase:{plan:{}}})');
 assert.equal(JSON.parse(deviceStore.get('vitaup.family.pending.demo-child')).plan.data['2026-12-09|obiad'][0].name,'Zupa');
 console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');

@@ -41,7 +41,8 @@ function assemble(existing) {
   const sdk = path.dirname(require.resolve('@supabase/supabase-js/package.json'));
   fs.copyFileSync(path.join(sdk, 'dist/umd/supabase.js'), path.join(out, 'vendor/supabase-umd.js'));
   fs.copyFileSync(path.join(sdk, 'LICENSE'), path.join(out, 'vendor/supabase-LICENSE.txt'));
-  fs.writeFileSync(path.join(out, 'config.js'), 'window.ZDS_CONFIG = ' + JSON.stringify({ VITAUP: true, ...config }) + ';\n');
+  fs.writeFileSync(path.join(out, 'config.js'), 'window.ZDS_CONFIG = ' + JSON.stringify({ VITAUP: true, ...config,
+    VITAUP_FAMILY_WRITE: Boolean(config.SUPABASE_URL) }) + ';\n');
   const index = path.join(out, 'index.html');
   let html = fs.readFileSync(index, 'utf8');
   html = html.replace(/^<script src="demo\.js"><\/script>\n/gm, '');

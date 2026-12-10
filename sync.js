@@ -428,6 +428,7 @@ const ZdsSync = (() => {
     const st = {
       profiles: members.map((p) => ({ id: p.id, remoteId: p.id, name: p.name, role: p.role, kcal: p.kcal_goal || 0 })),
       meId: membership.id, current: membership.id, days: {}, synced: {}, plan: {}, recipes: [], pantry: [], shop: { checked: {} },
+      dayVersions: Object.fromEntries(days.map(r=>[r.day+'|'+r.member_id,r.updated_at])),
       fam: { id: membership.family_id, name: membership.families?.name, role: membership.role, mode: 'family' },
       familyVersions: Object.fromEntries(familyData.filter(r=>['plan','prof'].includes(r.key)).map(r=>[r.key,r.updated_at])),
       familyBase: Object.fromEntries(familyData.filter(r=>r.key==='plan').map(r=>[r.key,r.data])),

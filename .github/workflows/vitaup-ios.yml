@@ -103,7 +103,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Sprawdź gałąź wydania
-        run: git merge-base --is-ancestor HEAD refs/remotes/origin/release/vitaup
+        run: |
+          git merge-base --is-ancestor HEAD refs/remotes/origin/release/vitaup ||
+            git merge-base --is-ancestor HEAD refs/remotes/origin/feature/vitaup-sync
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'

@@ -10,7 +10,7 @@ begin
   if auth.uid() is null or not public.can_access_member(p_member) then
     raise exception 'VITAUP_ACCESS_DENIED' using errcode = '42501';
   end if;
-  if p_day is null or p_day > current_date or jsonb_typeof(p_data) <> 'object'
+  if p_day is null or p_day > (now() at time zone 'Europe/Warsaw')::date or jsonb_typeof(p_data) <> 'object'
     or pg_column_size(p_data) > 1024 * 1024
     or jsonb_typeof(p_data->'meals') <> 'object'
     or (p_data ? 'water' and jsonb_typeof(p_data->'water') <> 'number')
