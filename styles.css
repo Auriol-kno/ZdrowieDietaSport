@@ -1568,3 +1568,4 @@ html[data-theme="blush"] .vitaup-shell .vu-ring-aqua svg{color:#5fbabd;}
 html[data-theme="blush"] .vitaup-shell .tabs[data-vu-nav="1"] button.vu-nav-plus svg{background:#f7cb9e;color:#24343c;}
 html[data-theme="blush"] .vitaup-shell .vu-acttile[aria-pressed="true"]{outline-color:#a64559;border-color:#a64559;}
 html[data-theme="blush"] .vitaup-shell .vu-selected{background:#f7cb9e;color:#24343c;}
+.vu-privacy-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 0;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px}

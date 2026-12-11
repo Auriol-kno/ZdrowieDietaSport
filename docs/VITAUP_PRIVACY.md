@@ -1,0 +1,47 @@
+# Polityka prywatności VitaUp
+
+**Obowiązuje od: 11 grudnia 2026 r.**
+
+VitaUp pomaga budować nawyki związane z regularnym jedzeniem, piciem wody i aktywnością. Poniżej wyjaśniamy, co dzieje się z danymi w trybie lokalnym oraz po dobrowolnym połączeniu z rodziną w usłudze ZdrowieDietaSport (ZDS).
+
+## Administrator i kontakt
+
+Za dane konta i rodzinnej synchronizacji odpowiada **Tomasz Kmiecik**. W sprawach prywatności napisz na **[psykotyimyszy@gmail.com](mailto:psykotyimyszy@gmail.com)**. W sprawach danych dziecka powinien kontaktować się rodzic lub opiekun.
+
+## Korzystanie bez konta
+
+Podstawowe funkcje działają bez rejestracji. Imię, wybrany profil, wpisy posiłków i zdjęcia, woda, napoje, aktywności, plan dnia, postępy, umowne monetki i ustawienia zapisują się na urządzeniu. Samo wpisanie imienia nie tworzy konta w ZDS ani nie wysyła dziennika do naszej bazy. Nie używamy tych lokalnych wpisów do reklam ani do śledzenia użytkownika między aplikacjami.
+
+Wersja iOS zachowuje dziennik również w lokalnym pliku aplikacji wyłączonym z kopii iCloud. Aplikacja używa ponadto pamięci swojej przeglądarki systemowej. Kopie systemowe iCloud mogą obejmować część danych aplikacji zgodnie z ustawieniami Apple na urządzeniu; VitaUp nie steruje tymi kopiami. Użytkownik może usunąć lokalne dane w ustawieniach aplikacji. Usunięcie aplikacji usuwa jej lokalną pamięć zgodnie z działaniem iOS.
+
+Można samodzielnie wyeksportować kopię JSON do Plików lub udostępnić ją wybranej usłudze. Od tej chwili kopia podlega również zasadom wybranej lokalizacji. Eksportowanej kopii nie usuniemy z miejsca, do którego użytkownik ją zapisał. Założenie konta nie przesyła automatycznie wcześniejszego lokalnego dziennika do ZDS; ewentualny import wymaga osobnego działania użytkownika.
+
+## Opcjonalne konto i rodzina w ZDS
+
+Po wybraniu funkcji konta przetwarzamy adres e-mail, identyfikator konta oraz dane potrzebne do uwierzytelnienia i połączenia z rodziną. Każda rodzina ma własną przestrzeń w **naszej** bazie ZDS, obsługiwanej przez Supabase. Nie podłączamy zewnętrznej bazy należącej do użytkownika. Dołączenie telefonu dziecka przez kod QR przypisuje urządzenie do wybranej rodziny.
+
+Gdy użytkownik świadomie wybierze synchronizację, wpisy posiłków i ewentualne zdjęcia, nawodnienie, aktywności, godziny, plany, cele oraz zasady umownych monetek mogą trafić do bazy rodzinnej. Funkcje rodzinne mogą także przechowywać wiadomości, pomiary i notatki związane z dietą. Uprawnieni członkowie tej rodziny widzą dane w zakresie wynikającym z przypisanej roli. Rodzic ma dostęp do panelu rodziny. Zmiany wprowadzone bez połączenia mogą czekać lokalnie na synchronizację. Wylogowanie lub odłączenie telefonu nie usuwa już zsynchronizowanych wpisów.
+
+Dane konta służą do obsługi logowania i dostępu do wybranej usługi (art. 6 ust. 1 lit. b RODO). Dane rodzinne służą do wspólnego prowadzenia dziennika i pokazywania postępów. Pomiary i notatki mogą ujawniać stan zdrowia; ich przetwarzanie w publicznej usłudze wymaga odrębnej podstawy z art. 9 RODO oraz odpowiednich uprawnień i informacji dla rodzica. **Nie uruchomimy publicznie synchronizacji takich danych bez zapewnienia tych warunków i aktualizacji tej polityki.**
+
+## Dostęp do zdjęć, aparatu i odbiorcy danych
+
+Zdjęcie posiłku jest opcjonalne: aplikacja używa tylko pliku wybranego przez użytkownika. Aparat może służyć do zeskanowania kodu QR łączącego telefon z rodziną. Dane przesyłane do ZDS są obsługiwane przez Supabase w regionie UE i udostępniane uprawnionym członkom danej rodziny. Przy eksporcie kopii odbiorcę wybiera sam użytkownik. Nie sprzedajemy danych i nie stosujemy reklamowego śledzenia.
+
+## Dzieci i motywacja
+
+Profil dziecka oraz dostęp innych członków rodziny powinien konfigurować rodzic lub opiekun. VitaUp jest narzędziem do budowania nawyków, a nie usługą diagnostyczną. Monetki pokazują postęp według ustalonych zasad; nie są pieniędzmi, środkiem płatniczym ani gwarancją wypłaty. Nie uzależniamy podstawowego zapisywania posiłków, wody i ruchu od utworzenia konta.
+
+## Przechowywanie i usuwanie
+
+Dane trybu lokalnego pozostają na urządzeniu do ich usunięcia w ustawieniach albo usunięcia aplikacji. Kopie wyeksportowane przez użytkownika pozostają tam, gdzie je zapisał. Dane konta i rodziny są przechowywane przez okres korzystania z konta; po żądaniu usunięcia usuwamy powiązane dane zgodnie z właściwymi przepisami i technicznym procesem usuwania danych rodziny. Jeżeli przepisy wymagają zachowania niektórych informacji, informujemy o tym przy realizacji żądania.
+
+**Obecna wersja testowa umożliwia usunięcie lokalnego dziennika, ale nie ma jeszcze funkcji usunięcia całego konta rodzinnego.** W sprawie usunięcia danych konta można napisać na adres podany wyżej. Przed zgłoszeniem wersji z rejestracją do App Store dodamy bezpośrednio w aplikacji działający proces usunięcia konta i uściślimy ten punkt, w tym retencję kopii rodzinnych. Samo wylogowanie nie usuwa konta.
+
+## Twoje prawa
+
+W odniesieniu do danych konta i rodziny można wystąpić o dostęp, sprostowanie, usunięcie, ograniczenie przetwarzania albo przeniesienie danych, a w odpowiednich sytuacjach wnieść sprzeciw. Jeśli przetwarzanie odbywa się na podstawie zgody, można ją wycofać bez wpływu na wcześniejsze zgodne z prawem działania. Skargę można złożyć do Prezesa Urzędu Ochrony Danych Osobowych. Prośbę wyślij na **[psykotyimyszy@gmail.com](mailto:psykotyimyszy@gmail.com)**. Dane przechowywane tylko na urządzeniu można samodzielnie wyeksportować lub usunąć w aplikacji.
+
+## Płatny wariant i zmiany polityki
+
+Płatny dostęp oraz automatyczne utworzenie przestrzeni dla nowego użytkownika i jego rodziny w ZDS są **planowane, ale nie są częścią obecnej wersji aplikacji**. Przed uruchomieniem płatności uzupełnimy tę politykę o sposób rozliczeń, odbiorców danych płatniczych, podstawy prawne i retencję. Sam zakup nie powinien wysyłać wcześniejszego lokalnego dziennika bez świadomego wyboru użytkownika. O istotnych zmianach sposobu przetwarzania poinformujemy przed ich wprowadzeniem, aktualizując datę i treść tej polityki.

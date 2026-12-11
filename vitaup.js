@@ -5,6 +5,8 @@ const vitaupThemeKey = 'vitaup.sport.theme';
 function vuBrand(extra=''){
   return `<div class="vu-brand ${extra}" aria-label="VitaUp"><img src="icons/icon-512.png" alt="" aria-hidden="true"><div class="vu-wordmark">VITA<span>UP.</span></div></div>`;
 }
+function vuPrivacyLink(){return '<a class="vu-privacy-link" href="privacy.html">Polityka prywatności</a>';}
+function vuPrivacyCard(){return '<section class="card"><h2>Prywatność</h2><p>Sprawdź, gdzie zapisują się Twoje dane i jak je usunąć.</p>'+vuPrivacyLink()+'</section>';}
 
 const vitaupActions = new Set([
   'open-settings', 'pick-profile', 'parent-toggle', 'set-tab', 'theme', 'language',
@@ -49,7 +51,7 @@ function vitaupError(error) {
 }
 
 function vitaupWelcome() {
-  if(vitaup.screen==='welcome'||vitaup.screen==='intro') return vuLocalWelcome();
+  if(vitaup.screen==='welcome'||vitaup.screen==='intro') return vuLocalWelcome().replace('</footer></div>', vuPrivacyLink()+'</footer></div>');
   const registering = vitaup.screen === 'register';
   const pairing = vitaup.screen === 'pair';
   const configured = ZdsSync.enabled();
@@ -74,6 +76,7 @@ function vitaupWelcome() {
     <button type="button" class="ghost" data-action="vitaup-welcome">← Wróć</button><button type="button" class="vitaup-demo-button" data-action="vitaup-demo"${disabled}>
       <span><strong>Wypróbuj demo</strong><small>Przykładowy dziennik dziecka bez logowania</small></span><span aria-hidden="true">→</span>
     </button>
+    ${vuPrivacyLink()}
   </div>`;
 }
 
@@ -105,13 +108,13 @@ function vitaupParentPanel() {
   if (setTab === 'pomiary') return header + viewMeasurements();
   if (setTab === 'lekarz') return header + viewDoctor();
   const status = vitaup.message ? iHtml`<p class="note${vitaup.notice ? '' : ' warn'}" role="status">${esc(tr(vitaup.message))}</p>` : '';
-  if (vitaup.demo) return header + status + statsCard();
+  if (vitaup.demo) return header + status + statsCard() + vuPrivacyCard();
   return header + status + vitaupPairingCard() + statsCard() + (window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true?`<section class="card"><h2>Zasady nagrody</h2><p>Kwotę i warunki ustala rodzic. Zmiany zapiszą się w ZDS.</p><form class="vu-form" data-vu-form="family-reward"><label>Kwota za dzień (zł)<input type="number" name="amount" min="0" max="100" step="0.01" required value="${esc(String(state.reward?.perDay??2))}"></label><p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz zasadę</button></form>${vuFamilyQueue().reward?.conflict?`<p role="alert">Zasady zmieniły się także w ZDS.</p><button type="button" data-vu="resolve-family" data-kind="reward" data-choice="server">Użyj ZDS</button><button type="button" data-vu="resolve-family" data-kind="reward" data-choice="mine">Zachowaj moje</button>`:''}</section>`:'')+iHtml`<section class="card"><h2>Kopia zapasowa</h2>
-    <button type="button" class="ghost" data-action="bk-download">Pobierz kopię do pliku</button></section>`;
+    <button type="button" class="ghost" data-action="bk-download">Pobierz kopię do pliku</button></section>`+vuPrivacyCard();
 }
 
 function vitaupSettings() {
-  if(vitaup.local) return vuLocalSettings();
+  if(vitaup.local) return vuLocalSettings()+vuPrivacyCard();
   if (parent && canParent()) return vitaupParentPanel();
   const family = state.fam;
   const roles = { rodzic: 'Rodzic', 'dorosły': 'Dorosły', dziecko: 'Dziecko' };
@@ -127,12 +130,12 @@ function vitaupSettings() {
     ${vitaupThemes.map(([id, name]) => iHtml`<button type="button" class="chip" data-action="theme" data-v="${id}" aria-pressed="${state.theme === id}">${tr(name)}</button>`).join('')}
     </div></section>`;
 
-  if (vitaup.demo) return h + iHtml`<section class="card"><h2>Dane przykładowe</h2><button type="button" class="ghost" data-action="vitaup-logout">Zakończ demo</button></section>`;
+  if (vitaup.demo) return h + iHtml`<section class="card"><h2>Dane przykładowe</h2><button type="button" class="ghost" data-action="vitaup-logout">Zakończ demo</button></section>` + vuPrivacyCard();
   return h + vuFamilyImportCard() + iHtml`<section class="card"><h2>${esc(tr(vitaup.deviceKey ? 'Połączony telefon dziecka' : 'Konto ZDS'))}</h2>
     <p>Dziennik synchronizuje się z ZDS po włączeniu zapisu. Sprawdzaj status oczekujących zmian.</p>
     ${vitaup.message ? iHtml`<p class="note${vitaup.notice ? '' : ' warn'}" role="status">${esc(tr(vitaup.message))}</p>` : ''}
     <div class="chips"><button type="button" data-action="vitaup-refresh">Odśwież dane</button>
-    <button type="button" class="ghost" data-action="vitaup-logout">${esc(tr(vitaup.deviceKey ? 'Odłącz ten telefon' : 'Wyloguj się'))}</button></div></section>`;
+    <button type="button" class="ghost" data-action="vitaup-logout">${esc(tr(vitaup.deviceKey ? 'Odłącz ten telefon' : 'Wyloguj się'))}</button></div></section>` + vuPrivacyCard();
 }
 
 function vitaupAllowsAction(action) {
