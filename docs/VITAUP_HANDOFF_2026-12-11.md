@@ -7,11 +7,11 @@ Stan sprawdzony **11 grudnia 2026 r.** To punkt startowy do dalszej pracy, nie d
 | Obszar | Stan |
 | --- | --- |
 | Repozytorium | `Auriol-kno/ZdrowieDietaSport` (publiczne) |
-| VitaUp iOS | `release/vitaup` @ `6f9ea3cd419f6a766c62882c64eec6aef89f048e` — polityka i link w aplikacji, cache `zds-v93` |
+| VitaUp iOS | Kod funkcjonalny na `release/vitaup` od `6f9ea3cd419f6a766c62882c64eec6aef89f048e` — polityka i link w aplikacji, cache `zds-v93`. Późniejsze commity aktualizują dokumentację; przed pracą sprawdź najnowszy HEAD. |
 | Dotychczasowy ZDS | `main` — osobna działająca PWA na GitHub Pages; **nie scalać całego VitaUp do main** |
 | Ostatni tag iOS | `vitaup-testflight-11` @ `d1d2870e36fe6cd93c07c8be0374faf650c58811` — **nie zawiera** późniejszej polityki prywatności |
 | TestFlight 11 | [Przebieg 48658337367](https://github.com/Auriol-kno/ZdrowieDietaSport/actions/runs/48658337367): testy, symulator oraz „Podpis i wysłanie do TestFlight” zakończone sukcesem. Nie potwierdzono tu jeszcze statusu przetworzenia i dostępności buildu w App Store Connect ani testu na fizycznym iPhonie. |
-| Ostatnia gałąź wydania | [Przebieg 48724563917](https://github.com/Auriol-kno/ZdrowieDietaSport/actions/runs/48724563917) dla commita z polityką zakończył się sukcesem; nie utworzono nowego tagu TestFlight. |
+| Ostatni potwierdzony build kodu | [Przebieg 48724563917](https://github.com/Auriol-kno/ZdrowieDietaSport/actions/runs/48724563917) dla commita z polityką zakończył się sukcesem; nie utworzono nowego tagu TestFlight. |
 
 Nieudany przebieg 48657779408 to próba ponownego utworzenia **już istniejącego** tagu 11 (`HTTP 422`); nie oznacza niepowodzenia osobnego, zakończonego sukcesem przebiegu wysyłki. Historyczne instrukcje w `.ai/FROM_CLAUDE.md` i `docs/VITAUP_IOS.md` podają starszy numer tagu oraz czasem błędny target `feature/vitaup-sync`: dla następnych wydań punktem odniesienia jest `release/vitaup`. Nie nadpisuj istniejących tagów.
 
