@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-11 · Claude · VitaUp, nowy wygląd zaakceptowany przez właściciela: na Dziś na górze moneta dnia z krokami i serią, potrójny pierścień (woda, posiłki, ruch), szybkie dodawanie (+1 woda, posiłek, ruch, zdjęcie), wyzwanie tygodnia i karta „Twój tydzień”; Postępy z podsumowaniem tygodnia; Vita Club z poziomem, punktami i wyzwaniami; panel „Co dodajemy?”; w menu Klub zamiast Ruchu (Ruch w Więcej i na Dziś); zwięźlejsze zjedzone posiłki i wyróżniony najbliższy. Liczniki motywacji liczone z dziennika, bez nowych pól w stanie i bez zmian bazy. Ekran startowy (płeć, imię, logowanie) bez zmian, `main` bez zmian. Cache `zds-v94`. Testy Node, klikanie w Chromium 390 × 844, `ios:sync`; galeria 14 ekranów.
+
 - 2026-12-11 · Codex · Przekazanie VitaUp po tagu 11: aktualny opis funkcji, danych, UI, CI/TestFlight, polityki prywatności i otwartych warunków App Store w `docs/VITAUP_HANDOFF_2026-12-11.md`; wpis dla Claude w `.ai/FROM_CHATGPT.md`, odsyłacze w `CLAUDE.md`, `STATE.md` i dokumentach wydania. Bez zmian kodu aplikacji, `main` i bazy.
 
 - 2026-12-09 · Codex · VitaUp: zatwierdzona ikona limonka/czerń (pełny katalog iOS), import/eksport formatu 1 i cofnięcie lokalnego przywracania, natywny eksport pliku, testy izolacji i quota. Cache v87.

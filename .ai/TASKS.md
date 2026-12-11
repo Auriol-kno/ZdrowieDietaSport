@@ -30,3 +30,5 @@ Statusy: TODO / IN_PROGRESS / BLOCKED / REVIEW / VERIFIED / RELEASED.
 | ZDS-022 | VitaUp lokalny dziennik i ekran startowy | REVIEW | Tylko release/vitaup. Testy CI i fizyczny iPhone; import kopii i ikona do uzupełnienia. |
 
 | ZDS-023 | Aktualne przekazanie VitaUp do dalszej pracy | VERIFIED | `docs/VITAUP_HANDOFF_2026-12-11.md`, wpis `.ai/FROM_CHATGPT.md`, wskazówki w `CLAUDE.md`. Status z 11.12; po dalszych zmianach porównaj z kodem i uaktualnij. |
+
+| ZDS-024 | VitaUp: nowy wygląd z wyeksponowaną motywacją (moneta dnia, seria, wyzwanie, poziomy, Twój tydzień, szybkie dodawanie) | REVIEW | Zaakceptowany projekt 11.12. Tylko `release/vitaup`, cache `zds-v94`, tag `vitaup-testflight-12`. Fizyczny iPhone do sprawdzenia. |

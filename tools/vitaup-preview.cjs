@@ -36,7 +36,7 @@ const { serve } = require('./demo-server');
       vuPersist(); render();
     });
     await shot('03-cel-i-moneta');
-    for (const [name, target] of [['04-posilki', 'food'], ['05-ruch', 'move'], ['06-woda', 'water'], ['07-postepy', 'progress'], ['08-motywacja', 'club']]) {
+    for (const [name, target] of [['04-posilki', 'food'], ['05-ruch', 'move'], ['06-woda', 'water'], ['07-postepy', 'progress'], ['08-motywacja', 'club'], ['14-dodaj', 'quick']]) {
       await page.evaluate(target => vuGo(target), target);
       await shot(name);
     }
@@ -57,7 +57,7 @@ const { serve } = require('./demo-server');
     await parentPage.screenshot({ path: path.join(output, '11-panel-rodzica.png'), fullPage: true, animations: 'disabled' });
     await parentPage.evaluate(() => { state.theme = 'blush'; render(); });
     await parentPage.screenshot({ path: path.join(output, '13-panel-rodzica-jasny.png'), fullPage: true, animations: 'disabled' });
-    console.log('Zapisano 13 podglądów VitaUp w docs/vitaup-preview.');
+    console.log('Zapisano 14 podglądów VitaUp w docs/vitaup-preview.');
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

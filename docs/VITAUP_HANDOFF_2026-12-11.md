@@ -64,3 +64,13 @@ Nieudany przebieg 48657779408 to próba ponownego utworzenia **już istniejąceg
 4. Przy każdym podglądzie właściciela odśwież galerię na danych fikcyjnych i podaj bezpośredni link. Wydanie nowego tagu TestFlight i zgłoszenie do App Store traktuj jako oddzielne działania po weryfikacji konkretnego commita.
 
 Starsze wpisy `.ai/STATE.md`, `.ai/FROM_CLAUDE.md`, `docs/VITAUP_IOS.md` i `docs/VITAUP_SPORT_ENERGY.md` opisują wcześniejsze etapy (m.in. odczyt tylko z ZDS). Dla bieżącej funkcjonalności najpierw sprawdź kod z `release/vitaup`, tę datowaną notatkę oraz aktualny CI.
+
+## 7. Aktualizacja 11 grudnia, wieczór — nowy wygląd (Claude)
+
+- Właściciel zaakceptował projekt nowego wyglądu i wydanie do TestFlight. Zasada: **elementy motywacyjne mają być jak najbardziej eksponowane**. Ekran startowy (wybór Dziewczyna/Chłopiec, imię, logowanie) pozostaje bez zmian; `main` bez zmian.
+- Dziś (`vuHome`): na górze karta „Moneta dnia” z krokami z `dayCheck` i serią dni; potrójny pierścień woda/posiłki/ruch (`vuTriple`, cel ruchu z `state.reward.moveMin`, domyślnie 60 min); szybkie dodawanie; wyzwanie tygodnia; karta „Twój tydzień”.
+- Liczniki `vuStreak`, `vuChallenge`, `vuPoints`/`vuLevel` są liczone z dziennika przy renderowaniu i **niczego nie zapisują** (test w `tests/vitaup-sport.test.js`). Poziomy: `VU_LEVELS`. Punkty: 2 za potwierdzony posiłek, 5 za pełną wodę, do 6 za ruch, 10 za monetę dnia.
+- Postępy (`vuProgress`): podsumowanie tygodnia, słupki dni, statystyki. Vita Club (`vuClub`): poziom, wyzwania, dotychczasowe monety i odznaki. Dodaj (`vuQuick`): kafle i +1 szklanka. Menu: Dziś, Posiłki, Dodaj, Klub, Więcej.
+- Style: blok „VitaUp 11.12” na końcu `styles.css`, kolory przez `--vu-c-*` w obu motywach. Cache `zds-v94`. Galeria: 14 ekranów (`14-dodaj.png`).
+- Wydanie: tag `vitaup-testflight-12` na commicie z tą zmianą. Nadal do sprawdzenia: przetworzenie w App Store Connect i test na fizycznym iPhonie.
+

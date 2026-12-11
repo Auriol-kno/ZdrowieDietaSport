@@ -78,4 +78,19 @@ assert.equal(JSON.parse(deviceStore.get('vitaup.pending.demo-child'))['2026-12-0
 assert.equal(JSON.parse(deviceStore.get('vitaup.pending.demo-child'))['2026-12-09|demo-child'].expected,'2026-12-09T12:34:56.123456+00:00','zachowuje pełną precyzję wersji bazy');
 run('state.plan={"2026-12-09|obiad":[{name:"Zupa"}]};vuPersistFamily("plan",{familyVersions:{},familyBase:{plan:{}}})');
 assert.equal(JSON.parse(deviceStore.get('vitaup.family.pending.demo-child')).plan.data['2026-12-09|obiad'][0].name,'Zupa');
+// Motywacja: seria, wyzwanie i poziom liczone z dziennika, bez zapisu w stanie.
+sandbox.ZdsRecipes={dayAfter:(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}};
+sandbox.dayCheck=(pid,iso)=>{const d=sandbox.state.days[iso+'|'+pid]||{water:0};const ok=(d.water||0)>=8;return {good:ok,steps:[{ok,label:'2 l wody',miss:'1 l wody'}]};};
+sandbox.rw=()=>({perDay:1});
+run('window.ZDS_CONFIG.VITAUP_FAMILY_WRITE=false;vitaup.local=true;state.days={"2026-12-07|demo-child":{meals:{},water:8},"2026-12-08|demo-child":{meals:{},water:8},"2026-12-09|demo-child":{meals:{},water:3}}');
+const motivationBefore=JSON.stringify(sandbox.state);
+assert.equal(run('vuStreak()'),2,'seria liczy się od wczoraj, gdy dziś nie ma jeszcze monety');
+assert.equal(run('vuChallenge().n'),2,'wyzwanie liczy dni pełnej wody w bieżącym tygodniu');
+assert.equal(run('vuLevel().p'),30,'punkty: 5 za pełną wodę i 10 za monetę dnia');
+assert.match(run('vuHome()'),/vu-hero-coin[\s\S]*Jeszcze 1 krok do monety[\s\S]*NAWODNIENIE[\s\S]*POSIŁKI/,'moneta dnia jest na górze ekranu Dziś');
+assert.match(run('vuHome()'),/WYZWANIE TYGODNIA[\s\S]*2\/5/);
+assert.match(run('vuHome()'),/2 dni z rzędu/);
+assert.match(run('vuClub()'),/POZIOM 1[\s\S]*Wyzwania/);
+assert.match(run('vuProgress()'),/TWÓJ TYDZIEŃ[\s\S]*2\/7/);
+assert.equal(JSON.stringify(sandbox.state),motivationBefore,'liczniki motywacji niczego nie zapisują');
 console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');

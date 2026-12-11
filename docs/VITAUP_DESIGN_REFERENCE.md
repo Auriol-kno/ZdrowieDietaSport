@@ -13,3 +13,8 @@ Referencja wizualna: ChatGPT Library /VitaUp/VitaUp_wzorzec_jasny_ciemny.png.
 - Wizualizacja porównawcza nie jest gotowym kodem ani definitywnym rozkładem funkcjonalnym; implementacja musi zachować obecną logikę oraz bezpieczeństwo danych.
 
 Stosować te zasady do dalszych ekranów VitaUp; nie modyfikować `main` i nie uruchamiać buildów z powodu zapisania wzorca.
+
+## Uzupełnienie 2026-12-11 (zaakceptowane)
+- Motywacja jak najbardziej eksponowana: moneta dnia z krokami i serią na górze ekranu Dziś, wyzwanie tygodnia, „Twój tydzień”, poziomy i punkty w Vita Club, Klub w dolnym menu.
+- Jeden potrójny pierścień dnia (woda, posiłki, ruch) zamiast dwóch kafli; szybkie dodawanie jednym dotknięciem.
+- Projekt poglądowy: artefakt „VitaUp – nowy wygląd” (Claude Design). Ekran startowy bez zmian.
