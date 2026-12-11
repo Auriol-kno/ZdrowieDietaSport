@@ -12,6 +12,7 @@ const vitaupActions = new Set([
   'open-settings', 'pick-profile', 'parent-toggle', 'set-tab', 'theme', 'language',
   'hero-sync', 'vitaup-refresh', 'vitaup-logout', 'cal-peek', 'journal-today', 'photo-view',
   'vitaup-issue-qr', 'vitaup-revoke-phones',
+  'vitaup-ask-delete', 'vitaup-cancel-delete', 'vitaup-delete-account',
   'chat-open', 'chk-top', 'measure-month', 'doc-propose', 'bk-download',
   'st-range', 'rep-prep', 'rep-send', 'stats-share',
   'k-back', 'k-open', 'k-kat', 'k-diet', 'k-port', 'k-cook', 'k-cook-exit', 'k-timer',
@@ -47,6 +48,7 @@ function vitaupError(error) {
   if (error?.code === 'weak_password') return 'Wybierz silniejsze hasło i spróbuj ponownie.';
   if (['VITAUP_PAIR_DISABLED', 'VITAUP_PAIR_INVALID', 'VITAUP_PAIR_FAILED', 'VITAUP_DEVICE_INVALID'].includes(error?.code)) return message;
   if (['NO_SESSION', 'MULTIPLE', 'SESSION_CHANGED', 'READ_ONLY'].includes(error?.code)) return message;
+  if (error?.code === 'PGRST202' || /vitaup_delete_account/.test(message)) return 'Usuwanie konta nie jest jeszcze włączone w bazie. Napisz na psykotyimyszy@gmail.com, usuniemy konto i dane ręcznie.';
   return 'Nie udało się połączyć z bazą ZDS. Spróbuj ponownie.';
 }
 
@@ -135,7 +137,20 @@ function vitaupSettings() {
     <p>Dziennik synchronizuje się z ZDS po włączeniu zapisu. Sprawdzaj status oczekujących zmian.</p>
     ${vitaup.message ? iHtml`<p class="note${vitaup.notice ? '' : ' warn'}" role="status">${esc(tr(vitaup.message))}</p>` : ''}
     <div class="chips"><button type="button" data-action="vitaup-refresh">Odśwież dane</button>
-    <button type="button" class="ghost" data-action="vitaup-logout">${esc(tr(vitaup.deviceKey ? 'Odłącz ten telefon' : 'Wyloguj się'))}</button></div></section>` + vuPrivacyCard();
+    <button type="button" class="ghost" data-action="vitaup-logout">${esc(tr(vitaup.deviceKey ? 'Odłącz ten telefon' : 'Wyloguj się'))}</button></div></section>` + vuDeleteAccountCard() + vuPrivacyCard();
+}
+
+// Usunięcie konta i danych w aplikacji — wymóg App Store 5.1.1(v).
+function vuDeleteAccountCard() {
+  if (vitaup.deviceKey || vitaup.demo) return '';
+  return iHtml`<section class="card"><h2>${esc(tr('Konto i dane'))}</h2>
+    <p>${esc(tr('Usunięcie konta kasuje Twój profil w rodzinie, Twój dziennik, pomiary, zdjęcia wpisów i połączone telefony. Jeśli jesteś ostatnią osobą w rodzinie, znikają też wspólne dane i kopie tej rodziny. Tej operacji nie można cofnąć.'))}</p>
+    ${vitaup.confirmDelete
+      ? iHtml`<p class="note warn" role="alert">${esc(tr('Na pewno usunąć konto i wszystkie powiązane dane?'))}</p>
+        <div class="chips"><button type="button" class="danger" data-action="vitaup-delete-account">${esc(tr('Tak, usuń konto i dane'))}</button>
+        <button type="button" class="ghost" data-action="vitaup-cancel-delete">${esc(tr('Anuluj'))}</button></div>`
+      : iHtml`<button type="button" class="ghost" data-action="vitaup-ask-delete">${esc(tr('Usuń konto i dane'))}</button>`}
+  </section>`;
 }
 
 function vitaupAllowsAction(action) {
@@ -337,6 +352,11 @@ async function vitaupAction(action, id) {
   if (vitaup.busy || !vitaup.connected) return;
   if(vitaup.local){if(action==='vitaup-logout'){if(!vuPersist())return render();localStorage.removeItem(VU_MODE);vitaupClear();return render();}return;}
   if (action === 'vitaup-issue-qr' || action === 'vitaup-revoke-phones') return vitaupManagePairing(action, id);
+  if (action === 'vitaup-ask-delete' || action === 'vitaup-cancel-delete') {
+    vitaup.confirmDelete = action === 'vitaup-ask-delete';
+    vitaup.message = '';
+    return render();
+  }
   vitaup.busy = true;
   vitaup.message = '';
   vitaup.notice = false;
@@ -347,6 +367,12 @@ async function vitaupAction(action, id) {
       vitaupClear(); render();
       if (paired) await ZdsSync.vitaUpForgetChild(true);
       else if (!wasDemo) await ZdsSync.signOut();
+    } else if (action === 'vitaup-delete-account') {
+      await ZdsSync.deleteAccount();
+      vitaupClear();
+      vitaup.confirmDelete = false;
+      vitaup.notice = true;
+      vitaup.message = 'Konto i powiązane dane zostały usunięte.';
     } else if (!vitaup.demo) await vitaupLoad();
   } catch (e) {
     if (e.code === 'VITAUP_DEVICE_INVALID') {

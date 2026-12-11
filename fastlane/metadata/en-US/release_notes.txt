@@ -1,0 +1,8 @@
+First release of VitaUp.
+
+• A journal for meals, water and movement that works without an account.
+• Daily coin, day streak and weekly challenge on the home screen.
+• Vita Club: levels, points and badges.
+• Weekly recap and a calendar for filling in past days.
+• Optional family account with a parent view and QR pairing for a child's phone.
+• Dark and light theme.

@@ -174,6 +174,28 @@ ok('syncAll: rodzic wysyła lokalne profile i dni, pobiera dni z serwera', async
   assert.strictEqual(res.pulled, 1);
 });
 
+// ---------- usuwanie konta (App Store 5.1.1(v)) ----------
+ok('usuwanie konta: wywołuje RPC i wylogowuje lokalnie', async () => {
+  const calls = [];
+  S._setClient({
+    rpc: async (name, args) => { calls.push(['rpc', name, args]); return { data: { members: 1, families: 1 } }; },
+    auth: { signOut: async (opts) => { calls.push(['signOut', opts && opts.scope]); return {}; } },
+  });
+  const summary = await S.deleteAccount();
+  assert.deepStrictEqual(summary, { members: 1, families: 1 });
+  assert.deepStrictEqual(calls, [['rpc', 'vitaup_delete_account', undefined], ['signOut', 'local']]);
+});
+
+ok('usuwanie konta: błąd bazy nie jest cichy i nie wylogowuje', async () => {
+  const calls = [];
+  S._setClient({
+    rpc: async () => ({ error: { code: 'PGRST202', message: 'Could not find the function vitaup_delete_account' } }),
+    auth: { signOut: async () => { calls.push('signOut'); return {}; } },
+  });
+  await assert.rejects(() => S.deleteAccount(), /vitaup_delete_account/);
+  assert.deepStrictEqual(calls, []);
+});
+
 (async () => {
   for (const [name, fn] of tests) { await fn(); console.log('ok -', name); }
   console.log(`\n${tests.length} testów OK`);

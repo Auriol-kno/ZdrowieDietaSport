@@ -36,7 +36,7 @@ Profil dziecka oraz dostęp innych członków rodziny powinien konfigurować rod
 
 Dane trybu lokalnego pozostają na urządzeniu do ich usunięcia w ustawieniach albo usunięcia aplikacji. Kopie wyeksportowane przez użytkownika pozostają tam, gdzie je zapisał. Dane konta i rodziny są przechowywane przez okres korzystania z konta; po żądaniu usunięcia usuwamy powiązane dane zgodnie z właściwymi przepisami i technicznym procesem usuwania danych rodziny. Jeżeli przepisy wymagają zachowania niektórych informacji, informujemy o tym przy realizacji żądania.
 
-**Obecna wersja testowa umożliwia usunięcie lokalnego dziennika, ale nie ma jeszcze funkcji usunięcia całego konta rodzinnego.** W sprawie usunięcia danych konta można napisać na adres podany wyżej. Przed zgłoszeniem wersji z rejestracją do App Store dodamy bezpośrednio w aplikacji działający proces usunięcia konta i uściślimy ten punkt, w tym retencję kopii rodzinnych. Samo wylogowanie nie usuwa konta.
+**Konto usuwa się w aplikacji: Ustawienia → „Konto i dane” → „Usuń konto i dane”.** Usuwamy wtedy profil tej osoby w rodzinie, jej dziennik dni, pomiary, jej wpisy i wiadomości we wspólnym rekordzie rodziny, wydane dla niej kody oraz połączone telefony dziecka. Jeżeli po usunięciu w rodzinie nie zostaje żaden członek, usuwamy również wspólne dane tej rodziny, jej kopie zapasowe i samą rodzinę. Konto logowania kasujemy w tym samym kroku. Operacji nie można cofnąć i nie obejmuje ona kopii, które użytkownik wcześniej sam wyeksportował na swoje urządzenie. Jeżeli w rodzinie zostają inne osoby, ich własne wpisy pozostają ich danymi i usuwa je każda z nich u siebie. Usunięcia można też zażądać mailem na adres podany wyżej. Samo wylogowanie nie usuwa konta.
 
 ## Twoje prawa
 

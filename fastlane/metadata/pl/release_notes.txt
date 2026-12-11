@@ -1,0 +1,8 @@
+Pierwsze wydanie VitaUp.
+
+• Dziennik posiłków, wody i ruchu działający bez konta.
+• Moneta dnia, seria dni i wyzwanie tygodnia na ekranie startowym.
+• Vita Club: poziomy, punkty i odznaki.
+• Podsumowanie tygodnia i kalendarz z uzupełnianiem dni wstecz.
+• Opcjonalne konto rodzinne z podglądem dla rodzica i łączeniem telefonu kodem QR.
+• Motyw ciemny i jasny.

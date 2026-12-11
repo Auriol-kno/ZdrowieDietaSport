@@ -1,0 +1,24 @@
+VitaUp is a habit journal for meals, water and movement, made for families.
+
+NO ACCOUNT IS NEEDED TO REVIEW THE APP
+On the first screen choose a profile (girl or boy), type any first name and tap the start button. The full journal, the daily coin, streaks, Vita Club and the weekly recap work in this local mode. Data stays on the device.
+
+DEMO ACCOUNT (optional family features)
+The credentials in the demo account fields open the optional family mode: a parent view of a child's journal, shared plan and family settings. Everything in that account is fictional test data.
+
+COINS ARE NOT MONEY
+The "coins" are a symbolic reward that a parent defines inside the family (for example 1 PLN per completed day). They are only a motivation counter shown in the app. The app has no in-app purchases, no payments, no payouts and no way to transfer value.
+
+PERMISSIONS
+Camera: used only to scan a one-time QR code that links a child's phone to a family account. Photos: optional, a photo can be attached to a meal entry; the app reads only the file the user picks.
+
+ACCOUNT DELETION
+Settings (gear icon, top right) > "Konto i dane" > "Usuń konto i dane". The button is shown when signed in to a family account. It deletes the account, its membership and the related family data, and signs the user out. In local mode the same screen deletes all local data.
+
+PRIVACY
+No ads, no advertising tracking, no third-party analytics, no data selling. Local mode keeps everything on the device. Family sync is optional and uses our own database hosted in the European Union.
+
+HEALTH DISCLAIMER
+VitaUp supports everyday habits. It does not diagnose, does not give medical advice and does not replace a doctor or a dietitian. The app states this in the description and in the app.
+
+The interface is Polish and English; the language switch is in Settings.

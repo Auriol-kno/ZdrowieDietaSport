@@ -1,5 +1,7 @@
 # VitaUp — przygotowanie karty App Store
 
+> **11 grudnia 2026, wieczór:** komplet materiałów zgłoszeniowych jest w [VITAUP_APPSTORE_ZGLOSZENIE.md](VITAUP_APPSTORE_ZGLOSZENIE.md) — teksty w `fastlane/metadata`, zrzuty 1290 × 2796 w `fastlane/screenshots`, gotowe odpowiedzi do deklaracji prywatności i kategorii wiekowej, automat wysyłki karty. Usuwanie konta jest wdrożone w aplikacji i czeka na uruchomienie `supabase/vitaup/usuwanie-konta.sql`. Ten plik zostaje jako historia wcześniejszych ustaleń.
+
 > **Aktualizacja 11 grudnia 2026:** [polityka prywatności](VITAUP_PRIVACY.md) i jej strona w aplikacji są na `release/vitaup` po tagu 11. Publiczny adres do App Store Connect: https://github.com/Auriol-kno/ZdrowieDietaSport/blob/release/vitaup/docs/VITAUP_PRIVACY.md. Przed zgłoszeniem nadal trzeba wdrożyć usunięcie konta, potwierdzić podstawę dla danych zdrowotnych, retencję i pozostałe punkty poniżej. Stan całości: [przekazanie](VITAUP_HANDOFF_2026-12-11.md).
 
 Stan: 10 grudnia 2026. Ta gałąź służy testom wewnętrznym. Wysłanie IPA do TestFlight nie publikuje aplikacji w App Store.

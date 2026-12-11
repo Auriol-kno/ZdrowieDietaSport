@@ -2,6 +2,8 @@
 
 > **VitaUp, 11 grudnia 2026:** bieżący stan gałęzi `release/vitaup`, TestFlight 11, polityki i ograniczeń App Store jest w [`docs/VITAUP_HANDOFF_2026-12-11.md`](../docs/VITAUP_HANDOFF_2026-12-11.md). Poniższe wpisy dokumentują wcześniejsze etapy i nie zastępują aktualnego kodu. `main` pozostaje odrębną działającą PWA ZDS.
 >
+> **VitaUp, 11 grudnia 2026 (App Store):** materiały zgłoszeniowe i usuwanie konta gotowe w repo; otwarte po stronie właściciela: uruchomienie `supabase/vitaup/usuwanie-konta.sql`, konto testowe dla recenzenta, decyzja o czacie (kategoria 4+ albo 13+), tag TestFlight 12, deklaracja prywatności i kategoria wiekowa w App Store Connect. Szczegóły: `docs/VITAUP_APPSTORE_ZGLOSZENIE.md`.
+>
 > **VitaUp, 11 grudnia 2026 (wieczór):** nowy wygląd z mocno wyeksponowaną motywacją na `release/vitaup` (cache `zds-v94`), wydanie TestFlight 12. Szczegóły: sekcja 7 przekazania.
 
 Aktualizacja: 2026-12-07 · ostatni commit funkcji: `1ad1ea1` · cache service workera: `zds-v70`

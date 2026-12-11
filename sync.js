@@ -503,11 +503,20 @@ const ZdsSync = (() => {
     return unwrap(await sb.from('family_backups').insert({ family_id: fid, data, label, device, size_bytes: json.length }).select('id, created_at').single());
   }
   async function backupGet(id) { if (cfg.DEMO) return demoRequest('backup-get', { id }); return unwrap(await sb.from('family_backups').select('data, created_at').eq('id', id).single()); }
+  // Usunięcie konta i danych na żądanie użytkownika (App Store 5.1.1(v)). Wymaga funkcji
+  // public.vitaup_delete_account w bazie: supabase/vitaup/usuwanie-konta.sql.
+  async function deleteAccount() {
+    if (cfg.DEMO) throw Object.assign(new Error('Tryb demo nie ma konta do usunięcia.'), { code: 'DEMO' });
+    const summary = unwrap(await sb.rpc('vitaup_delete_account'));
+    try { await sb.auth.signOut({ scope: 'local' }); } catch (_) { /* konto już nie istnieje */ }
+    return summary;
+  }
+
   async function backupDelete(id) { if (cfg.DEMO) return demoRequest('backup-archive', { id }); unwrap(await sb.from('family_backups').delete().eq('id', id)); }
 
   return {
     enabled, init, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,
-    inviteCode, newInviteCode, pushMember, removeMember, syncAll,
+    inviteCode, newInviteCode, pushMember, removeMember, syncAll, deleteAccount,
     vitaUpRead, vitaUpWriteDay, vitaUpWriteFamily, vitaUpWriteChildDay, vitaUpWriteChildPlan,
     vitaUpChildSession, vitaUpConnectChild, vitaUpReadChild, vitaUpForgetChild, vitaUpParentPairing,
     measList, measUpsert, measDelete, mergeMeasurements,

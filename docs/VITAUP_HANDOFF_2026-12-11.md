@@ -74,3 +74,12 @@ Starsze wpisy `.ai/STATE.md`, `.ai/FROM_CLAUDE.md`, `docs/VITAUP_IOS.md` i `docs
 - Style: blok „VitaUp 11.12” na końcu `styles.css`, kolory przez `--vu-c-*` w obu motywach. Cache `zds-v94`. Galeria: 14 ekranów (`14-dodaj.png`).
 - Wydanie: tag `vitaup-testflight-12` na commicie z tą zmianą. Nadal do sprawdzenia: przetworzenie w App Store Connect i test na fizycznym iPhonie.
 
+## 8. Aktualizacja 11 grudnia, wieczór — materiały do App Store (Claude)
+
+- Komplet zgłoszeniowy: `docs/VITAUP_APPSTORE_ZGLOSZENIE.md` (co gotowe, czego nie da się zrobić z repo, informacje o aplikacji, deklaracja prywatności, kategoria wiekowa, uwagi dla recenzenta, kolejność kroków).
+- `fastlane/metadata` (pl, en-US, review_information) i `fastlane/screenshots` (6 × 1290 × 2796, generator `tools/appstore-screenshots.cjs`, `npm run appstore:zrzuty`, tylko dane fikcyjne).
+- Workflow `vitaup-appstore-metadata.yml`: `fastlane deliver` na sekretach ASC, tryby `sprawdz` i `wyslij`, `skip_binary_upload`, `submit_for_review false`. Odmawia startu, gdy w `review_information` zostaje `UZUPELNIJ`.
+- Usuwanie konta (5.1.1(v)): `vuDeleteAccountCard` w `vitaup.js` (Ustawienia → „Konto i dane”, dwa kroki potwierdzenia), `ZdsSync.deleteAccount` w `sync.js`, funkcja `supabase/vitaup/usuwanie-konta.sql` (kasuje członka, kaskadą dziennik, pomiary, kody i telefony, jego wpisy w `prof`, a rodzinę tylko gdy nie zostaje w niej nikt; na końcu `auth.users`). **Do uruchomienia w Supabase przez właściciela i do sprawdzenia na testowej rodzinie.** Bez funkcji aplikacja pokazuje komunikat z adresem kontaktowym.
+- `TARGETED_DEVICE_FAMILY = 1`: aplikacja tylko na iPhone, więc Apple nie wymaga zrzutów iPada 13". Cache `zds-v95`.
+- Otwarta decyzja: czat rodzinny w wydaniu 1.0 (zostawić i zadeklarować funkcje społecznościowe, co daje 13+, albo wyłączyć i utrzymać 4+).
+

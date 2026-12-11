@@ -19,6 +19,7 @@ const sandbox={console,Date,Set,Map,Math,Number,Array,Object,String,Intl,FormDat
   day:(date='2026-12-09',profile='demo-child')=>sandbox.state.days[date+'|'+profile]??={meals:{},water:0},
   meal:(d,k)=>d.meals[k]??={done:false,items:[]},
   render(){},openJournalDate(){},gearBtn:()=>'',syncBtn:()=>'',nextMealCard:()=>'',photosOf:m=>m.photos||[],
+  iHtml:(parts,...vals)=>parts.reduce((acc,part,i)=>acc+part+(i<vals.length?vals[i]:''),''),
 };
 vm.createContext(sandbox);vm.runInContext(src,sandbox);
 const run=x=>vm.runInContext(x,sandbox);
@@ -93,4 +94,19 @@ assert.match(run('vuHome()'),/2 dni z rzędu/);
 assert.match(run('vuClub()'),/POZIOM 1[\s\S]*Wyzwania/);
 assert.match(run('vuProgress()'),/TWÓJ TYDZIEŃ[\s\S]*2\/7/);
 assert.equal(JSON.stringify(sandbox.state),motivationBefore,'liczniki motywacji niczego nie zapisują');
+// Usuwanie konta w aplikacji (App Store 5.1.1(v)).
+run('vitaup.local=false;vitaup.connected=true;vitaup.demo=false;vitaup.deviceKey=null;vitaup.confirmDelete=false');
+assert.match(run('vuDeleteAccountCard()'),/data-action="vitaup-ask-delete"/,'ustawienia konta mają przycisk usunięcia');
+assert.doesNotMatch(run('vuDeleteAccountCard()'),/vitaup-delete-account/,'bez potwierdzenia nie pokazujemy przycisku kasującego');
+run('vitaupAction("vitaup-ask-delete")');
+assert.equal(run('vitaup.confirmDelete'),true);
+assert.match(run('vuDeleteAccountCard()'),/data-action="vitaup-delete-account"/,'po pytaniu pojawia się potwierdzenie');
+run('vitaupAction("vitaup-cancel-delete")');
+assert.equal(run('vitaup.confirmDelete'),false,'Anuluj cofa potwierdzenie');
+run('vitaup.deviceKey="k"');
+assert.equal(run('vuDeleteAccountCard()'),'','telefon dziecka ma odłączenie, nie usuwanie konta rodzica');
+run('vitaup.deviceKey=null;vitaup.demo=true');
+assert.equal(run('vuDeleteAccountCard()'),'','demo nie ma konta do usunięcia');
+run('vitaup.demo=false');
+assert(run('vitaupAllowsAction("vitaup-delete-account")'),'akcja usunięcia konta jest dozwolona');
 console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');

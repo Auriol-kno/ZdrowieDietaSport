@@ -1,0 +1,67 @@
+# Wysyła kartę App Store (teksty + zrzuty) do App Store Connect. Nie wysyła builda
+# i nie zgłasza aplikacji do recenzji — to zostaje decyzją właściciela w App Store Connect.
+name: VitaUp — karta App Store
+
+on:
+  workflow_dispatch:
+    inputs:
+      tryb:
+        description: "sprawdz = tylko weryfikacja, wyslij = zapis w App Store Connect"
+        type: choice
+        options: [sprawdz, wyslij]
+        default: sprawdz
+      wersja:
+        description: "Numer wersji w App Store Connect (np. 1.0)"
+        type: string
+        default: "1.0"
+
+permissions:
+  contents: read
+
+jobs:
+  karta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sprawdź, czy uzupełniono dane recenzenta
+        run: |
+          if grep -rl "UZUPELNIJ" fastlane/metadata/review_information; then
+            echo "::error::Uzupełnij pliki powyżej (telefon i konto testowe dla recenzenta Apple), zanim wyślesz kartę."
+            exit 1
+          fi
+          test -s fastlane/screenshots/pl/1_6.9_home.png || { echo "::error::Brak zrzutów. Uruchom: npm run appstore:zrzuty"; exit 1; }
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Zainstaluj fastlane
+        run: gem install fastlane -N -v 2.228.0
+
+      - name: Przygotuj klucz App Store Connect
+        env:
+          ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$ASC_KEY_BASE64" | base64 -d > "$RUNNER_TEMP/asc.p8"
+          jq -n --arg id "$ASC_KEY_ID" --arg iss "$ASC_ISSUER_ID" --rawfile key "$RUNNER_TEMP/asc.p8" \
+            '{key_id:$id, issuer_id:$iss, key:$key, duration:1200, in_house:false}' > "$RUNNER_TEMP/asc.json"
+          rm -f "$RUNNER_TEMP/asc.p8"
+
+      - name: Wyślij kartę sklepu
+        env:
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          FASTLANE_HIDE_CHANGELOG: "1"
+        run: |
+          set -euo pipefail
+          ARGS=(--api_key_path "$RUNNER_TEMP/asc.json" --app_version "${{ inputs.wersja }}")
+          if [ "${{ inputs.tryb }}" = "sprawdz" ]; then ARGS+=(--verify_only); fi
+          fastlane deliver "${ARGS[@]}"
+
+      - name: Posprzątaj klucz
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc.json"

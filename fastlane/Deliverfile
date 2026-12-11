@@ -1,0 +1,12 @@
+# Karta App Store VitaUp. Wysyła wyłącznie teksty i zrzuty, nigdy builda.
+app_identifier "pl.knoflow.vitaup"
+skip_binary_upload true
+skip_app_version_update false
+overwrite_screenshots true
+force true                 # bez interaktywnego podglądu HTML
+run_precheck_before_submit false
+submit_for_review false    # zgłoszenie do recenzji zostaje decyzją właściciela
+automatic_release false
+copyright "2026 Tomasz Kmiecik"
+primary_category "HEALTH_AND_FITNESS"
+secondary_category "LIFESTYLE"
