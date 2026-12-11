@@ -4,11 +4,11 @@
 
 ## 1. Kto odpowiada za dane i jak się skontaktować
 
-Administratorem danych związanych z kontem i opcjonalną synchronizacją jest **[PEŁNA NAZWA ADMINISTRATORA / IMIĘ I NAZWISKO]**, kontakt: **[PUBLICZNY E-MAIL DS. PRYWATNOŚCI]**. **[ADRES POCZTOWY ADMINISTRATORA, JEŚLI WYMAGANY]**. Jeśli administrator ZDS jest innym podmiotem, należy wskazać go tutaj wraz z podziałem odpowiedzialności przed włączeniem synchronizacji dla użytkowników spoza rodziny.
+Administratorem danych związanych z kontem i opcjonalną synchronizacją jest **Tomasz Kmiecik**, kontakt: **[PUBLICZNY E-MAIL DS. PRYWATNOŚCI]**. **[ADRES POCZTOWY ADMINISTRATORA, JEŚLI WYMAGANY]**. Jeśli administrator ZDS jest innym podmiotem, należy wskazać go tutaj wraz z podziałem odpowiedzialności przed włączeniem synchronizacji dla użytkowników spoza rodziny.
 
 ## 2. Tryb podstawowy: dane pozostają na urządzeniu
 
-Można korzystać z VitaUp bez konta. Podane imię i wybór profilu, posiłki i ich godziny, zdjęcia wybrane przez użytkownika, woda i napoje, aktywności, cele, umowne monetki oraz ustawienia są zapisywane lokalnie na urządzeniu. Wersja iOS przechowuje dziennik także w pliku aplikacji, który jest wyłączony z kopii iCloud. Samo utworzenie lokalnego profilu nie tworzy konta w naszej bazie i nie przesyła dziennika do ZDS.
+Można korzystać z VitaUp bez konta. Podane imię i wybór profilu, posiłki i ich godziny, zdjęcia wybrane przez użytkownika, woda i napoje, aktywności, cele, umowne monetki oraz ustawienia są zapisywane lokalnie na urządzeniu. Wersja iOS przechowuje dziennik także w pliku aplikacji, który jest wyłączony z kopii iCloud. Samo utworzenie lokalnego profilu nie tworzy konta w naszej bazie i nie przesyła dziennika do ZDS. Urządzenie może jednak tworzyć systemowe kopie danych aplikacji według ustawień iCloud użytkownika; należy potwierdzić zakres takich kopii przed obietnicą całkowitego braku zapisu w chmurze.
 
 Można wyeksportować kopię JSON do Plików albo udostępnić ją samodzielnie. Od tej chwili bezpieczeństwo kopii zależy również od wybranej lokalizacji i usług udostępniania. W ustawieniach można usunąć dane lokalne. Usunięcie aplikacji usuwa jej lokalną pamięć zgodnie z działaniem iOS, ale nie usuwa kopii wcześniej wyeksportowanych poza aplikację. Nie importujemy kopii do bazy automatycznie po wpisaniu imienia ani po samym utworzeniu konta.
 
