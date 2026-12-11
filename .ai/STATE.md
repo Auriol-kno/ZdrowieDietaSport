@@ -1,5 +1,7 @@
 # STATE – stan projektu
 
+> **VitaUp, 11 grudnia 2026:** bieżący stan gałęzi `release/vitaup`, TestFlight 11, polityki i ograniczeń App Store jest w [`docs/VITAUP_HANDOFF_2026-12-11.md`](../docs/VITAUP_HANDOFF_2026-12-11.md). Poniższe wpisy dokumentują wcześniejsze etapy i nie zastępują aktualnego kodu. `main` pozostaje odrębną działającą PWA ZDS.
+
 Aktualizacja: 2026-12-07 · ostatni commit funkcji: `1ad1ea1` · cache service workera: `zds-v70`
 
 ## Działa (na main, opublikowane na GitHub Pages)

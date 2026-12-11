@@ -1,5 +1,7 @@
 # VitaUp — przygotowanie karty App Store
 
+> **Aktualizacja 11 grudnia 2026:** [polityka prywatności](VITAUP_PRIVACY.md) i jej strona w aplikacji są na `release/vitaup` po tagu 11. Publiczny adres do App Store Connect: https://github.com/Auriol-kno/ZdrowieDietaSport/blob/release/vitaup/docs/VITAUP_PRIVACY.md. Przed zgłoszeniem nadal trzeba wdrożyć usunięcie konta, potwierdzić podstawę dla danych zdrowotnych, retencję i pozostałe punkty poniżej. Stan całości: [przekazanie](VITAUP_HANDOFF_2026-12-11.md).
+
 Stan: 10 grudnia 2026. Ta gałąź służy testom wewnętrznym. Wysłanie IPA do TestFlight nie publikuje aplikacji w App Store.
 
 ## Propozycja polskich tekstów
@@ -12,7 +14,7 @@ Stan: 10 grudnia 2026. Ta gałąź służy testom wewnętrznym. Wysłanie IPA do
 
 ## Warunki przed zgłoszeniem do recenzji
 
-1. Dodać publiczny adres polityki prywatności do App Store Connect **i wewnątrz aplikacji**. Dokument musi opisać osobno tryb lokalny oraz dane rodzinne w ZDS, zdjęcia, czat, retencję i usuwanie danych.
+1. Link w aplikacji i publiczny tekst są gotowe. **Wprowadzić adres do App Store Connect**; po wdrożeniu usuwania konta i ustaleniu retencji zaktualizować tekst polityki przed zgłoszeniem do recenzji.
 2. Udostępnić w ustawieniach konta skuteczny proces usunięcia konta ZDS i danych, uwzględniający powiązania rodzinne. Samo wylogowanie i usunięcie lokalnych danych nie spełniają tego wymogu. Przetestować pełny proces przed zgłoszeniem.
 3. Uzupełnić deklarację prywatności App Store Connect zgodnie z rzeczywistymi przepływami danych (w tym dane zdrowotne/fitness, identyfikatory konta, zdjęcia, wiadomości). Potwierdzić z właścicielem i administratorem ZDS politykę retencji.
 4. Wypełnić ankietę kategorii wiekowej i rozważyć konfigurację Kids Category dopiero po analizie jej szczególnych ograniczeń; zadeklarować rzeczywiste funkcje rodzica i dziecka.

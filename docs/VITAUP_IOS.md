@@ -1,5 +1,7 @@
 # VitaUp na iOS
 
+> **Aktualizacja 11 grudnia 2026:** [bieżące przekazanie dla Claude](VITAUP_HANDOFF_2026-12-11.md) opisuje stan po tagu `vitaup-testflight-11`. Poniższe wpisy są historią rozwoju; stare numery tagów, opis trybu tylko do odczytu i przykładowy target `feature/vitaup-sync` nie są aktualną instrukcją wydania. Punktem odniesienia jest `release/vitaup`.
+
 ## Gałąź feature/vitaup-sync · stan prac
 
 Onboarding lokalny ma dwa ekrany zgodne z zatwierdzonym wzorem: wybór profilu i imienia, potem plan Posiłki/Woda/Ruch/Motywacja. Postacie pojawiają się tylko na pierwszym ekranie. Lokalny tryb zapisuje imię, plan posiłków, dziennik i nagrodę domyślną 1 zł, pozwala zmienić kwotę oraz zachowuje eksport/import formatu 1.

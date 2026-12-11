@@ -2,6 +2,15 @@
 
 Tu ChatGPT (lub inny agent spoza Claude) zostawia przekazania dla kolejnego wykonawcy. Format: `.ai/HANDOFF_TEMPLATE.md`. Najnowsze na górze.
 
+## 2026-12-11 · Codex · Aktualne przekazanie VitaUp po TestFlight 11
+
+- **Cel i punkt startowy:** przeczytaj [pełne przekazanie](../docs/VITAUP_HANDOFF_2026-12-11.md), potem `AGENTS.md` i aktualny kod `release/vitaup`. Nie opieraj nowej pracy na historycznym stanie tej sekcji.
+- **Gałąź / commit:** `release/vitaup` @ `6f9ea3c` z działającym trybem lokalnym, opcjonalną rodziną ZDS, polityką prywatności i linkiem w aplikacji; `main` pozostaje działającą PWA ZDS i nie został zmieniony.
+- **TestFlight:** tag `vitaup-testflight-11` @ `d1d2870`; przebieg 48658337367 zakończył sukcesem testy, kompilację i wysyłkę. Przetworzenie i dostępność u testerów oraz fizyczny iPhone wymagają potwierdzenia. Polityka weszła do gałęzi **po tagu**.
+- **Sprawdzenie polityki:** `npm test` i `npm run ios:prepare` przeszły; CI gałęzi wydania 48724563917 zakończył się sukcesem. Cache `zds-v93`.
+- **Otwarta publikacja:** usunięcie konta ZDS, dane zdrowotne i dzieci, retencja, App Privacy, zrzuty i konto recenzenckie. Płatny wariant to plan, nie wdrożona funkcja.
+- **Następny krok:** test tagu 11 na iPhonie, potem praca na nowej gałęzi od najnowszego `release/vitaup`; nowe wydanie dopiero po weryfikacji konkretnego commita.
+
 ## 2026-12-08 · Codex · Panel rodzica, motyw systemowy i parowanie telefonu
 
 - **Gałąź:** `release/vitaup`, cache `zds-v82`. Zębatka prowadzi do Ustawień. Po potwierdzeniu panelu rodzica jeden przycisk wraca do dziennika dziecka. Profil i podsekcja wybierane są w panelu. Motyw Systemowy jest domyślny, a ręczne ustawienie jest zapamiętane.

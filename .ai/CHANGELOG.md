@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-11 · Codex · Przekazanie VitaUp po tagu 11: aktualny opis funkcji, danych, UI, CI/TestFlight, polityki prywatności i otwartych warunków App Store w `docs/VITAUP_HANDOFF_2026-12-11.md`; wpis dla Claude w `.ai/FROM_CHATGPT.md`, odsyłacze w `CLAUDE.md`, `STATE.md` i dokumentach wydania. Bez zmian kodu aplikacji, `main` i bazy.
+
 - 2026-12-09 · Codex · VitaUp: zatwierdzona ikona limonka/czerń (pełny katalog iOS), import/eksport formatu 1 i cofnięcie lokalnego przywracania, natywny eksport pliku, testy izolacji i quota. Cache v87.
 
 - 2026-12-09 · ChatGPT · VitaUp Sport Energy: ciemna paleta carbon/volt, nowy dashboard, kalendarz, Posiłki, Move Zone, Hydro, Vita Club, Family Hub i zapisy wyłącznie w fikcyjnym demo. Cache `zds-v84`. Bez zmian `main` i transportu odczytu ZDS.

@@ -28,3 +28,5 @@ Statusy: TODO / IN_PROGRESS / BLOCKED / REVIEW / VERIFIED / RELEASED.
 | ZDS-021 | VitaUp Sport Energy: nowy wygląd i nawigacja, funkcjonalne izolowane demo, zachowany odczyt ZDS | REVIEW | Tylko `release/vitaup`, bez migracji i bez zmian `main`; CI i iPhone do weryfikacji. |
 
 | ZDS-022 | VitaUp lokalny dziennik i ekran startowy | REVIEW | Tylko release/vitaup. Testy CI i fizyczny iPhone; import kopii i ikona do uzupełnienia. |
+
+| ZDS-023 | Aktualne przekazanie VitaUp do dalszej pracy | VERIFIED | `docs/VITAUP_HANDOFF_2026-12-11.md`, wpis `.ai/FROM_CHATGPT.md`, wskazówki w `CLAUDE.md`. Status z 11.12; po dalszych zmianach porównaj z kodem i uaktualnij. |
