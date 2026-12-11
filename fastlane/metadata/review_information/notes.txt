@@ -21,4 +21,7 @@ No ads, no advertising tracking, no third-party analytics, no data selling. Loca
 HEALTH DISCLAIMER
 VitaUp supports everyday habits. It does not diagnose, does not give medical advice and does not replace a doctor or a dietitian. The app states this in the description and in the app.
 
+NO SOCIAL FEATURES
+This release has no messaging, no chat, no feeds, no profiles of other users and no way to share content with strangers. A parent and a child only see the journal inside their own family account.
+
 The interface is Polish and English; the language switch is in Settings.

@@ -109,4 +109,8 @@ run('vitaup.deviceKey=null;vitaup.demo=true');
 assert.equal(run('vuDeleteAccountCard()'),'','demo nie ma konta do usunięcia');
 run('vitaup.demo=false');
 assert(run('vitaupAllowsAction("vitaup-delete-account")'),'akcja usunięcia konta jest dozwolona');
+// Czat jest poza wydaniem 1.0: bez niego kategoria wiekowa to 4+, a nie 13+.
+assert.equal(run('vitaupAllowsAction("chat-open")'),false,'czat jest wyłączony w VitaUp');
+run('vitaup.local=true;vitaup.connected=true');
+assert.doesNotMatch(run('vuHeader("Dziś","test")'),/chat/i,'nagłówek nie pokazuje wejścia do czatu');
 console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');

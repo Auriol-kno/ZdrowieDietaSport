@@ -33,4 +33,4 @@ Nie. VitaUp wspiera codzienne nawyki, nie stawia diagnoz i nie zastępuje porady
 
 ## Prywatność
 
-Pełna polityka prywatności: [VITAUP_PRIVACY.md](VITAUP_PRIVACY.md). Bez reklam, bez śledzenia reklamowego, bez sprzedaży danych. Dane rodzinne trzymamy w bazie w Unii Europejskiej.
+Pełna [polityka prywatności](VITAUP_PRIVACY.md). Bez reklam, bez śledzenia reklamowego, bez sprzedaży danych. Dane rodzinne trzymamy w bazie w Unii Europejskiej.

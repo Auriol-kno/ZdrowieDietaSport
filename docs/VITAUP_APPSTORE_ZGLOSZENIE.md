@@ -13,6 +13,7 @@ Materiały: teksty w `fastlane/metadata`, zrzuty w `fastlane/screenshots`, polit
 | Uwagi dla recenzenta (po angielsku) | `fastlane/metadata/review_information/notes.txt` | Tłumaczenie w sekcji 7 |
 | Usuwanie konta w aplikacji | Ustawienia → „Konto i dane” | Kod gotowy; wymaga wgrania funkcji SQL, patrz sekcja 2 |
 | Strona wsparcia i polityka prywatności | `docs/WSPARCIE.md`, `docs/VITAUP_PRIVACY.md` | Adresy w sekcji 3 |
+| Gotowe strony WWW (prywatność, wsparcie, strona główna) | `strony/`, generator `npm run strony` | Czekają na wdrożenie, patrz sekcja 10 |
 | Zgodność eksportowa | `ios/App/App/Info.plist` | `ITSAppUsesNonExemptEncryption = false`, więc Apple nie zapyta o szyfrowanie |
 | Tylko iPhone | `project.pbxproj` | `TARGETED_DEVICE_FAMILY = 1`, dzięki czemu nie trzeba zrzutów iPada 13" |
 | Automat wysyłki karty | `.github/workflows/vitaup-appstore-metadata.yml` | Sekcja 8 |
@@ -77,12 +78,9 @@ Apple zmienił ankietę w 2026 roku (poziomy 4+, 9+, 13+, 16+, 18+ i nowe pytani
 - Kontrola rodzicielska w aplikacji: **tak**. Tryb rodzica włącza się PIN-em i daje podgląd dziennika dziecka oraz zasady motywacji.
 - Tematy medyczne lub zdrowotne: **tak, łagodne**. Aplikacja dotyczy odżywiania i aktywności, ale nie podaje zaleceń leczniczych, nie stawia diagnoz i mówi o tym wprost w opisie.
 
-**Jedna decyzja do podjęcia: czat rodzinny.** W trybie konta rodzinnego dostępny jest czat między członkami rodziny. W nowej ankiecie są pytania o funkcje społecznościowe, a aplikacje z takimi funkcjami dostają co najmniej **13+** i oznaczenie „Social Media”. To wyklucza wiek 4+ i część odbiorców. Są dwie drogi:
+- Funkcje społecznościowe, czat, wiadomości, treści od innych użytkowników: **brak**. Czat rodzinny został wyłączony w wydaniu 1.0 (decyzja z 11.12), więc w VitaUp nie da się wysłać ani odebrać wiadomości. Dzięki temu aplikacja zostaje w kategorii **4+** i nie dostaje oznaczenia „Social Media”.
 
-1. **Zostawić czat** i zadeklarować go zgodnie z brzmieniem pytań. Spodziewana kategoria: 13+.
-2. **Wyłączyć czat w wydaniu 1.0** (to kilka linii w kodzie VitaUp, nie dotyka ZDS). Wtedy pozostają same nawyki i realna kategoria to 4+, co lepiej pasuje do aplikacji używanej przez dziesięciolatka.
-
-Rekomendacja: wariant 2 na premierę, czat w kolejnym wydaniu, gdy będzie decyzja o deklaracji społecznościowej. Nie włączaj kategorii „Dla dzieci” w żadnym wariancie.
+Spodziewana kategoria: **4+**. Nie włączaj kategorii „Dla dzieci” — ma osobne, ostrzejsze wymagania. Jeśli czat wróci w kolejnym wydaniu, trzeba ponownie przejść ankietę i liczyć się z 13+.
 
 ## 7. Uwagi dla recenzenta — tłumaczenie
 
@@ -105,5 +103,16 @@ Automat korzysta z tych samych sekretów ASC, co wysyłka do TestFlight. Nigdy n
 4. Uzupełnij `review_information` i uruchom automat w trybie `sprawdz`, potem `wyslij`.
 5. Wypełnij deklarację prywatności i kategorię wiekową (sekcje 5 i 6).
 6. Wybierz build w wersji 1.0, przejrzyj kartę i zgłoś do recenzji.
+
+## 10. Ładniejsze adresy stron (opcjonalne)
+
+W `strony/` są gotowe statyczne strony: `index.html`, `prywatnosc.html`, `wsparcie.html`, `s.css`. Treść pochodzi z tych samych plików Markdown co w repo, więc po zmianie polityki wystarczy `npm run strony`.
+
+Wdrożenie na Vercel nie powiodło się z tej sesji: konto Vercel podłączone do Claude dostało `403 — You don't have permission to create a project`. Żeby je wdrożyć:
+
+1. W panelu Vercel (zespół `kno-flow`) utwórz pusty projekt o nazwie `vitaup` albo lokalnie uruchom `npx vercel --scope kno-flow deploy strony --target production`.
+2. Po wdrożeniu podmień dwa adresy w `fastlane/metadata/pl/` i `fastlane/metadata/en-US/` (`support_url.txt`, `privacy_url.txt`) na `https://<domena>/wsparcie.html` i `https://<domena>/prywatnosc.html`, a potem uruchom automat z sekcji 8.
+
+Dopóki tego nie zrobisz, obowiązują adresy GitHub z sekcji 3 — Apple je akceptuje.
 
 Źródła Apple: [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), [usuwanie konta 5.1.1(v)](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/), [deklaracja prywatności](https://developer.apple.com/app-store/app-privacy-details/), [wymiary zrzutów](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications), [zmiany kategorii wiekowej](https://developer.apple.com/news/?id=ks775ehf).

@@ -81,5 +81,5 @@ Starsze wpisy `.ai/STATE.md`, `.ai/FROM_CLAUDE.md`, `docs/VITAUP_IOS.md` i `docs
 - Workflow `vitaup-appstore-metadata.yml`: `fastlane deliver` na sekretach ASC, tryby `sprawdz` i `wyslij`, `skip_binary_upload`, `submit_for_review false`. Odmawia startu, gdy w `review_information` zostaje `UZUPELNIJ`.
 - Usuwanie konta (5.1.1(v)): `vuDeleteAccountCard` w `vitaup.js` (Ustawienia → „Konto i dane”, dwa kroki potwierdzenia), `ZdsSync.deleteAccount` w `sync.js`, funkcja `supabase/vitaup/usuwanie-konta.sql` (kasuje członka, kaskadą dziennik, pomiary, kody i telefony, jego wpisy w `prof`, a rodzinę tylko gdy nie zostaje w niej nikt; na końcu `auth.users`). **Do uruchomienia w Supabase przez właściciela i do sprawdzenia na testowej rodzinie.** Bez funkcji aplikacja pokazuje komunikat z adresem kontaktowym.
 - `TARGETED_DEVICE_FAMILY = 1`: aplikacja tylko na iPhone, więc Apple nie wymaga zrzutów iPada 13". Cache `zds-v95`.
-- Otwarta decyzja: czat rodzinny w wydaniu 1.0 (zostawić i zadeklarować funkcje społecznościowe, co daje 13+, albo wyłączyć i utrzymać 4+).
+- Decyzja z 11.12: czat rodzinny jest wyłączony w VitaUp 1.0 (akcja `chat-open` poza `vitaupActions`, brak pastylki w nagłówku), dzięki czemu kategoria wiekowa to 4+. W ZDS czat działa bez zmian. Powrót czatu wymaga ponownej ankiety wiekowej.
 
