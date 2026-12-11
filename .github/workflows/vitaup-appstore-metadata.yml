@@ -24,10 +24,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Sprawdź, czy uzupełniono dane recenzenta
+      - name: Wstaw dane recenzenta z sekretów
+        env:
+          DEMO_USER: ${{ secrets.ASC_DEMO_USER }}
+          DEMO_PASSWORD: ${{ secrets.ASC_DEMO_PASSWORD }}
+          REVIEW_PHONE: ${{ secrets.ASC_REVIEW_PHONE }}
         run: |
-          if grep -rl "UZUPELNIJ" fastlane/metadata/review_information; then
-            echo "::error::Uzupełnij pliki powyżej (telefon i konto testowe dla recenzenta Apple), zanim wyślesz kartę."
+          set -euo pipefail
+          R=fastlane/metadata/review_information
+          # Repozytorium jest publiczne, więc konto testowe trzyma się w sekretach,
+          # a pliki w repo mają tylko znaczniki. Podmiana żyje tylko w tym przebiegu.
+          if [ -n "${DEMO_USER:-}" ]; then printf '%s' "$DEMO_USER" > "$R/demo_user.txt"; fi
+          if [ -n "${DEMO_PASSWORD:-}" ]; then printf '%s' "$DEMO_PASSWORD" > "$R/demo_password.txt"; fi
+          if [ -n "${REVIEW_PHONE:-}" ]; then printf '%s' "$REVIEW_PHONE" > "$R/phone_number.txt"; fi
+          if grep -rl "UZUPELNIJ" "$R"; then
+            echo "::error::Dodaj sekrety ASC_DEMO_USER, ASC_DEMO_PASSWORD i ASC_REVIEW_PHONE w Settings → Secrets and variables → Actions."
             exit 1
           fi
           test -s fastlane/screenshots/pl/1_6.9_home.png || { echo "::error::Brak zrzutów. Uruchom: npm run appstore:zrzuty"; exit 1; }

@@ -21,7 +21,7 @@ Materiały: teksty w `fastlane/metadata`, zrzuty w `fastlane/screenshots`, polit
 ## 2. Czego nie da się zrobić z repozytorium
 
 1. **Wgrać funkcję usuwania konta do Supabase.** Otwórz SQL Editor i uruchom `supabase/vitaup/usuwanie-konta.sql` jako właściciel bazy (funkcja kasuje wiersz w `auth.users`, więc musi należeć do roli `postgres`). Najpierw sprawdź ją na testowej rodzinie: załóż konto testowe, dodaj dzień i pomiar, usuń konto w aplikacji i potwierdź w tabelach `members`, `day_logs`, `families`, że zniknęły właściwe wiersze. Bez tej funkcji przycisk w aplikacji pokaże komunikat o kontakcie mailowym, a **Apple odrzuci zgłoszenie z wytycznej 5.1.1(v)**, bo aplikacja pozwala założyć konto.
-2. **Utworzyć konto testowe dla recenzenta** w Supabase (Authentication → Add user → Auto Confirm) z fikcyjną rodziną i danymi. Wpisz je do `fastlane/metadata/review_information/demo_user.txt` i `demo_password.txt` w miejsce `UZUPELNIJ...`. W `phone_number.txt` wpisz swój numer kontaktowy.
+2. **Utworzyć konto testowe dla recenzenta** w Supabase (Authentication → Add user → Auto Confirm) z fikcyjną rodziną i danymi. Repozytorium jest publiczne, więc danych nie wpisuj do plików: dodaj je jako sekrety w GitHub → Settings → Secrets and variables → Actions: `ASC_DEMO_USER`, `ASC_DEMO_PASSWORD` i `ASC_REVIEW_PHONE` (Twój numer kontaktowy). Automat podstawia je przy wysyłce i nic nie zapisuje w repozytorium.
 3. **Wysłać build z nowym wyglądem do TestFlight** (tag `vitaup-testflight-12` na gałęzi `release/vitaup`) i sprawdzić go na fizycznym iPhonie, zwłaszcza usuwanie konta, parowanie QR, zdjęcie posiłku i klawiaturę.
 4. **Wypełnić deklarację prywatności i kategorię wiekową** w App Store Connect — gotowe odpowiedzi w sekcjach 5 i 6. Tych dwóch ankiet nie wysyła żaden automat.
 5. **Zgłosić aplikację do recenzji.** Automat z sekcji 8 zapisuje tylko kartę sklepu i nigdy nie wysyła zgłoszenia.
@@ -93,7 +93,7 @@ W GitHubie: **Actions → „VitaUp — karta App Store” → Run workflow**.
 - `tryb: sprawdz` — tylko weryfikacja, nic nie zapisuje w App Store Connect. Zacznij od tego.
 - `tryb: wyslij` — zapisuje teksty i zrzuty w wersji podanej w polu `wersja`.
 
-Automat korzysta z tych samych sekretów ASC, co wysyłka do TestFlight. Nigdy nie wysyła builda i nigdy nie zgłasza aplikacji do recenzji. Odmówi startu, dopóki w `review_information` zostaje słowo `UZUPELNIJ`.
+Automat korzysta z tych samych sekretów ASC, co wysyłka do TestFlight, a dane recenzenta bierze z sekretów `ASC_DEMO_USER`, `ASC_DEMO_PASSWORD` i `ASC_REVIEW_PHONE`. Nigdy nie wysyła builda i nigdy nie zgłasza aplikacji do recenzji. Odmówi startu, dopóki brakuje któregoś z tych sekretów.
 
 ## 9. Kolejność
 

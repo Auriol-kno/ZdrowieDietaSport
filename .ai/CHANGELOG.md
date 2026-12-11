@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-11 · Claude · Dane recenzenta Apple (konto testowe i telefon) automat bierze z sekretów `ASC_DEMO_USER`, `ASC_DEMO_PASSWORD`, `ASC_REVIEW_PHONE`, bo repozytorium jest publiczne; pliki w `review_information` zostają ze znacznikami `UZUPELNIJ` i nic wrażliwego nie trafia do repo.
+
 - 2026-12-11 · Claude · Statyczne strony VitaUp w `strony/` (strona główna, polityka prywatności, wsparcie, wspólny `s.css`) z generatora `tools/render-vitaup-site.cjs` (`npm run strony`), budowane z tych samych plików Markdown co dokumentacja. Wdrożenie na Vercel nieudane z tej sesji (403, brak uprawnień do tworzenia projektu); instrukcja w sekcji 10 `docs/VITAUP_APPSTORE_ZGLOSZENIE.md`. Adresy w karcie sklepu zostają na linkach GitHub do czasu wdrożenia.
 
 - 2026-12-11 · Claude · Czat rodzinny wyłączony w wydaniu VitaUp 1.0 (decyzja właściciela): akcja `chat-open` poza `vitaupActions`, brak pastylki czatu w nagłówku, test pilnuje obu. Powód: nowa ankieta wiekowa Apple daje aplikacjom z funkcjami społecznościowymi co najmniej 13+ i oznaczenie „Social Media”; bez czatu VitaUp zostaje w 4+. Czat w ZDS działa bez zmian.
