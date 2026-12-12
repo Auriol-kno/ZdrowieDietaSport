@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-12 · Claude · Dodano samodzielną stronę `vitaup-potwierdzono.html` (potwierdzenie e-maila po rejestracji w VitaUp, za zgodą właściciela). Nie zmienia aplikacji ZDS ani `sw.js`.
+
 - 2026-12-07 · Claude · zlecenie dla ChatGPT: pomiary, odczyt ze zdjęcia, notatki ze skanów (`docs/HANDOFF_POMIARY_NOTATKI.md`, ZDS-010…013)
 - 2026-12-07 · Claude · dokumentacja współpracy agentów (`AGENTS.md`, `CLAUDE.md`, `.ai/`, `docs/`)
 
