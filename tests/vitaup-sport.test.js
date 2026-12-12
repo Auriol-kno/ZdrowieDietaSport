@@ -129,3 +129,15 @@ assert.equal(run('vuTm.iv.work'),45);
 assert.match(run('vuTimerPage()'),/PRACA · RUNDA 1\/8/);
 console.log('VitaUp Soft Pro: pierścienie, sen i licznik — OK');
 console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');
+// Nowe konto bez rodziny: przy starcie z sesją i przy logowaniu aplikacja zakłada rodzinę.
+(async()=>{
+  let created=null,loads=0;
+  sandbox.ZdsSync=Object.assign({},sandbox.ZdsSync||{},{session:async()=>({user:{email:'nowy@example.com'}}),createFamily:async(f,n)=>{created=[f,n];}});
+  run('vitaup.deviceKey=null;vitaup.email=""');
+  sandbox.vitaupLoad=undefined;
+  vm.runInContext('vitaupLoad=async()=>{__loads++;if(__loads===1)throw Object.assign(new Error("x"),{code:"NO_PROFILE"});}',Object.assign(sandbox,{__loads:0}));
+  await run('vitaupLoadOrCreate()');
+  assert.deepEqual(created,['Rodzina nowy','nowy'],'nowe konto dostaje własną rodzinę');
+  assert.equal(sandbox.__loads,2);
+  console.log('VitaUp: automatyczna rodzina dla nowego konta — OK');
+})().catch(e=>{console.error(e);process.exit(1);});

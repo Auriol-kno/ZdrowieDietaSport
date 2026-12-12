@@ -210,6 +210,19 @@ function vitaupClear() {
   ku.rid = null; ku.cook = null; ku.timer = null; ku.q = '';
 }
 
+// Nowe konto bez rodziny (np. po potwierdzeniu e-maila i ponownym otwarciu aplikacji): zakładamy rodzinę,
+// a zakładający zostaje rodzicem (RPC create_family). Działa przy logowaniu i przy starcie z zapisaną sesją.
+async function vitaupLoadOrCreate() {
+  try { return await vitaupLoad(); }
+  catch (e) {
+    if (e?.code !== 'NO_PROFILE' || vitaup.deviceKey) throw e;
+    const email = vitaup.email || (await ZdsSync.session())?.user?.email || '';
+    const name = String((typeof vuIntro !== 'undefined' && vuIntro?.name) || email.split('@')[0] || 'Rodzic').slice(0, 60);
+    await ZdsSync.createFamily(`Rodzina ${name}`.slice(0, 80), name);
+    return vitaupLoad();
+  }
+}
+
 async function vitaupLoad(parentPanel = parent) {
   const previous = vitaup.connected ? state.current : null;
   const snapshot = vitaup.deviceKey ? await ZdsSync.vitaUpReadChild(vitaup.deviceKey) : await ZdsSync.vitaUpRead(parentPanel);
@@ -311,7 +324,7 @@ async function vitaupInit() {
   try {
     if (ZdsSync.enabled()) vitaup.deviceKey = await ZdsSync.vitaUpChildSession();
     if (vitaup.deviceKey) await vitaupLoad(false);
-    else if (await ZdsSync.init() && await ZdsSync.session()) await vitaupLoad();
+    else if (await ZdsSync.init() && await ZdsSync.session()) await vitaupLoadOrCreate();
   } catch (e) {
     vitaup.message = vitaupError(e);
     if (vitaup.deviceKey) {
@@ -349,14 +362,7 @@ async function vitaupLogin(form) {
       await ZdsSync.vitaUpForgetChild();
       vitaup.deviceKey = null;
     }
-    try { await vitaupLoad(); }
-    catch (e) {
-      // Nowe konto bez rodziny: zakładamy rodzinę, a zakładający zostaje rodzicem (RPC create_family).
-      if (e?.code !== 'NO_PROFILE') throw e;
-      const name = String((typeof vuIntro !== 'undefined' && vuIntro?.name) || vitaup.email.split('@')[0] || 'Rodzic').slice(0, 60);
-      await ZdsSync.createFamily(`Rodzina ${name}`.slice(0, 80), name);
-      await vitaupLoad();
-    }
+    await vitaupLoadOrCreate();
   } catch (e) {
     vitaup.message = vitaupError(e);
     try { await ZdsSync.signOut(); } catch (_) { /* klient czyści swój magazyn sesji również przy błędzie */ }

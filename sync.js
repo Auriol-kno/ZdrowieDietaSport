@@ -115,7 +115,9 @@ const ZdsSync = (() => {
   async function signUpPw(email, password) {
     const request = { email, password };
     // Link potwierdzający VitaUp korzysta z konfiguracji Auth, także po wysłaniu z Capacitor.
-    if (!cfg.VITAUP) request.options = { emailRedirectTo: location.origin + location.pathname };
+    // VitaUp: link z e-maila prowadzi na stronę „adres potwierdzony” (musi być na liście Redirect URLs w Supabase;
+    // bez tego Supabase użyje Site URL, czyli dotychczasowej strony ZDS).
+    request.options = { emailRedirectTo: cfg.VITAUP ? (cfg.VITAUP_CONFIRM_URL || 'https://auriol-kno.github.io/ZdrowieDietaSport/vitaup-potwierdzono.html') : location.origin + location.pathname };
     const r = unwrap(await sb.auth.signUp(request));
     return Boolean(r && r.session);
   }
