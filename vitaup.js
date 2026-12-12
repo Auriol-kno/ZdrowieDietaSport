@@ -119,7 +119,7 @@ function vitaupParentPanel() {
   if (setTab === 'lekarz') return header + viewDoctor();
   const status = vitaup.message ? iHtml`<p class="note${vitaup.notice ? '' : ' warn'}" role="status">${esc(tr(vitaup.message))}</p>` : '';
   if (vitaup.demo) return header + status + statsCard() + vuPrivacyCard();
-  return header + status + vitaupPairingCard() + statsCard() + (window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true?`<section class="card"><h2>Zasady nagrody</h2><p>Kwotę i warunki ustala rodzic. Zmiany zapiszą się w ZDS.</p><form class="vu-form" data-vu-form="family-reward"><label>Kwota za dzień (zł)<input type="number" name="amount" min="0" max="100" step="0.01" required value="${esc(String(state.reward?.perDay??2))}"></label><p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz zasadę</button></form>${vuFamilyQueue().reward?.conflict?`<p role="alert">Zasady zmieniły się także w ZDS.</p><button type="button" data-vu="resolve-family" data-kind="reward" data-choice="server">Użyj ZDS</button><button type="button" data-vu="resolve-family" data-kind="reward" data-choice="mine">Zachowaj moje</button>`:''}</section>`:'')+iHtml`<section class="card"><h2>Kopia zapasowa</h2>
+  return header + status + vitaupPairingCard() + statsCard() + (window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true?`<section class="card"><h2>Zasady nagrody</h2><p>Kwotę i warunki ustala rodzic. Zmiany zapiszą się w ZDS.</p><form class="vu-form" data-vu-form="family-reward"><label>Kwota za dzień (zł)<input type="number" name="amount" min="0" max="100" step="0.01" required value="${esc(String(state.reward?.perDay??2))}"></label><p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz zasadę</button></form>${vuPayoutCard()}${vuFamilyQueue().reward?.conflict?`<p role="alert">Zasady zmieniły się także w ZDS.</p><button type="button" data-vu="resolve-family" data-kind="reward" data-choice="server">Użyj ZDS</button><button type="button" data-vu="resolve-family" data-kind="reward" data-choice="mine">Zachowaj moje</button>`:''}</section>`:'')+iHtml`<section class="card"><h2>Kopia zapasowa</h2>
     <button type="button" class="ghost" data-action="bk-download">Pobierz kopię do pliku</button></section>`+vuPrivacyCard();
 }
 
@@ -439,7 +439,7 @@ function vuWeek(){
   return `<div class="vu-week" aria-label="${vuT('Wybierz dzień')}">${Array.from({length:7},(_,i)=>{
     const x=new Date(date);x.setDate(x.getDate()+i);const k=x.toLocaleDateString('sv-SE');
     const earned=k<=dayKey()&&(vitaup.local||state.reward)&&dayCheck(cur().id,k).good;
-    return `<button type="button" data-vu="date" data-date="${k}" aria-label="${esc(vuFormatDate(k))}${earned?(vuEn()?' · goal reached, coin':' · cel osiągnięty, moneta'):''}" aria-pressed="${k===iso}"${k>dayKey()?' disabled':''}><small>${esc(short.format(x).replace('.',''))}</small><strong>${x.getDate()}</strong>${earned?`<span class="vu-day-coin" aria-hidden="true">$</span>`:''}</button>`;
+    return `<button type="button" data-vu="date" data-date="${k}" aria-label="${esc(vuFormatDate(k))}${earned?(vuEn()?' · goal reached, coin':' · cel osiągnięty, moneta'):''}" aria-pressed="${k===iso}"${k>dayKey()?' disabled':''}><small>${esc(short.format(x).replace('.',''))}</small><strong>${x.getDate()}</strong>${earned?`<span class="vu-day-coin${vuCoinPaid(k)?' paid':''}" aria-hidden="true">$</span>`:''}</button>`;
   }).join('')}</div>`;
 }
 
@@ -548,7 +548,7 @@ function vuProgress(){
   return vuHeader('Postępy','Twoje codzienne nawyki w ostatnich 7 dniach.')+recap+`<section class="vu-log"><h2>Ostatni tydzień</h2>${days.map(iso=>{
     const d=state.days[iso+'|'+cur().id]||{meals:{},water:0};
     const earned=(vitaup.local||state.reward)&&dayCheck(cur().id,iso).good;
-    return `<div class="vu-log-row">${earned?`<i class="vu-day-coin" title="Moneta zdobyta">$</i>`:vuIcon('calendar')}<span><strong>${esc(vuFormatDate(iso))}</strong><small>${vuEn()?`${vuCount(d)} meals · ${vuWater(d)} glasses · ${vuMinutes(d)} min of activity${earned?' · coin earned':''}`:`${vuCount(d)} posiłków · ${vuWater(d)} szklanek · ${vuMinutes(d)} min ruchu${earned?' · moneta zdobyta':''}`}</small></span></div>`;
+    return `<div class="vu-log-row">${earned?`<i class="vu-day-coin${vuCoinPaid(iso)?' paid':''}" title="${vuT(vuCoinPaid(iso)?'Moneta wypłacona':'Moneta zdobyta')}">$</i>`:vuIcon('calendar')}<span><strong>${esc(vuFormatDate(iso))}</strong><small>${vuEn()?`${vuCount(d)} meals · ${vuWater(d)} glasses · ${vuMinutes(d)} min of activity${earned?' · coin earned':''}`:`${vuCount(d)} posiłków · ${vuWater(d)} szklanek · ${vuMinutes(d)} min ruchu${earned?' · moneta zdobyta':''}`}</small></span></div>`;
   }).join('')}</section>`;
 }
 function vuMealLabel(m,key){
@@ -626,7 +626,7 @@ function vuClub(){
     `<section class="vu-log vu-challenges"><h2>${vuT('Wyzwania')}</h2><div class="vu-log-row">${vuIcon('water')}<span><strong>${vuT(ch.title)}</strong><small>${vuEn()?`${ch.n} of ${ch.goal} this week${ch.done?' · completed':''}`:`${ch.n} z ${ch.goal} w tym tygodniu${ch.done?' · ukończone':''}`}</small></span></div><div class="vu-log-row">${vuIcon('flame')}<span><strong>Seria 7 dni z monetą</strong><small>${vuEn()?`${Math.min(streak,7)} of 7${streak>=7?' · completed':''}`:`${Math.min(streak,7)} z 7${streak>=7?' · ukończone':''}`}</small></span></div><div class="vu-log-row">${vuIcon('move')}<span><strong>150 minut ruchu w tygodniu</strong><small>${Math.min(150,vuWeekDays().filter(k=>k<=dayKey()).reduce((a,k)=>a+vuMinutes(vuDayData(k)),0))}${vuEn()?' of 150 min':' z 150 min'}</small></span></div></section>`+
     `<p class="vu-footnote">${vuT('Punkty: 2 za potwierdzony posiłek, 5 za pełną wodę, do 6 za ruch i 10 za monetę dnia.')}</p>`;
   return vuHeader('Klub','Skarbonka, poziom, wyzwania i odznaki.')+vuPiggy()+top+
-    ((vitaup.local||state.reward)?`<section class="vu-log"><h2>Monetki za nawyki</h2><p>${vuEn()?`${completed.length} days with a goal · ${Number(rw().perDay).toFixed(2)} zł per day`:`${completed.length} dni z celem · ${Number(rw().perDay).toFixed(2)} zł za dzień`}</p><p>To motywacyjny licznik, bez wypłat.</p></section><section class="vu-log"><h2>Historia monet</h2>${completed.slice(0,30).map(([k])=>`<div class="vu-log-row"><i class="vu-day-coin" aria-hidden="true">$</i><span>${esc(vuFormatDate(k.slice(0,10)))}</span><strong>${Number(rw().perDay).toFixed(2)} zł</strong></div>`).join('')||'<p>Moneta pojawi się po osiągnięciu pierwszego celu.</p>'}</section>`:'')+
+    ((vitaup.local||state.reward)?(()=>{const L=vuLedger();return `<section class="vu-log"><h2>${vuT('Monetki za nawyki')}</h2><p>${vuEn()?`${L.days} days with a coin · ${L.weeks} full weeks (+${vuMoney(L.bonus)} each)`:`${L.days} dni z monetą · ${L.weeks} pełnych tygodni (po +${vuMoney(L.bonus)})`}</p><p>${vuEn()?`Earned ${vuMoney(L.total)} · paid ${vuMoney(L.paid)} · to collect ${vuMoney(L.toPay)}`:`Zarobione ${vuMoney(L.total)} · wypłacone ${vuMoney(L.paid)} · do odebrania ${vuMoney(L.toPay)}`}</p><p>${vuT('To motywacyjny licznik, bez wypłat w aplikacji.')}</p></section>`;})()+`<section class="vu-log"><h2>${vuT('Historia monet')}</h2>${completed.slice(0,30).map(([k])=>{const pd=vuCoinPaid(k.slice(0,10));return `<div class="vu-log-row"><i class="vu-day-coin${pd?' paid':''}" aria-hidden="true">$</i><span>${esc(vuFormatDate(k.slice(0,10)))}${pd?` <small>· ${vuT('wypłacona')}</small>`:''}</span><strong>${esc(vuMoney(Number(rw().perDay)))}</strong></div>`;}).join('')||'<p>Moneta pojawi się po osiągnięciu pierwszego celu.</p>'}</section>`:'')+
     `<section class="vu-log"><h2>${vuT('Moja kolekcja')}</h2><div class="vu-badges">${badges.map(([ic,name,desc,on],i)=>`<article class="vu-badge ${on?'earned':'locked'}" style="--badge-h:${[65,192,258,104,34,205][i]}"><div class="vu-medal">${vuIcon(ic)}</div><strong>${vuT(name)}</strong><small>${vuT(desc)}</small><span>${on?vuT('Odkryto'):vuT('Do odkrycia')}</span></article>`).join('')}</div></section>`+
     `<p class="vu-footnote">${vuT('Odznaki nie oceniają wagi, kalorii ani ilości jedzenia.')}</p>`;
 }
@@ -671,7 +671,8 @@ function vuGo(page,keepEdit=false){
 }
 
 function vitaupSportClick(t){
-  if(!vitaup.connected||parent&&t.dataset.vu!=='resolve-family')return;
+  if(!vitaup.connected||parent&&!['resolve-family','pay-out'].includes(t.dataset.vu))return;
+  if(t.dataset.vu==='pay-out')return void vuPayOut();
   const a=t.dataset.vu;
   if(a==='page')return vuGo(t.dataset.page);
   if(a==='home'){journalDate=null;return vuGo('home');}
@@ -1188,11 +1189,11 @@ function vuHygiene(d,iso){
   const parts={food:Math.min(1,vuCount(d)/MEALS.length),move:Math.min(1,vuMinutes(d)/vuMoveGoal()),water:Math.min(1,vuWater(d)/WATER_GOAL),sleep:vuSleepScore(len)};
   return {parts,night,len,score:Math.round(100*(.35*parts.food+.25*parts.move+.2*parts.water+.2*parts.sleep))};
 }
-function vuWalletTotal(){
-  if(!vuRewardsOn())return null;
-  const n=Object.keys(state.days||{}).filter(k=>k.endsWith('|'+cur().id)&&dayCheck(cur().id,k.slice(0,10)).good).length;
-  return n*Math.max(0,Number(rw().perDay)||0);
-}
+/* Skarbonka liczona jak w ZDS (earnings): monety od dnia startu + bonus za pełny tydzień, minus wypłacone. */
+function vuKidId(){return cur()?.role==='dziecko'||vitaup.local?cur().id:(state.profiles.find(p=>p.role==='dziecko')||cur()).id;}
+function vuLedger(){return vuRewardsOn()?rewardLedger(vuKidId()):null;}
+function vuWalletTotal(){const l=vuLedger();return l?l.toPay:null;}
+function vuCoinPaid(iso){const l=vuLedger();return !!(l&&l.paidDays.has(iso));}
 function vuMoney(v){return Number(v||0).toLocaleString(appLocale(),{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})+' zł';}
 function vuLogo(){
   return `<button type="button" class="vu-brand vu-logo-btn" data-vu="home" aria-label="${vuT('VitaUp – ekran Dziś')}"><img src="icons/icon-512.png" alt="" aria-hidden="true"><span class="vu-wordmark">Vita<span>Up</span></span></button>`;
@@ -1340,9 +1341,17 @@ function vuTimerClick(t){
 /* Klub: skarbonka na górze — monety tygodnia i suma. */
 function vuPiggy(){
   if(!vuRewardsOn())return '';
-  const total=vuWalletTotal(),short=new Intl.DateTimeFormat(appLocale(),{weekday:'short'});
-  const days=vuWeekDays(),got=days.filter(k=>k<=dayKey()&&vuEarned(k)).length;
-  return `<section class="vu-piggy"><small>${vuT('SKARBONKA')}</small><div class="vu-piggy-main"><i class="vu-coin-big-gold" aria-hidden="true">$</i><span><strong>${esc(vuMoney(total))}</strong><em>${esc(vuMoney(Number(rw().perDay)||0))} ${vuT('za każdy dzień z monetą')}</em></span></div><div class="vu-piggy-week">${days.map(k=>`<span class="${k<=dayKey()&&vuEarned(k)?'on':''}${k===dayKey()?' today':''}"><i aria-hidden="true">${k<=dayKey()&&vuEarned(k)?'$':''}</i><small>${esc(short.format(new Date(k+'T12:00:00')).replace('.',''))}</small></span>`).join('')}</div><p>${got} / 7 ${vuT('monet w tym tygodniu · motywacyjny licznik, bez wypłat')}</p></section>`;
+  const L=vuLedger(),short=new Intl.DateTimeFormat(appLocale(),{weekday:'short'}),en=vuEn();
+  const days=vuWeekDays(),left=7-L.weekGood;
+  const coin=k=>{const got=k<=dayKey()&&dayCheck(vuKidId(),k).good,paid=got&&L.paidDays.has(k);return `<span class="${got?'on':''}${paid?' paid':''}${k===dayKey()?' today':''}"><i aria-hidden="true">${got?(paid?'✓':'$'):''}</i><small>${esc(short.format(new Date(k+'T12:00:00')).replace('.',''))}</small></span>`;};
+  const bonusLine=L.bonus>0?`<div class="vu-piggy-bonus"><b>+${esc(vuMoney(L.bonus))}</b><span>${L.weekLost
+    ?(en?'Bonus for a full week (7 of 7 coins, Mon–Sun). This week it is gone – try again from Monday.':'Bonus za pełny tydzień (7 z 7 monet, pn–nd). W tym tygodniu już przepadł – spróbuj od poniedziałku.')
+    :L.weekGood>=7?(en?'Full week! The bonus is added after Sunday.':'Pełny tydzień! Bonus wpadnie po niedzieli.')
+    :(en?`Bonus for a full week of coins (Mon–Sun). This week ${L.weekGood}/7 – ${left} to go.`:`Bonus za pełny tydzień monet (pn–nd). W tym tygodniu ${L.weekGood}/7 – brakuje ${left}.`)}</span></div>`:'';
+  return `<section class="vu-piggy"><small>${vuT('SKARBONKA')}</small><div class="vu-piggy-main"><i class="vu-coin-big-gold" aria-hidden="true">$</i><span><strong>${esc(vuMoney(L.toPay))}</strong><em>${en?'to collect':'do odebrania'} · ${esc(vuMoney(L.perDay))} ${vuT('za każdy dzień z monetą')}</em></span></div>`+
+    `<div class="vu-piggy-week">${days.map(coin).join('')}</div>${bonusLine}`+
+    `<p>${en?`Earned in total ${vuMoney(L.total)} (incl. ${L.weeks} week bonuses) · paid ${vuMoney(L.paid)}`:`Zarobione łącznie ${vuMoney(L.total)} (w tym bonusy: ${L.weeks}) · wypłacone ${vuMoney(L.paid)}`}</p>`+
+    `<p class="vu-piggy-legend"><i class="g"></i>${en?'to collect':'do odebrania'} <i class="s"></i>${en?'paid out':'wypłacone'}</p></section>`;
 }
 function vuEn(){return typeof ZdsI18n!=='undefined'&&ZdsI18n.lang()==='en';}
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('change',e=>{const f=e.target;if(!f?.classList?.contains('vu-file'))return;const b=f.nextElementSibling;if(b)b.textContent=f.files?.[0]?f.files[0].name:b.dataset.empty;});
@@ -1367,4 +1376,21 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
   document.addEventListener('pointermove',e=>{if(vuDrag){e.preventDefault();vuDragMove(e);}},{passive:false});
   const end=()=>{if(vuDrag){vuDrag=null;render();}};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+}
+/* Panel rodzica: wypłata nagrody. Dopisuje kwotę do „wypłacone” (r.paid) we wspólnych zasadach ZDS; monety zostają, zmieniają kolor na srebrny. */
+function vuPayoutCard(){
+  if(!(parent&&state.fam?.role==='rodzic'&&window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true&&state.reward))return '';
+  const L=rewardLedger(vuKidId()),kid=(state.profiles.find(p=>p.id===vuKidId())||{}).name||'';
+  return `<div class="vu-payout"><h3>${vuT('Wypłata nagrody')}</h3><p>${esc(kid)}: ${vuT('do odebrania')} <b>${esc(vuMoney(L.toPay))}</b> · ${vuT('zarobione łącznie')} ${esc(vuMoney(L.total))} · ${vuT('wypłacone')} ${esc(vuMoney(L.paid))}</p><p class="vu-footnote">${vuT('Pełny tydzień monet (pn–nd) dodaje bonus')} +${esc(vuMoney(L.bonus))}.</p>${L.toPay>0?`<button type="button" class="vu-primary" data-vu="pay-out">${vuT('Wypłacono')} ${esc(vuMoney(L.toPay))}</button>`:`<p>${vuT('Nic do wypłaty.')}</p>`}</div>`;
+}
+async function vuPayOut(){
+  if(!(parent&&state.fam?.role==='rodzic'&&window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true))return;
+  const L=rewardLedger(vuKidId());if(!(L.toPay>0))return;
+  const ok=await askConfirm({title:tr('Wypłacono pieniądze?'),text:(vuEn()?`${vuMoney(L.toPay)} will be marked as paid. Coins and statistics stay; paid coins turn silver.`:`${vuMoney(L.toPay)} zostanie oznaczone jako wypłacone. Monety i statystyki zostają, wypłacone monety zmienią kolor na srebrny.`),yes:tr('Tak, wypłacono')});
+  if(!ok)return;
+  const before=JSON.parse(JSON.stringify(state));
+  const r=rw();r.paid=Math.round(((Number(r.paid)||0)+L.toPay)*100)/100;
+  if(!vuPersistFamily('reward',before)){state=before;vu.notice=tr('Nie udało się zapisać wypłaty.');}
+  else vu.notice=tr('Wypłata zapisana. Synchronizuję z ZDS.');
+  render();
 }

@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-12 · Claude · VitaUp, nagrody liczone jak w ZDS: skarbonka pokazuje „do odebrania” (`earnings`: monety od dnia startu + bonus za pełny tydzień pn–nd, minus wypłacone), z sumą zarobioną i wypłaconą. Nowe `rewardLedger` w `reward.js`: wypłacona kwota pokrywa monety od najstarszych, takie monety są srebrne z ptaszkiem (pasek tygodnia, skarbonka, historia, kalendarz). W skarbonce informacja o bonusie +5 zł za pełny tydzień i postęp tygodnia. Panel rodzica VitaUp: karta „Wypłata nagrody” z przyciskiem „Wypłacono X zł” (zapis `paid` w zasadach ZDS przez `vitaup_write_reward`). Testy: bonus, wypłata, kolejność. Cache `zds-v109`.
+
 - 2026-12-12 · Claude · VitaUp: filtr transportu (`readOnlyFetch`) przepuszcza teraz `create_family` i `vitaup_delete_account` (tylko POST). Wcześniej oba były blokowane błędem READ_ONLY: nowe konto nie mogło założyć rodziny („Ten tryb VitaUp umożliwia wyłącznie odczyt danych”), a przycisk usuwania konta nic nie robił. Test w `tests/vitaup.test.js`. Cache `zds-v108`.
 
 - 2026-12-12 · Claude · VitaUp, nowe konto: rodzina zakłada się automatycznie także przy starcie aplikacji z zapisaną sesją (wcześniej tylko przy ręcznym logowaniu, więc konto po potwierdzeniu e-maila było wylogowywane z błędem NO_PROFILE — logi 12.12, 13:52 UTC). Link potwierdzający z rejestracji VitaUp prowadzi na `vitaup-potwierdzono.html` (strona w `strony/`, do wgrania na `main` i dodania w Supabase → Redirect URLs); do tego czasu Supabase używa Site URL (strona ZDS). Cache `zds-v107`.

@@ -1919,3 +1919,15 @@ html[data-theme="blush"] body.vitaup-shell::before{content:"";position:fixed;ins
 html[data-theme="blush"] body.vitaup-shell .vu-app :is(.vu-rings,.vu-link,.vu-week-card,.vu-next>*,.vu-log,.vu-sleep,.vu-tm,.vu-appearance,.vu-form,.vu-timeline .vu-meal,.vu-hydro-hero,.vu-one-tap),html[data-theme="blush"] body.vitaup-shell .vu-quick button,html[data-theme="blush"] body.vitaup-shell .card,html[data-theme="blush"] body.vitaup-shell .vu-add-grid button:not(.vu-add-food):not(.vu-add-water):not(.vu-add-sleep),html[data-theme="blush"] body.vitaup-shell .vu-sleep-step,html[data-theme="blush"] body.vitaup-shell .vu-week button:not([aria-pressed=true]),html[data-theme="blush"] body.vitaup-shell .tabs,html[data-theme="blush"] body.vitaup-shell .vu-wallet,html[data-theme="blush"] body.vitaup-shell .vu-icon-btn,html[data-theme="blush"] body.vitaup-shell .vu-head-tools .gearbtn{background:rgba(255,255,255,.55)!important;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 10px 30px rgba(80,70,140,.12),inset 0 1px 0 rgba(255,255,255,.9)!important;}
 html[data-theme="blush"] body.vitaup-shell .vu-rl{background:rgba(255,255,255,.5)!important;}
 html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18px);}
+/* Monety wypłacone: srebrne z ptaszkiem; legenda i bonus tygodnia w skarbonce. */
+.vu-day-coin.paid,.vitaup-shell .coin.on.mini.paid{background:radial-gradient(circle at 35% 30%,#FFFFFF,#C9D0DA 55%,#8E99A8)!important;color:#3B4654!important;border-color:#AEB7C3!important;}
+.vu-piggy-week span.paid i{background:radial-gradient(circle at 35% 30%,#FFFFFF,#C9D0DA 55%,#8E99A8)!important;color:#3B4654;}
+.vu-piggy-bonus{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(196,236,58,.14);}
+.vu-piggy-bonus b{flex:none;padding:4px 10px;border-radius:999px;background:#C4EC3A;color:#18200A;font-size:14px;}
+.vu-piggy-bonus span{font-size:12.5px;line-height:1.35;color:#E3EAD6;}
+.vu-piggy-legend{display:flex;align-items:center;gap:6px;font-size:11px!important;}
+.vu-piggy-legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:6px;}
+.vu-piggy-legend i.g{background:radial-gradient(circle at 35% 30%,#FFE68A,#F2B92B 60%,#D7961A);margin-left:0;}
+.vu-piggy-legend i.s{background:radial-gradient(circle at 35% 30%,#FFFFFF,#C9D0DA 55%,#8E99A8);}
+.vu-payout{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:8px;}
+.vu-payout h3{margin:0;font-size:16px;}

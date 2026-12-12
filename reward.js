@@ -92,6 +92,31 @@ function earnings(pid) {
   return { days, weeks, total, toPay: Math.max(0, total - (r.paid || 0)), thisWeek, month };
 }
 
+// Księga nagród: kolejne monety dni i bonusy tygodniowe (+bonus za pełny tydzień pn–nd), po kolei w czasie.
+// Wypłacona kwota (r.paid) pokrywa je od najstarszych, więc wiadomo, które monety są już wypłacone.
+function rewardLedger(pid) {
+  const r = rw(), t = dayKey();
+  const key = pid + '|' + t + '|' + JSON.stringify(r) + '|' + Object.keys(state.days || {}).length;
+  const c = rewardLedger._c; if (c && c.key === key && Date.now() - c.at < 250) return c.v;
+  const e = earnings(pid);
+  const from = [r.start, ...Object.keys(r.manual || {})].sort()[0];
+  const ev = [];
+  for (let iso = from; iso <= t; iso = ZdsRecipes.dayAfter(iso, 1)) if (dayCheck(pid, iso).good) ev.push({ iso, amt: Number(r.perDay) || 0, kind: 'day' });
+  for (let m = monday(from); ZdsRecipes.dayAfter(m, 6) < t; m = ZdsRecipes.dayAfter(m, 7)) {
+    let all = true; for (let i = 0; i < 7; i++) { const iso = ZdsRecipes.dayAfter(m, i); if (iso < from || !dayCheck(pid, iso).good) { all = false; break; } }
+    if (all) ev.push({ iso: ZdsRecipes.dayAfter(m, 6), amt: Number(r.bonus) || 0, kind: 'bonus' });
+  }
+  ev.sort((a, b) => a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : a.kind === 'day' ? -1 : 1);
+  const paid = Math.max(0, Number(r.paid) || 0), paidDays = new Set();
+  let cum = 0;
+  for (const x of ev) { cum += x.amt; if (cum <= paid + 1e-9 && x.kind === 'day') paidDays.add(x.iso); }
+  const wk = monday(t); let weekGood = 0, weekLost = false;
+  for (let i = 0; i < 7; i++) { const iso = ZdsRecipes.dayAfter(wk, i); if (iso > t) break; const ok = dayCheck(pid, iso).good; if (ok) weekGood++; else if (iso < t) weekLost = true; }
+  const v = { ...e, paid, paidDays, bonus: Number(r.bonus) || 0, perDay: Number(r.perDay) || 0, weekGood, weekLost, bonuses: ev.filter((x) => x.kind === 'bonus') };
+  rewardLedger._c = { key, at: Date.now(), v };
+  return v;
+}
+
 function rewardCard() {
   const r = rw(), p = kidProfile(), e = earnings(p.id), t = dayKey();
   const last = []; for (let i = 1; i <= 5; i++) { const iso = ZdsRecipes.dayAfter(t, -i); if (iso < r.start) break; const c = dayCheck(p.id, iso); last.push({ iso, c }); }
@@ -135,7 +160,9 @@ function rewardChange(t) {
 function coinMark(iso) {
   if (iso > dayKey()) return '';
   const c = dayCheck(kidProfile().id, iso);
-  return c.good ? iHtml`<i class="coin on mini" title="Moneta${c.manual ? tr(' (ręcznie)') : ''}">${rw().perDay}</i>` : '';
+  if (!c.good) return '';
+  const paidOut = rewardLedger(kidProfile().id).paidDays.has(iso);
+  return iHtml`<i class="coin on mini${paidOut ? ' paid' : ''}" title="Moneta${c.manual ? tr(' (ręcznie)') : ''}${paidOut ? tr(' · wypłacona') : ''}">${rw().perDay}</i>`;
 }
 function coinDayBox(iso) {
   if (iso > dayKey()) return '';

@@ -21,7 +21,7 @@ const sandbox={console,Date,Set,Map,Math,Number,Array,Object,String,Intl,FormDat
   render(){},openJournalDate(){},setInterval:()=>0,clearInterval:()=>{},gearBtn:()=>'',syncBtn:()=>'',nextMealCard:()=>'',photosOf:m=>m.photos||[],
   iHtml:(parts,...vals)=>parts.reduce((acc,part,i)=>acc+part+(i<vals.length?vals[i]:''),''),
 };
-vm.createContext(sandbox);vm.runInContext(src,sandbox);
+vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','reward.js'),'utf8'),sandbox);vm.runInContext(src,sandbox);
 const run=x=>vm.runInContext(x,sandbox);
 assert.equal(run('vitaupEmpty().theme'),'blush','jasny motyw jest domyślny');
 assert.equal(run('vuValidTime("23:59")'),true);
@@ -82,7 +82,7 @@ assert.equal(JSON.parse(deviceStore.get('vitaup.family.pending.demo-child')).pla
 // Motywacja: seria, wyzwanie i poziom liczone z dziennika, bez zapisu w stanie.
 sandbox.ZdsRecipes={dayAfter:(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}};
 sandbox.dayCheck=(pid,iso)=>{const d=sandbox.state.days[iso+'|'+pid]||{water:0};const ok=(d.water||0)>=8;return {good:ok,steps:[{ok,label:'2 l wody',miss:'1 l wody'}]};};
-sandbox.rw=()=>({perDay:1});
+const RW={perDay:1,bonus:5,paid:0,start:'2026-12-07',manual:{}};sandbox.rw=()=>RW;
 run('window.ZDS_CONFIG.VITAUP_FAMILY_WRITE=false;vitaup.local=true;state.days={"2026-12-07|demo-child":{meals:{},water:8},"2026-12-08|demo-child":{meals:{},water:8},"2026-12-09|demo-child":{meals:{},water:3}}');
 const motivationBefore=JSON.stringify(sandbox.state);
 assert.equal(run('vuStreak()'),2,'seria liczy się od wczoraj, gdy dziś nie ma jeszcze monety');
@@ -127,6 +127,24 @@ assert.equal(run('vuTm.reps'),2,'licznik powtórzeń');
 run('vitaupSportClick({dataset:{vu:"tm",op:"mode",k:"interwaly"}});vitaupSportClick({dataset:{vu:"tm",op:"inc",k:"work"}})');
 assert.equal(run('vuTm.iv.work'),45);
 assert.match(run('vuTimerPage()'),/PRACA · RUNDA 1\/8/);
+// Skarbonka jak w ZDS: monety od startu, bonus za pełny tydzień, wypłacone od najstarszych (srebrne).
+run('vitaup.local=true');
+{
+  const saved=JSON.stringify(sandbox.state.days);
+  for(let d=0;d<7;d++){const iso=new Date(Date.UTC(2026,10,30+d)).toISOString().slice(0,10);sandbox.state.days[iso+'|demo-child']={meals:{},water:8};}
+  RW.start='2026-11-30';RW.paid=0;sandbox.rewardLedger._c=null;
+  let L=run('rewardLedger("demo-child")');
+  assert.equal(L.days,9,'7 dni pełnego tygodnia + 7 i 8 grudnia');
+  assert.equal(L.weeks,1,'pełny tydzień pn–nd daje bonus');
+  assert.equal(L.total,14,'9 × 1 zł + 5 zł bonusu');
+  RW.paid=8;sandbox.rewardLedger._c=null;L=run('rewardLedger("demo-child")');
+  assert.equal(L.toPay,6);
+  assert(L.paidDays.has('2026-11-30')&&L.paidDays.has('2026-12-06'),'wypłata pokrywa najstarsze monety');
+  assert(!L.paidDays.has('2026-12-07'),'bonus zjada resztę wypłaty, nowsze monety są do odebrania');
+  assert.match(run('vuPiggy()'),/do odebrania/);
+  assert.match(run('vuPiggy()'),/Bonus za pełny tydzień/);
+  sandbox.state.days=JSON.parse(saved);RW.start='2026-12-07';RW.paid=0;sandbox.rewardLedger._c=null;
+}
 console.log('VitaUp Soft Pro: pierścienie, sen i licznik — OK');
 console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');
 // Nowe konto bez rodziny: przy starcie z sesją i przy logowaniu aplikacja zakłada rodzinę.
