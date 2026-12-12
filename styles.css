@@ -1912,3 +1912,10 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .vu-dial-hit{fill:transparent;}
 .vu-dial-knob{filter:drop-shadow(0 2px 4px rgba(75,63,176,.35));}
 .vu-dial-ic{pointer-events:none;}
+
+/* Tło 12.12 (jasny motyw): delikatna szklana tafla, fiolet w lewym górnym rogu → limonka w prawym dolnym; karty półprzezroczyste. */
+html[data-theme="blush"] body.vitaup-shell{background:linear-gradient(135deg,#E5E1F3 0%,#E8E9F2 35%,#E9ECEC 65%,#E6EDD6 100%) fixed!important;}
+html[data-theme="blush"] body.vitaup-shell::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(60% 40% at 10% 0%,rgba(117,99,232,.06),transparent 70%),radial-gradient(60% 45% at 100% 100%,rgba(196,236,58,.09),transparent 70%);}
+html[data-theme="blush"] body.vitaup-shell .vu-app :is(.vu-rings,.vu-link,.vu-week-card,.vu-next>*,.vu-log,.vu-sleep,.vu-tm,.vu-appearance,.vu-form,.vu-timeline .vu-meal,.vu-hydro-hero,.vu-one-tap),html[data-theme="blush"] body.vitaup-shell .vu-quick button,html[data-theme="blush"] body.vitaup-shell .card,html[data-theme="blush"] body.vitaup-shell .vu-add-grid button:not(.vu-add-food):not(.vu-add-water):not(.vu-add-sleep),html[data-theme="blush"] body.vitaup-shell .vu-sleep-step,html[data-theme="blush"] body.vitaup-shell .vu-week button:not([aria-pressed=true]),html[data-theme="blush"] body.vitaup-shell .tabs,html[data-theme="blush"] body.vitaup-shell .vu-wallet,html[data-theme="blush"] body.vitaup-shell .vu-icon-btn,html[data-theme="blush"] body.vitaup-shell .vu-head-tools .gearbtn{background:rgba(255,255,255,.55)!important;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 10px 30px rgba(80,70,140,.12),inset 0 1px 0 rgba(255,255,255,.9)!important;}
+html[data-theme="blush"] body.vitaup-shell .vu-rl{background:rgba(255,255,255,.5)!important;}
+html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18px);}
