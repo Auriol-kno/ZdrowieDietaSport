@@ -1,6 +1,6 @@
 # VitaUp — zgłoszenie do App Store, komplet materiałów
 
-Stan: 11 grudnia 2026. Ten plik zbiera wszystko, co trzeba wpisać w App Store Connect, i mówi, co jest już gotowe w repozytorium, a co musi zrobić właściciel konta Apple.
+Stan: 12 grudnia 2026 (wygląd Soft Pro, logo z szarą obwódką, build z tagu `vitaup-testflight-18`). Ten plik zbiera wszystko, co trzeba wpisać w App Store Connect, i mówi, co jest już gotowe w repozytorium, a co musi zrobić właściciel konta Apple.
 
 Materiały: teksty w `fastlane/metadata`, zrzuty w `fastlane/screenshots`, polityka w [VITAUP_PRIVACY.md](VITAUP_PRIVACY.md), wsparcie w [WSPARCIE.md](WSPARCIE.md).
 
@@ -11,7 +11,8 @@ Materiały: teksty w `fastlane/metadata`, zrzuty w `fastlane/screenshots`, polit
 | Teksty karty sklepu PL i EN | `fastlane/metadata/{pl,en-US}` | Nazwa, podtytuł, opis, słowa kluczowe, tekst promocyjny, nowości |
 | Zrzuty 1290 × 2796 (iPhone 6,9") | `fastlane/screenshots/{pl,en-US}` | 7 ekranów w wyglądzie Soft Pro z podpisami PL/EN, wyłącznie dane fikcyjne (profil „Alex”); odtwarza je `npm run appstore:zrzuty` (Python Playwright + Chrome) |
 | Uwagi dla recenzenta (po angielsku) | `fastlane/metadata/review_information/notes.txt` | Tłumaczenie w sekcji 7 |
-| Usuwanie konta w aplikacji | Ustawienia → „Konto i dane” | Kod gotowy; wymaga wgrania funkcji SQL, patrz sekcja 2 |
+| Usuwanie konta w aplikacji | Ustawienia → „Konto i dane” | Kod gotowy; funkcja `vitaup_delete_account` jest w bazie i 12.12 usunęła testową rodzinę poprawnie (przycisk w aplikacji do ponownego sprawdzenia na buildzie 18) |
+| Ikona aplikacji | `ios/App/App/Assets.xcassets/AppIcon.appiconset` | Logo wersja 1: jabłko w wklęsłym gnieździe, szara obwódka w kształcie maski iOS; 1024 × 1024 RGB bez przezroczystości |
 | Strona wsparcia i polityka prywatności | `docs/WSPARCIE.md`, `docs/VITAUP_PRIVACY.md` | Adresy w sekcji 3 |
 | Gotowe strony WWW (prywatność, wsparcie, strona główna) | `strony/`, generator `npm run strony` | Czekają na wdrożenie, patrz sekcja 10 |
 | Zgodność eksportowa | `ios/App/App/Info.plist` | `ITSAppUsesNonExemptEncryption = false`, więc Apple nie zapyta o szyfrowanie |
@@ -20,18 +21,19 @@ Materiały: teksty w `fastlane/metadata`, zrzuty w `fastlane/screenshots`, polit
 
 ## 2. Czego nie da się zrobić z repozytorium
 
-1. **Wgrać funkcję usuwania konta do Supabase.** Otwórz SQL Editor i uruchom `supabase/vitaup/usuwanie-konta.sql` jako właściciel bazy (funkcja kasuje wiersz w `auth.users`, więc musi należeć do roli `postgres`). Najpierw sprawdź ją na testowej rodzinie: załóż konto testowe, dodaj dzień i pomiar, usuń konto w aplikacji i potwierdź w tabelach `members`, `day_logs`, `families`, że zniknęły właściwe wiersze. Bez tej funkcji przycisk w aplikacji pokaże komunikat o kontakcie mailowym, a **Apple odrzuci zgłoszenie z wytycznej 5.1.1(v)**, bo aplikacja pozwala założyć konto.
+1. ~~**Wgrać funkcję usuwania konta do Supabase.**~~ Zrobione 12.12 (funkcja działa w bazie). Zostaje tylko sprawdzenie przycisku na buildzie 18. Otwórz SQL Editor i uruchom `supabase/vitaup/usuwanie-konta.sql` jako właściciel bazy (funkcja kasuje wiersz w `auth.users`, więc musi należeć do roli `postgres`). Najpierw sprawdź ją na testowej rodzinie: załóż konto testowe, dodaj dzień i pomiar, usuń konto w aplikacji i potwierdź w tabelach `members`, `day_logs`, `families`, że zniknęły właściwe wiersze. Bez tej funkcji przycisk w aplikacji pokaże komunikat o kontakcie mailowym, a **Apple odrzuci zgłoszenie z wytycznej 5.1.1(v)**, bo aplikacja pozwala założyć konto.
 2. **Utworzyć konto testowe dla recenzenta** w Supabase (Authentication → Add user → Auto Confirm) z fikcyjną rodziną i danymi. Repozytorium jest publiczne, więc danych nie wpisuj do plików: dodaj je jako sekrety w GitHub → Settings → Secrets and variables → Actions: `ASC_DEMO_USER`, `ASC_DEMO_PASSWORD` i `ASC_REVIEW_PHONE` (Twój numer kontaktowy). Automat podstawia je przy wysyłce i nic nie zapisuje w repozytorium.
-3. **Wysłać build z nowym wyglądem do TestFlight** (tag `vitaup-testflight-12` na gałęzi `release/vitaup`) i sprawdzić go na fizycznym iPhonie, zwłaszcza usuwanie konta, parowanie QR, zdjęcie posiłku i klawiaturę.
+3. **Wysłać build z nowym wyglądem do TestFlight** (tag `vitaup-testflight-18` na gałęzi `release/vitaup`) i sprawdzić go na fizycznym iPhonie, zwłaszcza usuwanie konta, parowanie QR, zdjęcie posiłku i klawiaturę.
 4. **Wypełnić deklarację prywatności i kategorię wiekową** w App Store Connect — gotowe odpowiedzi w sekcjach 5 i 6. Tych dwóch ankiet nie wysyła żaden automat.
-5. **Zgłosić aplikację do recenzji.** Automat z sekcji 8 zapisuje tylko kartę sklepu i nigdy nie wysyła zgłoszenia.
+5. **Konto recenzenta musi mieć potwierdzony e-mail** (Auto Confirm), bo domyślny serwer pocztowy Supabase wysyła potwierdzenia tylko do członków zespołu; rejestracja nowych kont jest włączona.
+6. **Zgłosić aplikację do recenzji.** Automat z sekcji 8 zapisuje tylko kartę sklepu i nigdy nie wysyła zgłoszenia.
 
 ## 3. Informacje o aplikacji (App Information)
 
 | Pole | Wartość |
 | --- | --- |
 | Nazwa | VitaUp |
-| Podtytuł | Nawyki, posiłki, woda i ruch |
+| Podtytuł | Posiłki, ruch, woda i sen (EN: Meals, movement, water, sleep) |
 | Język główny | polski; druga wersja: angielski (U.S.) |
 | Bundle ID | `pl.knoflow.vitaup` |
 | Kategoria główna | Zdrowie i fitness |

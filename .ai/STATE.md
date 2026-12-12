@@ -1,5 +1,7 @@
 # STATE – stan projektu
 
+> **VitaUp, 12 grudnia 2026 (gotowe do App Store):** `release/vitaup` z wyglądem Soft Pro, logo wersja 1 (szara obwódka), tłem szklanej tafli, snem z przeciąganiem po tarczy, licznikiem, EN, cache `zds-v106`. Następny krok właściciela: tag `vitaup-testflight-18`, test na iPhonie, wgranie zrzutów/tekstów, ankiety prywatności i wieku, zgłoszenie do recenzji (lista w `docs/VITAUP_APPSTORE_ZGLOSZENIE.md`).
+>
 > **VitaUp, 12 grudnia 2026 (Soft Pro):** nowy wygląd R2 + R3 na `release/vitaup` (ZDS-027): jasny motyw domyślny, cztery pierścienie z higieną dnia, Mój sen, Licznik treningowy, skarbonka w nagłówku i Klubie, jasne ekrany startowe. Cache `zds-v98`. Do zrobienia przez właściciela: tag `vitaup-testflight-14`, test na iPhonie. Karta App Store, polityka i zrzuty zaktualizowane; interfejs EN uzupełniony (cache `zds-v99`, wymaga tagu 15).
 >
 > **VitaUp, 12 grudnia 2026:** rejestracja – czytelne błędy i automatyczne zakładanie rodziny dla nowego konta (ZDS-026), cache `zds-v97`. W Supabase rejestracja była wyłączona; wymaga włączenia przez właściciela i nowego tagu TestFlight.

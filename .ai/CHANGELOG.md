@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-12 · Claude · Logo wersja 1 (decyzja właściciela, wszędzie): jabłko w wklęsłym gnieździe na jasnym kaflu z szarą obwódką w kształcie maski iOS. Ikony iOS/PWA, logo w aplikacji, zrzuty App Store. `docs/VITAUP_APPSTORE_ZGLOSZENIE.md` zaktualizowany pod wydanie (build 18, podtytuł, usuwanie konta działa w bazie, konto recenzenta z potwierdzonym e-mailem). Cache `zds-v106`.
+
 - 2026-12-12 · Claude · Ikona: limonkowa ramka rysowana jako superelipsa o kształcie maski iOS, więc jej rogi pokrywają się z zaokrągleniem ikony na ekranie głównym (wcześniej prostokąt z mniejszym promieniem wyglądał na „kanciasty”).
 
 - 2026-12-12 · Claude · Jasny motyw: delikatne tło „szklana tafla” (lekki fiolet w lewym górnym rogu → lekka limonka w prawym dolnym) i półprzezroczyste karty z rozmyciem na wszystkich ekranach; ciemny motyw bez zmian. Cache `zds-v104`.
