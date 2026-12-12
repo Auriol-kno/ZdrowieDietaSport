@@ -1,1 +1,1 @@
-nawyki,dziennik,woda,posiłki,ruch,motywacja,rodzina,dzieci,nagrody,seria,cele,aktywność
+nawyki,dziennik,woda,posiłki,ruch,sen,stoper,timer,interwały,motywacja,rodzina,dzieci,nagrody,cele

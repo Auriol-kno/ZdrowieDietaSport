@@ -46,7 +46,7 @@ Materiały: teksty w `fastlane/metadata`, zrzuty w `fastlane/screenshots`, polit
 
 ## 4. Wersja 1.0
 
-Teksty bierz z `fastlane/metadata` — są w limitach Apple (nazwa 6/30, podtytuł 28/30, słowa kluczowe 87/100, tekst promocyjny 122/170). Zrzuty: 7 plików 1290 × 2796 z katalogu `fastlane/screenshots/pl` (EN: te same ekrany z angielskimi podpisami w `en-US`). Apple przeskaluje je na mniejsze iPhone'y. Wydanie: ręczne po zatwierdzeniu, żeby mieć kontrolę nad datą.
+Teksty bierz z `fastlane/metadata` — są w limitach Apple (nazwa 6/30, podtytuł 25/30, słowa kluczowe 98/100, tekst promocyjny 133/170; EN: 29/30, 96/100, 131/170). Zrzuty: 7 plików 1290 × 2796 z katalogu `fastlane/screenshots/pl` (EN: te same ekrany z angielskimi podpisami w `en-US`). Apple przeskaluje je na mniejsze iPhone'y. Wydanie: ręczne po zatwierdzeniu, żeby mieć kontrolę nad datą.
 
 ## 5. Deklaracja prywatności (App Privacy)
 

@@ -16,7 +16,7 @@ APP_W, APP_H = 390, 844            # ekran aplikacji w ramce
 
 SEED = r"""() => {
   const iso = back => { const d = new Date(); d.setDate(d.getDate() - back); return d.toLocaleDateString('sv-SE'); };
-  const dishes = ['Owsianka z jabłkiem', 'Kanapka z serem', 'Dorsz z pieca i kasza', 'Jogurt z borówkami', 'Zupa jarzynowa'];
+  const dishes = ZdsI18n.lang() === 'en' ? ['Apple porridge', 'Cheese sandwich', 'Baked cod with groats', 'Yoghurt with blueberries', 'Vegetable soup'] : ['Owsianka z jabłkiem', 'Kanapka z serem', 'Dorsz z pieca i kasza', 'Jogurt z borówkami', 'Zupa jarzynowa'];
   const sleep = { bed: '21:30', wake: '07:00', log: {} };
   for (let back = 0; back <= 9; back += 1) {
     const k = iso(back);
@@ -24,7 +24,7 @@ SEED = r"""() => {
     if (!back) continue;
     const slim = back === 2 || back === 6, meals = {};
     MEALS.forEach(([m], i) => { if (!slim || i < 3) meals[m] = { done: true, items: [{ name: dishes[i % dishes.length] }] }; });
-    state.days[k + '|' + cur().id] = { meals, water: slim ? 5 : 8, activities: [{ name: back % 2 ? 'Judo' : 'Rower', min: slim ? 20 : 60, sportTime: '16:30' }] };
+    state.days[k + '|' + cur().id] = { meals, water: slim ? 5 : 8, activities: [{ name: back % 2 ? 'Judo' : (ZdsI18n.lang() === 'en' ? 'Cycling' : 'Rower'), min: slim ? 20 : 60, sportTime: '16:30' }] };
   }
   localStorage.setItem('vitaup.sleep.v1', JSON.stringify({ [String(cur().id)]: sleep }));
   const t = day();
@@ -76,29 +76,32 @@ def main():
         exe = shutil.which('google-chrome') or shutil.which('chromium')
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path=exe, args=['--no-sandbox']) if exe else p.chromium.launch()
-            app = b.new_page(viewport={'width': APP_W, 'height': APP_H}, device_scale_factor=SCALE, locale='pl-PL', timezone_id='Europe/Warsaw')
-            app.goto(f'http://127.0.0.1:{port}/', wait_until='networkidle')
-            app.locator('#vitaup-intro button[type=submit]:not([disabled])').wait_for()
-            raw = {}
-            raw['start'] = app.screenshot(animations='disabled')
-            app.locator('input[name=gender][value=Chłopiec]').check()
-            app.locator('input[name=name]').fill('Alex')
-            app.locator('#vitaup-intro button[type=submit]').click()
-            app.locator('[data-action=vitaup-intro-start]').click()
-            app.locator('.vu-rings').wait_for()
-            app.evaluate(SEED)
-            for name, target, theme, *_ in SHOTS:
-                app.evaluate("t=>{state.theme=t;vuPersist();}", theme)
-                if target == 'home-coin':
-                    app.evaluate("vuGo('home')"); app.evaluate("window.scrollTo(0, document.querySelector('.vu-hero-coin').getBoundingClientRect().top + scrollY - 250)")
-                elif target == 'timer':
-                    app.evaluate("vuGo('timer')")
-                    app.locator('[data-op=mode][data-k=interwaly]').click(); app.locator('[data-op=start]').click(); app.wait_for_timeout(13300); app.evaluate('window.scrollTo(0,0)')
-                    app.evaluate('window.scrollTo(0,0)')
-                else:
-                    app.evaluate("t=>vuGo(t)", target)
-                app.wait_for_timeout(250)
-                raw[name] = app.screenshot(animations='disabled')
+            def capture(lang):
+                app = b.new_page(viewport={'width': APP_W, 'height': APP_H}, device_scale_factor=SCALE, locale='pl-PL' if lang == 'pl' else 'en-GB', timezone_id='Europe/Warsaw')
+                app.add_init_script(f"try{{localStorage.setItem('zds.language','{lang}')}}catch(e){{}}")
+                app.goto(f'http://127.0.0.1:{port}/', wait_until='networkidle')
+                app.locator('#vitaup-intro button[type=submit]:not([disabled])').wait_for()
+                raw = {}
+                app.locator('input[name=gender]').nth(1).check()
+                app.locator('input[name=name]').fill('Alex')
+                app.locator('#vitaup-intro button[type=submit]').click()
+                app.locator('[data-action=vitaup-intro-start]').click()
+                app.locator('.vu-rings').wait_for()
+                app.evaluate(SEED)
+                for name, target, theme, *_ in SHOTS:
+                    app.evaluate("t=>{state.theme=t;vuPersist();}", theme)
+                    if target == 'home-coin':
+                        app.evaluate("vuGo('home')"); app.evaluate("window.scrollTo(0, document.querySelector('.vu-hero-coin').getBoundingClientRect().top + scrollY - 250)")
+                    elif target == 'timer':
+                        app.evaluate("vuGo('timer')")
+                        app.locator('[data-op=mode][data-k=interwaly]').click(); app.locator('[data-op=start]').click(); app.wait_for_timeout(13300); app.evaluate('window.scrollTo(0,0)')
+                    else:
+                        app.evaluate("t=>vuGo(t)", target)
+                    app.wait_for_timeout(250)
+                    raw[name] = app.screenshot(animations='disabled')
+                app.close()
+                return raw
+            raws = {'pl': capture('pl'), 'en-US': capture('en')}
             frame = b.new_page(viewport={'width': W, 'height': H}, device_scale_factor=SCALE)
             for loc, idx in (('pl', 3), ('en-US', 5)):
                 d = OUT / loc; d.mkdir(parents=True, exist_ok=True)
@@ -109,7 +112,7 @@ def main():
                     title = shot[idx].replace('\n', '\n')
                     head = title.split('\n'); head[-1] = f'<span>{head[-1]}</span>'
                     html = FRAME % (W, H, '#14181D' if dark else '#E8ECF2', '#EEF2F6' if dark else '#1F2A37', '#A3AEBB' if dark else '#5F6B7A',
-                                    APP_W, '\n'.join(head), shot[idx + 1], base64.b64encode(raw[name]).decode())
+                                    APP_W, '\n'.join(head), shot[idx + 1], base64.b64encode(raws[loc][name]).decode())
                     frame.set_content(html); frame.wait_for_timeout(100)
                     frame.screenshot(path=str(d / f'{name}.png'))
             b.close()

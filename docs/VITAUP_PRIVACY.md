@@ -1,8 +1,8 @@
 # Polityka prywatności VitaUp
 
-**Obowiązuje od: 11 grudnia 2026 r.**
+**Obowiązuje od: 12 grudnia 2026 r.**
 
-VitaUp pomaga budować nawyki związane z regularnym jedzeniem, piciem wody i aktywnością. Poniżej wyjaśniamy, co dzieje się z danymi w trybie lokalnym oraz po dobrowolnym połączeniu z rodziną w usłudze ZdrowieDietaSport (ZDS).
+VitaUp pomaga budować nawyki związane z regularnym jedzeniem, piciem wody, aktywnością i snem. Poniżej wyjaśniamy, co dzieje się z danymi w trybie lokalnym oraz po dobrowolnym połączeniu z rodziną w usłudze ZdrowieDietaSport (ZDS).
 
 ## Administrator i kontakt
 
@@ -10,7 +10,7 @@ Za dane konta i rodzinnej synchronizacji odpowiada **Tomasz Kmiecik**. W sprawac
 
 ## Korzystanie bez konta
 
-Podstawowe funkcje działają bez rejestracji. Imię, wybrany profil, wpisy posiłków i zdjęcia, woda, napoje, aktywności, plan dnia, postępy, umowne monetki i ustawienia zapisują się na urządzeniu. Samo wpisanie imienia nie tworzy konta w ZDS ani nie wysyła dziennika do naszej bazy. Nie używamy tych lokalnych wpisów do reklam ani do śledzenia użytkownika między aplikacjami.
+Podstawowe funkcje działają bez rejestracji. Imię, wybrany profil, wpisy posiłków i zdjęcia, woda, napoje, aktywności, plan dnia, postępy, umowne monetki i ustawienia zapisują się na urządzeniu. Godziny snu (plan i zapisane noce) oraz stan licznika treningowego zostają wyłącznie na urządzeniu, także po połączeniu z rodziną – nie wysyłamy ich do ZDS. Samo wpisanie imienia nie tworzy konta w ZDS ani nie wysyła dziennika do naszej bazy. Nie używamy tych lokalnych wpisów do reklam ani do śledzenia użytkownika między aplikacjami.
 
 Wersja iOS zachowuje dziennik również w lokalnym pliku aplikacji wyłączonym z kopii iCloud. Aplikacja używa ponadto pamięci swojej przeglądarki systemowej. Kopie systemowe iCloud mogą obejmować część danych aplikacji zgodnie z ustawieniami Apple na urządzeniu; VitaUp nie steruje tymi kopiami. Użytkownik może usunąć lokalne dane w ustawieniach aplikacji. Usunięcie aplikacji usuwa jej lokalną pamięć zgodnie z działaniem iOS.
 
@@ -44,4 +44,4 @@ W odniesieniu do danych konta i rodziny można wystąpić o dostęp, sprostowani
 
 ## Płatny wariant i zmiany polityki
 
-Płatny dostęp oraz automatyczne utworzenie przestrzeni dla nowego użytkownika i jego rodziny w ZDS są **planowane, ale nie są częścią obecnej wersji aplikacji**. Przed uruchomieniem płatności uzupełnimy tę politykę o sposób rozliczeń, odbiorców danych płatniczych, podstawy prawne i retencję. Sam zakup nie powinien wysyłać wcześniejszego lokalnego dziennika bez świadomego wyboru użytkownika. O istotnych zmianach sposobu przetwarzania poinformujemy przed ich wprowadzeniem, aktualizując datę i treść tej polityki.
+Po założeniu nowego konta w aplikacji, gdy konto nie należy jeszcze do żadnej rodziny, VitaUp tworzy dla niego pustą przestrzeń rodziny w ZDS, w której zakładający jest rodzicem; nie przenosi przy tym lokalnego dziennika. Płatny dostęp jest **planowany, ale nie jest częścią obecnej wersji aplikacji**. Przed uruchomieniem płatności uzupełnimy tę politykę o sposób rozliczeń, odbiorców danych płatniczych, podstawy prawne i retencję. Sam zakup nie powinien wysyłać wcześniejszego lokalnego dziennika bez świadomego wyboru użytkownika. O istotnych zmianach sposobu przetwarzania poinformujemy przed ich wprowadzeniem, aktualizując datę i treść tej polityki.

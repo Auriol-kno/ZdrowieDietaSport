@@ -1,21 +1,34 @@
-VitaUp pomaga dzieciom i dorosłym trzymać prosty rytm dnia: regularne posiłki, szklanki wody i trochę ruchu. Wszystko widać na jednym ekranie.
+VitaUp pomaga dzieciom i dorosłym trzymać prosty rytm dnia: regularne posiłki, woda, ruch i dobry sen. Cały dzień widać na jednym ekranie.
 
-CODZIENNY RYTM
-• Pierścień dnia pokazuje od razu, ile brakuje do celu: posiłki, woda, ruch.
+CAŁY DZIEŃ W PIERŚCIENIACH
+• Cztery pierścienie: posiłki, ruch, woda i sen. W środku wynik „higiena dnia”.
+• Dotknięcie pierścienia otwiera jego sekcję.
 • Posiłek, szklankę wody albo aktywność dodajesz jednym lub dwoma dotknięciami.
-• Do posiłku możesz dodać zdjęcie.
-• Zapomniany dzień uzupełnisz wstecz w kalendarzu.
+• Do posiłku możesz dodać zdjęcie, a zapomniany dzień uzupełnisz wstecz w kalendarzu.
+
+MÓJ SEN
+• Tarcza 24 godzin: ustawiasz, kiedy zasypiasz i kiedy wstajesz.
+• Od razu widać, czy sen mieści się w zaleceniach dla wieku.
+• Stały plan snu i podgląd ostatnich 7 nocy.
+
+LICZNIK TRENINGOWY
+• Stoper z międzyczasami, timer, interwały (praca, przerwa, rundy) i licznik powtórzeń.
+• Sygnał dźwiękowy na koniec odcinka.
+• Czas z licznika zapiszesz jako aktywność jednym przyciskiem.
 
 MOTYWACJA, KTÓRA NIE ZNIKA PO TYGODNIU
 • Moneta dnia pokazuje dokładnie, ilu kroków brakuje, żeby zaliczyć dzień.
-• Seria dni z rzędu i wyzwanie tygodnia.
-• Poziomy, punkty i odznaki w Vita Club.
+• Skarbonka zawsze widoczna w nagłówku, seria dni z rzędu i wyzwanie tygodnia.
+• Klub: poziomy, punkty i odznaki.
 • Podsumowanie tygodnia: woda, ruch, posiłki i dni z monetą.
 
-Monety są umowną nagrodą ustalaną w rodzinie. To licznik motywacji, a nie pieniądze ani wypłata.
+Monety są umowną nagrodą ustalaną w rodzinie. To licznik motywacji, a nie pieniądze ani wypłata. Odznaki nie oceniają wagi ani kalorii.
+
+JASNY ALBO CIEMNY
+Miękki, jasny wygląd na dzień i ciemny z limonkowym akcentem na wieczór. Zmieniasz jednym dotknięciem.
 
 DZIAŁA BEZ KONTA
-Wystarczy imię i aplikacja jest gotowa. Dziennik zostaje na Twoim telefonie. Konta nie musisz zakładać, żeby korzystać z zapisywania posiłków, wody i ruchu.
+Wystarczy imię i aplikacja jest gotowa. Dziennik zostaje na Twoim telefonie. Konta nie musisz zakładać, żeby zapisywać posiłki, wodę, ruch i sen.
 
 DLA RODZINY, GDY TEGO CHCESZ
 • Konto rodzinne łączy telefon rodzica i dziecka.
@@ -24,6 +37,6 @@ DLA RODZINY, GDY TEGO CHCESZ
 • Dane rodziny przechowujemy w bazie w Unii Europejskiej.
 
 PRYWATNOŚĆ
-Bez reklam. Bez śledzenia reklamowego. Bez sprzedaży danych. Kopię dziennika wyeksportujesz do pliku, a dane lokalne usuniesz w ustawieniach. Konto rodzinne razem z jego danymi usuniesz bezpośrednio w aplikacji.
+Bez reklam. Bez śledzenia reklamowego. Bez sprzedaży danych. Godziny snu i licznik zostają tylko na telefonie. Kopię dziennika wyeksportujesz do pliku, a dane lokalne usuniesz w ustawieniach. Konto rodzinne razem z jego danymi usuniesz bezpośrednio w aplikacji.
 
 VitaUp wspiera codzienne nawyki. Nie stawia diagnoz i nie zastępuje porady lekarza ani dietetyka. Plan żywienia ustalony przez specjalistę pozostaje pod opieką rodziny.

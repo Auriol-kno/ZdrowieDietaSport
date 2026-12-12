@@ -1,21 +1,34 @@
-VitaUp helps children and adults keep a simple daily rhythm: regular meals, glasses of water and some movement. It all fits on one screen.
+VitaUp helps children and adults keep a simple daily rhythm: regular meals, water, movement and good sleep. Your whole day fits on one screen.
 
-YOUR DAY AT A GLANCE
-• The day ring shows what is still missing: meals, water, movement.
+YOUR WHOLE DAY IN RINGS
+• Four rings: meals, movement, water and sleep, with your daily score in the middle.
+• Tap a ring to open its section.
 • Add a meal, a glass of water or an activity in one or two taps.
-• Attach a photo to a meal.
-• Fill in a forgotten day from the calendar.
+• Attach a photo to a meal and fill in a forgotten day from the calendar.
+
+MY SLEEP
+• A 24-hour dial: set when you go to bed and when you wake up.
+• See right away whether your sleep fits the recommendation for your age.
+• A regular sleep plan and a view of the last 7 nights.
+
+TRAINING TIMER
+• Stopwatch with laps, countdown timer, intervals (work, rest, rounds) and a rep counter.
+• A sound at the end of each phase.
+• Save the time as an activity with one button.
 
 MOTIVATION THAT LASTS LONGER THAN A WEEK
 • The daily coin shows exactly how many steps are left to complete the day.
-• Day streak and a weekly challenge.
-• Levels, points and badges in Vita Club.
+• The piggy bank is always in the header, plus a day streak and a weekly challenge.
+• Club: levels, points and badges.
 • Weekly recap: water, movement, meals and days with a coin.
 
-Coins are a symbolic reward agreed inside the family. They are a motivation counter, not money and not a payout.
+Coins are a symbolic reward agreed inside the family. They are a motivation counter, not money and not a payout. Badges never judge weight or calories.
+
+LIGHT OR DARK
+A soft light look for the day and a dark one with a lime accent for the evening. Switch with one tap.
 
 WORKS WITHOUT AN ACCOUNT
-Type a name and you are ready. The journal stays on your phone. No account is needed to log meals, water and movement.
+Type a name and you are ready. The journal stays on your phone. No account is needed to log meals, water, movement and sleep.
 
 FOR THE FAMILY, IF YOU WANT IT
 • A family account links a parent's and a child's phone.
@@ -24,6 +37,6 @@ FOR THE FAMILY, IF YOU WANT IT
 • Family data is stored in a database in the European Union.
 
 PRIVACY
-No ads. No advertising tracking. No data selling. You can export a copy of the journal to a file and delete local data in settings. A family account and its data can be deleted directly in the app.
+No ads. No advertising tracking. No data selling. Sleep times and the timer stay on your phone only. You can export a copy of the journal to a file and delete local data in settings. A family account and its data can be deleted directly in the app.
 
 VitaUp supports everyday habits. It does not diagnose and does not replace advice from a doctor or dietitian. A nutrition plan set by a specialist stays in the family's care.

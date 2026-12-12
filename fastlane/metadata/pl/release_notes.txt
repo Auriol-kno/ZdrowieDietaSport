@@ -1,8 +1,10 @@
 Pierwsze wydanie VitaUp.
 
-• Dziennik posiłków, wody i ruchu działający bez konta.
-• Moneta dnia, seria dni i wyzwanie tygodnia na ekranie startowym.
-• Vita Club: poziomy, punkty i odznaki.
-• Podsumowanie tygodnia i kalendarz z uzupełnianiem dni wstecz.
+• Cztery pierścienie dnia: posiłki, ruch, woda i sen z wynikiem higieny dnia.
+• Mój sen: tarcza 24 h, plan snu i ostatnie 7 nocy.
+• Licznik treningowy: stoper, timer, interwały i powtórzenia.
+• Moneta dnia, skarbonka, seria dni i wyzwanie tygodnia.
+• Klub: poziomy, punkty i odznaki.
+• Dziennik działający bez konta, kalendarz z uzupełnianiem dni wstecz.
 • Opcjonalne konto rodzinne z podglądem dla rodzica i łączeniem telefonu kodem QR.
-• Motyw ciemny i jasny.
+• Jasny i ciemny wygląd.
