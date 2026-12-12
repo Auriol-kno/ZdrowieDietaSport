@@ -1906,3 +1906,9 @@ html[data-theme="sport"] .vu-wordmark span{color:#C4EC3A!important;}
 .vu-photo-label:focus-within .vu-file-btn{outline:2px solid var(--vu-action);outline-offset:2px;}
 .vitaup-context-name{min-width:0;}
 .vitaup-context-lang{display:flex;justify-content:flex-end;margin:-4px 0 4px;}
+/* Bez powiększania przy dwukrotnym dotknięciu; tarcza snu przeciągana palcem. */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+.vu-dial{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;}
+.vu-dial-hit{fill:transparent;}
+.vu-dial-knob{filter:drop-shadow(0 2px 4px rgba(75,63,176,.35));}
+.vu-dial-ic{pointer-events:none;}

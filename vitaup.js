@@ -1234,19 +1234,19 @@ function vuSleepDial(bed,wake){
   const b=vuMinOf(bed),len=vuSleepLen(bed,wake),[x1,y1]=pt(b),[x2,y2]=pt(b+len);
   const ticks=Array.from({length:24},(_,h)=>{const [a1,b1]=pt(h*60,R-21),[a2,b2]=pt(h*60,R-(h%6?26:31));return `<line x1="${a1.toFixed(1)}" y1="${b1.toFixed(1)}" x2="${a2.toFixed(1)}" y2="${b2.toFixed(1)}" class="vu-dial-tick${h%6?'':' major'}"/>`;}).join('');
   const nums=[[0,'0'],[360,'6'],[720,'12'],[1080,'18']].map(([m,l])=>{const [x,y]=pt(m,R-42);return `<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="middle" class="vu-dial-num">${l}</text>`;}).join('');
-  const knob=(x,y,ic)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" class="vu-dial-knob"/><text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="middle" class="vu-dial-ic">${ic}</text>`;
-  return `<svg class="vu-dial" viewBox="0 0 300 300" aria-hidden="true"><circle cx="${C}" cy="${C}" r="${R}" class="vu-dial-track"/><path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${R} ${R} 0 ${len>720?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" class="vu-dial-arc"/>${ticks}${nums}${knob(x1,y1,'☾')}${knob(x2,y2,'☀')}</svg>`;
+  const knob=(x,y,ic,k)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="30" class="vu-dial-hit" data-knob="${k}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" class="vu-dial-knob" data-knob="${k}"/><text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="middle" class="vu-dial-ic">${ic}</text>`;
+  return `<svg class="vu-dial" viewBox="0 0 300 300" aria-hidden="true"><circle cx="${C}" cy="${C}" r="${R}" class="vu-dial-track"/><path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${R} ${R} 0 ${len>720?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" class="vu-dial-arc"/>${ticks}${nums}${knob(x1,y1,'☾','bed')}${knob(x2,y2,'☀','wake')}</svg>`;
 }
 function vuSleepPage(){
   const dr=vuSleepDraft(),s=vuSleepData(),len=vuSleepLen(dr.bed,dr.wake),[lo,hi]=vuSleepGoal(),sc=vuSleepScore(len);
   const verdict=len<lo?'Za krótko – spróbuj położyć się wcześniej.':len>hi?'Dłużej niż zwykle – to też w porządku, jeśli tego potrzebujesz.':'W normie dla Twojego wieku.';
   const saved=s.log[journalKey()];
-  const step=(k,label,ic)=>`<div class="vu-sleep-step"><small>${ic} ${vuT(label)}</small><div><button type="button" data-vu="sleep-step" data-k="${k}" data-d="-15" aria-label="${vuT(label)} −15 min">−</button><strong>${esc(dr[k])}</strong><button type="button" data-vu="sleep-step" data-k="${k}" data-d="15" aria-label="${vuT(label)} +15 min">+</button></div></div>`;
+  const step=(k,label,ic)=>`<div class="vu-sleep-step"><small>${ic} ${vuT(label)}</small><div><button type="button" data-vu="sleep-step" data-k="${k}" data-d="-15" aria-label="${vuT(label)} −15 min">−</button><strong id="vu-sleep-${k}">${esc(dr[k])}</strong><button type="button" data-vu="sleep-step" data-k="${k}" data-d="15" aria-label="${vuT(label)} +15 min">+</button></div></div>`;
   const days=Array.from({length:7},(_,i)=>ZdsRecipes.dayAfter(dayKey(),i-6));
   const short=new Intl.DateTimeFormat(appLocale(),{weekday:'short'});
   const bars=days.map(k=>{const n=s.log[k],l=n?vuSleepLen(n.bed,n.wake):0;return `<span><i style="height:${l?Math.max(10,Math.round(64*Math.min(1,l/hi))):4}px" class="${l?'on':''}"></i><small>${esc(short.format(new Date(k+'T12:00:00')).replace('.',''))}</small></span>`;}).join('');
-  return vuHeader('Mój sen','Ustaw, kiedy zasypiasz i kiedy wstajesz.')+
-    `<section class="vu-sleep"><div class="vu-dial-box">${vuSleepDial(dr.bed,dr.wake)}<div class="vu-dial-center"><strong>${vuFmtLen(len)}</strong><small>${vuT('snu')}</small></div></div><div class="vu-sleep-steps">${step('bed','Zasypiam','☾')}${step('wake','Wstaję','☀')}</div><p class="vu-sleep-verdict ${sc>=1?'ok':''}">${vuT(verdict)} <span>${vuT('Zalecane')}: ${lo/60}–${hi/60} h</span></p><button type="button" class="vu-primary" data-vu="sleep-save">${vuIcon('check')}${vuT(saved?'Zaktualizuj sen z tej nocy':'Zapisz sen z tej nocy')}</button><button type="button" class="vu-secondary" data-vu="sleep-plan">${vuT('Ustaw jako mój stały plan snu')} · ${esc(s.bed)}–${esc(s.wake)}</button></section>`+
+  return vuHeader('Mój sen','Przesuń końce łuku albo użyj przycisków ±15 min.')+
+    `<section class="vu-sleep"><div class="vu-dial-box">${vuSleepDial(dr.bed,dr.wake)}<div class="vu-dial-center"><strong id="vu-sleep-len">${vuFmtLen(len)}</strong><small>${vuT('snu')}</small></div></div><div class="vu-sleep-steps">${step('bed','Zasypiam','☾')}${step('wake','Wstaję','☀')}</div><p class="vu-sleep-verdict ${sc>=1?'ok':''}">${vuT(verdict)} <span>${vuT('Zalecane')}: ${lo/60}–${hi/60} h</span></p><button type="button" class="vu-primary" data-vu="sleep-save">${vuIcon('check')}${vuT(saved?'Zaktualizuj sen z tej nocy':'Zapisz sen z tej nocy')}</button><button type="button" class="vu-secondary" data-vu="sleep-plan">${vuT('Ustaw jako mój stały plan snu')} · ${esc(s.bed)}–${esc(s.wake)}</button></section>`+
     `<section class="vu-log"><h2>${vuT('Ostatnie 7 nocy')}</h2><div class="vu-sleep-bars" aria-hidden="true">${bars}</div><p class="vu-footnote">${vuT('Sen liczy się do wyniku Twojego dnia (20%). Dane snu zostają na tym telefonie.')}</p></section>`;
 }
 function vuSleepClick(a,t){
@@ -1340,3 +1340,25 @@ function vuPiggy(){
 }
 function vuEn(){return typeof ZdsI18n!=='undefined'&&ZdsI18n.lang()==='en';}
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('change',e=>{const f=e.target;if(!f?.classList?.contains('vu-file'))return;const b=f.nextElementSibling;if(b)b.textContent=f.files?.[0]?f.files[0].name:b.dataset.empty;});
+/* Mój sen: przeciąganie końców łuku po tarczy (krok 5 min). Aktualizuje tylko tarczę, pełny render po puszczeniu. */
+let vuDrag=null;
+function vuDialMin(svg,e){const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*300-150,y=(e.clientY-r.top)/r.height*300-150;let a=Math.atan2(x,-y)*180/Math.PI;if(a<0)a+=360;return Math.round(a/360*1440/5)*5%1440;}
+function vuDragMove(e){
+  if(!vuDrag)return;const dr=vuSleepDraft(),m=vuDialMin(vuDrag.svg,e),other=vuMinOf(dr[vuDrag.k==='bed'?'wake':'bed']);
+  if(Math.min(Math.abs(m-other),1440-Math.abs(m-other))<30)return;
+  dr[vuDrag.k]=vuTimeOf(m);
+  vuDrag.svg.innerHTML=vuSleepDial(dr.bed,dr.wake).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
+  const L=document.getElementById('vu-sleep-len');if(L)L.textContent=vuFmtLen(vuSleepLen(dr.bed,dr.wake));
+  const T=document.getElementById('vu-sleep-'+vuDrag.k);if(T)T.textContent=dr[vuDrag.k];
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+  document.addEventListener('pointerdown',e=>{
+    const svg=e.target?.closest?.('svg.vu-dial');if(!svg||vu.page!=='sleep')return;
+    const dr=vuSleepDraft(),m=vuDialMin(svg,e),dist=(a,b)=>{const x=Math.abs(a-b)%1440;return Math.min(x,1440-x);};
+    const k=e.target.closest('[data-knob]')?.dataset.knob||(dist(m,vuMinOf(dr.bed))<=dist(m,vuMinOf(dr.wake))?'bed':'wake');
+    vuDrag={k,svg};try{svg.setPointerCapture(e.pointerId);}catch(err){}e.preventDefault();vuDragMove(e);
+  });
+  document.addEventListener('pointermove',e=>{if(vuDrag){e.preventDefault();vuDragMove(e);}},{passive:false});
+  const end=()=>{if(vuDrag){vuDrag=null;render();}};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+}
