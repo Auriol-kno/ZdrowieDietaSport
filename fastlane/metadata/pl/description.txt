@@ -1,7 +1,7 @@
 VitaUp pomaga dzieciom i dorosłym trzymać prosty rytm dnia: regularne posiłki, woda, ruch i dobry sen. Cały dzień widać na jednym ekranie.
 
 CAŁY DZIEŃ W PIERŚCIENIACH
-• Cztery pierścienie: posiłki, ruch, woda i sen. W środku wynik „higiena dnia”.
+• Cztery pierścienie: posiłki, ruch, woda i sen. W środku wynik Twojego dnia.
 • Dotknięcie pierścienia otwiera jego sekcję.
 • Posiłek, szklankę wody albo aktywność dodajesz jednym lub dwoma dotknięciami.
 • Do posiłku możesz dodać zdjęcie, a zapomniany dzień uzupełnisz wstecz w kalendarzu.

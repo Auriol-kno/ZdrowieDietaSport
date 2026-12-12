@@ -435,7 +435,7 @@ function vuWeek(){
   return `<div class="vu-week" aria-label="${vuT('Wybierz dzień')}">${Array.from({length:7},(_,i)=>{
     const x=new Date(date);x.setDate(x.getDate()+i);const k=x.toLocaleDateString('sv-SE');
     const earned=k<=dayKey()&&(vitaup.local||state.reward)&&dayCheck(cur().id,k).good;
-    return `<button type="button" data-vu="date" data-date="${k}" aria-label="${esc(vuFormatDate(k))}${earned?' · cel osiągnięty, moneta':''}" aria-pressed="${k===iso}"${k>dayKey()?' disabled':''}><small>${esc(short.format(x).replace('.',''))}</small><strong>${x.getDate()}</strong>${earned?`<span class="vu-day-coin" aria-hidden="true">zł</span>`:''}</button>`;
+    return `<button type="button" data-vu="date" data-date="${k}" aria-label="${esc(vuFormatDate(k))}${earned?' · cel osiągnięty, moneta':''}" aria-pressed="${k===iso}"${k>dayKey()?' disabled':''}><small>${esc(short.format(x).replace('.',''))}</small><strong>${x.getDate()}</strong>${earned?`<span class="vu-day-coin" aria-hidden="true">$</span>`:''}</button>`;
   }).join('')}</div>`;
 }
 
@@ -515,7 +515,7 @@ function vuHome(){
   const streak=vuStreak(), ch=vuChallenge(), week=vuWeekDays().filter(k=>k<=dayKey()&&vuEarned(k)).length;
   const name=cur().nick||cur().name;
   const writable=vuWritable();
-  const hero=progress?`<button type="button" class="vu-hero-coin${progress.good?' earned':''}" data-vu="page" data-page="club"><span class="vu-hero-top"><small>${progress.good?'MONETA ZDOBYTA':'MONETA DNIA'}</small>${vuStreakChip(streak)}</span><span class="vu-hero-main"><i class="vu-coin vu-coin-big ${progress.good?'earned':''}" aria-hidden="true">${esc(String(rw().perDay))}<small>zł</small></i><span><strong>${progress.good?'Brawo! Dzień zaliczony':remaining.length===1?'Jeszcze 1 krok do monety':remaining.length?`Jeszcze ${remaining.length} ${remaining.length<5?'kroki':'kroków'} do monety`:'Zdobądź monetę za ten dzień'}</strong><em>${progress.good?'Moneta jest w Twojej kolekcji · zobacz Klub':remaining.slice(0,2).map(s=>esc(s.miss)).join(' · ')}</em></span></span><span class="vu-steps">${progress.steps.map(s=>`<i class="${s.ok?'ok':''}">${s.ok?vuIcon('check'):''}${esc(s.label)}</i>`).join('')}</span></button>`:'';
+  const hero=progress?`<button type="button" class="vu-hero-coin${progress.good?' earned':''}" data-vu="page" data-page="club"><span class="vu-hero-top"><small>${progress.good?'MONETA ZDOBYTA':'MONETA DNIA'}</small>${vuStreakChip(streak)}</span><span class="vu-hero-main"><i class="vu-coin vu-coin-big ${progress.good?'earned':''}" aria-hidden="true">${esc(String(rw().perDay))}<small>$</small></i><span><strong>${progress.good?'Brawo! Dzień zaliczony':remaining.length===1?'Jeszcze 1 krok do monety':remaining.length?`Jeszcze ${remaining.length} ${remaining.length<5?'kroki':'kroków'} do monety`:'Zdobądź monetę za ten dzień'}</strong><em>${progress.good?'Moneta jest w Twojej kolekcji · zobacz Klub':remaining.slice(0,2).map(s=>esc(s.miss)).join(' · ')}</em></span></span><span class="vu-steps">${progress.steps.map(s=>`<i class="${s.ok?'ok':''}">${s.ok?vuIcon('check'):''}${esc(s.label)}</i>`).join('')}</span></button>`:'';
   const quick=writable?`<section class="vu-quick" aria-label="${vuT('Szybkie dodawanie')}"><button type="button" data-vu="page" data-page="add-meal"><i class="vu-q-food">${vuIcon('plus')}</i>${vuT('Posiłek')}</button><button type="button" data-vu="water" data-delta="1"><i class="vu-q-water">+1</i>${vuT('Woda')}</button><button type="button" data-vu="page" data-page="move"><i class="vu-q-move">${vuIcon('plus')}</i>${vuT('Ruch')}</button><button type="button" data-vu="page" data-page="sleep"><i class="vu-q-sleep">☾</i>${vuT('Sen')}</button></section>`:'';
   return vuHeader(`${tr('Hej')}, ${name}!`,progress?.good?'Twój dzień zaliczony. Tak trzymaj!':'Twój dzień. Twój rytm.')+vuDayRings(d)+hero+
     quick+
@@ -544,7 +544,7 @@ function vuProgress(){
   return vuHeader('Postępy','Twoje codzienne nawyki w ostatnich 7 dniach.')+recap+`<section class="vu-log"><h2>Ostatni tydzień</h2>${days.map(iso=>{
     const d=state.days[iso+'|'+cur().id]||{meals:{},water:0};
     const earned=(vitaup.local||state.reward)&&dayCheck(cur().id,iso).good;
-    return `<div class="vu-log-row">${earned?`<i class="vu-day-coin" title="Moneta zdobyta">zł</i>`:vuIcon('calendar')}<span><strong>${esc(vuFormatDate(iso))}</strong><small>${vuCount(d)} posiłków · ${vuWater(d)} szklanek · ${vuMinutes(d)} min ruchu${earned?' · moneta zdobyta':''}</small></span></div>`;
+    return `<div class="vu-log-row">${earned?`<i class="vu-day-coin" title="Moneta zdobyta">$</i>`:vuIcon('calendar')}<span><strong>${esc(vuFormatDate(iso))}</strong><small>${vuCount(d)} posiłków · ${vuWater(d)} szklanek · ${vuMinutes(d)} min ruchu${earned?' · moneta zdobyta':''}</small></span></div>`;
   }).join('')}</section>`;
 }
 function vuMealLabel(m,key){
@@ -622,7 +622,7 @@ function vuClub(){
     `<section class="vu-log vu-challenges"><h2>${vuT('Wyzwania')}</h2><div class="vu-log-row">${vuIcon('water')}<span><strong>${vuT(ch.title)}</strong><small>${ch.n} z ${ch.goal} w tym tygodniu${ch.done?' · ukończone':''}</small></span></div><div class="vu-log-row">${vuIcon('flame')}<span><strong>Seria 7 dni z monetą</strong><small>${Math.min(streak,7)} z 7${streak>=7?' · ukończone':''}</small></span></div><div class="vu-log-row">${vuIcon('move')}<span><strong>150 minut ruchu w tygodniu</strong><small>${Math.min(150,vuWeekDays().filter(k=>k<=dayKey()).reduce((a,k)=>a+vuMinutes(vuDayData(k)),0))} z 150 min</small></span></div></section>`+
     `<p class="vu-footnote">${vuT('Punkty: 2 za potwierdzony posiłek, 5 za pełną wodę, do 6 za ruch i 10 za monetę dnia.')}</p>`;
   return vuHeader('Klub','Skarbonka, poziom, wyzwania i odznaki.')+vuPiggy()+top+
-    ((vitaup.local||state.reward)?`<section class="vu-log"><h2>Monetki za nawyki</h2><p>${completed.length} dni z celem · ${Number(rw().perDay).toFixed(2)} zł za dzień</p><p>To motywacyjny licznik, bez wypłat.</p></section><section class="vu-log"><h2>Historia monet</h2>${completed.slice(0,30).map(([k])=>`<div class="vu-log-row"><i class="vu-day-coin" aria-hidden="true">zł</i><span>${esc(vuFormatDate(k.slice(0,10)))}</span><strong>${Number(rw().perDay).toFixed(2)} zł</strong></div>`).join('')||'<p>Moneta pojawi się po osiągnięciu pierwszego celu.</p>'}</section>`:'')+
+    ((vitaup.local||state.reward)?`<section class="vu-log"><h2>Monetki za nawyki</h2><p>${completed.length} dni z celem · ${Number(rw().perDay).toFixed(2)} zł za dzień</p><p>To motywacyjny licznik, bez wypłat.</p></section><section class="vu-log"><h2>Historia monet</h2>${completed.slice(0,30).map(([k])=>`<div class="vu-log-row"><i class="vu-day-coin" aria-hidden="true">$</i><span>${esc(vuFormatDate(k.slice(0,10)))}</span><strong>${Number(rw().perDay).toFixed(2)} zł</strong></div>`).join('')||'<p>Moneta pojawi się po osiągnięciu pierwszego celu.</p>'}</section>`:'')+
     `<section class="vu-log"><h2>${vuT('Moja kolekcja')}</h2><div class="vu-badges">${badges.map(([ic,name,desc,on],i)=>`<article class="vu-badge ${on?'earned':'locked'}" style="--badge-h:${[65,192,258,104,34,205][i]}"><div class="vu-medal">${vuIcon(ic)}</div><strong>${vuT(name)}</strong><small>${vuT(desc)}</small><span>${on?vuT('Odkryto'):vuT('Do odkrycia')}</span></article>`).join('')}</div></section>`+
     `<p class="vu-footnote">${vuT('Odznaki nie oceniają wagi, kalorii ani ilości jedzenia.')}</p>`;
 }
@@ -1195,7 +1195,7 @@ function vuLogo(){
 }
 function vuWalletBtn(){
   const total=vuWalletTotal();if(total===null)return '';
-  return `<button type="button" class="vu-wallet" data-vu="page" data-page="club" aria-label="${vuT('Skarbonka')}: ${esc(vuMoney(total))}"><i class="vu-coin-mini" aria-hidden="true">zł</i><strong>${esc(vuMoney(total))}</strong></button>`;
+  return `<button type="button" class="vu-wallet" data-vu="page" data-page="club" aria-label="${vuT('Skarbonka')}: ${esc(vuMoney(total))}"><i class="vu-coin-mini" aria-hidden="true">$</i><strong>${esc(vuMoney(total))}</strong></button>`;
 }
 /* Pierścienie R2: tor zaczyna się poziomo po lewej (etykieta), dalej łuk 270° zgodnie ze wskazówkami zegara. */
 function vuArcs(vals,score){
@@ -1207,7 +1207,7 @@ function vuArcs(vals,score){
     const lab=done>=104?' on':'',val=done>=line-4?' on':'';
     s+=`<g class="vu-arc vu-arc-${v.key}" data-vu-arc="${v.page}"><path d="${path(r)}" class="vu-arc-track" stroke-width="${sw}"/>${f>0?`<path d="${path(r)}" class="vu-arc-fill" pathLength="1000" stroke-dasharray="${(f*1000).toFixed(0)} 1000" stroke-width="${sw}"/>`:''}<text x="36" y="${cy-r+5}" class="vu-arc-label${lab}">${esc(tr(v.label).toUpperCase())}</text><text x="${cx-10}" y="${cy-r+5}" text-anchor="end" class="vu-arc-value${val}">${esc(v.value)}</text></g>`;
   });
-  s+=`<text x="${cx}" y="${cy+8}" text-anchor="middle" class="vu-arc-score">${score}</text><text x="${cx}" y="${cy+24}" text-anchor="middle" class="vu-arc-caption">${vuT('HIGIENA')}</text>`;
+  s+=`<text x="${cx}" y="${cy+8}" text-anchor="middle" class="vu-arc-score">${score}</text><text x="${cx}" y="${cy+24}" text-anchor="middle" class="vu-arc-caption">${vuT('TWÓJ DZIEŃ')}</text>`;
   return `<svg class="vu-arcs" viewBox="0 0 390 372" aria-hidden="true">${s}</svg>`;
 }
 function vuDayRings(d){
@@ -1218,7 +1218,7 @@ function vuDayRings(d){
     {key:'water',page:'water',label:'Woda',value:`${vuWater(d)}/${WATER_GOAL}`,f:h.parts.water},
     {key:'sleep',page:'sleep',label:'Sen',value:h.night?vuFmtLen(h.len):'—',f:h.parts.sleep}];
   const legend=[['food','Posiłki',`${vuCount(d)} / ${MEALS.length}`],['move','Ruch',`${vuMinutes(d)} / ${moveGoal} min`],['water','Woda',`${vuWater(d)} / ${WATER_GOAL} ${tr('szkl.')}`],['sleep','Sen',h.night?vuFmtLen(h.len):tr('Zapisz sen')]];
-  return `<section class="vu-rings" aria-label="${vuT('Higiena dnia')}: ${h.score}"><div class="vu-rings-head"><h2>${vuT('Twój dzień')}</h2><span>${vuT('Higiena dnia')} <b>${h.score}</b>/100</span></div>${vuArcs(vals,h.score)}<div class="vu-rings-legend">${legend.map(([k,l,v])=>`<button type="button" class="vu-rl vu-rl-${k}" data-vu="page" data-page="${k==='food'?'food':k}"><i aria-hidden="true"></i><span><small>${vuT(l)}</small><strong>${esc(v)}</strong></span>${vuIcon('chevron','vu-arrow')}</button>`).join('')}</div><p class="vu-rings-note">${vuT('Higiena: posiłki 35% · ruch 25% · woda 20% · sen 20%. Dotknij pierścienia, aby przejść do sekcji.')}</p></section>`;
+  return `<section class="vu-rings" aria-label="${vuT('Twój dzień')}: ${h.score}/100"><div class="vu-rings-head"><h2>${vuT('Twój dzień')}</h2><span><b>${h.score}</b>/100</span></div>${vuArcs(vals,h.score)}<div class="vu-rings-legend">${legend.map(([k,l,v])=>`<button type="button" class="vu-rl vu-rl-${k}" data-vu="page" data-page="${k==='food'?'food':k}"><i aria-hidden="true"></i><span><small>${vuT(l)}</small><strong>${esc(v)}</strong></span>${vuIcon('chevron','vu-arrow')}</button>`).join('')}</div><p class="vu-rings-note">${vuT('Twój dzień: posiłki 35% · ruch 25% · woda 20% · sen 20%. Dotknij pierścienia, aby przejść do sekcji.')}</p></section>`;
 }
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click',e=>{
   const g=e.target?.closest?.('[data-vu-arc]');
@@ -1249,7 +1249,7 @@ function vuSleepPage(){
   const bars=days.map(k=>{const n=s.log[k],l=n?vuSleepLen(n.bed,n.wake):0;return `<span><i style="height:${l?Math.max(10,Math.round(64*Math.min(1,l/hi))):4}px" class="${l?'on':''}"></i><small>${esc(short.format(new Date(k+'T12:00:00')).replace('.',''))}</small></span>`;}).join('');
   return vuHeader('Mój sen','Ustaw, kiedy zasypiasz i kiedy wstajesz.')+
     `<section class="vu-sleep"><div class="vu-dial-box">${vuSleepDial(dr.bed,dr.wake)}<div class="vu-dial-center"><strong>${vuFmtLen(len)}</strong><small>${vuT('snu')}</small></div></div><div class="vu-sleep-steps">${step('bed','Zasypiam','☾')}${step('wake','Wstaję','☀')}</div><p class="vu-sleep-verdict ${sc>=1?'ok':''}">${vuT(verdict)} <span>${vuT('Zalecane')}: ${lo/60}–${hi/60} h</span></p><button type="button" class="vu-primary" data-vu="sleep-save">${vuIcon('check')}${vuT(saved?'Zaktualizuj sen z tej nocy':'Zapisz sen z tej nocy')}</button><button type="button" class="vu-secondary" data-vu="sleep-plan">${vuT('Ustaw jako mój stały plan snu')} · ${esc(s.bed)}–${esc(s.wake)}</button></section>`+
-    `<section class="vu-log"><h2>${vuT('Ostatnie 7 nocy')}</h2><div class="vu-sleep-bars" aria-hidden="true">${bars}</div><p class="vu-footnote">${vuT('Sen liczy się do higieny dnia (20%). Dane snu zostają na tym telefonie.')}</p></section>`;
+    `<section class="vu-log"><h2>${vuT('Ostatnie 7 nocy')}</h2><div class="vu-sleep-bars" aria-hidden="true">${bars}</div><p class="vu-footnote">${vuT('Sen liczy się do wyniku Twojego dnia (20%). Dane snu zostają na tym telefonie.')}</p></section>`;
 }
 function vuSleepClick(a,t){
   const dr=vuSleepDraft();
@@ -1338,6 +1338,6 @@ function vuPiggy(){
   if(!vuRewardsOn())return '';
   const total=vuWalletTotal(),short=new Intl.DateTimeFormat(appLocale(),{weekday:'short'});
   const days=vuWeekDays(),got=days.filter(k=>k<=dayKey()&&vuEarned(k)).length;
-  return `<section class="vu-piggy"><small>${vuT('SKARBONKA')}</small><div class="vu-piggy-main"><i class="vu-coin-big-gold" aria-hidden="true">zł</i><span><strong>${esc(vuMoney(total))}</strong><em>${esc(vuMoney(Number(rw().perDay)||0))} ${vuT('za każdy dzień z monetą')}</em></span></div><div class="vu-piggy-week">${days.map(k=>`<span class="${k<=dayKey()&&vuEarned(k)?'on':''}${k===dayKey()?' today':''}"><i aria-hidden="true">${k<=dayKey()&&vuEarned(k)?'zł':''}</i><small>${esc(short.format(new Date(k+'T12:00:00')).replace('.',''))}</small></span>`).join('')}</div><p>${got} / 7 ${vuT('monet w tym tygodniu · motywacyjny licznik, bez wypłat')}</p></section>`;
+  return `<section class="vu-piggy"><small>${vuT('SKARBONKA')}</small><div class="vu-piggy-main"><i class="vu-coin-big-gold" aria-hidden="true">$</i><span><strong>${esc(vuMoney(total))}</strong><em>${esc(vuMoney(Number(rw().perDay)||0))} ${vuT('za każdy dzień z monetą')}</em></span></div><div class="vu-piggy-week">${days.map(k=>`<span class="${k<=dayKey()&&vuEarned(k)?'on':''}${k===dayKey()?' today':''}"><i aria-hidden="true">${k<=dayKey()&&vuEarned(k)?'$':''}</i><small>${esc(short.format(new Date(k+'T12:00:00')).replace('.',''))}</small></span>`).join('')}</div><p>${got} / 7 ${vuT('monet w tym tygodniu · motywacyjny licznik, bez wypłat')}</p></section>`;
 }
 function vuEn(){return typeof ZdsI18n!=='undefined'&&ZdsI18n.lang()==='en';}

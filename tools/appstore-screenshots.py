@@ -35,13 +35,13 @@ SEED = r"""() => {
 
 # (plik, ekran, motyw, PL nagłówek, PL podtytuł, EN nagłówek, EN podtytuł)
 SHOTS = [
-  ('1_6.9_dzis', 'home', 'blush', 'Cały dzień\nw pierścieniach', 'Posiłki, ruch, woda i sen składają się na higienę dnia',
-   'Your whole day\nin four rings', 'Meals, movement, water and sleep add up to your daily score'),
+  ('1_6.9_dzis', 'home', 'blush', 'Cały dzień\nw pierścieniach', 'Posiłki, ruch, woda i sen składają się na Twój dzień',
+   'Your whole day\nin four rings', 'Meals, movement, water and sleep add up to your day'),
   ('2_6.9_moneta', 'home-coin', 'blush', 'Zdobywaj monetę\nkażdego dnia', 'Seria dni i skarbonka widoczne od razu',
    'Earn a coin\nevery day', 'Your streak and piggy bank, always in sight'),
   ('3_6.9_licznik', 'timer', 'blush', 'Licznik\ntreningowy', 'Stoper, timer, interwały i powtórzenia',
    'Training\ntimer', 'Stopwatch, timer, intervals and reps'),
-  ('4_6.9_sen', 'sleep', 'blush', 'Ustaw swój\nrytm snu', 'Zasypiam i wstaję – sen liczy się do higieny dnia',
+  ('4_6.9_sen', 'sleep', 'blush', 'Ustaw swój\nrytm snu', 'Zasypiam i wstaję – sen liczy się do Twojego dnia',
    'Set your\nsleep rhythm', 'Bedtime and wake-up count towards your day'),
   ('5_6.9_klub', 'club', 'blush', 'Skarbonka\ni odznaki', 'Motywacja bez wagi i liczenia kalorii',
    'Piggy bank\nand badges', 'Motivation without weighing or counting calories'),

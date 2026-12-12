@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-12 · Claude · VitaUp (decyzja właściciela): na ikonach monet symbol „$” zamiast „zł” (kwoty w tekście nadal w zł); słowo „higiena” zastąpione „Twój dzień” (środek pierścieni, opisy, karta sklepu, podpisy zrzutów). Zrzuty App Store odświeżone. Cache `zds-v100`.
+
 - 2026-12-12 · Claude · Karta App Store pod nowy wygląd: opis, podtytuł, słowa kluczowe, tekst promocyjny i informacje o wydaniu (PL/EN) z pierścieniami, snem, licznikiem i skarbonką; notatki dla recenzenta (pierścienie, logo, dźwięk licznika bez uprawnień). Polityka prywatności (od 12.12): sen i licznik tylko na urządzeniu; opis automatycznej przestrzeni rodziny dla nowego konta (ZDS-026), wcześniej opisanej jako planowana; `privacy.html` i `strony/` odświeżone. Interfejs EN: ok. 200 nowych tłumaczeń, ekrany VitaUp i ustawienia lokalne tłumaczone przez `ZdsI18n.fragment`. Zrzuty EN z angielskim interfejsem i angielskimi przykładowymi daniami. Cache `zds-v99`.
 
 - 2026-12-12 · Claude · Nowe zrzuty do App Store w wyglądzie Soft Pro: 7 ekranów 1290 × 2796 (pierścienie, moneta, licznik, sen, Klub, posiłki, ciemny motyw) w ramce z podpisami PL/EN, fikcyjny profil „Alex”. Generator `tools/appstore-screenshots.py` (Python Playwright + Chrome) zastąpił `.cjs`; `npm run appstore:zrzuty`. Zaakceptowane przez właściciela.

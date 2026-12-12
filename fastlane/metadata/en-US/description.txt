@@ -1,7 +1,7 @@
 VitaUp helps children and adults keep a simple daily rhythm: regular meals, water, movement and good sleep. Your whole day fits on one screen.
 
 YOUR WHOLE DAY IN RINGS
-• Four rings: meals, movement, water and sleep, with your daily score in the middle.
+• Four rings: meals, movement, water and sleep, with your day score in the middle.
 • Tap a ring to open its section.
 • Add a meal, a glass of water or an activity in one or two taps.
 • Attach a photo to a meal and fill in a forgotten day from the calendar.

@@ -61,15 +61,15 @@ function coinColumn(d) {
   const r = rw(), p = state.profiles.find((x) => x.id === state.current);
   const coins = weekCoins(p.id), n = coins.filter((c) => c.st === 'on').length;
   return iHtml`<div class="coinvial" role="img" aria-label="Monetki w tym tygodniu: ${n} z 7, ${n * r.perDay} zł">` +
-    coins.map((c) => `<span class="coinwrap"><i class="coin ${c.st}" title="${tr(c.label)} ${c.iso.slice(8)}.${c.iso.slice(5, 7)}">${c.st === 'on' || c.st === 'today' ? r.perDay + iFragment('<small>zł</small>') : ''}</i><b>${tr(c.label)}</b></span>`).join('') + '</div>';
+    coins.map((c) => `<span class="coinwrap"><i class="coin ${c.st}" title="${tr(c.label)} ${c.iso.slice(8)}.${c.iso.slice(5, 7)}">${c.st === 'on' || c.st === 'today' ? r.perDay + iFragment('<small>$</small>') : ''}</i><b>${tr(c.label)}</b></span>`).join('') + '</div>';
 }
 
 function todayCoinCard() {
   const r = rw(), p = state.profiles.find((x) => x.id === state.current), c = dayCheck(p.id, dayKey());
   if (!c.steps.length) return '';
   const miss = c.steps.filter((s) => !s.ok);
-  if (!miss.length) return iHtml`<div class="coincard won"><i class="coin on big">${r.perDay}<small>zł</small></i><div><strong>Dzisiejsza moneta zdobyta!</strong><span>+${r.perDay} zł do skarbonki. Brawo!</span></div></div>`;
-  return iHtml`<div class="coincard"><i class="coin today big">${r.perDay}<small>zł</small></i><div><strong>Dzisiejsza moneta: jeszcze ${miss.length} ${miss.length === 1 ? 'krok' : 'kroki'}</strong>` +
+  if (!miss.length) return iHtml`<div class="coincard won"><i class="coin on big">${r.perDay}<small>$</small></i><div><strong>Dzisiejsza moneta zdobyta!</strong><span>+${r.perDay} zł do skarbonki. Brawo!</span></div></div>`;
+  return iHtml`<div class="coincard"><i class="coin today big">${r.perDay}<small>$</small></i><div><strong>Dzisiejsza moneta: jeszcze ${miss.length} ${miss.length === 1 ? 'krok' : 'kroki'}</strong>` +
     `<span>${miss.map((s) => esc(s.miss)).join(' · ')}</span></div></div>`;
 }
 
@@ -140,7 +140,7 @@ function coinMark(iso) {
 function coinDayBox(iso) {
   if (iso > dayKey()) return '';
   const r = rw(), p = kidProfile(), c = dayCheck(p.id, iso), kid = isKid();
-  let h = '<div class="coinday">' + (c.good ? iHtml`<i class="coin on big">${r.perDay}<small>zł</small></i><span><strong>Moneta ${c.manual ? tr('przyznana ręcznie') : 'zdobyta'}</strong>${esc(p.name)} +${r.perDay} zł</span>`
+  let h = '<div class="coinday">' + (c.good ? iHtml`<i class="coin on big">${r.perDay}<small>$</small></i><span><strong>Moneta ${c.manual ? tr('przyznana ręcznie') : 'zdobyta'}</strong>${esc(p.name)} +${r.perDay} zł</span>`
     : iHtml`<i class="coin miss big"></i><span><strong>Bez monety</strong>${esc(c.steps.filter((s) => !s.ok).map((s) => s.miss).join(' · ') || tr('brak wpisów'))}</span>`);
   if (!kid && (!c.good || c.manual)) h += `<button type="button" class="small ${c.manual ? 'ghost' : ''}" data-action="rw-grant" data-day="${iso}">${c.manual ? tr('Cofnij') : tr('Przyznaj monetę')}</button>`;
   return h + '</div>';
