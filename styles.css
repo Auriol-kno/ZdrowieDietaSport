@@ -1690,3 +1690,207 @@ html[data-theme="blush"] .vu-add-grid .vu-add-food{background:#ffa8b0;border-col
 .vu-meal.logged .vu-row-actions{grid-column:4/5;grid-row:2;justify-content:flex-end;}
 .vu-meal.logged .vu-row-actions button{min-height:40px!important;}
 .vu-meal.logged .vu-status{justify-self:end;}
+
+/* VitaUp 12.12 — Soft Pro (R2 + R3): jasny miękki motyw jako domyślny, ciemny z limonką, cztery pierścienie,
+   sen, licznik treningowy, skarbonka. Kolory danych: posiłki zielone, ruch pomarańczowy, woda niebieska, sen fioletowy. */
+html[data-theme="blush"]{color-scheme:light;--bg:#E8ECF2;--card:#F3F5F9;--ink:#1F2A37;--muted:#5F6B7A;--line:#D6DCE5;--track:#DCE1E8;
+  --blue:#3F7F0E;--blue-d:#2F5F0A;--blue-t:#E4EDD6;--sage:#3F7F0E;--sage-d:#2F5F0A;--sage-t:#E4EDD6;--aqua:#2F9BD6;--lavender:#7563E8;--coral:#F2702E;--apricot:#E8B34F;--petrol:#2F5F0A;--rose:#7563E8;--rose-d:#4B3FB0;--peach:#E8B34F;--amber:#9B6B12;--amber-t:#FBF1DB;--red:#B4233F;--red-t:#FBE6EA;--green:#3F7F0E;--green-t:#E4EDD6;--teal:#2F9BD6;--teal-t:#E1EFF8;
+  --up:8px 8px 18px #C9D0DA,-8px -8px 18px #FFFFFF;--up-s:4px 4px 10px #C9D0DA,-4px -4px 10px #FFFFFF;--in:inset 3px 3px 7px #C9D0DA,inset -3px -3px 7px #FFFFFF;--hero-ink:#1F2A37;
+  --aqua-surface:#E1EFF8;--apricot-surface:#FBF1DB;--coral-surface:#FDE7DC;--lavender-surface:#ECE9FC;--font:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;}
+html[data-theme="sport"]{color-scheme:dark;--bg:#14181D;--card:#1D232A;--ink:#EEF2F6;--muted:#A3AEBB;--line:#2C343D;--track:#2A3139;
+  --up:6px 6px 14px #0B0E11,-4px -4px 12px #232A33;--up-s:3px 3px 8px #0B0E11,-3px -3px 8px #232A33;--in:inset 3px 3px 7px #0B0E11,inset -3px -3px 7px #262E37;}
+html[data-theme="blush"] body.vitaup-shell,html[data-theme="blush"] body.vitaup-shell.kid,html[data-theme="sport"] body.vitaup-shell,html[data-theme="sport"] body.vitaup-shell.kid{background:var(--bg)!important;color:var(--ink);}
+html[data-theme="blush"] body.vitaup-shell{--vu-accent:#C4EC3A;--vu-accent-ink:#18200A;--vu-aqua:#2F9BD6;--vu-violet:#7563E8;--vu-action:#3F7F0E;--vu-surface:#F3F5F9;--vu-line:#D6DCE5;--vu-muted:#5F6B7A;--vu-ink:#1F2A37;
+  --vu-c-food:#8CC21F;--vu-c-water:#2F9BD6;--vu-c-move:#F2702E;--vu-c-sleep:#7563E8;--vu-c-coin:#E8B34F;--vu-c-ink:#1F2A37;--vu-tile:#E1E6ED;--vu-up:var(--up);--vu-in:var(--in);}
+html[data-theme="sport"] body.vitaup-shell{--vu-accent:#C4EC3A;--vu-accent-ink:#18200A;--vu-aqua:#5BB8EA;--vu-violet:#9A8CF2;--vu-action:#C4EC3A;--vu-surface:#1D232A;--vu-line:#2C343D;--vu-muted:#A3AEBB;--vu-ink:#EEF2F6;
+  --vu-c-food:#A6D83A;--vu-c-water:#4BAEE6;--vu-c-move:#F5813F;--vu-c-sleep:#8E7FF0;--vu-c-coin:#F2C14E;--vu-c-ink:#14181D;--vu-tile:#252C34;--vu-up:var(--up);--vu-in:var(--in);}
+html[data-theme="blush"] .vu-l-food{color:#4E7A0A!important}html[data-theme="blush"] .vu-l-water{color:#1F78AB!important}
+/* Powierzchnie: miękkie karty bez obramowań */
+body.vitaup-shell .vu-app :is(.vu-log,.vu-link,.vu-week-card,.vu-form,.vu-timeline .vu-meal,.vu-hydro-hero,.vu-one-tap,.vu-next>*,.vu-rings,.vu-sleep,.vu-tm,.vu-appearance),
+body.vitaup-shell .card{background:var(--vu-surface)!important;border:0!important;box-shadow:var(--vu-up)!important;border-radius:24px;}
+body.vitaup-shell .vu-app .vu-quick button,body.vitaup-shell .vu-app .vu-add-grid button,body.vitaup-shell .vu-filters button,body.vitaup-shell .vu-acttile{border:0!important;box-shadow:var(--vu-up)!important;}
+body.vitaup-shell .vu-week button{border:0;background:var(--vu-surface);box-shadow:var(--up-s);}
+body.vitaup-shell .vu-week button[aria-pressed=true]{background:var(--vu-accent)!important;color:var(--vu-accent-ink)!important;box-shadow:none;}
+body.vitaup-shell .vu-week button[aria-pressed=true] small{color:#34420F!important;}
+body.vitaup-shell .vu-mode{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--vu-muted);}
+body.vitaup-shell .vu-primary{background:var(--vu-accent)!important;color:var(--vu-accent-ink)!important;border:0!important;box-shadow:0 8px 18px rgba(80,110,10,.28)!important;}
+body.vitaup-shell .vu-secondary{background:var(--vu-surface)!important;color:var(--vu-ink)!important;border:0!important;box-shadow:var(--vu-up)!important;}
+body.vitaup-shell .vu-challenge{background:var(--vu-c-food);color:#17230A;}
+body.vitaup-shell .vu-recap{background:var(--vu-accent);color:var(--vu-accent-ink);}
+/* Dolne menu */
+body.vitaup-shell .tabs{background:var(--vu-surface)!important;box-shadow:var(--vu-up)!important;border:0!important;border-radius:26px;}
+body.vitaup-shell .tabs button[aria-current=page]{color:var(--vu-ink)!important;background:var(--vu-tile)!important;box-shadow:none!important;}
+body.vitaup-shell .tabs .vu-nav-plus svg,body.vitaup-shell .tabs .vu-nav-plus i{background:var(--vu-accent)!important;color:var(--vu-accent-ink)!important;}
+/* Nagłówek: logo (zawsze do Dziś), portfel, kalendarz, ustawienia */
+.vu-logo-btn{display:flex;align-items:center;gap:8px;padding:0!important;min-height:44px;background:none!important;border:0!important;box-shadow:none!important;color:var(--ink);cursor:pointer;}
+.vu-logo-btn img{width:34px;height:34px;border-radius:10px;}
+.vu-logo-btn .vu-wordmark{font-size:21px;}
+html[data-theme="blush"] .vu-logo-btn .vu-wordmark span{color:#3F7F0E;}
+html[data-theme="sport"] .vu-logo-btn .vu-wordmark span{color:#C4EC3A;}
+.vu-head-tools{display:flex;align-items:center;gap:8px;}
+.vu-wallet{display:flex;align-items:center;gap:6px;min-height:40px!important;padding:4px 12px 4px 4px!important;border-radius:999px!important;border:0!important;background:var(--vu-surface)!important;box-shadow:var(--vu-up)!important;color:var(--vu-ink)!important;}
+.vu-wallet strong{font-size:14px;font-weight:850;white-space:nowrap;}
+.vu-coin-mini,.vu-coin-big-gold{display:grid;place-items:center;border-radius:50%;font-style:normal;font-weight:850;color:#6A4300;background:radial-gradient(circle at 35% 30%,#FFE68A,#F2B92B 60%,#D7961A);box-shadow:inset 0 0 0 2px #F8D45C;}
+.vu-coin-mini{width:30px;height:30px;font-size:11px;}
+.vu-icon-btn{width:44px;height:44px;min-height:44px!important;padding:0!important;display:grid;place-items:center;border-radius:50%!important;border:0!important;background:var(--vu-surface)!important;color:var(--vu-ink)!important;box-shadow:var(--vu-up)!important;}
+.vu-icon-btn svg{width:21px!important;height:21px!important;}
+body.vitaup-shell .vu-head-tools .gearbtn{box-shadow:var(--vu-up)!important;border:0!important;background:var(--vu-surface)!important;color:var(--vu-ink)!important;}
+.vu-date-btn{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--vu-muted)!important;font-weight:650;text-transform:capitalize;}
+@media(max-width:370px){.vu-logo-btn .vu-wordmark{display:none}}
+/* Cztery pierścienie */
+.vu-rings{padding:16px 14px 12px!important;display:grid;gap:6px;}
+.vu-rings-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 4px;}
+.vu-rings-head h2{font-size:17px;font-weight:850;}
+.vu-rings-head span{font-size:12px;font-weight:700;color:var(--vu-muted);}
+.vu-rings-head b{font-size:15px;color:var(--vu-ink);}
+.vu-arcs{width:100%;height:auto;display:block;}
+.vu-arc{cursor:pointer;}
+.vu-arc-track,.vu-arc-fill{fill:none;stroke-linecap:round;}
+.vu-arc-track{stroke:var(--track);}
+.vu-arc-food .vu-arc-fill{stroke:var(--vu-c-food)}.vu-arc-move .vu-arc-fill{stroke:var(--vu-c-move)}.vu-arc-water .vu-arc-fill{stroke:var(--vu-c-water)}.vu-arc-sleep .vu-arc-fill{stroke:var(--vu-c-sleep)}
+.vu-arc-label,.vu-arc-value{font:850 13px/1 var(--font);letter-spacing:.06em;fill:var(--vu-ink);pointer-events:none;}
+.vu-arc-value{font-size:14px;letter-spacing:0;}
+.vu-arc-label.on,.vu-arc-value.on{fill:#fff;}
+.vu-arc-food .vu-arc-label.on,.vu-arc-food .vu-arc-value.on{fill:#17230A;}
+.vu-arc-score{font:850 34px/1 var(--font);fill:var(--vu-ink);}
+.vu-arc-caption{font:800 9px/1 var(--font);letter-spacing:.12em;fill:var(--vu-muted);}
+.vu-rings-legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.vu-rl{display:flex;align-items:center;gap:8px;min-height:50px!important;padding:6px 8px 6px 10px!important;border:0!important;border-radius:16px!important;background:var(--vu-tile)!important;color:var(--vu-ink)!important;text-align:left;}
+.vu-rl>i{width:10px;height:10px;border-radius:50%;flex:none;}
+.vu-rl-food>i{background:var(--vu-c-food)}.vu-rl-move>i{background:var(--vu-c-move)}.vu-rl-water>i{background:var(--vu-c-water)}.vu-rl-sleep>i{background:var(--vu-c-sleep)}
+.vu-rl span{display:grid;flex:1;min-width:0;line-height:1.15;}
+.vu-rl small{font-size:11px;font-weight:700;color:var(--vu-muted);}
+.vu-rl strong{font-size:14px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vu-rl .vu-arrow{width:16px!important;height:16px!important;color:var(--vu-muted);}
+.vu-rings-note{font-size:11px;color:var(--vu-muted);text-align:center;margin:2px 0 0!important;}
+.vu-q-sleep{background:var(--vu-c-sleep);color:#fff!important;font-size:16px!important;}
+/* Karta licznika (Ruch, Dodaj) */
+.vu-timer-card{display:flex;align-items:center;gap:14px;width:100%;min-height:84px!important;padding:14px 16px!important;border:0!important;border-radius:24px!important;background:var(--vu-accent)!important;color:#18200A!important;text-align:left;box-shadow:0 8px 18px rgba(80,110,10,.25)!important;}
+.vu-timer-card>i{width:52px;height:52px;border-radius:50%;background:#18200A;color:var(--vu-accent);display:grid;place-items:center;flex:none;}
+.vu-timer-card>i svg{width:26px!important;height:26px!important;}
+.vu-timer-card span{display:grid;gap:3px;flex:1;}
+.vu-timer-card strong{font-size:17px;font-weight:850;}
+.vu-timer-card small{font-size:12px;font-weight:650;color:#34420F;}
+.vu-timer-card b{width:44px;height:44px;border-radius:50%;background:#18200A;color:var(--vu-accent);display:grid;place-items:center;font-size:15px;}
+.vu-add-grid .vu-add-sleep{background:var(--vu-c-sleep)!important;color:#fff!important;}
+.vu-add-grid .vu-add-sleep>span{font-size:24px;line-height:1;}
+/* Mój sen */
+.vu-sleep{padding:16px!important;display:grid;gap:14px;}
+.vu-dial-box{position:relative;width:min(100%,290px);margin:0 auto;aspect-ratio:1;border-radius:50%;background:var(--vu-surface);box-shadow:var(--vu-up);}
+.vu-dial{width:100%;height:100%;display:block;}
+.vu-dial-track{fill:none;stroke:var(--track);stroke-width:30;}
+.vu-dial-arc{fill:none;stroke:var(--vu-c-sleep);stroke-width:30;stroke-linecap:round;}
+.vu-dial-tick{stroke:var(--vu-muted);stroke-width:1.4;opacity:.55}.vu-dial-tick.major{stroke-width:2.4;opacity:.9}
+.vu-dial-num{font:800 13px var(--font);fill:var(--vu-muted);}
+.vu-dial-knob{fill:#fff;stroke:var(--vu-c-sleep);stroke-width:2;}
+.vu-dial-ic{font:700 14px system-ui;fill:#4B3FB0;}
+.vu-dial-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;}
+.vu-dial-center strong{font-size:34px;font-weight:850;}
+.vu-dial-center small{font-size:12px;font-weight:700;color:var(--vu-muted);}
+.vu-sleep-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.vu-sleep-step{padding:10px;border-radius:18px;background:var(--vu-surface);box-shadow:var(--vu-up);display:grid;gap:6px;text-align:center;}
+.vu-sleep-step small{font-size:12px;font-weight:700;color:var(--vu-muted);}
+.vu-sleep-step div{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+.vu-sleep-step button,.vu-tm-set button{width:44px;height:44px;min-height:44px!important;padding:0!important;border-radius:50%!important;border:0!important;background:var(--vu-tile)!important;color:var(--vu-ink)!important;font-size:20px;font-weight:800;}
+.vu-sleep-step strong{font-size:20px;font-weight:850;}
+.vu-sleep-verdict{margin:0!important;padding:10px 12px;border-radius:14px;background:var(--lavender-surface,#ECE9FC);font-size:13px;font-weight:700;color:var(--vu-ink);}
+.vu-sleep-verdict span{display:block;font-weight:600;color:var(--vu-muted);font-size:12px;margin-top:2px;}
+.vu-sleep-verdict.ok{background:color-mix(in srgb,var(--vu-c-food) 18%,var(--vu-surface));}
+.vu-sleep-bars{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;height:90px;padding-top:6px;}
+.vu-sleep-bars span{flex:1;display:grid;justify-items:center;gap:4px;}
+.vu-sleep-bars i{width:100%;max-width:30px;border-radius:8px;background:var(--track);}
+.vu-sleep-bars i.on{background:var(--vu-c-sleep);}
+.vu-sleep-bars small{font-size:11px;font-weight:700;color:var(--vu-muted);text-transform:capitalize;}
+/* Licznik treningowy */
+.vu-tm-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:18px;box-shadow:var(--vu-in);}
+.vu-tm-modes button{min-height:44px!important;border:0!important;border-radius:14px!important;background:transparent!important;color:var(--vu-muted)!important;font-weight:750;font-size:13px;padding:0 2px!important;}
+.vu-tm-modes button[aria-pressed=true]{background:var(--vu-accent)!important;color:var(--vu-accent-ink)!important;}
+.vu-tm{padding:18px 16px!important;display:grid;gap:16px;}
+.vu-tm-dial{position:relative;width:min(100%,270px);margin:0 auto;aspect-ratio:1;border-radius:50%;background:var(--vu-surface);box-shadow:var(--vu-up);}
+.vu-tm-dial svg{width:100%;height:100%;display:block;}
+.vu-tm-track{fill:none;stroke:var(--track);stroke-width:16;}
+.vu-tm-fill{fill:none;stroke:var(--vu-accent);stroke-width:16;stroke-linecap:round;}
+html[data-theme="blush"] .vu-tm-fill{stroke:#A8D12A;}
+.vu-tm.rest .vu-tm-fill{stroke:#8EA2B8;}
+.vu-tm-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:4px;}
+.vu-tm-center small{font-size:11px;font-weight:850;letter-spacing:.12em;color:var(--vu-action);}
+.vu-tm.rest .vu-tm-center small{color:#6F849B;}
+.vu-tm-center strong{font-size:52px;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1;}
+.vu-tm-center strong small{font-size:24px;letter-spacing:0;color:var(--vu-muted);}
+.vu-tm-sets{display:grid;gap:8px;}.vu-tm-sets.three{grid-template-columns:repeat(3,1fr);}
+.vu-tm-set{padding:8px;border-radius:16px;background:var(--vu-tile);display:grid;gap:4px;text-align:center;}
+.vu-tm-set small{font-size:11px;font-weight:750;color:var(--vu-muted);}
+.vu-tm-set div{display:flex;align-items:center;justify-content:space-between;gap:2px;}
+.vu-tm-set strong{font-size:17px;font-weight:850;font-variant-numeric:tabular-nums;}
+.vu-tm-set strong span{font-size:12px;color:var(--vu-muted);margin-left:1px;}
+.vu-tm-sets.three .vu-tm-set button{width:36px;height:36px;min-height:36px!important;font-size:17px;}
+.vu-tm-set button{background:var(--vu-surface)!important;}
+.vu-tm-ctrl{display:flex;align-items:center;justify-content:center;gap:16px;}
+.vu-tm-round{width:56px;height:56px;min-height:56px!important;padding:0!important;border-radius:50%!important;border:0!important;background:var(--vu-surface)!important;color:var(--vu-ink)!important;box-shadow:var(--vu-up)!important;font-size:20px;font-weight:800;}
+.vu-tm-gap{width:56px;}
+.vu-tm-main{min-width:150px;min-height:62px!important;border-radius:31px!important;border:0!important;background:var(--vu-accent)!important;color:var(--vu-accent-ink)!important;font-size:18px;font-weight:850;box-shadow:0 8px 18px rgba(80,110,10,.28)!important;}
+.vu-tm-laps{list-style:none;margin:0;padding:0;display:grid;gap:6px;}
+.vu-tm-laps li{display:flex;justify-content:space-between;padding:8px 12px;border-radius:12px;background:var(--vu-tile);font-size:14px;}
+.vu-tm-laps strong{font-variant-numeric:tabular-nums;}
+/* Skarbonka (Klub) */
+.vu-piggy{padding:18px;border-radius:26px;background:linear-gradient(140deg,#24301A,#1A2212);color:#fff;display:grid;gap:10px;}
+.vu-piggy>small{font-size:12px;font-weight:850;letter-spacing:.12em;color:#C4EC3A;}
+.vu-piggy-main{display:flex;align-items:center;gap:14px;}
+.vu-coin-big-gold{width:62px;height:62px;font-size:20px;flex:none;}
+.vu-piggy-main span{display:grid;gap:2px;}
+.vu-piggy-main strong{font-size:32px;font-weight:850;line-height:1.05;}
+.vu-piggy-main em{font-style:normal;font-size:13px;color:#C9D3BC;}
+.vu-piggy-week{display:flex;justify-content:space-between;}
+.vu-piggy-week span{display:grid;justify-items:center;gap:4px;}
+.vu-piggy-week i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:850;background:rgba(255,255,255,.1);color:#6A4300;}
+.vu-piggy-week span.on i{background:radial-gradient(circle at 35% 30%,#FFE68A,#F2B92B 60%,#D7961A);}
+.vu-piggy-week span.today i{outline:2px solid #C4EC3A;outline-offset:2px;}
+.vu-piggy-week small{font-size:11px;font-weight:700;color:#C9D3BC;text-transform:capitalize;}
+.vu-piggy p{margin:0!important;font-size:12px;color:#C9D3BC;}
+/* Wygląd w „Więcej” */
+.vu-appearance{padding:14px 16px!important;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.vu-appearance h2{font-size:15px;font-weight:800;}
+.vu-appearance div{display:flex;padding:3px;border-radius:14px;box-shadow:var(--vu-in);}
+.vu-appearance button{min-height:40px!important;padding:0 14px!important;border:0!important;border-radius:11px!important;background:transparent!important;color:var(--vu-muted)!important;font-weight:750;}
+.vu-appearance button[aria-pressed=true]{background:var(--vu-accent)!important;color:var(--vu-accent-ink)!important;}
+/* Ekrany startowe w jasnym motywie */
+html[data-theme="blush"] .vitaup-shell.demo-gate .vu-onboard{background:radial-gradient(circle at 50% 40%,#FFFFFF 0,#EEF1F6 45%,#E3E8EF 100%);color:#1F2A37;}
+html[data-theme="blush"] .vu-onboard:before{background:linear-gradient(145deg,#D3DAE4,#E6EBF1 53%,#CDD6E1);opacity:1;}
+html[data-theme="blush"] .vu-onboard:after{background:linear-gradient(120deg,transparent 30%,#C4EC3A 31%,#8CC21F 34%,transparent 35%,transparent 70%,#2F9BD6 72%,transparent 75%);opacity:.6;}
+html[data-theme="blush"] .vu-onboard h1 em,html[data-theme="blush"] .vu-onboard h2 em{color:#3F7F0E;}
+html[data-theme="blush"] .vu-onboard p{color:#5F6B7A;}
+html[data-theme="blush"] .vu-onboard-people{filter:drop-shadow(0 12px 20px rgba(31,42,55,.25));}
+html[data-theme="blush"] .vu-onboard fieldset span{background:#F3F5F9;border:2px solid transparent;box-shadow:var(--up);color:#3F7F0E;}
+html[data-theme="blush"] .vu-onboard fieldset label:first-of-type span{color:#C2477F;}
+html[data-theme="blush"] .vu-onboard fieldset small{color:#1F2A37;}
+html[data-theme="blush"] .vu-onboard fieldset input:checked+span{border-color:#8CC21F;background:#EEF7DA;box-shadow:0 0 0 4px rgba(196,236,58,.45);}
+html[data-theme="blush"] .vu-onboard fieldset input:focus-visible+span{outline-color:#1F2A37;}
+html[data-theme="blush"] .vu-intro-name input{background:#F3F5F9;color:#1F2A37;border:0;box-shadow:var(--in);}
+html[data-theme="blush"] .vu-onboard form>small{color:#5F6B7A;}
+html[data-theme="blush"] .vu-onboard .vu-primary{background:#C4EC3A;color:#18200A;}
+html[data-theme="blush"] .vu-onboard footer .ghost{color:#2F5F0A;font-weight:700;}
+html[data-theme="blush"] .vu-intro-step{color:#5F6B7A!important;}
+html[data-theme="blush"] .vu-skip{color:#1F2A37;}
+html[data-theme="blush"] .vu-intro-card{background:#F3F5F9;border:0;box-shadow:var(--up);}
+html[data-theme="blush"] .vu-intro-card svg{color:#3F7F0E;background:#E4EDD6;border-color:transparent;}
+html[data-theme="blush"] .vu-intro-card:nth-child(even) svg{color:#1F78AB;background:#E1EFF8;}
+html[data-theme="blush"] .vu-intro-card small{color:#5F6B7A;}
+html[data-theme="blush"] .vu-onboard .vu-privacy-link{color:#2F5F0A;}
+.vu-app svg.vu-arcs,.vu-app svg.vu-dial,.vu-tm-dial svg{width:100%!important;height:auto!important;}
+html[data-theme] .vu-add-grid .vu-add-food{background:var(--vu-c-food)!important;color:#17230A!important;}
+html[data-theme] .vu-add-grid .vu-add-water{background:var(--vu-c-water)!important;color:#fff!important;}
+html[data-theme] .vu-add-grid .vu-add-water svg{color:#fff!important;}
+.vu-level{background:linear-gradient(140deg,#7563E8,#5B4BD6)!important;color:#fff!important;border:0!important;box-shadow:0 10px 22px rgba(91,75,214,.3)!important;}
+.vu-tm-fill.zero{opacity:0;}
+.vu-dial-center strong{font-size:30px;}
+html[data-theme="blush"] body.vitaup-shell .chip[aria-pressed="true"]{background:#C4EC3A;color:#18200A;border-color:#C4EC3A;box-shadow:none;}
+html[data-theme="blush"] body.vitaup-shell .vu-steps i.ok{background:#C4EC3A;border-color:#C4EC3A;color:#18200A;}
+html[data-theme="blush"] body.vitaup-shell .vu-ring{--ring-color:#8CC21F;--ring-track:#DCE1E8;}
+html[data-theme="blush"] body.vitaup-shell .vu-ring-aqua{--ring-color:#2F9BD6;}
+html[data-theme="blush"] body.vitaup-shell .vu-ring-aqua svg{color:#2F9BD6;}
+html[data-theme="blush"] body.vitaup-shell .vu-acttile[aria-pressed="true"]{outline-color:#8CC21F;border-color:#8CC21F;}
+html[data-theme="blush"] body.vitaup-shell .vu-selected{background:#C4EC3A;color:#18200A;}
+html[data-theme="blush"] body.vitaup-shell .vitaup-demo-button{background:#C4EC3A;color:#18200A;border:0;box-shadow:0 8px 18px rgba(80,110,10,.25);}
+html[data-theme="blush"] body.vitaup-shell .tabs[data-vu-nav="1"] button.vu-nav-plus svg{background:#C4EC3A;color:#18200A;}
+html[data-theme="sport"] body.vitaup-shell .tabs[data-vu-nav="1"] button.vu-nav-plus svg{background:#C4EC3A;color:#18200A;}
+html[data-theme="blush"] body.vitaup-shell .demo-form>button:not(.ghost),html[data-theme="blush"] body.vitaup-shell .vitaup-settings-entry{background:#C4EC3A;color:#18200A;border-color:#C4EC3A;}

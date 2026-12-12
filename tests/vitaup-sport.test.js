@@ -18,12 +18,12 @@ const sandbox={console,Date,Set,Map,Math,Number,Array,Object,String,Intl,FormDat
   cur:()=>sandbox.state.profiles[0],
   day:(date='2026-12-09',profile='demo-child')=>sandbox.state.days[date+'|'+profile]??={meals:{},water:0},
   meal:(d,k)=>d.meals[k]??={done:false,items:[]},
-  render(){},openJournalDate(){},gearBtn:()=>'',syncBtn:()=>'',nextMealCard:()=>'',photosOf:m=>m.photos||[],
+  render(){},openJournalDate(){},setInterval:()=>0,clearInterval:()=>{},gearBtn:()=>'',syncBtn:()=>'',nextMealCard:()=>'',photosOf:m=>m.photos||[],
   iHtml:(parts,...vals)=>parts.reduce((acc,part,i)=>acc+part+(i<vals.length?vals[i]:''),''),
 };
 vm.createContext(sandbox);vm.runInContext(src,sandbox);
 const run=x=>vm.runInContext(x,sandbox);
-assert.equal(run('vitaupEmpty().theme'),'sport');
+assert.equal(run('vitaupEmpty().theme'),'blush','jasny motyw jest domyślny');
 assert.equal(run('vuValidTime("23:59")'),true);
 assert.equal(run('vuValidTime("24:00")'),false);
 run('vitaup.connected=true;vitaup.demo=false;vitaupSportClick({dataset:{vu:"water",delta:"1"}})');
@@ -47,7 +47,7 @@ run('day().meals.obiad.items.push({name:"Zupa",kid:true});vitaupSportClick({data
 assert.equal(sandbox.day().meals.obiad.items[0].name,'Zupa','cofnięcie potwierdzenia nie usuwa szczegółów');
 assert.match(run('vuFood()'),/data-vu="toggle-meal"/);
 assert.match(run('vuFood()'),/Edytuj szczegóły/);
-assert.match(run('vuHome()'),/NAWODNIENIE[\s\S]*POSIŁKI/,'woda poprzedza posiłki');
+assert.match(run('vuHome()'),/POSIŁKI[\s\S]*RUCH[\s\S]*WODA[\s\S]*SEN/,'pierścienie od zewnątrz: posiłki, ruch, woda, sen');
 assert.match(run('vuMove()'),/vu-duration-number/,'czas można podać dokładnie');
 assert.match(run('vuHome()'),/Twój dzień/);
 assert.match(run('vuFood()'),/Moje posiłki/);
@@ -88,7 +88,8 @@ const motivationBefore=JSON.stringify(sandbox.state);
 assert.equal(run('vuStreak()'),2,'seria liczy się od wczoraj, gdy dziś nie ma jeszcze monety');
 assert.equal(run('vuChallenge().n'),2,'wyzwanie liczy dni pełnej wody w bieżącym tygodniu');
 assert.equal(run('vuLevel().p'),30,'punkty: 5 za pełną wodę i 10 za monetę dnia');
-assert.match(run('vuHome()'),/vu-hero-coin[\s\S]*Jeszcze 1 krok do monety[\s\S]*NAWODNIENIE[\s\S]*POSIŁKI/,'moneta dnia jest na górze ekranu Dziś');
+assert.match(run('vuHome()'),/vu-rings[\s\S]*vu-hero-coin[\s\S]*Jeszcze 1 krok do monety/,'moneta dnia jest tuż pod pierścieniami');
+assert.match(run('vuHeader("Dziś","x")'),/data-vu="home"[\s\S]*vu-wallet[\s\S]*2 zł[\s\S]*data-action="cal-peek"/,'logo, skarbonka i kalendarz w nagłówku');
 assert.match(run('vuHome()'),/WYZWANIE TYGODNIA[\s\S]*2\/5/);
 assert.match(run('vuHome()'),/2 dni z rzędu/);
 assert.match(run('vuClub()'),/POZIOM 1[\s\S]*Wyzwania/);
@@ -113,4 +114,18 @@ assert(run('vitaupAllowsAction("vitaup-delete-account")'),'akcja usunięcia kont
 assert.equal(run('vitaupAllowsAction("chat-open")'),false,'czat jest wyłączony w VitaUp');
 run('vitaup.local=true;vitaup.connected=true');
 assert.doesNotMatch(run('vuHeader("Dziś","test")'),/chat/i,'nagłówek nie pokazuje wejścia do czatu');
+// Soft Pro 12.12: pierścienie prowadzą do sekcji, sen i licznik działają tylko na urządzeniu.
+assert.match(run('vuHome()'),/data-vu-arc="food"[\s\S]*data-vu-arc="move"[\s\S]*data-vu-arc="water"[\s\S]*data-vu-arc="sleep"/,'każdy pierścień prowadzi do swojej sekcji');
+run('vu.page="sleep";vu.sleep=null');
+assert.match(run('vuSleepPage()'),/9:30 h/,'domyślny plan 21:30–7:00');
+run('vitaupSportClick({dataset:{vu:"sleep-step",k:"bed",d:"-15"}});vitaupSportClick({dataset:{vu:"sleep-save"}})');
+assert.equal(JSON.parse(deviceStore.get('vitaup.sleep.v1'))['demo-child'].log['2026-12-09'].bed,'21:15','sen zapisany lokalnie');
+assert.equal(run('vuHygiene(day(),"2026-12-09").parts.sleep'),1,'9:45 h w normie dla dziecka');
+assert.equal(run('vuSleepLen("23:00","06:30")'),450);
+run('vitaupSportClick({dataset:{vu:"tm",op:"mode",k:"licznik"}});vitaupSportClick({dataset:{vu:"tm",op:"rep+"}});vitaupSportClick({dataset:{vu:"tm",op:"rep+"}})');
+assert.equal(run('vuTm.reps'),2,'licznik powtórzeń');
+run('vitaupSportClick({dataset:{vu:"tm",op:"mode",k:"interwaly"}});vitaupSportClick({dataset:{vu:"tm",op:"inc",k:"work"}})');
+assert.equal(run('vuTm.iv.work'),45);
+assert.match(run('vuTimerPage()'),/PRACA · RUNDA 1\/8/);
+console.log('VitaUp Soft Pro: pierścienie, sen i licznik — OK');
 console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');
