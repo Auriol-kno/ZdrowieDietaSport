@@ -289,8 +289,8 @@ function playChime(kind) {
 const SOUNDS = { pik: 'pik', pyk: 'pyk', off: 'wyciszone' };
 function soundBtn() {
   const s = state.sound || 'pik';
-  return iHtml`<button type="button" class="sndbtn ${s}" data-action="sound" aria-label="Dźwięk pory posiłku: ${SOUNDS[s]}. Dotknij, aby zmienić."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>` +
-    (s === 'off' ? '<path d="M16 9l5 6M21 9l-5 6"/>' : '<path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/>') + `</svg><span>${SOUNDS[s]}</span></button>`;
+  return iHtml`<button type="button" class="sndbtn ${s}" data-action="sound" aria-label="${tr('Dźwięk pory posiłku')}: ${tr(SOUNDS[s])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>` +
+    (s === 'off' ? '<path d="M16 9l5 6M21 9l-5 6"/>' : '<path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/>') + `</svg><span>${tr(SOUNDS[s])}</span></button>`;
 }
 function checkChime() {
   const d = day(dayKey()), x = nextMealInfo(d);

@@ -1900,3 +1900,9 @@ html[data-theme="blush"] .vu-wordmark span{color:#3F7F0E!important;}
 html[data-theme="sport"] .vu-wordmark span{color:#C4EC3A!important;}
 .vu-brand img,.vu-logo-btn img{box-shadow:0 2px 6px rgba(31,42,55,.18)!important;}
 .vu-onboard-logo{box-shadow:8px 8px 18px rgba(150,162,178,.55),-6px -6px 14px rgba(255,255,255,.9);}
+.vu-photo-label{position:relative;}
+.vu-photo-label input.vu-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;}
+.vu-file-btn{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:6px;padding:0 14px;border-radius:14px;background:var(--vu-surface);box-shadow:var(--vu-up);font-weight:750;color:var(--vu-ink);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vu-photo-label:focus-within .vu-file-btn{outline:2px solid var(--vu-action);outline-offset:2px;}
+.vitaup-context-name{min-width:0;}
+.vitaup-context-lang{display:flex;justify-content:flex-end;margin:-4px 0 4px;}
