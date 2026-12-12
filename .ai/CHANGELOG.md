@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-12 · Claude · Logo (zatwierdzone): świecąca limonkowa ramka (poświata jak w dawnej ciemnej ikonie) na jasnym, wklęsłym kaflu z jabłkiem w gnieździe. Ikony iOS/PWA i zrzuty App Store odświeżone.
+
 - 2026-12-12 · Claude · VitaUp: brak powiększania przy dwukrotnym dotknięciu (viewport `maximum-scale=1, user-scalable=no` + `touch-action: manipulation`). Mój sen: godziny zasypiania i pobudki ustawia się przeciągając końce łuku na tarczy (krok 5 min, odstęp min. 30 min), przyciski ±15 min zostają. Cache `zds-v103`. Tło „szklana tafla” (fiolet → limonka) tylko jako podgląd, czeka na decyzję.
 
 - 2026-12-12 · Claude · Logo – poprawka właściciela: kafel z szaro-białym gradientem, wklęsły (cień wewnętrzny), głębsze gniazdo wokół jabłka, gruba ramka w jednolitej limonce, wyśrodkowana; nowe ikony iOS/PWA. Pełniejsze tłumaczenie EN (liczniki, wyzwania, tydzień, formularz posiłku, ustawienia lokalne, prywatność, dźwięk posiłku); własny przycisk „Dodaj zdjęcie” zamiast systemowego pola pliku. Nagłówek ustawień: samo logo (bez nachodzącego napisu „Profil osobisty”), przełącznik języka pod spodem. W trybie lokalnym nie pokazujemy komunikatu o braku połączenia z ZDS. Zrzuty odświeżone. Cache `zds-v102`.
