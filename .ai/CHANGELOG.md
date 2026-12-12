@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-12 · Claude · VitaUp: rejestracja i logowanie. (1) Konkretne komunikaty błędów zamiast ogólnego „Nie udało się połączyć z bazą ZDS” (rejestracja wyłączona, niepotwierdzony e-mail, konto już istnieje, limity e-maili i prób, zły adres, brak hasła, brak internetu; przy nieznanym błędzie dopisany kod). (2) Nowe konto bez rodziny: po zalogowaniu aplikacja sama zakłada rodzinę (`create_family`), zakładający jest rodzicem – wcześniej nowe konto kończyło się błędem NO_PROFILE. (3) Hasło przy rejestracji min. 6 znaków. Cache `zds-v97`. W bazie (12.12, przez Claude na prośbę właściciela): potwierdzony e-mail konta testowego założonego w panelu bez potwierdzenia. Rejestracja w Supabase była wyłączona (`signup_disabled` w logach Auth) – włącza właściciel w panelu.
+
 - 2026-12-11 · Claude · Dane recenzenta Apple (konto testowe i telefon) automat bierze z sekretów `ASC_DEMO_USER`, `ASC_DEMO_PASSWORD`, `ASC_REVIEW_PHONE`, bo repozytorium jest publiczne; pliki w `review_information` zostają ze znacznikami `UZUPELNIJ` i nic wrażliwego nie trafia do repo.
 
 - 2026-12-11 · Claude · Statyczne strony VitaUp w `strony/` (strona główna, polityka prywatności, wsparcie, wspólny `s.css`) z generatora `tools/render-vitaup-site.cjs` (`npm run strony`), budowane z tych samych plików Markdown co dokumentacja. Wdrożenie na Vercel nieudane z tej sesji (403, brak uprawnień do tworzenia projektu); instrukcja w sekcji 10 `docs/VITAUP_APPSTORE_ZGLOSZENIE.md`. Adresy w karcie sklepu zostają na linkach GitHub do czasu wdrożenia.

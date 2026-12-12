@@ -2331,5 +2331,12 @@
   "Parowanie trzeba włączyć w bazie ZDS.": "Pairing needs to be enabled in the ZDS database.",
   "Połączenie tego telefonu wygasło. Poproś rodzica o nowy kod.": "This phone’s connection has expired. Ask your parent for a new code.",
   "Nie udało się połączyć telefonu. Spróbuj ponownie.": "Could not connect the phone. Try again.",
-  "Nie udało się odczytać dziennika. Spróbuj ponownie.": "Could not load the journal. Try again."
+  "Nie udało się odczytać dziennika. Spróbuj ponownie.": "Could not load the journal. Try again.",
+  "Konto z tym adresem e-mail już istnieje. Wybierz „Mam już konto ZDS” i zaloguj się swoim hasłem.": "An account with this email already exists. Choose “I already have a ZDS account” and sign in with your password.",
+  "Za dużo e-maili z potwierdzeniem w krótkim czasie. Spróbuj ponownie za godzinę.": "Too many confirmation emails in a short time. Try again in an hour.",
+  "Za dużo prób w krótkim czasie. Odczekaj kilka minut i spróbuj ponownie.": "Too many attempts in a short time. Wait a few minutes and try again.",
+  "Ten adres e-mail jest nieprawidłowy albo nie może być użyty.": "This email address is invalid or cannot be used.",
+  "Wpisz hasło (co najmniej 6 znaków) i spróbuj ponownie.": "Enter a password (at least 6 characters) and try again.",
+  "Logowanie e-mailem jest wyłączone w bazie ZDS (ustawienia Supabase).": "Email sign-in is turned off in the ZDS database (Supabase settings).",
+  "Brak połączenia z internetem albo serwer ZDS nie odpowiada. Sprawdź internet i spróbuj ponownie.": "No internet connection or the ZDS server is not responding. Check your connection and try again."
 }

@@ -42,14 +42,24 @@ function vitaupChildView() {
 function vitaupError(error) {
   const message = String(error?.message || '');
   if (/invalid login credentials/i.test(message)) return 'Nieprawidłowy e-mail lub hasło do ZDS.';
-  if (/email not confirmed/i.test(message)) return 'Najpierw potwierdź adres e-mail konta ZDS.';
+  if (error?.code === 'email_not_confirmed' || /email not confirmed/i.test(message)) return 'Najpierw potwierdź adres e-mail konta ZDS.';
   if (error?.code === 'NO_PROFILE') return 'Połącz konto z profilem w ZDS, a potem zaloguj się w VitaUp. Możesz też wypróbować demo.';
-  if (error?.code === 'signup_disabled') return 'Rejestracja jest teraz wyłączona w ZDS. Możesz zalogować się istniejącym kontem lub wybrać demo.';
+  if (error?.code === 'signup_disabled' || /signups? not allowed/i.test(message)) return 'Rejestracja jest teraz wyłączona w ZDS. Możesz zalogować się istniejącym kontem lub wybrać demo.';
   if (error?.code === 'weak_password') return 'Wybierz silniejsze hasło i spróbuj ponownie.';
   if (['VITAUP_PAIR_DISABLED', 'VITAUP_PAIR_INVALID', 'VITAUP_PAIR_FAILED', 'VITAUP_DEVICE_INVALID'].includes(error?.code)) return message;
   if (['NO_SESSION', 'MULTIPLE', 'SESSION_CHANGED', 'READ_ONLY'].includes(error?.code)) return message;
   if (error?.code === 'PGRST202' || /vitaup_delete_account/.test(message)) return 'Usuwanie konta nie jest jeszcze włączone w bazie. Napisz na psykotyimyszy@gmail.com, usuniemy konto i dane ręcznie.';
-  return 'Nie udało się połączyć z bazą ZDS. Spróbuj ponownie.';
+  // Rejestracja i sieć: konkretna przyczyna zamiast ogólnego komunikatu (kody błędów Supabase Auth).
+  const code = String(error?.code || '');
+  if (code === 'user_already_exists' || code === 'email_exists' || /already (been )?registered|already exists/i.test(message)) return 'Konto z tym adresem e-mail już istnieje. Wybierz „Mam już konto ZDS” i zaloguj się swoim hasłem.';
+  if (code === 'over_email_send_rate_limit' || /email rate limit/i.test(message)) return 'Za dużo e-maili z potwierdzeniem w krótkim czasie. Spróbuj ponownie za godzinę.';
+  if (code === 'over_request_rate_limit' || /rate limit|too many requests/i.test(message)) return 'Za dużo prób w krótkim czasie. Odczekaj kilka minut i spróbuj ponownie.';
+  if (code === 'email_address_invalid' || /invalid.*email|email.*invalid/i.test(message)) return 'Ten adres e-mail jest nieprawidłowy albo nie może być użyty.';
+  if (code === 'validation_failed' || /password/i.test(message)) return 'Wpisz hasło (co najmniej 6 znaków) i spróbuj ponownie.';
+  if (code === 'email_provider_disabled' || /email logins are disabled|provider is disabled/i.test(message)) return 'Logowanie e-mailem jest wyłączone w bazie ZDS (ustawienia Supabase).';
+  if (error instanceof TypeError || /failed to fetch|load failed|network|timeout|offline/i.test(message)) return 'Brak połączenia z internetem albo serwer ZDS nie odpowiada. Sprawdź internet i spróbuj ponownie.';
+  const detail = code || (error?.status ? 'HTTP ' + error.status : '') || message.slice(0, 80);
+  return 'Nie udało się połączyć z bazą ZDS. Spróbuj ponownie.' + (detail ? ` (${detail})` : '');
 }
 
 function vitaupWelcome() {
@@ -69,7 +79,7 @@ function vitaupWelcome() {
         : !configured ? iHtml`<p role="status">Ta instalacja nie ma jeszcze konfiguracji połączenia z bazą rodziny.</p>`
           : iHtml`<form class="demo-form" id="vitaup-login">
               <label class="field">E-mail<input type="email" name="email" value="${esc(vitaup.email)}" required autocomplete="username" autocapitalize="none"></label>
-              <label class="field">Hasło<input type="password" name="password" required autocomplete="${registering ? 'new-password' : 'current-password'}"></label>
+              <label class="field">Hasło<input type="password" name="password" required${registering ? ' minlength="6"' : ''} autocomplete="${registering ? 'new-password' : 'current-password'}"></label>
               <button type="submit"${disabled}>${esc(tr(registering ? 'Utwórz konto' : 'Zaloguj się'))}</button>
             </form>`}
       <button type="button" class="ghost vitaup-account-link" data-action="${registering ? 'vitaup-show-login' : 'vitaup-show-register'}"${disabled}>${esc(tr(registering ? 'Mam już konto ZDS' : 'Utwórz konto'))}</button>
@@ -341,7 +351,14 @@ async function vitaupLogin(form) {
       await ZdsSync.vitaUpForgetChild();
       vitaup.deviceKey = null;
     }
-    await vitaupLoad();
+    try { await vitaupLoad(); }
+    catch (e) {
+      // Nowe konto bez rodziny: zakładamy rodzinę, a zakładający zostaje rodzicem (RPC create_family).
+      if (e?.code !== 'NO_PROFILE') throw e;
+      const name = String((typeof vuIntro !== 'undefined' && vuIntro?.name) || vitaup.email.split('@')[0] || 'Rodzic').slice(0, 60);
+      await ZdsSync.createFamily(`Rodzina ${name}`.slice(0, 80), name);
+      await vitaupLoad();
+    }
   } catch (e) {
     vitaup.message = vitaupError(e);
     try { await ZdsSync.signOut(); } catch (_) { /* klient czyści swój magazyn sesji również przy błędzie */ }
