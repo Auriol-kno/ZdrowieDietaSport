@@ -37,7 +37,12 @@ test('VitaUp blokuje zapis PostgREST, obce domeny i starsze RPC zapisu', async (
   assert.throws(() => guarded('https://other.invalid/rest/v1/day_logs'), /odczyt/);
   assert.equal(calls.length, 4);
   await VitaUpData.readOnlyFetch(url,(...args)=>{calls.push(args);},true)(url+'/rest/v1/rpc/vitaup_write_day',{method:'POST'});
-  assert.equal(calls.length, 5);
+  assert.equal(calls.length, 5);  // Konto: rodzina dla nowego konta i usunięcie konta są dozwolone, ale tylko jako POST.
+  await guarded(url + '/rest/v1/rpc/create_family', { method: 'POST' });
+  await guarded(url + '/rest/v1/rpc/vitaup_delete_account', { method: 'POST' });
+  assert.equal(calls.length, 7);
+  assert.throws(() => guarded(url + '/rest/v1/rpc/create_family'), /odczyt/);
+  assert.throws(() => guarded(url + '/rest/v1/rpc/create_family_extra', { method: 'POST' }), /odczyt/);
 });
 
 test('parowanie dopuszcza wyłącznie określone operacje i wysyła klucz telefonu w treści żądania', async () => {

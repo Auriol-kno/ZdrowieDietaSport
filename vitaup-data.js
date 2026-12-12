@@ -7,6 +7,7 @@ const VitaUpData = (() => {
     'vitaup_write_child_day', 'vitaup_write_child_plan', 'vitaup_disconnect_child']);
   const pairingRpc = new Set([...childRpc, 'vitaup_issue_child_code', 'vitaup_revoke_child_devices']);
   const childWrites = new Set(['vitaup_write_child_day','vitaup_write_child_plan']);
+  const accountRpc = new Set(['/rest/v1/rpc/create_family', '/rest/v1/rpc/vitaup_delete_account']);
 
   function fail(code, message) {
     return Object.assign(new Error(message), { code });
@@ -34,6 +35,8 @@ const VitaUpData = (() => {
           '/rest/v1/rpc/vitaup_write_plan', '/rest/v1/rpc/vitaup_write_reward'].includes(target.pathname))
         || (method === 'POST' && target.pathname.startsWith('/rest/v1/rpc/') && pairingRpc.has(target.pathname.slice(13))
           && (allowDayWrite || !childWrites.has(target.pathname.slice(13))))
+        // Konto: założenie własnej rodziny dla nowego konta i usunięcie konta (App Store 5.1.1(v)).
+        || (method === 'POST' && accountRpc.has(target.pathname))
         || auth[target.pathname] === method;
       if (target.origin !== origin || !allowed) throw fail('READ_ONLY', 'Ten tryb VitaUp umożliwia wyłącznie odczyt danych.');
       return request(input, { ...init, redirect: 'error' });

@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-12 · Claude · VitaUp: filtr transportu (`readOnlyFetch`) przepuszcza teraz `create_family` i `vitaup_delete_account` (tylko POST). Wcześniej oba były blokowane błędem READ_ONLY: nowe konto nie mogło założyć rodziny („Ten tryb VitaUp umożliwia wyłącznie odczyt danych”), a przycisk usuwania konta nic nie robił. Test w `tests/vitaup.test.js`. Cache `zds-v108`.
+
 - 2026-12-12 · Claude · VitaUp, nowe konto: rodzina zakłada się automatycznie także przy starcie aplikacji z zapisaną sesją (wcześniej tylko przy ręcznym logowaniu, więc konto po potwierdzeniu e-maila było wylogowywane z błędem NO_PROFILE — logi 12.12, 13:52 UTC). Link potwierdzający z rejestracji VitaUp prowadzi na `vitaup-potwierdzono.html` (strona w `strony/`, do wgrania na `main` i dodania w Supabase → Redirect URLs); do tego czasu Supabase używa Site URL (strona ZDS). Cache `zds-v107`.
 
 - 2026-12-12 · Claude · Logo wersja 1 (decyzja właściciela, wszędzie): jabłko w wklęsłym gnieździe na jasnym kaflu z szarą obwódką w kształcie maski iOS. Ikony iOS/PWA, logo w aplikacji, zrzuty App Store. `docs/VITAUP_APPSTORE_ZGLOSZENIE.md` zaktualizowany pod wydanie (build 18, podtytuł, usuwanie konta działa w bazie, konto recenzenta z potwierdzonym e-mailem). Cache `zds-v106`.
