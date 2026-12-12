@@ -2562,5 +2562,19 @@
   "Zmień zdjęcie": "Change photo",
   "szklanek": "glasses",
   "ukończone": "completed",
-  "Przesuń końce łuku albo użyj przycisków ±15 min.": "Drag the ends of the arc or use the ±15 min buttons."
+  "Przesuń końce łuku albo użyj przycisków ±15 min.": "Drag the ends of the arc or use the ±15 min buttons.",
+  "Monety to tylko licznik postępów. O nagrodzie, jej wysokości i finansowaniu decydują rodzice – nie aplikacja ani jej autorzy.": "Coins are only a progress counter. Parents decide on any reward, its amount and who pays for it – not the app or its authors.",
+  "Kwotę i nagrodę ustalają rodzice. Aplikacja nie wypłaca pieniędzy.": "Parents set the amount and the reward. The app never pays out money.",
+  "„Wypłacono” tylko zapisuje, że rozliczyłeś nagrodę poza aplikacją. Aplikacja nie przekazuje pieniędzy; o nagrodzie i jej finansowaniu decydujesz Ty.": "\"Paid\" only records that you settled the reward outside the app. The app never transfers money; you decide on the reward and pay for it.",
+  "Kwotę ustal razem z rodzicem. To umowna wartość monety: nagrodę i jej finansowanie zapewniają rodzice, nie aplikacja.": "Agree the amount with a parent. It is a symbolic coin value: parents provide and pay for any reward, not the app.",
+  "Kwotę, warunki i samą nagrodę ustala i finansuje rodzic – nie aplikacja ani jej autorzy. Zmiany zapiszą się w ZDS.": "The parent sets and pays for the amount, the rules and the reward itself – not the app or its authors. Changes are saved in ZDS.",
+  "Wypłata nagrody": "Reward payout",
+  "do odebrania": "to collect",
+  "zarobione łącznie": "earned in total",
+  "wypłacone": "paid",
+  "Nic do wypłaty.": "Nothing to pay out.",
+  "Pełny tydzień monet (pn–nd) dodaje bonus": "A full week of coins (Mon–Sun) adds a bonus",
+  "wypłacona": "paid",
+  "Moneta wypłacona": "Coin paid out",
+  "Moneta zdobyta": "Coin earned"
 }

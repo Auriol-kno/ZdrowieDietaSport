@@ -1931,3 +1931,4 @@ html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18
 .vu-piggy-legend i.s{background:radial-gradient(circle at 35% 30%,#FFFFFF,#C9D0DA 55%,#8E99A8);}
 .vu-payout{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:8px;}
 .vu-payout h3{margin:0;font-size:16px;}
+.vu-piggy-note{font-size:11.5px!important;color:#C9D3BC!important;font-style:italic;}

@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-12 · Claude · Jasna informacja o nagrodach (decyzja właściciela): o nagrodzie, jej formie, wysokości i finansowaniu decydują wyłącznie rodzice, nie aplikacja ani jej autorzy; aplikacja nie przyznaje, nie przechowuje i nie wypłaca pieniędzy. Dodane w opisie App Store (PL/EN, osobna sekcja), notatkach dla recenzenta, WSPARCIE, polityce prywatności (+ `privacy.html`, `strony/`), w skarbonce, Klubie, panelu rodzica (karta zasad i wypłaty) i w ustawieniach trybu lokalnego. Cache `zds-v110`.
+
 - 2026-12-12 · Claude · VitaUp, nagrody liczone jak w ZDS: skarbonka pokazuje „do odebrania” (`earnings`: monety od dnia startu + bonus za pełny tydzień pn–nd, minus wypłacone), z sumą zarobioną i wypłaconą. Nowe `rewardLedger` w `reward.js`: wypłacona kwota pokrywa monety od najstarszych, takie monety są srebrne z ptaszkiem (pasek tygodnia, skarbonka, historia, kalendarz). W skarbonce informacja o bonusie +5 zł za pełny tydzień i postęp tygodnia. Panel rodzica VitaUp: karta „Wypłata nagrody” z przyciskiem „Wypłacono X zł” (zapis `paid` w zasadach ZDS przez `vitaup_write_reward`). Testy: bonus, wypłata, kolejność. Cache `zds-v109`.
 
 - 2026-12-12 · Claude · VitaUp: filtr transportu (`readOnlyFetch`) przepuszcza teraz `create_family` i `vitaup_delete_account` (tylko POST). Wcześniej oba były blokowane błędem READ_ONLY: nowe konto nie mogło założyć rodziny („Ten tryb VitaUp umożliwia wyłącznie odczyt danych”), a przycisk usuwania konta nic nie robił. Test w `tests/vitaup.test.js`. Cache `zds-v108`.

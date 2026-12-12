@@ -14,7 +14,7 @@ W sprawach dziecka powinien kontaktować się rodzic lub opiekun.
 Nie. Po wpisaniu imienia dziennik działa od razu, a dane zostają na telefonie.
 
 **Czym są monetki?**
-To umowna nagroda ustalana w rodzinie, czyli licznik motywacji. Nie są pieniędzmi, nie ma w aplikacji płatności ani wypłat.
+To licznik postępów. O tym, czy za monety jest jakakolwiek nagroda, jaka i w jakiej wysokości, decydują wyłącznie rodzice lub opiekunowie – oni też ją zapewniają i finansują. Autorzy aplikacji nie przyznają, nie gwarantują, nie przechowują ani nie wypłacają pieniędzy ani nagród. W aplikacji nie ma płatności ani przelewów; przycisk „Wypłacono” w panelu rodzica tylko zapisuje, że rodzic rozliczył nagrodę poza aplikacją.
 
 **Jak usunąć dane z telefonu?**
 Ustawienia (koło zębate w prawym górnym rogu) → „Moje dane” → „Usuń lokalne dane”. Usunięcie aplikacji również kasuje jej lokalną pamięć.

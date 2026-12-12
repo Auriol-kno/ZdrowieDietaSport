@@ -30,7 +30,7 @@ Zdjęcie posiłku jest opcjonalne: aplikacja używa tylko pliku wybranego przez 
 
 ## Dzieci i motywacja
 
-Profil dziecka oraz dostęp innych członków rodziny powinien konfigurować rodzic lub opiekun. VitaUp jest narzędziem do budowania nawyków, a nie usługą diagnostyczną. Monetki pokazują postęp według ustalonych zasad; nie są pieniędzmi, środkiem płatniczym ani gwarancją wypłaty. Nie uzależniamy podstawowego zapisywania posiłków, wody i ruchu od utworzenia konta.
+Profil dziecka oraz dostęp innych członków rodziny powinien konfigurować rodzic lub opiekun. VitaUp jest narzędziem do budowania nawyków, a nie usługą diagnostyczną. Monetki pokazują postęp według zasad ustalonych przez rodzica; nie są pieniędzmi, środkiem płatniczym ani gwarancją wypłaty. O ewentualnej nagrodzie, jej formie, wysokości i finansowaniu decydują wyłącznie rodzice lub opiekunowie; autorzy aplikacji nie przyznają, nie przechowują ani nie wypłacają pieniędzy ani nagród. Nie uzależniamy podstawowego zapisywania posiłków, wody i ruchu od utworzenia konta.
 
 ## Przechowywanie i usuwanie
 

@@ -22,7 +22,10 @@ MOTYWACJA, KTÓRA NIE ZNIKA PO TYGODNIU
 • Klub: poziomy, punkty i odznaki.
 • Podsumowanie tygodnia: woda, ruch, posiłki i dni z monetą.
 
-Monety są umowną nagrodą ustalaną w rodzinie. To licznik motywacji, a nie pieniądze ani wypłata. Odznaki nie oceniają wagi ani kalorii.
+NAGRODY USTALAJĄ RODZICE, NIE APLIKACJA
+Monety w VitaUp to wyłącznie licznik postępów. O tym, czy za monety jest jakakolwiek nagroda, jaka i w jakiej wysokości, decydują rodzice lub opiekunowie. Oni też ją zapewniają i finansują. Autorzy aplikacji nie przyznają, nie gwarantują, nie przechowują ani nie wypłacają żadnych pieniędzy ani nagród. Aplikacja nie ma płatności, zakupów ani przelewów, a kwota przy monecie to tylko umowna wartość wpisana przez rodzica.
+
+Odznaki nie oceniają wagi ani kalorii.
 
 JASNY ALBO CIEMNY
 Miękki, jasny wygląd na dzień i ciemny z limonkowym akcentem na wieczór. Zmieniasz jednym dotknięciem.
