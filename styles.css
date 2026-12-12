@@ -1894,3 +1894,9 @@ html[data-theme="blush"] body.vitaup-shell .vitaup-demo-button{background:#C4EC3
 html[data-theme="blush"] body.vitaup-shell .tabs[data-vu-nav="1"] button.vu-nav-plus svg{background:#C4EC3A;color:#18200A;}
 html[data-theme="sport"] body.vitaup-shell .tabs[data-vu-nav="1"] button.vu-nav-plus svg{background:#C4EC3A;color:#18200A;}
 html[data-theme="blush"] body.vitaup-shell .demo-form>button:not(.ghost),html[data-theme="blush"] body.vitaup-shell .vitaup-settings-entry{background:#C4EC3A;color:#18200A;border-color:#C4EC3A;}
+/* Logo 12.12: zielone jabłko w wklęsłym gnieździe; napis VitaUp bez kursywy, jak w zatwierdzonym logo. */
+body.vitaup-shell .vu-wordmark,.vitaup-shell .vu-onboard .vu-wordmark{font-style:normal!important;transform:none!important;font-weight:800!important;letter-spacing:-.03em!important;text-transform:none;}
+html[data-theme="blush"] .vu-wordmark span{color:#3F7F0E!important;}
+html[data-theme="sport"] .vu-wordmark span{color:#C4EC3A!important;}
+.vu-brand img,.vu-logo-btn img{box-shadow:0 2px 6px rgba(31,42,55,.18)!important;}
+.vu-onboard-logo{box-shadow:8px 8px 18px rgba(150,162,178,.55),-6px -6px 14px rgba(255,255,255,.9);}

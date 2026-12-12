@@ -3,7 +3,7 @@ const vitaup = { ready: false, connected: false, busy: false, message: '', notic
 const vitaupThemes = [['blush','Jasny'], ['sport','Ciemny']];
 const vitaupThemeKey = 'vitaup.sport.theme';
 function vuBrand(extra=''){
-  return `<div class="vu-brand ${extra}" aria-label="VitaUp"><img src="icons/icon-512.png" alt="" aria-hidden="true"><div class="vu-wordmark">VITA<span>UP.</span></div></div>`;
+  return `<div class="vu-brand ${extra}" aria-label="VitaUp"><img src="icons/icon-512.png" alt="" aria-hidden="true"><div class="vu-wordmark">Vita<span>Up</span></div></div>`;
 }
 function vuPrivacyLink(){return '<a class="vu-privacy-link" href="privacy.html">Polityka prywatności</a>';}
 function vuPrivacyCard(){return '<section class="card"><h2>Prywatność</h2><p>Sprawdź, gdzie zapisują się Twoje dane i jak je usunąć.</p>'+vuPrivacyLink()+'</section>';}
@@ -1191,7 +1191,7 @@ function vuWalletTotal(){
 }
 function vuMoney(v){return Number(v||0).toLocaleString(appLocale(),{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})+' zł';}
 function vuLogo(){
-  return `<button type="button" class="vu-brand vu-logo-btn" data-vu="home" aria-label="${vuT('VitaUp – ekran Dziś')}"><img src="icons/icon-512.png" alt="" aria-hidden="true"><span class="vu-wordmark">VITA<span>UP.</span></span></button>`;
+  return `<button type="button" class="vu-brand vu-logo-btn" data-vu="home" aria-label="${vuT('VitaUp – ekran Dziś')}"><img src="icons/icon-512.png" alt="" aria-hidden="true"><span class="vu-wordmark">Vita<span>Up</span></span></button>`;
 }
 function vuWalletBtn(){
   const total=vuWalletTotal();if(total===null)return '';

@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-12 · Claude · Nowe logo VitaUp (zatwierdzone przez właściciela): duże zielone jabłko w wklęsłym gnieździe na jasnym tle, bez strzałki i licznika. Podmienione ikony iOS (cały `AppIcon.appiconset`, RGB bez przezroczystości), PWA (192, 512, apple-touch, `icon.svg`), logo w nagłówku i na ekranie startowym; napis „VitaUp” bez kursywy jak w logo; kolor manifestu jasny. Zrzuty App Store odświeżone. Cache `zds-v101`.
+
 - 2026-12-12 · Claude · VitaUp (decyzja właściciela): na ikonach monet symbol „$” zamiast „zł” (kwoty w tekście nadal w zł); słowo „higiena” zastąpione „Twój dzień” (środek pierścieni, opisy, karta sklepu, podpisy zrzutów). Zrzuty App Store odświeżone. Cache `zds-v100`.
 
 - 2026-12-12 · Claude · Karta App Store pod nowy wygląd: opis, podtytuł, słowa kluczowe, tekst promocyjny i informacje o wydaniu (PL/EN) z pierścieniami, snem, licznikiem i skarbonką; notatki dla recenzenta (pierścienie, logo, dźwięk licznika bez uprawnień). Polityka prywatności (od 12.12): sen i licznik tylko na urządzeniu; opis automatycznej przestrzeni rodziny dla nowego konta (ZDS-026), wcześniej opisanej jako planowana; `privacy.html` i `strony/` odświeżone. Interfejs EN: ok. 200 nowych tłumaczeń, ekrany VitaUp i ustawienia lokalne tłumaczone przez `ZdsI18n.fragment`. Zrzuty EN z angielskim interfejsem i angielskimi przykładowymi daniami. Cache `zds-v99`.
