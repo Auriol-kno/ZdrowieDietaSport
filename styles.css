@@ -1932,3 +1932,5 @@ html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18
 .vu-payout{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:8px;}
 .vu-payout h3{margin:0;font-size:16px;}
 .vu-piggy-note{font-size:11.5px!important;color:#C9D3BC!important;font-style:italic;}
+.vu-ack{margin:6px 0 12px;padding:12px 14px;border-radius:16px;background:rgba(196,236,58,.16);border:1px solid rgba(140,194,31,.45);display:grid;gap:8px;}
+.vu-ack ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px;line-height:1.4;}

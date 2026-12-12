@@ -28,6 +28,12 @@ Materiały: teksty w `fastlane/metadata`, zrzuty w `fastlane/screenshots`, polit
 5. **Konto recenzenta musi mieć potwierdzony e-mail** (Auto Confirm), bo domyślny serwer pocztowy Supabase wysyła potwierdzenia tylko do członków zespołu; rejestracja nowych kont jest włączona.
 6. **Zgłosić aplikację do recenzji.** Automat z sekcji 8 zapisuje tylko kartę sklepu i nigdy nie wysyła zgłoszenia.
 
+### Ankieta wiekowa — pytania o pieniądze i nagrody
+
+- Hazard, symulowany hazard, loterie, konkursy z nagrodami: **Nie / Brak**. Aplikacja niczego nie losuje, nie organizuje konkursów i nie wypłaca nagród.
+- Zakupy w aplikacji, płatności: **Brak**.
+- Monety opisuj jako licznik postępów; nagrody ustalają i finansują rodzice poza aplikacją (opis w karcie, notatki dla recenzenta, `docs/WSPARCIE.md` → „Zasady korzystania”).
+
 ## 3. Informacje o aplikacji (App Information)
 
 | Pole | Wartość |

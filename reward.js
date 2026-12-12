@@ -61,15 +61,15 @@ function coinColumn(d) {
   const r = rw(), p = state.profiles.find((x) => x.id === state.current);
   const coins = weekCoins(p.id), n = coins.filter((c) => c.st === 'on').length;
   return iHtml`<div class="coinvial" role="img" aria-label="Monetki w tym tygodniu: ${n} z 7, ${n * r.perDay} zł">` +
-    coins.map((c) => `<span class="coinwrap"><i class="coin ${c.st}" title="${tr(c.label)} ${c.iso.slice(8)}.${c.iso.slice(5, 7)}">${c.st === 'on' || c.st === 'today' ? r.perDay + iFragment('<small>$</small>') : ''}</i><b>${tr(c.label)}</b></span>`).join('') + '</div>';
+    coins.map((c) => `<span class="coinwrap"><i class="coin ${c.st}" title="${tr(c.label)} ${c.iso.slice(8)}.${c.iso.slice(5, 7)}">${c.st === 'on' || c.st === 'today' ? r.perDay + iFragment('<small>★</small>') : ''}</i><b>${tr(c.label)}</b></span>`).join('') + '</div>';
 }
 
 function todayCoinCard() {
   const r = rw(), p = state.profiles.find((x) => x.id === state.current), c = dayCheck(p.id, dayKey());
   if (!c.steps.length) return '';
   const miss = c.steps.filter((s) => !s.ok);
-  if (!miss.length) return iHtml`<div class="coincard won"><i class="coin on big">${r.perDay}<small>$</small></i><div><strong>Dzisiejsza moneta zdobyta!</strong><span>+${r.perDay} zł do skarbonki. Brawo!</span></div></div>`;
-  return iHtml`<div class="coincard"><i class="coin today big">${r.perDay}<small>$</small></i><div><strong>Dzisiejsza moneta: jeszcze ${miss.length} ${miss.length === 1 ? 'krok' : 'kroki'}</strong>` +
+  if (!miss.length) return iHtml`<div class="coincard won"><i class="coin on big">${r.perDay}<small>★</small></i><div><strong>Dzisiejsza moneta zdobyta!</strong><span>+${r.perDay} zł do skarbonki. Brawo!</span></div></div>`;
+  return iHtml`<div class="coincard"><i class="coin today big">${r.perDay}<small>★</small></i><div><strong>Dzisiejsza moneta: jeszcze ${miss.length} ${miss.length === 1 ? 'krok' : 'kroki'}</strong>` +
     `<span>${miss.map((s) => esc(s.miss)).join(' · ')}</span></div></div>`;
 }
 
@@ -109,7 +109,7 @@ function rewardLedger(pid) {
   ev.sort((a, b) => a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : a.kind === 'day' ? -1 : 1);
   const paid = Math.max(0, Number(r.paid) || 0), paidDays = new Set();
   let cum = 0;
-  for (const x of ev) { cum += x.amt; if (cum <= paid + 1e-9 && x.kind === 'day') paidDays.add(x.iso); }
+  for (const x of ev) { cum += x.amt; if (paid > 0 && x.amt > 0 && cum <= paid + 1e-9 && x.kind === 'day') paidDays.add(x.iso); }
   const wk = monday(t); let weekGood = 0, weekLost = false;
   for (let i = 0; i < 7; i++) { const iso = ZdsRecipes.dayAfter(wk, i); if (iso > t) break; const ok = dayCheck(pid, iso).good; if (ok) weekGood++; else if (iso < t) weekLost = true; }
   const v = { ...e, paid, paidDays, bonus: Number(r.bonus) || 0, perDay: Number(r.perDay) || 0, weekGood, weekLost, bonuses: ev.filter((x) => x.kind === 'bonus') };
@@ -121,9 +121,9 @@ function rewardCard() {
   const r = rw(), p = kidProfile(), e = earnings(p.id), t = dayKey();
   const last = []; for (let i = 1; i <= 5; i++) { const iso = ZdsRecipes.dayAfter(t, -i); if (iso < r.start) break; const c = dayCheck(p.id, iso); last.push({ iso, c }); }
   const C = [['meals', tr('posiłki oznaczone jako zjedzone')], ['water', 'woda'], ['clean', tr('nic zakazanego')], ['move', 'ruch'], ['photo', tr('zdjęcie dania')]];
-  return iHtml`<div class="card rewardcard"><div class="rw-top"><span>${esc(p.name)} zarobił</span><strong>${e.toPay} zł</strong><em>do wypłaty</em></div>` +
+  return iHtml`<div class="card rewardcard"><div class="rw-top"><span>${esc(p.name)} zarobił</span><strong>${e.toPay} zł</strong><em>do odebrania</em></div>` +
     iHtml`<div class="rw-kpis"><span><b>${e.thisWeek} zł</b>ten tydzień</span><span><b>${e.month} zł</b>ten miesiąc</span><span><b>${e.days}</b>dobrych dni</span></div>` +
-    (e.toPay ? iHtml`<button type="button" class="rw-pay" data-action="rw-pay">Wypłacono ${e.toPay} zł: wyzeruj licznik</button>` : '') + '</div>' +
+    (e.toPay ? iHtml`<button type="button" class="rw-pay" data-action="rw-pay">Rozliczono ${e.toPay} zł: wyzeruj licznik</button>` : '') + '</div>' +
     iFragment('<div class="card"><h2>Zasady nagrody</h2><div class="grid">') +
     iHtml`<div class="field"><label for="rw-day" class="muted">Za dobry dzień (zł)</label><input type="number" id="rw-day" data-rw="perDay" min="0" max="100" step="0.5" inputmode="decimal" value="${r.perDay}"></div>` +
     iHtml`<div class="field"><label for="rw-bonus" class="muted">Bonus za 7 z 7 (zł)</label><input type="number" id="rw-bonus" data-rw="bonus" min="0" max="500" step="0.5" inputmode="decimal" value="${r.bonus}"></div></div>` +
@@ -162,12 +162,12 @@ function coinMark(iso) {
   const c = dayCheck(kidProfile().id, iso);
   if (!c.good) return '';
   const paidOut = rewardLedger(kidProfile().id).paidDays.has(iso);
-  return iHtml`<i class="coin on mini${paidOut ? ' paid' : ''}" title="Moneta${c.manual ? tr(' (ręcznie)') : ''}${paidOut ? tr(' · wypłacona') : ''}">${rw().perDay}</i>`;
+  return iHtml`<i class="coin on mini${paidOut ? ' paid' : ''}" title="Moneta${c.manual ? tr(' (ręcznie)') : ''}${paidOut ? tr(' · rozliczona') : ''}">${rw().perDay}</i>`;
 }
 function coinDayBox(iso) {
   if (iso > dayKey()) return '';
   const r = rw(), p = kidProfile(), c = dayCheck(p.id, iso), kid = isKid();
-  let h = '<div class="coinday">' + (c.good ? iHtml`<i class="coin on big">${r.perDay}<small>$</small></i><span><strong>Moneta ${c.manual ? tr('przyznana ręcznie') : 'zdobyta'}</strong>${esc(p.name)} +${r.perDay} zł</span>`
+  let h = '<div class="coinday">' + (c.good ? iHtml`<i class="coin on big">${r.perDay}<small>★</small></i><span><strong>Moneta ${c.manual ? tr('przyznana ręcznie') : 'zdobyta'}</strong>${esc(p.name)} +${r.perDay} zł</span>`
     : iHtml`<i class="coin miss big"></i><span><strong>Bez monety</strong>${esc(c.steps.filter((s) => !s.ok).map((s) => s.miss).join(' · ') || tr('brak wpisów'))}</span>`);
   if (!kid && (!c.good || c.manual)) h += `<button type="button" class="small ${c.manual ? 'ghost' : ''}" data-action="rw-grant" data-day="${iso}">${c.manual ? tr('Cofnij') : tr('Przyznaj monetę')}</button>`;
   return h + '</div>';

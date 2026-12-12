@@ -727,7 +727,7 @@ const NEED_OK = {
   'k-drink-del': (t) => ({ title: iMessage`Usunąć napój „${lbl(t)}”?`, text: '', yes: tr('Usuń') }),
   'k-plan-rm': () => ({ title: tr('Usunąć danie z planu?'), text: '', yes: tr('Usuń') }),
   'rw-grant': (t) => (rw().manual && rw().manual[t.dataset.day] ? { title: tr('Cofnąć ręcznie przyznaną monetę?'), text: '', yes: tr('Cofnij') } : { title: tr('Przyznać monetę za ten dzień?'), text: iMessage`Dzień ${t.dataset.day.slice(8)}.${t.dataset.day.slice(5, 7)} będzie liczony jako dobry, nawet jeśli nie spełnił zasad.`, yes: tr('Przyznaj') }),
-  'rw-pay': () => ({ title: tr('Wypłacono pieniądze?'), text: tr('Licznik „do wypłaty” wyzeruje się. Zarobione monety i statystyki zostają.'), yes: tr('Tak, wyzeruj') }),
+  'rw-pay': () => ({ title: tr('Nagroda rozliczona?'), text: tr('Zapisujemy, że nagrodę rozliczyłeś poza aplikacją. Licznik „do odebrania” wyzeruje się, monety i statystyki zostają.'), yes: tr('Tak, wyzeruj') }),
 };
 function askConfirm(o) {
   return new Promise((res) => {

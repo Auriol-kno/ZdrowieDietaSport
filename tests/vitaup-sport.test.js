@@ -143,6 +143,10 @@ run('vitaup.local=true');
   assert(!L.paidDays.has('2026-12-07'),'bonus zjada resztę wypłaty, nowsze monety są do odebrania');
   assert.match(run('vuPiggy()'),/do odebrania/);
   assert.match(run('vuPiggy()'),/Bonus za pełny tydzień/);
+  RW.paid=0;RW.perDay=0;RW.bonus=0;sandbox.rewardLedger._c=null;L=run('rewardLedger("demo-child")');
+  assert.equal(L.paidDays.size,0,'bez kwoty żadna moneta nie jest rozliczona');
+  assert.match(run('vuPiggy()'),/9 monet/);
+  RW.perDay=1;RW.bonus=5;
   sandbox.state.days=JSON.parse(saved);RW.start='2026-12-07';RW.paid=0;sandbox.rewardLedger._c=null;
 }
 console.log('VitaUp Soft Pro: pierścienie, sen i licznik — OK');
