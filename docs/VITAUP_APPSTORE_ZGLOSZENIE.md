@@ -9,7 +9,7 @@ Materiały: teksty w `fastlane/metadata`, zrzuty w `fastlane/screenshots`, polit
 | Element | Gdzie | Uwaga |
 | --- | --- | --- |
 | Teksty karty sklepu PL i EN | `fastlane/metadata/{pl,en-US}` | Nazwa, podtytuł, opis, słowa kluczowe, tekst promocyjny, nowości |
-| Zrzuty 1290 × 2796 (iPhone 6,9") | `fastlane/screenshots/{pl,en-US}` | 6 ekranów, wyłącznie dane fikcyjne; odtwarza je `npm run appstore:zrzuty` |
+| Zrzuty 1290 × 2796 (iPhone 6,9") | `fastlane/screenshots/{pl,en-US}` | 7 ekranów w wyglądzie Soft Pro z podpisami PL/EN, wyłącznie dane fikcyjne (profil „Alex”); odtwarza je `npm run appstore:zrzuty` (Python Playwright + Chrome) |
 | Uwagi dla recenzenta (po angielsku) | `fastlane/metadata/review_information/notes.txt` | Tłumaczenie w sekcji 7 |
 | Usuwanie konta w aplikacji | Ustawienia → „Konto i dane” | Kod gotowy; wymaga wgrania funkcji SQL, patrz sekcja 2 |
 | Strona wsparcia i polityka prywatności | `docs/WSPARCIE.md`, `docs/VITAUP_PRIVACY.md` | Adresy w sekcji 3 |
@@ -46,7 +46,7 @@ Materiały: teksty w `fastlane/metadata`, zrzuty w `fastlane/screenshots`, polit
 
 ## 4. Wersja 1.0
 
-Teksty bierz z `fastlane/metadata` — są w limitach Apple (nazwa 6/30, podtytuł 28/30, słowa kluczowe 87/100, tekst promocyjny 122/170). Zrzuty: 6 plików 1290 × 2796 z katalogu `fastlane/screenshots/pl` (ten sam zestaw dla EN). Apple przeskaluje je na mniejsze iPhone'y. Wydanie: ręczne po zatwierdzeniu, żeby mieć kontrolę nad datą.
+Teksty bierz z `fastlane/metadata` — są w limitach Apple (nazwa 6/30, podtytuł 28/30, słowa kluczowe 87/100, tekst promocyjny 122/170). Zrzuty: 7 plików 1290 × 2796 z katalogu `fastlane/screenshots/pl` (EN: te same ekrany z angielskimi podpisami w `en-US`). Apple przeskaluje je na mniejsze iPhone'y. Wydanie: ręczne po zatwierdzeniu, żeby mieć kontrolę nad datą.
 
 ## 5. Deklaracja prywatności (App Privacy)
 

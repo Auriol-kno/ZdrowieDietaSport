@@ -7,7 +7,7 @@
     "build": "node tools/vitaup-web.js",
     "ios:prepare": "git show origin/main:config.js | node tools/vitaup-web.js --existing-zds && CAP_TELEMETRY_DISABLED=1 cap sync ios",
     "ios:sync": "npm run build && CAP_TELEMETRY_DISABLED=1 cap sync ios",
-    "appstore:zrzuty": "npm run build && node tools/appstore-screenshots.cjs",
+    "appstore:zrzuty": "python3 tools/appstore-screenshots.py",
     "strony": "node tools/render-vitaup-site.cjs"
   },
   "engines": {
