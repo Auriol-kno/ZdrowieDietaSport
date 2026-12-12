@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-12 · Claude · Ikona: limonkowa ramka rysowana jako superelipsa o kształcie maski iOS, więc jej rogi pokrywają się z zaokrągleniem ikony na ekranie głównym (wcześniej prostokąt z mniejszym promieniem wyglądał na „kanciasty”).
+
 - 2026-12-12 · Claude · Jasny motyw: delikatne tło „szklana tafla” (lekki fiolet w lewym górnym rogu → lekka limonka w prawym dolnym) i półprzezroczyste karty z rozmyciem na wszystkich ekranach; ciemny motyw bez zmian. Cache `zds-v104`.
 
 - 2026-12-12 · Claude · Logo (zatwierdzone): świecąca limonkowa ramka (poświata jak w dawnej ciemnej ikonie) na jasnym, wklęsłym kaflu z jabłkiem w gnieździe. Ikony iOS/PWA i zrzuty App Store odświeżone.
