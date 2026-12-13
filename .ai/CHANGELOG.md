@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-13 · Claude · Spisana lista zamówiona przez właściciela 13.12 w `docs/VITAUP_BACKLOG_2026-12-13.md` (12 punktów z proponowaną kolejnością) i pozycja ZDS-026 w `.ai/TASKS.md`. Diagnoza wylogowywania: w logach Supabase z ostatniej doby same logowania hasłem i zero odświeżeń sesji; w VitaUp brakuje wznowienia odświeżania tokenu po powrocie z tła, a błąd „brak sesji” kasuje sesję z Keychaina nawet przy problemie z siecią.
+
 - 2026-12-12 · Claude · Nagrody bezpieczniej i jaśniej (zgoda właściciela na wszystkie propozycje): na monetach gwiazdka ★ zamiast „$” (kwoty dalej w zł); „Wypłacono/wypłata” → „Rozliczono/rozliczenie” (VitaUp, karta nagrody ZDS w tej gałęzi, potwierdzenia); jednorazowa karta „Zanim ustawisz nagrody” z przyciskiem „Rozumiem” w panelu rodzica (przycisk „Rozliczono” dopiero po potwierdzeniu, `vitaup.rewardAck.v1`); tryb bez konta domyślnie bez kwoty – skarbonka liczy monety, kwotę „ustala się z rodzicem”; `WSPARCIE.md` → „Zasady korzystania”; instrukcja zgłoszenia → odpowiedzi ankiety wiekowej o hazard/konkursy/nagrody. Poprawka: przy zerowej kwocie monety nie są oznaczane jako rozliczone. Zrzuty App Store odświeżone. Cache `zds-v111`.
 
 - 2026-12-12 · Claude · Jasna informacja o nagrodach (decyzja właściciela): o nagrodzie, jej formie, wysokości i finansowaniu decydują wyłącznie rodzice, nie aplikacja ani jej autorzy; aplikacja nie przyznaje, nie przechowuje i nie wypłaca pieniędzy. Dodane w opisie App Store (PL/EN, osobna sekcja), notatkach dla recenzenta, WSPARCIE, polityce prywatności (+ `privacy.html`, `strony/`), w skarbonce, Klubie, panelu rodzica (karta zasad i wypłaty) i w ustawieniach trybu lokalnego. Cache `zds-v110`.
