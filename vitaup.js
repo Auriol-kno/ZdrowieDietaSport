@@ -13,7 +13,8 @@ const vitaupActions = new Set([
   'hero-sync', 'vitaup-refresh', 'vitaup-logout', 'cal-peek', 'journal-today', 'photo-view',
   'vitaup-issue-qr', 'vitaup-revoke-phones',
   'vitaup-ask-delete', 'vitaup-cancel-delete', 'vitaup-delete-account',
-  'chk-top', 'measure-month', 'doc-propose', 'bk-download',
+  'chk-top', 'measure-month', 'measure-add', 'measure-edit', 'measure-delete', 'measure-cancel', 'measure-photo',
+  'doc-propose', 'bk-download',
   'st-range', 'rep-prep', 'rep-send', 'stats-share',
   'k-back', 'k-open', 'k-kat', 'k-diet', 'k-port', 'k-cook', 'k-cook-exit', 'k-timer',
   'k-timer-stop', 'k-prev', 'k-next', 'k-day', 'k-mon', 'k-sub', 'k-wk', 'k-copy',
@@ -108,6 +109,16 @@ function vitaupContext(activeTab) {
     <div class="vitaup-context-tools">${vuWalletBtn()}<button type="button" class="vu-icon-btn" data-action="cal-peek" aria-label="${esc(tr('Kalendarz'))}">${vuIcon('calendar')}</button>${gear}</div></div>${language?`<div class="vitaup-context-lang">${language}</div>`:''}${status}`;
 }
 
+/* Zakładka „Plan” u rodzica: ten sam edytor planu co w VitaUp, z wyborem dnia z kalendarza. */
+function vitaupPlanTab() {
+  if (!VITAUP) return typeof viewPlan === 'function' ? viewPlan() : '';
+  if (parent && !vuParentWrite()) return typeof viewPlan === 'function' ? viewPlan() : '';
+  if (!parent) return vuPlanBody();
+  const kid = (state.profiles.find((p) => p.id === state.current) || {}).name || '';
+  return iHtml`<div class="vu-parent"><header class="demo-settings-head"><h1>Plan posiłków</h1>
+    <p>${esc(kid)} · dziś i dowolny dzień z kalendarza</p></header>` + vuPlanBody() + '</div>';
+}
+
 function vitaupParentPanel() {
   const sections = [['ust', 'Rodzina'], ['pomiary', 'Pomiary'], ['lekarz', 'Notatki lekarza']];
   const header = iHtml`<header class="demo-settings-head"><h1>Panel rodzica</h1><p>${esc(state.fam.name || '')}</p></header>
@@ -188,7 +199,9 @@ function vitaupLimit(view) {
     }
   }
   for (const form of view.querySelectorAll('form')) {
-    if(parent&&['family-reward','payout'].includes(form.dataset.vuForm)&&state.fam?.role==='rodzic'&&window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true)continue;
+    // Rodzic prowadzi nagrody, plan, bazę potraw i pomiary dziecka.
+    if(parent&&['family-reward','payout','plan','dish'].includes(form.dataset.vuForm)&&state.fam?.role==='rodzic'&&window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true)continue;
+    if(parent&&form.classList.contains('measure-form'))continue;
     if(form.dataset.vuForm==='range'&&allowEnergy())continue;
     if (vuWritable() && !parent && form.hasAttribute('data-vu-form')) continue;
     form.hidden = true;
@@ -565,8 +578,13 @@ function vuHome(){
 
 /* Plan posiłków: dziś i dwa dni do przodu. Dania wybiera się z bazy rodziny albo wpisuje ręcznie.
    Dziecko w rodzinie proponuje, rodzic akceptuje. Baza potraw jest edytowalna dla rodzica i w trybie bez konta. */
-function vuPlanDays(){const t=dayKey();return [t,ZdsRecipes.dayAfter(t,1),ZdsRecipes.dayAfter(t,2)];}
-function vuPlanIso(){const days=vuPlanDays();if(!days.includes(vu.planIso))vu.planIso=days.includes(journalKey())?journalKey():days[0];return vu.planIso;}
+function vuPlanDays(){
+  const t=dayKey(),base=[t,ZdsRecipes.dayAfter(t,1),ZdsRecipes.dayAfter(t,2)];
+  // Rodzic może wybrać dowolny dzień z kalendarza; dochodzi wtedy jako czwarta zakładka.
+  if(vu.planIso&&!base.includes(vu.planIso)&&vu.planIso>=t)base.push(vu.planIso);
+  return base;
+}
+function vuPlanIso(){const days=vuPlanDays();if(!days.includes(vu.planIso))vu.planIso=days[0];return vu.planIso;}
 function vuParentWrite(){return parent&&state.fam?.role==='rodzic'&&window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true;}
 function vuPlanEditable(){return vuWritable()||vuParentWrite();}
 function vuProposes(){return !vitaup.local&&!vitaup.demo&&!parent&&cur().role==='dziecko';}
@@ -578,7 +596,7 @@ function vuPlanEntryName(entry){
   return String(entry?.name||'').trim();
 }
 function vuPlanList(iso,key){return state.plan?.[iso+'|'+key]||[];}
-function vuPlanDayLabel(iso){const t=dayKey();return iso===t?'Dziś':iso===ZdsRecipes.dayAfter(t,1)?'Jutro':'Pojutrze';}
+function vuPlanDayLabel(iso){const t=dayKey();return iso===t?'Dziś':iso===ZdsRecipes.dayAfter(t,1)?'Jutro':iso===ZdsRecipes.dayAfter(t,2)?'Pojutrze':'Wybrany dzień';}
 
 function vuDishPicker(){
   const pick=vu.pick;if(!pick)return '';
@@ -591,7 +609,7 @@ function vuDishPicker(){
     <div class="vu-pick-head"><h2>${vuT(meal?.[1]||'Posiłek')} · ${esc(vuFormatDate(pick.iso))}</h2><button type="button" class="vu-pick-x" data-vu="plan-cancel" aria-label="${vuT('Zamknij')}">${vuIcon('close')}</button></div>
     <input type="search" class="vu-pick-q" data-vu-input="pick" value="${esc(vu.pickQ||'')}" placeholder="${vuT('Szukaj w bazie potraw')}" autocomplete="off">
     <div class="vu-pick-list">${list.length?list.map(r=>`<button type="button" data-vu="plan-add" data-rid="${esc(r.id)}">${esc(r.name)}${r.kcal?`<small>${Math.round(r.kcal)} kcal</small>`:''}</button>`).join(''):`<p class="vu-footnote">${vuT('Nic nie pasuje. Wpisz własne danie poniżej.')}</p>`}</div>
-    <form class="vu-form" data-vu-form="plan"><label>${vuT('Albo wpisz własne danie')}<input name="name" list="vu-dishes" maxlength="160" placeholder="${vuT('Nazwa dania')}" autocomplete="off"></label><p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">${vuT(vuProposes()?'Zaproponuj':'Dodaj do planu')}</button></form>${vuDishList('vu-dishes')}</section>`;
+    <form class="vu-form" data-vu-form="plan"><label>${vuT('Albo wpisz własne danie')}<input name="name" data-vu-sugg="1" maxlength="160" placeholder="${vuT('Nazwa dania')}" autocomplete="off"></label><p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">${vuT(vuProposes()?'Zaproponuj':'Dodaj do planu')}</button></form></section>`;
 }
 
 function vuDishBaseCard(){
@@ -643,10 +661,14 @@ function vuDishBaseDel(id){
   render();
 }
 
-function vuPlan(){
+function vuPlan(){return vuHeader('Plan posiłków','Dziś i dwa dni do przodu.')+vuPlanBody();}
+
+function vuPlanBody(){
   const iso=vuPlanIso(),days=vuPlanDays(),edit=vuPlanEditable();
-  const conflict=vuFamilyQueue().plan?.conflict&&vuFamilyWritable()?`<div class="vu-notice" role="alert">Plan zmienił się także w ZDS. <button data-vu="resolve-family" data-kind="plan" data-choice="server">Użyj ZDS</button><button data-vu="resolve-family" data-kind="plan" data-choice="mine">Zachowaj mój plan</button></div>`:'';
+  const conflict=vuFamilyQueue().plan?.conflict&&vuPlanEditable()?`<div class="vu-notice" role="alert">Plan zmienił się także w ZDS. <button data-vu="resolve-family" data-kind="plan" data-choice="server">Użyj ZDS</button><button data-vu="resolve-family" data-kind="plan" data-choice="mine">Zachowaj mój plan</button></div>`:'';
   const tabs=`<div class="vu-plan-days" role="group" aria-label="${vuT('Dzień planu')}">${days.map(d=>`<button type="button" data-vu="plan-day" data-iso="${d}" aria-pressed="${d===iso}"><strong>${vuT(vuPlanDayLabel(d))}</strong><small>${esc(vuFormatDate(d).replace(/^\w+,\s*/,''))}</small></button>`).join('')}</div>`;
+  const picker=(key)=>vu.pick&&vu.pick.iso===iso&&vu.pick.key===key?vuDishPicker():'';
+  const dateField=edit?`<label class="vu-plan-date">${vuT('Inny dzień z kalendarza')}<input type="date" data-vu-date="plan" value="${iso}" min="${dayKey()}" max="${ZdsRecipes.dayAfter(dayKey(),120)}"></label>`:'';
   const rows=MEALS.map(([key,name,time])=>{
     const list=vuPlanList(iso,key);
     const items=list.map((entry,i)=>{
@@ -654,14 +676,13 @@ function vuPlan(){
       const proposal=!!entry.prop;
       return `<li class="${proposal?'prop':''}"><span>${esc(label)}${proposal?`<i>${vuT('propozycja')}</i>`:''}</span>${edit?`${proposal&&(vuParentWrite()||vitaup.local)?`<button type="button" data-vu="plan-accept" data-iso="${iso}" data-key="${key}" data-i="${i}" aria-label="${vuT('Akceptuj')}">${vuIcon('check')}</button>`:''}<button type="button" data-vu="plan-del" data-iso="${iso}" data-key="${key}" data-i="${i}" aria-label="${vuT('Usuń z planu')}: ${esc(label)}">×</button>`:''}</li>`;
     }).join('');
-    return `<div class="vu-plan-meal"><div class="vu-plan-head"><strong>${vuT(name)}</strong><small>${esc(state.mealTimes?.[key]||time)}</small></div>${items?`<ul class="vu-plan-items">${items}</ul>`:`<p class="vu-plan-empty">${vuT('Bez planu')}</p>`}${edit?`<button type="button" class="vu-plan-add" data-vu="plan-pick" data-iso="${iso}" data-key="${key}">${vuIcon('plus')}${vuT(vuProposes()?'Zaproponuj danie':'Wybierz danie')}</button>`:''}</div>`;
+    return `<div class="vu-plan-meal"><div class="vu-plan-head"><strong>${vuT(name)}</strong><small>${esc(state.mealTimes?.[key]||time)}</small></div>${items?`<ul class="vu-plan-items">${items}</ul>`:`<p class="vu-plan-empty">${vuT('Bez planu')}</p>`}${edit?`<button type="button" class="vu-plan-add" data-vu="plan-pick" data-iso="${iso}" data-key="${key}">${vuIcon('plus')}${vuT(vuProposes()?'Zaproponuj danie':'Wybierz danie')}</button>`:''}${picker(key)}</div>`;
   }).join('');
-  return vuHeader('Plan posiłków','Dziś i dwa dni do przodu.')+conflict+tabs+
-    `<section class="vu-plan">${rows}</section>`+
-    (vu.pick&&vu.pick.iso===iso?vuDishPicker():'')+
+  return conflict+tabs+dateField+`<section class="vu-plan">${rows}</section>`+
     (vuProposes()?`<p class="vu-footnote">${vuT('Twoje propozycje zobaczy rodzic i może je zatwierdzić.')}</p>`:'')+
     vuDishBaseCard();
 }
+
 function vuProgress(){
   const today=dayKey(),days=Array.from({length:7},(_,i)=>ZdsRecipes.dayAfter(today,i-6));
   const rows=days.map(iso=>({iso,d:vuDayData(iso),coin:vuEarned(iso)}));
@@ -696,7 +717,7 @@ function vuFood(){
       const photo=photosOf(m)[0];
       const thumb=photo&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(photo.src||'');
       const hasEntry=!!(m.items?.length||photosOf(m).length);
-      return `<article class="vu-meal ${status?'logged':''}${key===nextKey?' next':''}"><time>${esc(state.mealTimes?.[key]||time)}</time><div class="vu-meal-thumb">${thumb?`<button type="button" data-action="photo-view" data-meal="${key}" data-i="0" aria-label="${vuT('Powiększ zdjęcie')}"><img src="${esc(photo.src)}" alt="${vuT(name)}"></button>`:vuIcon('food')}</div><div class="vu-meal-info">${key===nextKey?`<b class="vu-now">${vuT('TERAZ')}</b>`:''}<h2>${vuT(name)}</h2><p>${esc(label.text)}</p><small>${status?vuT('Zjedzone'):hasEntry?vuT('Do potwierdzenia'):label.planned?vuT('Plan'):vuT('Brak wpisu')}</small></div>${vuWritable()?`<button type="button" class="vu-status" data-vu="toggle-meal" data-key="${key}" aria-label="${vuT(status?'Cofnij potwierdzenie':'Potwierdź zjedzenie')}: ${vuT(name)}" aria-pressed="${status}">${status?vuIcon('check'):''}</button><button type="button" class="vu-edit-meal" data-vu="${hasEntry?'edit-meal':'meal'}" data-key="${key}" aria-label="${vuT(hasEntry?'Edytuj szczegóły':'Dodaj szczegóły')}: ${vuT(name)}">${hasEntry?vuIcon('food'):vuIcon('plus')}<span>${hasEntry?'Edytuj':'Dodaj szczegóły'}</span></button>${hasEntry?`<div class="vu-row-actions"><button type="button" data-vu="remove-meal" data-key="${key}">Usuń wpis</button>${photosOf(m).map((_,i)=>`<button type="button" data-vu="remove-photo" data-key="${key}" data-index="${i}">Usuń zdjęcie ${i+1}</button>`).join('')}</div>`:''}`:`<span class="vu-status" aria-label="${status?vuT('Zjedzone'):vuT('Niepotwierdzone')}">${status?vuIcon('check'):''}</span>`}</article>`;
+      return `<article class="vu-meal ${status?'logged':''}${key===nextKey?' next':''}"><time>${esc(state.mealTimes?.[key]||time)}</time><div class="vu-meal-thumb">${thumb?`<button type="button" data-action="photo-view" data-meal="${key}" data-i="0" aria-label="${vuT('Powiększ zdjęcie')}"><img src="${esc(photo.src)}" alt="${vuT(name)}"></button>`:vuIcon('food')}</div><div class="vu-meal-info">${key===nextKey?`<b class="vu-now">${vuT('TERAZ')}</b>`:''}<h2>${vuT(name)}</h2><p>${esc(label.text)}</p><small>${status?vuT('Zjedzone'):hasEntry?vuT('Do potwierdzenia'):label.planned?vuT('Plan'):vuT('Brak wpisu')}</small></div>${vuWritable()?`<button type="button" class="vu-status" data-vu="toggle-meal" data-key="${key}" aria-label="${vuT(status?'Cofnij potwierdzenie':'Potwierdź zjedzenie')}: ${vuT(name)}" aria-pressed="${status}">${status?vuIcon('check'):''}</button><button type="button" class="vu-edit-meal" data-vu="${hasEntry?'edit-meal':'meal'}" data-key="${key}" aria-label="${vuT(hasEntry?'Edytuj szczegóły':'Dodaj szczegóły')}: ${vuT(name)}">${hasEntry?vuIcon('food'):vuIcon('plus')}<span>${hasEntry?'Edytuj':'Dodaj szczegóły'}</span></button><button type="button" class="vu-propose" data-vu="propose" data-key="${key}" aria-label="${vuT(vuProposes()?'Zaproponuj danie na jutro':'Zaplanuj danie na jutro')}: ${vuT(name)}">${vuIcon('calendar')}<span>${vuT(vuProposes()?'Zaproponuj na jutro':'Zaplanuj na jutro')}</span></button>${hasEntry?`<div class="vu-row-actions"><button type="button" data-vu="remove-meal" data-key="${key}">Usuń wpis</button>${photosOf(m).map((_,i)=>`<button type="button" data-vu="remove-photo" data-key="${key}" data-index="${i}">Usuń zdjęcie ${i+1}</button>`).join('')}</div>`:''}`:`<span class="vu-status" aria-label="${status?vuT('Zjedzone'):vuT('Niepotwierdzone')}">${status?vuIcon('check'):''}</span>`}</article>`;
     }).join('')}</section>`+
     (vuWritable()?`<button type="button" class="vu-primary" data-vu="page" data-page="add-meal">${vuIcon('plus')}${vuT('Zapisz posiłek')}</button>`:`<p class="vu-footnote">${vuT('Nowe wpisy wprowadź w ZDS. Tutaj odświeżysz i obejrzysz dziennik.')}</p>`)+
     `<button type="button" class="vu-secondary" data-tab="przepisy">${vuIcon('recipe')}${vuT('Dania dla mnie')}</button>`;
@@ -730,10 +751,10 @@ function vuMealBubble(){
       <div class="vu-bubble-top"><small>${esc(at)} · ${vuT('PORA POSIŁKU')}</small><strong>${vuT(name)}</strong></div>
       <div class="vu-bubble-plus" aria-hidden="true">${vuIcon('plus')}</div>
       <input type="hidden" name="meal" value="${esc(key)}"><input type="hidden" name="time" value="${esc(vuLocalTime())}">
-      <input class="vu-bubble-field" type="text" name="dish" list="vu-bubble-dishes" maxlength="160" value="${esc(plan[0]||'')}" placeholder="${vuT('Co zjadłeś?')}" autocomplete="off" enterkeyhint="done">
+      <input class="vu-bubble-field" type="text" name="dish" data-vu-sugg="1" maxlength="160" value="${esc(plan[0]||'')}" placeholder="${vuT('Co zjadłeś?')}" autocomplete="off" enterkeyhint="done">
       <button type="submit" class="vu-bubble-cta">${vuT('Dodaj posiłek')}</button>
       <p class="vu-form-error" role="alert"></p>
-    </form>${vuDishList('vu-bubble-dishes')}</div>`;
+    </form></div>`;
 }
 
 // Podpowiedzi dań: najpierw to, co użytkownik jadł ostatnio, potem baza przepisów.
@@ -750,7 +771,41 @@ function vuDishNames(){
   try{ for(const r of (typeof allRecipes==='function'?allRecipes():[])){add(r.name);if(out.length>=90)break;} }catch(e){/* baza przepisów może być niegotowa */}
   return out;
 }
-function vuDishList(id){return `<datalist id="${id}">${vuDishNames().map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>`;}
+/* Podpowiedzi rysujemy sami pod polem. iOS pokazuje <datalist> tylko w pasku klawiatury,
+   więc lista musi być zwykłym elementem strony. Nie przerysowujemy widoku, żeby nie gubić pisania. */
+function vuSuggPool(){
+  const out=vuDishNames();
+  try{ if(typeof suggPool==='function')for(const x of suggPool())if(x&&x.name)out.push(String(x.name)); }catch(e){/* baza produktów może być niegotowa */}
+  const seen=new Set(),res=[];
+  for(const n of out){const k=n.toLowerCase();if(!seen.has(k)){seen.add(k);res.push(n);}}
+  return res;
+}
+function vuSuggMatch(q){
+  const n=String(q||'').trim().toLowerCase();
+  if(n.length<2)return [];
+  const pool=vuSuggPool(),starts=[],rest=[];
+  for(const x of pool){const l=x.toLowerCase();if(l===n)continue;if(l.startsWith(n))starts.push(x);else if(l.includes(n))rest.push(x);}
+  return starts.concat(rest).slice(0,6);
+}
+function vuSuggShow(input){
+  const host=input?.parentElement;if(!host)return;
+  const list=vuSuggMatch(input.value);
+  let box=host.querySelector('.vu-sugg');
+  if(!list.length){if(box)box.remove();return;}
+  if(!box){box=document.createElement('div');box.className='vu-sugg';box.setAttribute('role','listbox');host.appendChild(box);}
+  box.innerHTML=list.map(n=>`<button type="button" data-vu="sugg-pick" role="option" data-v="${esc(n)}">${esc(n)}</button>`).join('');
+}
+// Wybór dania otwiera się w karcie posiłku, więc przewijamy do niego, żeby było widać, że coś się stało.
+function vuShowPick(){
+  if(typeof requestAnimationFrame!=='function')return;
+  requestAnimationFrame(()=>{try{document.querySelector('.vu-pick')?.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}});
+}
+function vuSuggPick(t){
+  const box=t.parentElement,host=box?.parentElement;
+  const input=host?.querySelector('input[type=text],input[name=dish],input[name=name]');
+  if(input){input.value=t.dataset.v||'';try{input.focus();}catch(e){}}
+  box?.remove();vuDishSync();
+}
 function vuDishDraft(){
   if(!Array.isArray(vu.dishes)){
     const items=vu.edit?.kind==='meal'?(vu.edit.row.items||[]).map(x=>String(x.name||'').trim()).filter(Boolean):[];
@@ -764,8 +819,8 @@ function vuDishSync(){
 }
 function vuDishRows(){
   const rows=vuDishDraft();
-  return `<div class="vu-dishes">${rows.map((v,i)=>`<div class="vu-dish-row"><input type="text" name="dish" list="vu-dishes" maxlength="160" value="${esc(v)}" placeholder="${i?vuT('Kolejne danie'):vuT('Nazwa dania')}" autocomplete="off" enterkeyhint="done">${rows.length>1?`<button type="button" class="vu-dish-del" data-vu="dish-del" data-i="${i}" aria-label="${vuT('Usuń danie')} ${i+1}">×</button>`:''}</div>`).join('')}</div>`+
-    (rows.length<8?`<button type="button" class="vu-dish-add" data-vu="dish-add">${vuIcon('plus')}${vuT('Dodaj kolejne danie')}</button>`:'')+vuDishList('vu-dishes');
+  return `<div class="vu-dishes">${rows.map((v,i)=>`<div class="vu-dish-row"><input type="text" name="dish" data-vu-sugg="1" maxlength="160" value="${esc(v)}" placeholder="${i?vuT('Kolejne danie'):vuT('Nazwa dania')}" autocomplete="off" enterkeyhint="done">${rows.length>1?`<button type="button" class="vu-dish-del" data-vu="dish-del" data-i="${i}" aria-label="${vuT('Usuń danie')} ${i+1}">×</button>`:''}</div>`).join('')}</div>`+
+    (rows.length<8?`<button type="button" class="vu-dish-add" data-vu="dish-add">${vuIcon('plus')}${vuT('Dodaj kolejne danie')}</button>`:'');
 }
 
 function vuLocalTime(){
@@ -865,7 +920,9 @@ function vuGo(page,keepEdit=false){
 }
 
 function vitaupSportClick(t){
-  if(!vitaup.connected||parent&&!['resolve-family','pay-out','reward-ack'].includes(t.dataset.vu))return;
+  // Rodzic planuje posiłki i prowadzi bazę potraw, więc te akcje działają także w panelu rodzica.
+  const parentOk=['resolve-family','pay-out','reward-ack','plan-day','plan-pick','plan-cancel','plan-add','plan-del','plan-accept','dish-base-del','sugg-pick'];
+  if(!vitaup.connected||parent&&!parentOk.includes(t.dataset.vu))return;
   if(t.dataset.vu==='pay-out')return void vuPayOut();
   if(t.dataset.vu==='reward-ack'){try{localStorage.setItem(VU_REWARD_ACK,'1');}catch(e){}return render();}
   const a=t.dataset.vu;
@@ -873,11 +930,17 @@ function vitaupSportClick(t){
   if(a==='home'){journalDate=null;return vuGo('home');}
   if(a==='tm')return vuTimerClick(t);
   if(a==='plan-day'){if(vuPlanDays().includes(t.dataset.iso)){vu.planIso=t.dataset.iso;vu.pick=null;}return render();}
-  if(a==='plan-pick'){vu.pick={iso:t.dataset.iso,key:t.dataset.key};vu.pickQ='';return render();}
+  if(a==='plan-pick'){vu.pick={iso:t.dataset.iso,key:t.dataset.key};vu.pickQ='';render();return vuShowPick();}
   if(a==='plan-cancel'){vu.pick=null;vu.pickQ='';return render();}
   if(a==='plan-add')return vuPlanAdd({rid:t.dataset.rid});
   if(a==='plan-del'||a==='plan-accept')return vuPlanRowAction(a,t);
   if(a==='dish-base-del')return vuDishBaseDel(t.dataset.id);
+  if(a==='sugg-pick')return vuSuggPick(t);
+  if(a==='propose'){
+    const iso=ZdsRecipes.dayAfter(dayKey(),1);
+    vu.planIso=iso;vu.pick={iso,key:t.dataset.key};vu.pickQ='';
+    vuGo('plan');return vuShowPick();
+  }
   if(a==='sound'){const p=vuPrefs();p.sound=t.dataset.v;vuPrefsSave(p);vuBeep(1);return render();}
   if(a==='sound-test')return vuBeep(1,true);
   if(a==='dish-add'){vuDishSync();vuDishDraft().push('');return render();}
@@ -949,6 +1012,13 @@ function vitaupSportClick(t){
 }
 
 function vitaupSportInput(t){
+  if(t?.dataset?.vuSugg){vuSuggShow(t);return true;}
+  // Rodzic planuje posiłki na dowolny dzień kalendarza.
+  if(t?.dataset?.vuDate==='plan'){
+    const v=String(t.value||'');
+    if(/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>=dayKey()){vu.planIso=v;vu.pick=null;render();}
+    return true;
+  }
   // Szukanie w bazie potraw filtruje gotową listę, żeby nie przerysowywać pola podczas pisania.
   if(t?.dataset?.vuInput==='pick'){
     vu.pickQ=t.value;

@@ -47,3 +47,14 @@ Gałąź `feat/vitaup-1-1` scalona do `release/vitaup` z dopiskiem `[testflight-
 - Dwa skrypty SQL z punktu 2.
 - Test na iPhonie (TestFlight 23): logowanie z zapamiętaniem, dźwięk licznika, budzik snu, kapsel posiłku, panel rodzica.
 - Materiały App Store z `docs/VITAUP_APPSTORE_ZGLOSZENIE.md`: konto dla recenzenta, ankieta prywatności i wieku, zrzuty ekranu.
+
+## 6. Poprawki po teście na iPhonie (wydanie 24, cache `zds-v113`)
+
+| Zgłoszenie | Co zmieniono |
+|---|---|
+| Podpowiedzi dań pokazywały się w pasku klawiatury, nie pod polem | Własna lista `.vu-sugg` rysowana pod polem (`vuSuggShow`, `vuSuggPick`); `<datalist>` usunięty, bo iOS pokazuje go tylko nad klawiaturą |
+| Rodzic nie mógł ułożyć planu na dniach kalendarza | Zakładka „Plan” u rodzica to teraz edytor VitaUp (`vitaupPlanTab`) z dniami Dziś/Jutro/Pojutrze i polem „Inny dzień z kalendarza” (do 120 dni); zapis przez `vitaup_write_plan` dozwolony dla rodzica |
+| Rodzic nie mógł dodawać i edytować pomiarów | Odblokowane akcje `measure-add`, `measure-edit`, `measure-delete`, `measure-cancel`, `measure-photo` i formularz `.measure-form` w `vitaupLimit` |
+| Brak tworzenia własnego dania do przepisów | Karta „Baza potraw” jest teraz także na ekranie planu (rodzic, tryb lokalny i demo), nie tylko w panelu rodzica |
+| „Zaproponuj danie” nie reagowało | Wybór dania otwiera się w karcie tego posiłku (wcześniej na dole strony, poza ekranem) i strona przewija się do niego (`vuShowPick`) |
+| Brak propozycji dania na kolejny dzień z poziomu Posiłków | Przy każdym posiłku przycisk „Zaproponuj na jutro” (`data-vu="propose"`) otwiera plan na jutro z wybranym posiłkiem |
