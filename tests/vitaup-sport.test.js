@@ -216,6 +216,19 @@ assert.equal(run('state.recipes.length'),0,'danie da się usunąć z bazy');
 run('vitaupSportClick({dataset:{vu:"plan-del",iso:dayKey(),key:"obiad",i:"0"}})');
 assert.equal(run('state.plan[dayKey()+"|obiad"]'),undefined,'usunięcie czyści pusty slot');
 assert.match(run('vuPlan()'),/vu-plan-days[\s\S]*Jutro[\s\S]*Pojutrze/,'ekran planu ma trzy dni');
+// Zakres raportu (od–do) i rozliczenie częściowe (13.12).
+run('globalThis.st={range:14,to:null};globalThis.rep={file:"x",msg:"y"};globalThis.ZdsRecipes={dayAfter:(iso,n)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return d.toLocaleDateString("sv-SE");}};');
+const setRange=(from,to)=>run(`(()=>{let err="";vuSetRange(new Map([["from","${from}"],["to","${to}"]]),m=>{err=m;});return err;})()`);
+assert.equal(setRange('2026-12-01','2026-12-09'),'','poprawny zakres przechodzi');
+assert.equal(run('st.range'),9,'zakres liczy dni włącznie');
+assert.equal(run('st.to'),null,'zakres kończący się dziś nie ustawia daty końcowej');
+assert.equal(run('rep.file'),null,'nowy zakres unieważnia gotowy raport');
+assert.equal(setRange('2026-12-05','2026-12-07'),'','zakres w przeszłości przechodzi');
+assert.equal(run('st.to'),'2026-12-07','zakres z przeszłości zapamiętuje ostatni dzień');
+assert.equal(setRange('2026-12-09','2026-12-01'),'Data „od” musi być wcześniejsza niż „do”.');
+assert.equal(setRange('2026-12-01','2026-12-31'),'Zakres nie może sięgać w przyszłość.');
+assert.equal(setRange('2026-01-01','2026-12-09'),'Maksymalny zakres to 92 dni.');
+assert.match(run('vuRangeCard()'),/data-vu-form="range"[\s\S]*name="from"[\s\S]*name="to"/,'karta zakresu ma obie daty');
 console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');
 // Nowe konto bez rodziny: przy starcie z sesją i przy logowaniu aplikacja zakłada rodzinę.
 (async()=>{
@@ -228,4 +241,21 @@ console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i
   assert.deepEqual(created,['Rodzina nowy','nowy'],'nowe konto dostaje własną rodzinę');
   assert.equal(sandbox.__loads,2);
   console.log('VitaUp: automatyczna rodzina dla nowego konta — OK');
+
+  // Rozliczenie częściowe: rodzic wpisuje kwotę, reszta zostaje do odebrania.
+  run('globalThis.rewardLedger=()=>({toPay:30,total:50,paid:20,bonus:5});globalThis.vuKidId=()=>"demo-child";'
+    +'state.reward={perDay:2,paid:20};globalThis.rw=()=>state.reward;globalThis.vuPersistFamily=()=>true;'
+    +'globalThis.askConfirm=async()=>true;parent=true;state.fam={role:"rodzic",name:"Dom"};window.ZDS_CONFIG.VITAUP_FAMILY_WRITE=true;'
+    +'globalThis.vuMoney=v=>v+" zł";globalThis.vuRewardAcked=()=>true;');
+  await run('vuPayOut(12)');
+  assert.equal(run('state.reward.paid'),32,'rozliczono tylko wpisaną część');
+  let err='';
+  await run('vuPayOut(40,m=>{globalThis.__perr=m;})');
+  err=run('__perr||""');
+  assert.match(err,/0,01/,'kwota większa niż do odebrania jest odrzucana');
+  assert.equal(run('state.reward.paid'),32,'odrzucona kwota nic nie zmienia');
+  await run('vuPayOut()');
+  assert.equal(run('state.reward.paid'),62,'bez kwoty rozliczamy całość');
+  assert.match(run('vuPayoutCard()'),/data-vu-form="payout"[\s\S]*name="amount"/,'karta rozliczenia ma pole kwoty');
+  console.log('VitaUp: rozliczenie częściowe nagrody — OK');
 })().catch(e=>{console.error(e);process.exit(1);});

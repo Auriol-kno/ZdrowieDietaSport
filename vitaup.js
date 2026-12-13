@@ -117,12 +117,13 @@ function vitaupParentPanel() {
     <div class="seg tabsseg" role="group" aria-label="Sekcje panelu rodzica">
     ${sections.map(([key, title]) => iHtml`<button type="button" class="${setTab === key ? 'on' : ''}" data-action="set-tab" data-t="${key}" aria-pressed="${setTab === key}">${esc(tr(title))}</button>`).join('')}
     </div>`;
-  if (setTab === 'pomiary') return header + viewMeasurements();
-  if (setTab === 'lekarz') return header + viewDoctor();
+  const wrap = (body) => `<div class="vu-parent">${body}</div>`;
+  if (setTab === 'pomiary') return wrap(header + viewMeasurements());
+  if (setTab === 'lekarz') return wrap(header + viewDoctor());
   const status = vitaup.message ? iHtml`<p class="note${vitaup.notice ? '' : ' warn'}" role="status">${esc(tr(vitaup.message))}</p>` : '';
-  if (vitaup.demo) return header + status + statsCard() + vuPrivacyCard();
-  return header + status + vitaupPairingCard() + statsCard() + (window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true?`<section class="card"><h2>Zasady nagrody</h2>${vuRewardAckCard()}<p>Kwotę, warunki i samą nagrodę ustala i finansuje rodzic – nie aplikacja ani jej autorzy. Zmiany zapiszą się w ZDS.</p><form class="vu-form" data-vu-form="family-reward"><label>Kwota za dzień (zł)<input type="number" name="amount" min="0" max="100" step="0.01" required value="${esc(String(state.reward?.perDay??2))}"></label><p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz zasadę</button></form>${vuPayoutCard()}${vuFamilyQueue().reward?.conflict?`<p role="alert">Zasady zmieniły się także w ZDS.</p><button type="button" data-vu="resolve-family" data-kind="reward" data-choice="server">Użyj ZDS</button><button type="button" data-vu="resolve-family" data-kind="reward" data-choice="mine">Zachowaj moje</button>`:''}</section>`:'')+iHtml`<section class="card"><h2>Kopia zapasowa</h2>
-    <button type="button" class="ghost" data-action="bk-download">Pobierz kopię do pliku</button></section>`+vuPrivacyCard();
+  if (vitaup.demo) return wrap(header + status + statsCard() + vuPrivacyCard());
+  return wrap(header + status + vitaupPairingCard() + statsCard() + (window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true?`<section class="card"><h2>Zasady nagrody</h2>${vuRewardAckCard()}<p>Kwotę, warunki i samą nagrodę ustala i finansuje rodzic – nie aplikacja ani jej autorzy. Zmiany zapiszą się w ZDS.</p><form class="vu-form" data-vu-form="family-reward"><label>Kwota za dzień (zł)<input type="number" name="amount" min="0" max="100" step="0.01" required value="${esc(String(state.reward?.perDay??2))}"></label><p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz zasadę</button></form>${vuPayoutCard()}${vuFamilyQueue().reward?.conflict?`<p role="alert">Zasady zmieniły się także w ZDS.</p><button type="button" data-vu="resolve-family" data-kind="reward" data-choice="server">Użyj ZDS</button><button type="button" data-vu="resolve-family" data-kind="reward" data-choice="mine">Zachowaj moje</button>`:''}</section>`:'')+iHtml`<section class="card"><h2>Kopia zapasowa</h2>
+    <button type="button" class="ghost" data-action="bk-download">Pobierz kopię do pliku</button></section>`+vuPrivacyCard());
 }
 
 function vitaupSettings() {
@@ -187,7 +188,8 @@ function vitaupLimit(view) {
     }
   }
   for (const form of view.querySelectorAll('form')) {
-    if(parent&&form.dataset.vuForm==='family-reward'&&state.fam?.role==='rodzic'&&window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true)continue;
+    if(parent&&['family-reward','payout'].includes(form.dataset.vuForm)&&state.fam?.role==='rodzic'&&window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true)continue;
+    if(form.dataset.vuForm==='range'&&allowEnergy())continue;
     if (vuWritable() && !parent && form.hasAttribute('data-vu-form')) continue;
     form.hidden = true;
     form.dataset.vitaupHidden = '';
@@ -991,6 +993,12 @@ async function vitaupSportSubmit(form){
     if(!vuPersistFamily('reward',before)){state=before;form.querySelector('[role=alert]').textContent='Nie udało się zapisać zasad.';return;}
     vu.notice='Zasada czeka na synchronizację.';return render();
   }
+  if(form?.dataset?.vuForm==='payout'&&parent&&state.fam?.role==='rodzic'&&window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true)
+    return vuPayOut(Number(new FormData(form).get('amount')),(m)=>{const e=form.querySelector('[role=alert]');if(e)e.textContent=tr(m);});
+  if(form?.dataset?.vuForm==='range'){
+    const e=form.querySelector('[role=alert]');
+    return vuSetRange(new FormData(form),(m)=>{if(e)e.textContent=tr(m);});
+  }
   if(!vitaup.connected||!vuWritable()||parent||!form?.dataset?.vuForm)return;
   const data=new FormData(form), kind=form.dataset.vuForm, name=String(data.get('name')||'').trim(), time=String(data.get('time')||'');
   const error=form.querySelector('.vu-form-error'), button=form.querySelector('[type=submit]');
@@ -1691,19 +1699,44 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
   const end=()=>{if(vuDrag){vuDrag=null;render();}};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
 }
+/* Zakres raportu i statystyk: dwie daty zamiast samych 7/14/30 dni. Zapisujemy liczbę dni i ostatni dzień zakresu. */
+function vuRangeCard(){
+  const to=st.to||dayKey(), from=ZdsRecipes.dayAfter(to,-(Math.max(1,st.range)-1));
+  return `<form class="vu-form vu-range" data-vu-form="range"><h3>${vuT('Zakres raportu')}</h3>
+    <div class="vu-range-row"><label>${vuT('Od')}<input type="date" name="from" value="${from}" max="${dayKey()}" required></label>
+    <label>${vuT('Do')}<input type="date" name="to" value="${to}" max="${dayKey()}" required></label></div>
+    <p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">${vuT('Ustaw zakres')}</button>
+    <p class="vu-footnote">${vuT('Statystyki i raport obejmują')} ${st.range} ${vuT('dni')}: ${esc(vuFormatDate(from))} – ${esc(vuFormatDate(to))}.</p></form>`;
+}
+function vuSetRange(data,fail){
+  const from=String(data.get('from')||''),to=String(data.get('to')||'');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to))return fail('Podaj obie daty.');
+  if(from>to)return fail('Data „od” musi być wcześniejsza niż „do”.');
+  if(to>dayKey())return fail('Zakres nie może sięgać w przyszłość.');
+  const days=Math.round((Date.parse(to+'T12:00:00')-Date.parse(from+'T12:00:00'))/86400000)+1;
+  if(days>92)return fail('Maksymalny zakres to 92 dni.');
+  st.range=days;st.to=to===dayKey()?null:to;
+  if(typeof rep!=='undefined'){rep.file=null;rep.msg='';}
+  vu.notice=tr('Zakres ustawiony.');return render();
+}
+
 /* Panel rodzica: wypłata nagrody. Dopisuje kwotę do „wypłacone” (r.paid) we wspólnych zasadach ZDS; monety zostają, zmieniają kolor na srebrny. */
 function vuPayoutCard(){
   if(!(parent&&state.fam?.role==='rodzic'&&window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true&&state.reward))return '';
   const L=rewardLedger(vuKidId()),kid=(state.profiles.find(p=>p.id===vuKidId())||{}).name||'';
-  return `<div class="vu-payout"><h3>${vuT('Rozliczenie nagrody')}</h3><p>${esc(kid)}: ${vuT('do odebrania')} <b>${esc(vuMoney(L.toPay))}</b> · ${vuT('zarobione łącznie')} ${esc(vuMoney(L.total))} · ${vuT('rozliczone')} ${esc(vuMoney(L.paid))}</p><p class="vu-footnote">${vuT('Pełny tydzień monet (pn–nd) dodaje bonus')} +${esc(vuMoney(L.bonus))}.</p><p class="vu-footnote">${vuT('„Rozliczono” tylko zapisuje, że rozliczyłeś nagrodę poza aplikacją. Aplikacja nie przekazuje pieniędzy; o nagrodzie i jej finansowaniu decydujesz Ty.')}</p>${L.toPay>0&&vuRewardAcked()?`<button type="button" class="vu-primary" data-vu="pay-out">${vuT('Rozliczono')} ${esc(vuMoney(L.toPay))}</button>`:`<p>${vuT('Nic do rozliczenia.')}</p>`}</div>`;
+  return `<div class="vu-payout"><h3>${vuT('Rozliczenie nagrody')}</h3><p>${esc(kid)}: ${vuT('do odebrania')} <b>${esc(vuMoney(L.toPay))}</b> · ${vuT('zarobione łącznie')} ${esc(vuMoney(L.total))} · ${vuT('rozliczone')} ${esc(vuMoney(L.paid))}</p><p class="vu-footnote">${vuT('Pełny tydzień monet (pn–nd) dodaje bonus')} +${esc(vuMoney(L.bonus))}.</p><p class="vu-footnote">${vuT('„Rozliczono” tylko zapisuje, że rozliczyłeś nagrodę poza aplikacją. Aplikacja nie przekazuje pieniędzy; o nagrodzie i jej finansowaniu decydujesz Ty.')}</p>${L.toPay>0&&vuRewardAcked()?`<form class="vu-form vu-payout-form" data-vu-form="payout"><label>${vuT('Kwota do rozliczenia (zł)')}<input type="number" name="amount" min="0.01" max="${L.toPay}" step="0.01" value="${L.toPay}" required inputmode="decimal"></label><p class="vu-footnote">${vuT('Możesz rozliczyć część. Reszta zostaje do odebrania.')}</p><p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">${vuT('Rozliczono')}</button></form>`:`<p>${vuT('Nic do rozliczenia.')}</p>`}</div>`;
 }
-async function vuPayOut(){
+async function vuPayOut(amount,fail){
   if(!(parent&&state.fam?.role==='rodzic'&&window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true))return;
   const L=rewardLedger(vuKidId());if(!(L.toPay>0))return;
-  const ok=await askConfirm({title:tr('Nagroda rozliczona?'),text:(vuEn()?`${vuMoney(L.toPay)} will be marked as settled outside the app. Coins and statistics stay; settled coins turn silver.`:`${vuMoney(L.toPay)} zostanie oznaczone jako rozliczone poza aplikacją. Monety i statystyki zostają, rozliczone monety zmienią kolor na srebrny.`),yes:tr('Tak, rozliczono')});
+  // Rodzic może rozliczyć część kwoty; reszta zostaje do odebrania.
+  const want=Number.isFinite(amount)&&amount>0?Math.round(Math.min(amount,L.toPay)*100)/100:L.toPay;
+  if(Number.isFinite(amount)&&(amount<=0||amount>L.toPay+1e-9))return fail?.('Podaj kwotę od 0,01 do '+vuMoney(L.toPay)+'.');
+  const rest=Math.round((L.toPay-want)*100)/100;
+  const ok=await askConfirm({title:tr('Nagroda rozliczona?'),text:(vuEn()?`${vuMoney(want)} will be marked as settled outside the app.${rest>0?` ${vuMoney(rest)} stays to collect.`:''} Coins and statistics stay; settled coins turn silver.`:`${vuMoney(want)} zostanie oznaczone jako rozliczone poza aplikacją.${rest>0?` Do odebrania zostaje ${vuMoney(rest)}.`:''} Monety i statystyki zostają, rozliczone monety zmienią kolor na srebrny.`),yes:tr('Tak, rozliczono')});
   if(!ok)return;
   const before=JSON.parse(JSON.stringify(state));
-  const r=rw();r.paid=Math.round(((Number(r.paid)||0)+L.toPay)*100)/100;
+  const r=rw();r.paid=Math.round(((Number(r.paid)||0)+want)*100)/100;
   if(!vuPersistFamily('reward',before)){state=before;vu.notice=tr('Nie udało się zapisać rozliczenia.');}
   else vu.notice=tr('Rozliczenie zapisane. Synchronizuję z ZDS.');
   render();

@@ -172,8 +172,8 @@ function rateOf(name) {
 }
 
 // Dane do raportu dla bieżącego profilu i wybranego zakresu dni.
-async function reportWorkbook(n) {
-  const p = cur(), t = dayKey(), map = typeof byIdMap === 'function' ? byIdMap() : {};
+async function reportWorkbook(n, end) {
+  const p = cur(), t = end && end <= dayKey() ? end : dayKey(), map = typeof byIdMap === 'function' ? byIdMap() : {};
   const days = []; for (let i = n - 1; i >= 0; i--) days.push(ZdsRecipes.dayAfter(t, -i));
   const fmtD = (iso) => `${iso.slice(8)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
   const wd = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString(appLocale(), { weekday: 'long' });
@@ -300,7 +300,7 @@ async function reportPrepare() {
   if (rep.busy) return;
   rep.busy = true; rep.file = null; rep.msg = tr('Przygotowuję raport…'); render();
   try {
-    rep.file = await reportWorkbook(st.range);
+    rep.file = await reportWorkbook(st.range, st.to);
     rep.msg = iMessage`Raport gotowy: ${rep.file.name} (${Math.max(1, Math.round(rep.file.size / 1024))} KB).`;
   } catch (e) { rep.msg = tr('Nie udało się przygotować raportu: ') + (e.message || e); }
   rep.busy = false; render();

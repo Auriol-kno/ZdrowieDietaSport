@@ -1,5 +1,5 @@
 // Statystyki dla rodzica: kalorie, ciągłość diety, woda, aktywność, jakość wpisów.
-const st = { range: 14 };
+const st = { range: 14, to: null }; // to = ostatni dzień zakresu (null = dziś)
 
 function ruleSt(name) {
   if (typeof ku === 'undefined' || !ku.idx) return null;
@@ -26,9 +26,9 @@ function dayKcal(d, iso) {
   return t;
 }
 
-function statsData(pid, n) {
+function statsData(pid, n, end) {
   const out = [];
-  const t = dayKey();
+  const t = end && end <= dayKey() ? end : dayKey();
   for (let i = n - 1; i >= 0; i--) {
     const iso = ZdsRecipes.dayAfter(t, -i);
     const d = state.days[iso + '|' + pid] || null;
@@ -77,7 +77,7 @@ function streaks(rows) {
 }
 
 function statsCard() {
-  const p = cur(), rows = statsData(p.id, st.range), used = rows.filter((r) => r.has);
+  const p = cur(), rows = statsData(p.id, st.range, st.to), used = rows.filter((r) => r.has);
   const n = used.length || 1;
   const avg = (f) => Math.round(used.reduce((a, r) => a + f(r), 0) / n);
   const s = streaks(rows);
@@ -91,7 +91,8 @@ function statsCard() {
   const max = Math.max(goal * 1.2, ...rows.map((r) => r.kcal), 1);
 
   let h = iHtml`<div class="card stats"><div class="row sb"><h2>Statystyki: ${esc(p.name)}</h2></div><div class="chips">` +
-    [7, 14, 30].map((v) => iHtml`<button type="button" class="chip" data-action="st-range" data-v="${v}" aria-pressed="${st.range === v}">${v} dni</button>`).join('') + '</div>';
+    [7, 14, 30].map((v) => iHtml`<button type="button" class="chip" data-action="st-range" data-v="${v}" aria-pressed="${st.range === v && !st.to}">${v} dni</button>`).join('') + '</div>' +
+    (typeof vuRangeCard === 'function' ? vuRangeCard() : '');
   if (!used.length) return h + iHtml`<p class="muted">Brak wpisów dla profilu ${esc(p.name)} w tym okresie. Zaznacz posiłki jako „Zjedzone”, dopisz wodę, napoje albo aktywność w zakładce Dziś, a statystyki pojawią się od razu. Profil zmienisz wyżej w „Kto korzysta”.</p></div>`;
 
   h += '<div class="kpis">' +
@@ -141,7 +142,7 @@ function statsCard() {
 
 const num = (v) => String(v).replace('.', ',');
 function statsCsv() {
-  const p = cur(), rows = statsData(p.id, st.range);
+  const p = cur(), rows = statsData(p.id, st.range, st.to);
   const head = [tr('Data'), tr('Dzień'), tr('Kalorie (zjedzone)'), tr('Cel kcal'), tr('Posiłki zjedzone (z 5)'), tr('Woda (l)'), tr('Aktywność (min)'), tr('Aktywności'), tr('Dozwolone'), tr('Ograniczone'), tr('Zakazane'), tr('Spoza listy'), tr('Wpisy syna'), tr('Dzień zgodny z dietą'), tr('Zakazane produkty')];
   const q = (v) => { const t = String(v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
   const lines = [head.join(';')];
@@ -179,7 +180,7 @@ async function statsShare() {
 }
 function statsMail() {
   const to = mailAddr(); if (!to) return;
-  const p = cur(), rows = statsData(p.id, st.range), used = rows.filter((r) => r.has), n = used.length || 1, s = streaks(rows);
+  const p = cur(), rows = statsData(p.id, st.range, st.to), used = rows.filter((r) => r.has), n = used.length || 1, s = streaks(rows);
   const dd = (iso) => `${dayShort(new Date(iso + 'T12:00:00').getDay())} ${iso.slice(8)}.${iso.slice(5, 7)}`;
   const avgK = Math.round(used.reduce((a, r) => a + r.kcal, 0) / n), actMin = rows.reduce((a, r) => a + r.act, 0);
   const burnedK = typeof burned === 'function' ? rows.reduce((a, r) => a + ((state.days[r.iso + '|' + p.id] || {}).activities || []).reduce((x, y) => x + burned(y, p), 0), 0) : 0;

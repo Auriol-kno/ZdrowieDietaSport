@@ -2033,3 +2033,27 @@ html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18
 .vu-base-row strong{font-size:14px;font-weight:700}
 .vu-base-row small{font-size:12px;color:var(--vu-muted)}
 .vu-base-row button{flex:none;width:40px;height:40px!important;min-height:40px!important;border-radius:20px;border:1px solid var(--vu-line);background:var(--vu-surface);color:var(--vu-muted);font-size:18px}
+
+/* VitaUp 13.12 — panel rodzica w nowym wyglądzie: stare karty ZDS dostają miękkie tło, duże przyciski i typografię VitaUp. */
+.vu-parent{display:grid;gap:12px}
+.vu-parent .demo-settings-head h1{font-size:28px;font-weight:900;letter-spacing:-.02em;margin:0}
+.vu-parent .demo-settings-head p{margin:2px 0 0;color:var(--vu-muted);font-size:14px}
+.vu-parent .card{border:1px solid var(--vu-line);border-radius:18px;background:var(--vu-surface);box-shadow:none;padding:14px 16px}
+.vu-parent .card h2{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.vu-parent .card h3{font-size:14.5px;font-weight:800}
+.vu-parent .chips{gap:8px}
+.vu-parent .chip,.vu-parent .seg button{min-height:40px!important;border-radius:20px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-ink);font-weight:700;font-size:14px}
+.vu-parent .chip[aria-pressed="true"],.vu-parent .seg button.on{background:var(--vu-accent);border-color:var(--vu-accent);color:var(--vu-accent-ink)}
+.vu-parent .seg{gap:8px;background:transparent;padding:0;border:0}
+.vu-parent .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vu-parent .kpi{border:1px solid var(--vu-line);border-radius:14px;background:var(--bg);padding:10px 12px}
+.vu-parent button.ghost,.vu-parent button.vu-secondary{min-height:44px!important;border-radius:22px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-ink);font-weight:700}
+.vu-parent button.danger{min-height:44px!important;border-radius:22px}
+.vu-parent .vu-primary{width:100%}
+.vu-parent input,.vu-parent select,.vu-parent textarea{border-radius:14px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-ink);min-height:44px;font-size:15px}
+.vu-range{display:grid;gap:8px;margin-top:10px;padding:12px;border:1px solid var(--vu-line);border-radius:16px;background:var(--bg)}
+.vu-range h3{margin:0;font-size:14.5px;font-weight:800}
+.vu-range-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vu-range label{display:grid;gap:4px;font-size:13px;color:var(--vu-muted);font-weight:700}
+.vu-payout-form{display:grid;gap:8px;margin-top:8px}
+.vu-payout-form label{display:grid;gap:4px;font-size:13px;color:var(--vu-muted);font-weight:700}
