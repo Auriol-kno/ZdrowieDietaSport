@@ -431,8 +431,9 @@ const ZdsSync = (() => {
   }
 
   async function vitaUpWriteFamily(kind, family, expected, data) {
-    if (!cfg.VITAUP || !sb || !await session() || !['plan','reward'].includes(kind)) throw new Error('Zaloguj się do rodziny ZDS.');
+    if (!cfg.VITAUP || !sb || !await session() || !['plan','reward','recipes'].includes(kind)) throw new Error('Zaloguj się do rodziny ZDS.');
     const payload = kind === 'plan' ? { p_family:family, p_expected:expected||null, p_plan:data }
+      : kind === 'recipes' ? { p_family:family, p_expected:expected||null, p_recipes:data }
       : { p_family:family, p_expected:expected||null, p_reward:data };
     const response = await sb.rpc('vitaup_write_'+kind,payload);
     if(response.error) throw response.error;
@@ -446,8 +447,8 @@ const ZdsSync = (() => {
       meId: membership.id, current: membership.id, days: {}, synced: {}, plan: {}, recipes: [], pantry: [], shop: { checked: {} },
       dayVersions: Object.fromEntries(days.map(r=>[r.day+'|'+r.member_id,r.updated_at])),
       fam: { id: membership.family_id, name: membership.families?.name, role: membership.role, mode: 'family' },
-      familyVersions: Object.fromEntries(familyData.filter(r=>['plan','prof'].includes(r.key)).map(r=>[r.key,r.updated_at])),
-      familyBase: Object.fromEntries(familyData.filter(r=>r.key==='plan').map(r=>[r.key,r.data])),
+      familyVersions: Object.fromEntries(familyData.filter(r=>['plan','prof','recipes'].includes(r.key)).map(r=>[r.key,r.updated_at])),
+      familyBase: Object.fromEntries(familyData.filter(r=>['plan','recipes'].includes(r.key)).map(r=>[r.key,r.data])),
     };
     for (const row of familyData) if (FAM_KEYS.includes(row.key) && row.key !== 'prof') famApply(st, row.key, row.data || {});
     const legacy = parent ? familyData.find((r) => r.key === 'prof')?.data || {} : {};

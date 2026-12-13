@@ -194,6 +194,28 @@ run('vuPrefsSave({alarm:"06:30"})');
 assert.equal(run('vuAlarmAt()'),'06:30');
 assert.match(run('vuAlarmCard("06:30")'),/Dzwoni codziennie o/);
 run('vuPrefsSave({})');
+// Plan na trzy dni, wybór dania z bazy, propozycje i baza potraw (13.12).
+run('vitaup.local=true;vitaup.demo=false;vitaup.connected=true;state.plan={};state.recipes=[];vu.pick=null;vu.planIso=null');
+assert.equal(run('vuPlanDays().length'),3,'plan obejmuje dziś i dwa dni do przodu');
+assert.equal(run('vuPlanIso()'),run('dayKey()'),'domyślnie planujemy dziś');
+run('vitaupSportClick({dataset:{vu:"plan-pick",iso:dayKey(),key:"obiad"}})');
+assert.match(run('vuDishPicker()'),/vu-pick-list/,'wybór dania pokazuje listę z bazy');
+run('vuPlanAdd({name:"Naleśniki"})');
+assert.equal(run('JSON.stringify(state.plan[dayKey()+"|obiad"])'),'[{"name":"Naleśniki"}]','danie trafia do planu');
+assert.equal(run('vu.pick'),null,'po dodaniu wybór się zamyka');
+// Formularz bazy potraw: stub FormData i uid, bo sandbox nie ma DOM-u.
+run('globalThis.uid=()=>"c1";globalThis.FormData=function(f){const m=(f&&f.__d)||{};return {get:k=>m[k]??"",getAll:()=>[]};};globalThis.__err="";');
+run('vitaupSportSubmit({__d:{name:"Zupa dyniowa",meal:"obiad",kcal:"320"},dataset:{vuForm:"dish"},querySelector:()=>({textContent:""})}).catch(e=>{__err=String(e&&e.message||e);})');
+assert.equal(run('__err'),'','formularz bazy nie zgłasza błędu');
+assert.equal(run('state.recipes.length'),1,'rodzic dodaje danie do bazy');
+assert.equal(run('state.recipes[0].name'),'Zupa dyniowa');
+assert.equal(run('JSON.stringify(state.recipes[0].posilki)'),'["obiad"]');
+assert.match(run('vuDishBaseCard()'),/Zupa dyniowa/,'baza pokazuje własne dania');
+run('vuDishBaseDel(state.recipes[0].id)');
+assert.equal(run('state.recipes.length'),0,'danie da się usunąć z bazy');
+run('vitaupSportClick({dataset:{vu:"plan-del",iso:dayKey(),key:"obiad",i:"0"}})');
+assert.equal(run('state.plan[dayKey()+"|obiad"]'),undefined,'usunięcie czyści pusty slot');
+assert.match(run('vuPlan()'),/vu-plan-days[\s\S]*Jutro[\s\S]*Pojutrze/,'ekran planu ma trzy dni');
 console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');
 // Nowe konto bez rodziny: przy starcie z sesją i przy logowaniu aplikacja zakłada rodzinę.
 (async()=>{

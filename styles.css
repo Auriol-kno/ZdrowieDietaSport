@@ -1993,3 +1993,43 @@ html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18
 .vu-alarm b{color:var(--vu-ink)}
 .vu-alarm-btns{display:flex;flex-wrap:wrap;gap:8px}
 .vu-alarm-btns button{flex:1;min-width:140px}
+
+/* VitaUp 13.12 — plan na trzy dni, wybór dania z bazy i baza potraw. */
+.vu-plan-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vu-plan-days button{display:grid;gap:1px;justify-items:center;min-height:56px!important;border-radius:14px;border:1px solid var(--vu-line);background:var(--vu-surface);color:var(--vu-ink)}
+.vu-plan-days button strong{font-size:14px;font-weight:800}
+.vu-plan-days button small{font-size:11px;color:var(--vu-muted)}
+.vu-plan-days button[aria-pressed="true"]{background:var(--vu-accent);border-color:var(--vu-accent);color:var(--vu-accent-ink)}
+.vu-plan-days button[aria-pressed="true"] small{color:var(--vu-accent-ink);opacity:.75}
+.vu-plan{display:grid;gap:10px}
+.vu-plan-meal{border:1px solid var(--vu-line);border-radius:16px;background:var(--vu-surface);padding:12px 14px;display:grid;gap:8px}
+.vu-plan-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.vu-plan-head strong{font-size:15px;font-weight:800}
+.vu-plan-head small{font-size:12.5px;color:var(--vu-muted)}
+.vu-plan-items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.vu-plan-items li{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:8px 10px;font-size:14px}
+.vu-plan-items li span{flex:1;min-width:0}
+.vu-plan-items li i{font-style:normal;font-size:11px;font-weight:800;color:var(--vu-action);margin-left:8px;text-transform:uppercase;letter-spacing:.06em}
+.vu-plan-items li.prop{border:1px dashed var(--vu-action)}
+.vu-plan-items li button{flex:none;width:40px;height:40px!important;min-height:40px!important;border-radius:20px;border:1px solid var(--vu-line);background:var(--vu-surface);color:var(--vu-muted);display:grid;place-items:center;font-size:18px}
+.vu-plan-items li button svg{width:18px!important;height:18px!important;color:var(--vu-action)}
+.vu-plan-empty{margin:0;font-size:13.5px;color:var(--vu-muted)}
+.vu-plan-add{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px!important;border-radius:22px;border:1px dashed var(--vu-line);background:transparent;color:var(--vu-ink);font-size:14px;font-weight:700}
+.vu-plan-add svg{width:18px!important;height:18px!important}
+.vu-pick{display:grid;gap:10px;padding:14px;border:1px solid var(--vu-accent);border-radius:18px;background:var(--vu-surface)}
+.vu-pick-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vu-pick-head h2{margin:0;font-size:15px;font-weight:800}
+.vu-pick-x{width:44px;height:44px;border-radius:22px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-ink);display:grid;place-items:center}
+.vu-pick-x svg{width:18px!important;height:18px!important}
+.vu-pick-q{width:100%;min-height:44px;border-radius:22px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-ink);padding:0 16px;font-size:15px;font-family:inherit}
+.vu-pick-list{display:grid;gap:6px;max-height:210px;overflow:auto;-webkit-overflow-scrolling:touch}
+.vu-pick-list button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px!important;padding:0 14px;border-radius:12px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-ink);font-size:14px;text-align:left}
+.vu-pick-list button small{color:var(--vu-muted);font-size:12px}
+.vu-base{display:grid;gap:10px;padding:14px 16px;border:1px solid var(--vu-line);border-radius:16px;background:var(--vu-surface)}
+.vu-base h2{margin:0;font-size:15px;font-weight:800}
+.vu-base-list{display:grid;gap:6px}
+.vu-base-row{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:8px 10px}
+.vu-base-row span{flex:1;min-width:0;display:grid}
+.vu-base-row strong{font-size:14px;font-weight:700}
+.vu-base-row small{font-size:12px;color:var(--vu-muted)}
+.vu-base-row button{flex:none;width:40px;height:40px!important;min-height:40px!important;border-radius:20px;border:1px solid var(--vu-line);background:var(--vu-surface);color:var(--vu-muted);font-size:18px}

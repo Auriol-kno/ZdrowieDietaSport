@@ -32,7 +32,8 @@ const VitaUpData = (() => {
       const projection = '/rest/v1/rpc/vitaup_legacy_profile';
       const allowed = (method === 'GET' && (tables.test(target.pathname) || target.pathname === projection || target.pathname === '/rest/v1/rpc/vitaup_read_reward'))
         || (allowDayWrite && method === 'POST' && ['/rest/v1/rpc/vitaup_write_day',
-          '/rest/v1/rpc/vitaup_write_plan', '/rest/v1/rpc/vitaup_write_reward'].includes(target.pathname))
+          '/rest/v1/rpc/vitaup_write_plan', '/rest/v1/rpc/vitaup_write_reward',
+          '/rest/v1/rpc/vitaup_write_recipes'].includes(target.pathname))
         || (method === 'POST' && target.pathname.startsWith('/rest/v1/rpc/') && pairingRpc.has(target.pathname.slice(13))
           && (allowDayWrite || !childWrites.has(target.pathname.slice(13))))
         // Konto: założenie własnej rodziny dla nowego konta i usunięcie konta (App Store 5.1.1(v)).
