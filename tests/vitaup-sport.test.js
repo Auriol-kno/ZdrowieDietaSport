@@ -150,6 +150,14 @@ run('vitaup.local=true');
   sandbox.state.days=JSON.parse(saved);RW.start='2026-12-07';RW.paid=0;sandbox.rewardLedger._c=null;
 }
 console.log('VitaUp Soft Pro: pierścienie, sen i licznik — OK');
+// Sesja: błąd sieci nie może kasować zapamiętanego logowania (13.12).
+assert.equal(run('vuOffline({message:"Failed to fetch"})'),true,'błąd pobierania to brak sieci');
+assert.equal(run('navigator.onLine=true;vuOffline({code:"NO_SESSION",message:"Zaloguj się"})'),false);
+assert.equal(run('vuAuthFatal({code:"NO_SESSION",message:"Zaloguj się"})'),true,'prawdziwy brak sesji wylogowuje');
+assert.equal(run('vuAuthFatal({code:"NO_SESSION",message:"Load failed"})'),false,'błąd sieci nie wylogowuje');
+assert.equal(run('navigator.onLine=false;vuAuthFatal({code:"NO_SESSION",message:"Zaloguj się"})'),false,'telefon bez sieci nie wylogowuje');
+run('navigator.onLine=true');
+assert.equal(run('vuAuthFatal({code:"VITAUP_PAIR_FAILED"})'),false);
 console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');
 // Nowe konto bez rodziny: przy starcie z sesją i przy logowaniu aplikacja zakłada rodzinę.
 (async()=>{

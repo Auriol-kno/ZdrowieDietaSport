@@ -1934,3 +1934,7 @@ html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18
 .vu-piggy-note{font-size:11.5px!important;color:#C9D3BC!important;font-style:italic;}
 .vu-ack{margin:6px 0 12px;padding:12px 14px;border-radius:16px;background:rgba(196,236,58,.16);border:1px solid rgba(140,194,31,.45);display:grid;gap:8px;}
 .vu-ack ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px;line-height:1.4;}
+/* VitaUp 13.12 — „nie wylogowuj mnie” i ponowna próba połączenia. */
+.vu-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--vu-ink);cursor:pointer}
+.vu-check input{width:22px;height:22px;accent-color:var(--vu-action);flex:none}
+.vitaup-retry{width:100%}

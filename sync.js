@@ -95,7 +95,7 @@ const ZdsSync = (() => {
     if (!enabled()) return false;
     if (!sb) {
       await loadLib();
-      if (cfg.VITAUP) vitaUpAuth = VitaUpData.authOptions(window.Capacitor);
+      if (cfg.VITAUP) vitaUpAuth = VitaUpData.authOptions(window.Capacitor, rememberSession());
       sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
         auth: cfg.VITAUP ? vitaUpAuth
           : { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
@@ -106,6 +106,20 @@ const ZdsSync = (() => {
   }
 
   async function session() { return unwrap(await sb.auth.getSession()).session; }
+
+  // „Nie wylogowuj mnie”: domyślnie włączone. Wybór zapada przed utworzeniem klienta.
+  const REMEMBER = 'vitaup.remember';
+  function rememberSession() {
+    try { return localStorage.getItem(REMEMBER) !== '0'; } catch (_) { return true; }
+  }
+  function setRememberSession(on) {
+    try { localStorage.setItem(REMEMBER, on ? '1' : '0'); } catch (_) { /* brak pamięci */ }
+  }
+  // iOS wstrzymuje czasomierze w tle, więc po powrocie trzeba wznowić odświeżanie tokenu ręcznie.
+  function resumeAuth(active) {
+    if (!sb?.auth?.startAutoRefresh) return;
+    try { active === false ? sb.auth.stopAutoRefresh() : sb.auth.startAutoRefresh(); } catch (_) { /* nieistotne */ }
+  }
   async function signIn(email) {
     unwrap(await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } }));
   }
@@ -519,6 +533,7 @@ const ZdsSync = (() => {
   return {
     enabled, init, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,
     inviteCode, newInviteCode, pushMember, removeMember, syncAll, deleteAccount,
+    rememberSession, setRememberSession, resumeAuth,
     vitaUpRead, vitaUpWriteDay, vitaUpWriteFamily, vitaUpWriteChildDay, vitaUpWriteChildPlan,
     vitaUpChildSession, vitaUpConnectChild, vitaUpReadChild, vitaUpForgetChild, vitaUpParentPairing,
     measList, measUpsert, measDelete, mergeMeasurements,

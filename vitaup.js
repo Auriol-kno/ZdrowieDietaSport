@@ -80,10 +80,12 @@ function vitaupWelcome() {
           : iHtml`<form class="demo-form" id="vitaup-login">
               <label class="field">E-mail<input type="email" name="email" value="${esc(vitaup.email)}" required autocomplete="username" autocapitalize="none"></label>
               <label class="field">Hasło<input type="password" name="password" required${registering ? ' minlength="6"' : ''} autocomplete="${registering ? 'new-password' : 'current-password'}"></label>
+              <label class="vu-check"><input type="checkbox" name="remember" value="1"${ZdsSync.rememberSession && ZdsSync.rememberSession() === false ? '' : ' checked'}><span>${esc(tr('Nie wylogowuj mnie na tym telefonie'))}</span></label>
               <button type="submit"${disabled}>${esc(tr(registering ? 'Utwórz konto' : 'Zaloguj się'))}</button>
             </form>`}
       <button type="button" class="ghost vitaup-account-link" data-action="${registering ? 'vitaup-show-login' : 'vitaup-show-register'}"${disabled}>${esc(tr(registering ? 'Mam już konto ZDS' : 'Utwórz konto'))}</button>
     </section>`}
+    ${vitaup.retry ? iHtml`<button type="button" class="ghost vitaup-retry" data-action="vitaup-retry"${disabled}>${esc(tr('Spróbuj połączyć ponownie'))}</button>` : ''}
     ${!pairing && configured ? iHtml`<button type="button" class="ghost vitaup-pair-link" data-action="vitaup-show-pair"${disabled}>Połącz telefon dziecka</button>` : ''}
     <button type="button" class="ghost" data-action="vitaup-welcome">← Wróć</button><button type="button" class="vitaup-demo-button" data-action="vitaup-demo"${disabled}>
       <span><strong>Wypróbuj demo</strong><small>Przykładowy dziennik dziecka bez logowania</small></span><span aria-hidden="true">→</span>
@@ -159,6 +161,15 @@ function vuDeleteAccountCard() {
         <button type="button" class="ghost" data-action="vitaup-cancel-delete">${esc(tr('Anuluj'))}</button></div>`
       : iHtml`<button type="button" class="ghost" data-action="vitaup-ask-delete">${esc(tr('Usuń konto i dane'))}</button>`}
   </section>`;
+}
+
+// Błąd sieci to nie brak sesji. Tylko prawdziwy błąd uwierzytelnienia może skasować zapamiętane logowanie.
+function vuOffline(error) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
+  return /failed to fetch|network|load failed|timed? ?out|connection|aborted/i.test(String(error?.message || error || ''));
+}
+function vuAuthFatal(error) {
+  return !vuOffline(error) && ['NO_SESSION', 'NO_PROFILE', 'MULTIPLE', 'SESSION_CHANGED'].includes(error?.code);
 }
 
 function vitaupAllowsAction(action) {
@@ -266,6 +277,14 @@ function vitaupGuestAction(action) {
   if(action==='vitaup-welcome'){vitaup.screen='welcome';return render();}
   if (action === 'vitaup-scan') return vitaupConnectPhone('', true);
   if (action === 'vitaup-retry-pair') return vitaupRetryPhone();
+  if (action === 'vitaup-retry') {
+    vitaup.busy = true; vitaup.message = ''; render();
+    return (async () => {
+      try { if (await ZdsSync.init() && await ZdsSync.session()) { vitaup.retry = false; await vitaupLoadOrCreate(); } else { vitaup.retry = false; vitaup.message = 'Zaloguj się ponownie.'; } }
+      catch (e) { vitaup.message = vitaupError(e); if (vuAuthFatal(e)) { vitaup.retry = false; await ZdsSync.signOut().catch(() => {}); } }
+      finally { vitaup.busy = false; render(); }
+    })();
+  }
   if (action === 'vitaup-demo') {
     vitaup.message = '';
     return vitaupStartDemo();
@@ -312,12 +331,22 @@ async function vitaupToggleParent() {
 
 async function vitaupInit() {
   try { if(localStorage.getItem(VU_MODE)==='local'){vitaup.ready=true;await vuStartLocal();} } catch(e) { /* pokaż ekran startowy */ }
+  const retryLoad = () => {
+    if (!vitaup.retry || vitaup.busy || vitaup.local || vitaup.demo || vitaup.connected || document.hidden) return;
+    vitaup.retry = false;
+    void (async () => {
+      try { if (await ZdsSync.init() && await ZdsSync.session()) await vitaupLoadOrCreate(); }
+      catch (e) { vitaup.message = vitaupError(e); if (vuAuthFatal(e)) await ZdsSync.signOut().catch(() => {}); else vitaup.retry = true; }
+      finally { render(); }
+    })();
+  };
   const refresh = () => {
+    if (!document.hidden) { ZdsSync.resumeAuth?.(true); retryLoad(); } else ZdsSync.resumeAuth?.(false);
     const editing = document.activeElement?.matches('input, select, textarea');
     if (!document.hidden && tab === 'dzis' && vitaup.connected && !vitaup.demo && !vitaup.local && !editing && !document.querySelector('.askbg, .sheetbg, .photoview')) vitaupAction('vitaup-refresh');
   };
   document.addEventListener('visibilitychange', refresh);
-  window.addEventListener('online', () => { if (vitaup.connected && !vitaup.local && !vitaup.demo) void vuFlushPending(); });
+  window.addEventListener('online', () => { ZdsSync.resumeAuth?.(true); retryLoad(); if (vitaup.connected && !vitaup.local && !vitaup.demo) void vuFlushPending(); });
   setInterval(refresh, 60_000);
   setInterval(()=>{if(!vitaup.connected||!vitaup.local||tab!=='dzis'||vu.page!=='home'||journalKey()!==dayKey())return;const el=document.querySelector('.vu-next');if(el)el.innerHTML=nextMealCard(day());},30000);
   if(vitaup.local)return;
@@ -333,7 +362,8 @@ async function vitaupInit() {
         vitaup.deviceKey = null;
         await ZdsSync.vitaUpForgetChild().catch(() => {});
       }
-    } else await ZdsSync.signOut().catch(() => {});
+    } else if (vuAuthFatal(e)) await ZdsSync.signOut().catch(() => {});
+    else vitaup.retry = true;   // sesja zostaje; wystarczy spróbować ponownie
   }
   finally { vitaup.ready = true; render(); }
 }
@@ -347,6 +377,7 @@ async function vitaupLogin(form) {
   vitaup.email = String(data.get('email')).trim();
   form.querySelector('button').disabled = true;
   try {
+    ZdsSync.setRememberSession?.(data.get('remember') !== null);
     await ZdsSync.init();
     const password = String(data.get('password'));
     if (vitaup.screen === 'register') {
@@ -365,7 +396,7 @@ async function vitaupLogin(form) {
     await vitaupLoadOrCreate();
   } catch (e) {
     vitaup.message = vitaupError(e);
-    try { await ZdsSync.signOut(); } catch (_) { /* klient czyści swój magazyn sesji również przy błędzie */ }
+    if (!vuOffline(e)) { try { await ZdsSync.signOut(); } catch (_) { /* klient czyści swój magazyn sesji również przy błędzie */ } }
   } finally { vitaup.busy = false; render(); }
 }
 
@@ -400,7 +431,7 @@ async function vitaupAction(action, id) {
       vitaupClear();
       vitaup.screen = 'pair';
       await ZdsSync.vitaUpForgetChild().catch(() => {});
-    } else if (['NO_SESSION', 'MULTIPLE', 'NO_PROFILE', 'SESSION_CHANGED'].includes(e.code)) {
+    } else if (vuAuthFatal(e)) {
       vitaupClear();
       await ZdsSync.signOut().catch(() => {});
     }

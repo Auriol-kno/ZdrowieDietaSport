@@ -96,6 +96,11 @@ test('natywna sesja używa pluginu Keychain, sesja web pozostaje w pamięci', as
   const local = VitaUpData.authOptions();
   await local.storage.setItem(local.storageKey, 'fikcyjna-sesja');
   assert.equal(await VitaUpData.authOptions().storage.getItem(local.storageKey), null);
+  // „Nie wylogowuj mnie” wyłączone: sesja nie trafia do Keychaina, więc znika z aplikacją.
+  const once = VitaUpData.authOptions(ctx, false);
+  await once.storage.setItem(once.storageKey, 'sesja-na-raz');
+  assert.equal(keys.get(once.storageKey), undefined, 'bez zapamiętania nic nie idzie do Keychaina');
+  assert.equal(await VitaUpData.authOptions(ctx, false).storage.getItem(once.storageKey), null);
 });
 
 test('równoległe zmiany dwóch różnych posiłków scalają się, ten sam wpis wymaga decyzji', () => {

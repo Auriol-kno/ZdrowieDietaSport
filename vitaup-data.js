@@ -123,9 +123,10 @@ const VitaUpData = (() => {
     }
   }
 
-  function authOptions(capacitor) {
+  // remember === false: sesja żyje tylko w pamięci i znika po zamknięciu aplikacji.
+  function authOptions(capacitor, remember = true) {
     const memory = new Map();
-    const keychain = capacitor?.isNativePlatform?.() && capacitor.Plugins?.VitaUpKeychain;
+    const keychain = remember && capacitor?.isNativePlatform?.() && capacitor.Plugins?.VitaUpKeychain;
     const storage = keychain ? {
       async getItem(key) { return (await keychain.get({ key })).value ?? null; },
       async setItem(key, value) { await keychain.set({ key, value }); },
