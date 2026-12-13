@@ -179,7 +179,12 @@ run('vu.bubbleOff=null;vu.dishes=null;vu.edit=null');
 assert.match(run('vuDishRows()'),/name="dish"[\s\S]*Dodaj kolejne danie/,'formularz ma pole dania i przycisk kolejnego');
 run('vuDishDraft().push("Kanapka")');
 assert.equal(run('vuDishDraft().length'),2,'drugie danie dopisuje się do szkicu');
-assert.match(run('vuDishList("x")'),/<datalist id="x">/,'podpowiedzi idą z bazy dań');
+// Podpowiedzi rysujemy sami pod polem (iOS chowa <datalist> w pasku klawiatury).
+run('state.recipes=[{id:"r9",name:"Kurczak z warzywami"}];globalThis.allRecipes=()=>state.recipes;');
+assert.deepEqual(JSON.parse(run('JSON.stringify(vuSuggMatch("kur"))')),['Kurczak z warzywami'],'podpowiedź po dwóch literach');
+assert.deepEqual(JSON.parse(run('JSON.stringify(vuSuggMatch("k"))')),[],'jedna litera nie podpowiada');
+assert.match(run('vuDishRows()'),/data-vu-sugg="1"/,'pole dania ma własne podpowiedzi');
+assert.doesNotMatch(run('vuDishRows()'),/<datalist/,'bez podpowiedzi w pasku klawiatury');
 // Sygnał licznika, blokada wygaszania i budzik (13.12).
 assert.equal(run('vuSound()'),'dzwonek','domyślny sygnał');
 run('vitaupSportClick({dataset:{vu:"sound",v:"gong"}})');

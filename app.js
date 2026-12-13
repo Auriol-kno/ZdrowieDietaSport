@@ -637,7 +637,7 @@ function render() {
   document.querySelectorAll('.tabs button').forEach((b) => {
     if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  const views = { dzis: VITAUP ? vitaupSportRender : viewToday, sprawdz: viewCheck, przepisy: typeof viewRecipes === 'function' ? viewRecipes : viewToday, plan: typeof viewPlan === 'function' ? viewPlan : viewToday, profile: viewProfiles };
+  const views = { dzis: VITAUP ? vitaupSportRender : viewToday, sprawdz: viewCheck, przepisy: typeof viewRecipes === 'function' ? viewRecipes : viewToday, plan: VITAUP && typeof vitaupPlanTab === 'function' ? vitaupPlanTab : typeof viewPlan === 'function' ? viewPlan : viewToday, profile: viewProfiles };
   const controls = VITAUP || tab === 'dzis' ? '' : DEMO && tab === 'profile'
     ? `<div class="demo-settings-tools">${gearBtn()}${languageSwitch()}</div>`
     : `<div class="topgear">${gearBtn()}</div>`;
@@ -968,6 +968,7 @@ document.addEventListener('input', (e) => {
 });
 
 document.addEventListener('change', (e) => {
+  if (VITAUP && e.target.dataset && e.target.dataset.vuDate) return void vitaupSportInput(e.target);
   if (VITAUP && !['ccat', 'rdev', 'rsort', 'rmeal', 'sdays'].includes(e.target.id)) return;
   if (DEMO && (!demo.base || (!parent && (e.target.dataset.rw || e.target.dataset.rwc || e.target.id.startsWith('mt-'))))) return;
   if (typeof rewardChange === 'function' && (e.target.dataset.rw || e.target.dataset.rwc) && rewardChange(e.target)) return;
