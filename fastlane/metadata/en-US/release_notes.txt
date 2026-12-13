@@ -1,10 +1,10 @@
-First release of VitaUp.
+Version 1.1 - what's new:
 
-• Four daily rings: meals, movement, water and sleep with a daily score.
-• My sleep: 24-hour dial, sleep plan and the last 7 nights.
-• Training timer: stopwatch, countdown, intervals and reps.
-• Daily coin, piggy bank, day streak and weekly challenge.
-• Club: levels, points and badges.
-• A journal that works without an account, with a calendar for past days.
-• Optional family account with a parent view and QR pairing for a child's phone.
-• Light and dark look.
+- "Keep me signed in on this phone" at login; a weak network no longer clears the session.
+- Timer: stop button, a sound you choose in settings, and a screen that stays awake.
+- A round "+ Add meal" button appears 10 minutes before and after each meal time.
+- A meal can hold several dishes, with name suggestions as you type.
+- Plan for today and two days ahead: pick a dish from the family list, children can suggest their own, and parents can edit the dish list.
+- Alarm clock in the sleep panel.
+- Reports with a date range, and rewards you can settle in part.
+- Parent panel in the new app design.

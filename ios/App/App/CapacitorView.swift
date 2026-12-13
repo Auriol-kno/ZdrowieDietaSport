@@ -2,6 +2,7 @@ import SwiftUI
 import Capacitor
 import Security
 import UIKit
+import UserNotifications
 
 public struct CapacitorView: UIViewControllerRepresentable {
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
@@ -16,6 +17,7 @@ final class VitaUpViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(VitaUpKeychain())
         bridge?.registerPluginInstance(VitaUpScanner())
         bridge?.registerPluginInstance(VitaUpBackup())
+        bridge?.registerPluginInstance(VitaUpAlarm())
     }
 }
 
@@ -185,3 +187,64 @@ public final class VitaUpBackup: CAPPlugin, CAPBridgedPlugin {
         }
     }
 }
+
+/// Budzik z panelu snu: jedno powtarzalne powiadomienie dziennie.
+/// Nie korzysta z zewnętrznych pakietów, więc nie zmienia zależności projektu.
+@objc(VitaUpAlarm)
+public final class VitaUpAlarm: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "VitaUpAlarm"
+    public let jsName = "VitaUpAlarm"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cancel", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise)
+    ]
+
+    private let requestId = "vitaup.wake"
+
+    @objc public func set(_ call: CAPPluginCall) {
+        guard let hour = call.getInt("hour"), let minute = call.getInt("minute"),
+              (0...23).contains(hour), (0...59).contains(minute) else {
+            call.reject("Invalid time")
+            return
+        }
+        let title = call.getString("title") ?? "VitaUp"
+        let body = call.getString("body") ?? "Pora wstawać"
+        let center = UNUserNotificationCenter.current()
+        center.requestAuthorization(options: [.alert, .sound]) { granted, error in
+            if let error = error {
+                call.reject("Notification permission failed", nil, error)
+                return
+            }
+            guard granted else {
+                call.resolve(["granted": false])
+                return
+            }
+            let content = UNMutableNotificationContent()
+            content.title = title
+            content.body = body
+            content.sound = .default
+            var components = DateComponents()
+            components.hour = hour
+            components.minute = minute
+            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
+            center.removePendingNotificationRequests(withIdentifiers: [self.requestId])
+            center.add(UNNotificationRequest(identifier: self.requestId, content: content, trigger: trigger)) { addError in
+                if let addError = addError { call.reject("Alarm failed", nil, addError) }
+                else { call.resolve(["granted": true]) }
+            }
+        }
+    }
+
+    @objc public func cancel(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [requestId])
+        call.resolve()
+    }
+
+    @objc public func status(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
+            call.resolve(["set": requests.contains { $0.identifier == self.requestId }])
+        }
+    }
+}
+

@@ -1934,3 +1934,126 @@ html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18
 .vu-piggy-note{font-size:11.5px!important;color:#C9D3BC!important;font-style:italic;}
 .vu-ack{margin:6px 0 12px;padding:12px 14px;border-radius:16px;background:rgba(196,236,58,.16);border:1px solid rgba(140,194,31,.45);display:grid;gap:8px;}
 .vu-ack ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px;line-height:1.4;}
+/* VitaUp 13.12 — „nie wylogowuj mnie” i ponowna próba połączenia. */
+.vu-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--vu-ink);cursor:pointer}
+.vu-check input{width:22px;height:22px;accent-color:var(--vu-action);flex:none}
+.vitaup-retry{width:100%}
+
+/* VitaUp 13.12 — wiele dań w posiłku i kapsel „dodaj posiłek” przy porze posiłku. */
+.vu-fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+.vu-fieldset legend{font-size:13px;font-weight:700;color:var(--vu-muted);padding:0 0 2px}
+.vu-dishes{display:grid;gap:8px}
+.vu-dish-row{display:flex;gap:8px;align-items:center}
+.vu-dish-row input{flex:1;min-width:0}
+.vu-dish-del{flex:none;width:44px;height:44px!important;min-height:44px!important;border-radius:22px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-muted);font-size:20px;line-height:1}
+.vu-dish-add{display:inline-flex;align-items:center;gap:8px;min-height:44px!important;padding:0 16px;border-radius:22px;border:1px dashed var(--vu-line);background:transparent;color:var(--vu-ink);font-size:14px;font-weight:700}
+.vu-dish-add svg{width:18px!important;height:18px!important}
+
+/* zwinięty kapsel: wypukły krążek w kolorach motywu */
+.vu-cap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:92px;height:92px;margin:4px auto 2px;border:1px solid var(--vu-line);border-radius:50%;
+  background:radial-gradient(120% 120% at 32% 24%,color-mix(in srgb,var(--vu-surface) 92%,#fff) 0%,var(--vu-surface) 58%,color-mix(in srgb,var(--vu-surface) 88%,var(--vu-ink)) 100%);
+  color:var(--vu-action);box-shadow:0 10px 20px color-mix(in srgb,var(--vu-ink) 22%,transparent),0 2px 4px color-mix(in srgb,var(--vu-ink) 14%,transparent),inset 0 1px 0 rgba(255,255,255,.75);
+  animation:vu-cap-in .45s ease-out both}
+.vu-cap svg{width:34px!important;height:34px!important;stroke-width:2.4}
+.vu-cap-time{font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--vu-muted)}
+@keyframes vu-cap-in{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
+
+/* rozwinięty popup: cały formularz w jednym kole */
+.vu-bubble-wrap{display:grid;place-items:center;padding:4px 0 6px}
+.vu-bubble{position:relative;width:min(320px,86vw);aspect-ratio:1;border-radius:50%;display:block;padding:0;border:1px solid var(--vu-line);
+  background:radial-gradient(120% 120% at 30% 20%,color-mix(in srgb,var(--vu-surface) 94%,#fff) 0%,var(--vu-surface) 56%,color-mix(in srgb,var(--vu-surface) 90%,var(--vu-ink)) 100%);
+  color:var(--vu-ink);box-shadow:0 20px 38px color-mix(in srgb,var(--vu-ink) 24%,transparent),0 6px 14px color-mix(in srgb,var(--vu-ink) 18%,transparent),inset 0 2px 0 rgba(255,255,255,.9);
+  animation:vu-cap-in .4s ease-out both}
+.vu-bubble-top{position:absolute;left:8%;right:8%;top:15%;text-align:center}
+.vu-bubble-top small{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--vu-muted)}
+.vu-bubble-top strong{display:block;font-size:21px;font-weight:900;letter-spacing:-.02em;margin-top:2px;color:var(--vu-ink)}
+.vu-bubble-plus{position:absolute;left:0;right:0;top:32%;display:grid;place-items:center;color:var(--vu-action)}
+.vu-bubble-plus svg{width:46px!important;height:46px!important;stroke-width:2.2}
+.vu-bubble-field{position:absolute;left:50%;transform:translateX(-50%);top:54%;width:72%;height:44px;border-radius:22px;border:1px solid var(--vu-line);
+  background:color-mix(in srgb,var(--vu-ink) 7%,var(--vu-surface));color:var(--vu-ink);padding:0 16px;font-size:15px;font-family:inherit;text-align:center}
+.vu-bubble-field::placeholder{color:var(--vu-muted)}
+.vu-bubble-cta{position:absolute;left:50%;transform:translateX(-50%);top:71%;width:64%;min-height:46px!important;border-radius:23px;border:1px solid var(--vu-accent);
+  background:var(--vu-accent);color:var(--vu-accent-ink);font-size:14.5px;font-weight:800;font-family:inherit}
+/* iksik: większy i też wypukły */
+.vu-bubble-x{position:absolute;top:12%;right:12%;width:46px;height:46px;border-radius:23px;border:1px solid var(--vu-line);display:grid;place-items:center;
+  background:radial-gradient(120% 120% at 32% 24%,color-mix(in srgb,var(--vu-surface) 96%,#fff) 0%,var(--vu-surface) 60%,color-mix(in srgb,var(--vu-surface) 86%,var(--vu-ink)) 100%);
+  color:var(--vu-ink);box-shadow:0 4px 9px color-mix(in srgb,var(--vu-ink) 26%,transparent),inset 0 1px 0 rgba(255,255,255,.85)}
+.vu-bubble-x svg{width:22px!important;height:22px!important;stroke-width:2.8}
+.vu-bubble .vu-form-error{position:absolute;left:10%;right:10%;top:86%;text-align:center;font-size:12px;margin:0}
+/* Sygnał licznika w ustawieniach. */
+.vu-sound{display:grid;gap:10px;padding:14px 16px;border:1px solid var(--vu-line);border-radius:16px;background:var(--vu-surface)}
+.vu-sound h2{margin:0;font-size:15px;font-weight:800}
+.vu-sound-chips{display:flex;flex-wrap:wrap;gap:8px}
+.vu-sound-chips button{min-height:44px!important;padding:0 14px;border-radius:22px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-ink);font-size:13.5px;font-weight:700}
+.vu-sound-chips button[aria-pressed="true"]{background:var(--vu-accent);border-color:var(--vu-accent);color:var(--vu-accent-ink)}
+/* Budzik w panelu snu. */
+.vu-alarm{display:grid;gap:10px;padding:14px 16px;border:1px solid var(--vu-line);border-radius:16px;background:var(--vu-surface)}
+.vu-alarm h2{margin:0;font-size:15px;font-weight:800}
+.vu-alarm p{margin:2px 0 0;font-size:13.5px;color:var(--vu-muted)}
+.vu-alarm b{color:var(--vu-ink)}
+.vu-alarm-btns{display:flex;flex-wrap:wrap;gap:8px}
+.vu-alarm-btns button{flex:1;min-width:140px}
+
+/* VitaUp 13.12 — plan na trzy dni, wybór dania z bazy i baza potraw. */
+.vu-plan-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vu-plan-days button{display:grid;gap:1px;justify-items:center;min-height:56px!important;border-radius:14px;border:1px solid var(--vu-line);background:var(--vu-surface);color:var(--vu-ink)}
+.vu-plan-days button strong{font-size:14px;font-weight:800}
+.vu-plan-days button small{font-size:11px;color:var(--vu-muted)}
+.vu-plan-days button[aria-pressed="true"]{background:var(--vu-accent);border-color:var(--vu-accent);color:var(--vu-accent-ink)}
+.vu-plan-days button[aria-pressed="true"] small{color:var(--vu-accent-ink);opacity:.75}
+.vu-plan{display:grid;gap:10px}
+.vu-plan-meal{border:1px solid var(--vu-line);border-radius:16px;background:var(--vu-surface);padding:12px 14px;display:grid;gap:8px}
+.vu-plan-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.vu-plan-head strong{font-size:15px;font-weight:800}
+.vu-plan-head small{font-size:12.5px;color:var(--vu-muted)}
+.vu-plan-items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.vu-plan-items li{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:8px 10px;font-size:14px}
+.vu-plan-items li span{flex:1;min-width:0}
+.vu-plan-items li i{font-style:normal;font-size:11px;font-weight:800;color:var(--vu-action);margin-left:8px;text-transform:uppercase;letter-spacing:.06em}
+.vu-plan-items li.prop{border:1px dashed var(--vu-action)}
+.vu-plan-items li button{flex:none;width:40px;height:40px!important;min-height:40px!important;border-radius:20px;border:1px solid var(--vu-line);background:var(--vu-surface);color:var(--vu-muted);display:grid;place-items:center;font-size:18px}
+.vu-plan-items li button svg{width:18px!important;height:18px!important;color:var(--vu-action)}
+.vu-plan-empty{margin:0;font-size:13.5px;color:var(--vu-muted)}
+.vu-plan-add{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px!important;border-radius:22px;border:1px dashed var(--vu-line);background:transparent;color:var(--vu-ink);font-size:14px;font-weight:700}
+.vu-plan-add svg{width:18px!important;height:18px!important}
+.vu-pick{display:grid;gap:10px;padding:14px;border:1px solid var(--vu-accent);border-radius:18px;background:var(--vu-surface)}
+.vu-pick-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vu-pick-head h2{margin:0;font-size:15px;font-weight:800}
+.vu-pick-x{width:44px;height:44px;border-radius:22px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-ink);display:grid;place-items:center}
+.vu-pick-x svg{width:18px!important;height:18px!important}
+.vu-pick-q{width:100%;min-height:44px;border-radius:22px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-ink);padding:0 16px;font-size:15px;font-family:inherit}
+.vu-pick-list{display:grid;gap:6px;max-height:210px;overflow:auto;-webkit-overflow-scrolling:touch}
+.vu-pick-list button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px!important;padding:0 14px;border-radius:12px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-ink);font-size:14px;text-align:left}
+.vu-pick-list button small{color:var(--vu-muted);font-size:12px}
+.vu-base{display:grid;gap:10px;padding:14px 16px;border:1px solid var(--vu-line);border-radius:16px;background:var(--vu-surface)}
+.vu-base h2{margin:0;font-size:15px;font-weight:800}
+.vu-base-list{display:grid;gap:6px}
+.vu-base-row{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:8px 10px}
+.vu-base-row span{flex:1;min-width:0;display:grid}
+.vu-base-row strong{font-size:14px;font-weight:700}
+.vu-base-row small{font-size:12px;color:var(--vu-muted)}
+.vu-base-row button{flex:none;width:40px;height:40px!important;min-height:40px!important;border-radius:20px;border:1px solid var(--vu-line);background:var(--vu-surface);color:var(--vu-muted);font-size:18px}
+
+/* VitaUp 13.12 — panel rodzica w nowym wyglądzie: stare karty ZDS dostają miękkie tło, duże przyciski i typografię VitaUp. */
+.vu-parent{display:grid;gap:12px}
+.vu-parent .demo-settings-head h1{font-size:28px;font-weight:900;letter-spacing:-.02em;margin:0}
+.vu-parent .demo-settings-head p{margin:2px 0 0;color:var(--vu-muted);font-size:14px}
+.vu-parent .card{border:1px solid var(--vu-line);border-radius:18px;background:var(--vu-surface);box-shadow:none;padding:14px 16px}
+.vu-parent .card h2{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.vu-parent .card h3{font-size:14.5px;font-weight:800}
+.vu-parent .chips{gap:8px}
+.vu-parent .chip,.vu-parent .seg button{min-height:40px!important;border-radius:20px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-ink);font-weight:700;font-size:14px}
+.vu-parent .chip[aria-pressed="true"],.vu-parent .seg button.on{background:var(--vu-accent);border-color:var(--vu-accent);color:var(--vu-accent-ink)}
+.vu-parent .seg{gap:8px;background:transparent;padding:0;border:0}
+.vu-parent .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vu-parent .kpi{border:1px solid var(--vu-line);border-radius:14px;background:var(--bg);padding:10px 12px}
+.vu-parent button.ghost,.vu-parent button.vu-secondary{min-height:44px!important;border-radius:22px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-ink);font-weight:700}
+.vu-parent button.danger{min-height:44px!important;border-radius:22px}
+.vu-parent .vu-primary{width:100%}
+.vu-parent input,.vu-parent select,.vu-parent textarea{border-radius:14px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-ink);min-height:44px;font-size:15px}
+.vu-range{display:grid;gap:8px;margin-top:10px;padding:12px;border:1px solid var(--vu-line);border-radius:16px;background:var(--bg)}
+.vu-range h3{margin:0;font-size:14.5px;font-weight:800}
+.vu-range-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vu-range label{display:grid;gap:4px;font-size:13px;color:var(--vu-muted);font-weight:700}
+.vu-payout-form{display:grid;gap:8px;margin-top:8px}
+.vu-payout-form label{display:grid;gap:4px;font-size:13px;color:var(--vu-muted);font-weight:700}

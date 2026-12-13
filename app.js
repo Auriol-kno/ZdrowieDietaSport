@@ -637,7 +637,7 @@ function render() {
   document.querySelectorAll('.tabs button').forEach((b) => {
     if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  const views = { dzis: VITAUP && !parent ? vitaupSportRender : viewToday, sprawdz: viewCheck, przepisy: typeof viewRecipes === 'function' ? viewRecipes : viewToday, plan: typeof viewPlan === 'function' ? viewPlan : viewToday, profile: viewProfiles };
+  const views = { dzis: VITAUP ? vitaupSportRender : viewToday, sprawdz: viewCheck, przepisy: typeof viewRecipes === 'function' ? viewRecipes : viewToday, plan: typeof viewPlan === 'function' ? viewPlan : viewToday, profile: viewProfiles };
   const controls = VITAUP || tab === 'dzis' ? '' : DEMO && tab === 'profile'
     ? `<div class="demo-settings-tools">${gearBtn()}${languageSwitch()}</div>`
     : `<div class="topgear">${gearBtn()}</div>`;
@@ -846,7 +846,7 @@ document.addEventListener('click', (e) => {
   else if (a === 'prop-no') { const it = meal(d, t.dataset.meal).items[Number(t.dataset.i)]; if (it && it.prop) it.rej = true; }
   else if (a === 'prop-rm') meal(d, t.dataset.meal).items.splice(Number(t.dataset.i), 1);
   else if (a === 'kid-add') { addOpen = addOpen === t.dataset.meal ? null : t.dataset.meal; render(); const i = $('#n-' + addOpen); if (i) i.focus(); return; }
-  else if (a === 'st-range') { st.range = Number(t.dataset.v); if (typeof rep !== 'undefined') { rep.file = null; rep.msg = ''; } return render(); }
+  else if (a === 'st-range') { st.range = Number(t.dataset.v); st.to = null; if (typeof rep !== 'undefined') { rep.file = null; rep.msg = ''; } return render(); }
   else if (a === 'act-del') { (d.activities = d.activities || []).splice(Number(t.dataset.i), 1); d.u = Date.now(); }
   else if (a === 'act-pick') { $('#an').value = t.dataset.name; $('#am').value = t.dataset.min; const es = $('#aest'); if (es) es.innerHTML = actEst(); $('#am').focus(); return; }
   else if (a === 'add-profile') { const p = { id: uid(), name: 'Nowy profil', role: 'dorosły', kcal: 0 }; state.profiles.push(p); }

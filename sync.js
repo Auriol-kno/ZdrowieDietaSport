@@ -95,7 +95,7 @@ const ZdsSync = (() => {
     if (!enabled()) return false;
     if (!sb) {
       await loadLib();
-      if (cfg.VITAUP) vitaUpAuth = VitaUpData.authOptions(window.Capacitor);
+      if (cfg.VITAUP) vitaUpAuth = VitaUpData.authOptions(window.Capacitor, rememberSession());
       sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
         auth: cfg.VITAUP ? vitaUpAuth
           : { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
@@ -106,6 +106,20 @@ const ZdsSync = (() => {
   }
 
   async function session() { return unwrap(await sb.auth.getSession()).session; }
+
+  // „Nie wylogowuj mnie”: domyślnie włączone. Wybór zapada przed utworzeniem klienta.
+  const REMEMBER = 'vitaup.remember';
+  function rememberSession() {
+    try { return localStorage.getItem(REMEMBER) !== '0'; } catch (_) { return true; }
+  }
+  function setRememberSession(on) {
+    try { localStorage.setItem(REMEMBER, on ? '1' : '0'); } catch (_) { /* brak pamięci */ }
+  }
+  // iOS wstrzymuje czasomierze w tle, więc po powrocie trzeba wznowić odświeżanie tokenu ręcznie.
+  function resumeAuth(active) {
+    if (!sb?.auth?.startAutoRefresh) return;
+    try { active === false ? sb.auth.stopAutoRefresh() : sb.auth.startAutoRefresh(); } catch (_) { /* nieistotne */ }
+  }
   async function signIn(email) {
     unwrap(await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } }));
   }
@@ -417,8 +431,9 @@ const ZdsSync = (() => {
   }
 
   async function vitaUpWriteFamily(kind, family, expected, data) {
-    if (!cfg.VITAUP || !sb || !await session() || !['plan','reward'].includes(kind)) throw new Error('Zaloguj się do rodziny ZDS.');
+    if (!cfg.VITAUP || !sb || !await session() || !['plan','reward','recipes'].includes(kind)) throw new Error('Zaloguj się do rodziny ZDS.');
     const payload = kind === 'plan' ? { p_family:family, p_expected:expected||null, p_plan:data }
+      : kind === 'recipes' ? { p_family:family, p_expected:expected||null, p_recipes:data }
       : { p_family:family, p_expected:expected||null, p_reward:data };
     const response = await sb.rpc('vitaup_write_'+kind,payload);
     if(response.error) throw response.error;
@@ -432,8 +447,8 @@ const ZdsSync = (() => {
       meId: membership.id, current: membership.id, days: {}, synced: {}, plan: {}, recipes: [], pantry: [], shop: { checked: {} },
       dayVersions: Object.fromEntries(days.map(r=>[r.day+'|'+r.member_id,r.updated_at])),
       fam: { id: membership.family_id, name: membership.families?.name, role: membership.role, mode: 'family' },
-      familyVersions: Object.fromEntries(familyData.filter(r=>['plan','prof'].includes(r.key)).map(r=>[r.key,r.updated_at])),
-      familyBase: Object.fromEntries(familyData.filter(r=>r.key==='plan').map(r=>[r.key,r.data])),
+      familyVersions: Object.fromEntries(familyData.filter(r=>['plan','prof','recipes'].includes(r.key)).map(r=>[r.key,r.updated_at])),
+      familyBase: Object.fromEntries(familyData.filter(r=>['plan','recipes'].includes(r.key)).map(r=>[r.key,r.data])),
     };
     for (const row of familyData) if (FAM_KEYS.includes(row.key) && row.key !== 'prof') famApply(st, row.key, row.data || {});
     const legacy = parent ? familyData.find((r) => r.key === 'prof')?.data || {} : {};
@@ -519,6 +534,7 @@ const ZdsSync = (() => {
   return {
     enabled, init, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,
     inviteCode, newInviteCode, pushMember, removeMember, syncAll, deleteAccount,
+    rememberSession, setRememberSession, resumeAuth,
     vitaUpRead, vitaUpWriteDay, vitaUpWriteFamily, vitaUpWriteChildDay, vitaUpWriteChildPlan,
     vitaUpChildSession, vitaUpConnectChild, vitaUpReadChild, vitaUpForgetChild, vitaUpParentPairing,
     measList, measUpsert, measDelete, mergeMeasurements,
