@@ -341,6 +341,7 @@ async function vitaupInit() {
     })();
   };
   const refresh = () => {
+    void vuWakeSync();
     if (!document.hidden) { ZdsSync.resumeAuth?.(true); retryLoad(); } else ZdsSync.resumeAuth?.(false);
     const editing = document.activeElement?.matches('input, select, textarea');
     if (!document.hidden && tab === 'dzis' && vitaup.connected && !vitaup.demo && !vitaup.local && !editing && !document.querySelector('.askbg, .sheetbg, .photoview')) vitaupAction('vitaup-refresh');
@@ -742,6 +743,7 @@ function vuQuick(){
 }
 
 function vitaupSportRender(){
+  void vuWakeSync();
   const pages={home:vuHome,food:vuFood,move:vuMove,water:vuHydro,plan:vuPlan,progress:vuProgress,club:vuClub,more:vuMore,quick:vuQuick,'add-meal':vuMealForm,sleep:vuSleepPage,timer:vuTimerPage};
   const html=`<div class="vu-app">${(pages[vu.page]||vuHome)()}</div>`;
   return typeof ZdsI18n!=='undefined'&&ZdsI18n.lang()==='en'?ZdsI18n.fragment(html):html;
@@ -776,6 +778,8 @@ function vitaupSportClick(t){
   if(a==='page')return vuGo(t.dataset.page);
   if(a==='home'){journalDate=null;return vuGo('home');}
   if(a==='tm')return vuTimerClick(t);
+  if(a==='sound'){const p=vuPrefs();p.sound=t.dataset.v;vuPrefsSave(p);vuBeep(1);return render();}
+  if(a==='sound-test')return vuBeep(1,true);
   if(a==='dish-add'){vuDishSync();vuDishDraft().push('');return render();}
   if(a==='dish-del'){vuDishSync();const rows=vuDishDraft();rows.splice(Number(t.dataset.i)||0,1);if(!rows.length)rows.push('');return render();}
   if(a==='bubble-open'){vu.bubbleOpen=true;return render();}
@@ -1364,10 +1368,19 @@ function vuSleepPage(){
   const bars=days.map(k=>{const n=s.log[k],l=n?vuSleepLen(n.bed,n.wake):0;return `<span><i style="height:${l?Math.max(10,Math.round(64*Math.min(1,l/hi))):4}px" class="${l?'on':''}"></i><small>${esc(short.format(new Date(k+'T12:00:00')).replace('.',''))}</small></span>`;}).join('');
   return vuHeader('Mój sen','Przesuń końce łuku albo użyj przycisków ±15 min.')+
     `<section class="vu-sleep"><div class="vu-dial-box">${vuSleepDial(dr.bed,dr.wake)}<div class="vu-dial-center"><strong id="vu-sleep-len">${vuFmtLen(len)}</strong><small>${vuT('snu')}</small></div></div><div class="vu-sleep-steps">${step('bed','Zasypiam','☾')}${step('wake','Wstaję','☀')}</div><p class="vu-sleep-verdict ${sc>=1?'ok':''}">${vuT(verdict)} <span>${vuT('Zalecane')}: ${lo/60}–${hi/60} h</span></p><button type="button" class="vu-primary" data-vu="sleep-save">${vuIcon('check')}${vuT(saved?'Zaktualizuj sen z tej nocy':'Zapisz sen z tej nocy')}</button><button type="button" class="vu-secondary" data-vu="sleep-plan">${vuT('Ustaw jako mój stały plan snu')} · ${esc(s.bed)}–${esc(s.wake)}</button></section>`+
+    vuAlarmCard(dr.wake)+
     `<section class="vu-log"><h2>${vuT('Ostatnie 7 nocy')}</h2><div class="vu-sleep-bars" aria-hidden="true">${bars}</div><p class="vu-footnote">${vuT('Sen liczy się do wyniku Twojego dnia (20%). Dane snu zostają na tym telefonie.')}</p></section>`;
 }
 function vuSleepClick(a,t){
   const dr=vuSleepDraft();
+  if(a==='sleep-alarm'||a==='sleep-alarm-off'){
+    const on=a==='sleep-alarm';
+    void vuAlarmSet(on,dr.wake).then(r=>{
+      vu.notice=tr(r.ok?(on?(r.native===false?'Godzina budzika zapamiętana.':'Budzik ustawiony.'):'Budzik wyłączony.'):r.msg);
+      render();
+    });
+    return;
+  }
   if(a==='sleep-step'){const k=t.dataset.k,dd=Number(t.dataset.d);if(!['bed','wake'].includes(k)||![-15,15].includes(dd))return;dr[k]=vuTimeOf(vuMinOf(dr[k])+dd);return render();}
   const s=vuSleepData();
   if(a==='sleep-save'){s.log[journalKey()]={bed:dr.bed,wake:dr.wake};const keys=Object.keys(s.log).sort();while(keys.length>120)delete s.log[keys.shift()];}
@@ -1388,16 +1401,77 @@ function vuTmState(){
   if(vuTm.mode==='interwaly'){const dur=(vuTm.phase==='work'?vuTm.iv.work:vuTm.iv.rest)*1000,left=dur-e;return {main:vuTmFmt(left+999,false),f:Math.max(0,left)/dur,sub:vuTm.done?'KONIEC':`${tr(vuTm.phase==='work'?'PRACA':'PRZERWA')} · ${tr('RUNDA')} ${vuTm.round}/${vuTm.iv.rounds}`,rest:vuTm.phase==='rest',left};}
   return {main:String(vuTm.reps),f:(vuTm.reps%10)/10,sub:'POWTÓRZENIA',rest:false};
 }
-function vuBeep(n=1){
-  try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=vuBeep.c||(vuBeep.c=new A());
-    for(let i=0;i<n;i++){const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(c.destination);const t=c.currentTime+i*.25;o.start(t);o.stop(t+.15);}}catch(e){/* bez dźwięku */}
+/* Sygnał licznika: wybierany w ustawieniach, zapisany tylko na tym telefonie. */
+const VU_PREF_KEY='vitaup.prefs.v1';
+const VU_SOUNDS=[['dzwonek','Dzwonek'],['gong','Gong'],['pik','Piknięcia'],['cisza','Bez dźwięku']];
+function vuPrefs(){try{const o=JSON.parse(localStorage.getItem(VU_PREF_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
+function vuPrefsSave(p){try{localStorage.setItem(VU_PREF_KEY,JSON.stringify(p));return true;}catch(e){return false;}}
+function vuSound(){const s=vuPrefs().sound;return VU_SOUNDS.some(([k])=>k===s)?s:'dzwonek';}
+function vuTone(c,t,freq,dur,type,gain){
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.03);
+}
+// strong: główny sygnał końca. Bez dźwięku zostaje wibracja, jeśli telefon ją obsługuje.
+function vuBeep(n=1,strong=false){
+  const kind=vuSound();
+  if(kind==='cisza'){try{navigator.vibrate?.(strong?[220,120,220]:130);}catch(e){}return;}
+  try{
+    const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+    const c=vuBeep.c||(vuBeep.c=new A());
+    if(c.state==='suspended')c.resume();
+    const t0=c.currentTime+.03,rep=strong?Math.max(n,3):n,gap=strong?.55:.3;
+    for(let i=0;i<rep;i++){
+      const t=t0+i*gap;
+      if(kind==='gong'){vuTone(c,t,196,strong?1.8:1,'sine',.34);vuTone(c,t+.01,392,strong?1.2:.6,'sine',.12);}
+      else if(kind==='pik'){vuTone(c,t,1046,.13,'square',.16);}
+      else{vuTone(c,t,880,strong?.95:.5,'sine',.28);vuTone(c,t+.005,1320,strong?.7:.35,'sine',.1);}
+    }
+    if(strong){try{navigator.vibrate?.([220,120,220]);}catch(e){}}
+  }catch(e){/* bez dźwięku */}
+}
+/* Ekran nie gaśnie, dopóki widać licznik. Blokada znika po wyjściu z ekranu i po ukryciu aplikacji. */
+let vuWakeLock=null;
+async function vuWakeSync(){
+  const want=typeof document!=='undefined'&&!document.hidden&&vu.page==='timer'&&tab==='dzis';
+  try{
+    if(want&&!vuWakeLock&&navigator.wakeLock?.request){
+      vuWakeLock=await navigator.wakeLock.request('screen');
+      vuWakeLock.addEventListener?.('release',()=>{vuWakeLock=null;});
+    }else if(!want&&vuWakeLock){const l=vuWakeLock;vuWakeLock=null;await l.release?.();}
+  }catch(e){vuWakeLock=null;/* starsze iOS nie ma blokady */}
+}
+/* Budzik: powtarzalne powiadomienie o godzinie pobudki. W aplikacji iOS ustawia je wtyczka
+   VitaUpAlarm; w przeglądarce zapamiętujemy tylko godzinę i mówimy o tym wprost. */
+function vuAlarmPlugin(){try{return window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins?.VitaUpAlarm;}catch(e){return null;}}
+function vuAlarmAt(){const a=vuPrefs().alarm;return vuValidTime(a)?a:null;}
+async function vuAlarmSet(on,time){
+  const plugin=vuAlarmPlugin(),prefs=vuPrefs();
+  if(!on){prefs.alarm=null;vuPrefsSave(prefs);try{await plugin?.cancel();}catch(e){/* nie było budzika */}return {ok:true};}
+  if(!vuValidTime(time))return {ok:false,msg:'Podaj poprawną godzinę pobudki.'};
+  const [hour,minute]=time.split(':').map(Number);
+  if(!plugin){prefs.alarm=time;vuPrefsSave(prefs);return {ok:true,native:false};}
+  try{
+    const r=await plugin.set({hour,minute,title:'VitaUp',body:'Pora wstawać'});
+    if(r&&r.granted===false)return {ok:false,msg:'Włącz powiadomienia dla VitaUp w ustawieniach telefonu.'};
+    prefs.alarm=time;vuPrefsSave(prefs);return {ok:true,native:true};
+  }catch(e){return {ok:false,msg:'Nie udało się ustawić budzika.'};}
+}
+function vuAlarmCard(wake){
+  const at=vuAlarmAt();
+  return `<section class="vu-alarm"><div><h2>${vuT('Budzik')}</h2><p>${at?`${vuT('Dzwoni codziennie o')} <b>${esc(at)}</b>`:vuT('Wyłączony')}</p></div><div class="vu-alarm-btns"><button type="button" class="vu-secondary" data-vu="sleep-alarm">${at===wake?vuT('Ustaw ponownie'):`${vuT('Ustaw na')} ${esc(wake)}`}</button>${at?`<button type="button" class="vu-secondary" data-vu="sleep-alarm-off">${vuT('Wyłącz')}</button>`:''}</div>${vuAlarmPlugin()?'':`<p class="vu-footnote">${vuT('W przeglądarce budzik tylko zapamiętuje godzinę. Zadzwoni w aplikacji na iPhone.')}</p>`}</section>`;
+}
+
+function vuSoundCard(){
+  return `<section class="vu-sound"><h2>${vuT('Sygnał licznika')}</h2><div class="vu-sound-chips" role="group" aria-label="${vuT('Sygnał licznika')}">${VU_SOUNDS.map(([k,l])=>`<button type="button" data-vu="sound" data-v="${k}" aria-pressed="${vuSound()===k}">${vuT(l)}</button>`).join('')}</div><button type="button" class="vu-secondary" data-vu="sound-test">${vuIcon('bolt')}${vuT('Posłuchaj sygnału')}</button><p class="vu-footnote">${vuT('Sygnał odzywa się na koniec timera i przy zmianie interwału. Ustawienie zostaje na tym telefonie.')}</p></section>`;
 }
 function vuTmTick(){
   const st=vuTmState();
-  if(vuTm.run&&vuTm.mode==='timer'&&st.left<=0){vuTm.run=false;vuTm.acc=vuTm.timer*1000;vuTm.done=true;vuBeep(3);return vuTmStop(true);}
+  if(vuTm.run&&vuTm.mode==='timer'&&st.left<=0){vuTm.run=false;vuTm.acc=vuTm.timer*1000;vuTm.done=true;vuBeep(3,true);return vuTmStop(true);}
   if(vuTm.run&&vuTm.mode==='interwaly'&&st.left<=0){
     vuBeep(vuTm.phase==='work'?1:2);
-    if(vuTm.phase==='work'&&vuTm.round>=vuTm.iv.rounds){vuTm.run=false;vuTm.done=true;vuTm.acc=0;return vuTmStop(true);}
+    if(vuTm.phase==='work'&&vuTm.round>=vuTm.iv.rounds){vuTm.run=false;vuTm.done=true;vuTm.acc=0;vuBeep(3,true);return vuTmStop(true);}
     if(vuTm.phase==='work')vuTm.phase='rest';else{vuTm.phase='work';vuTm.round++;}
     vuTm.acc=0;vuTm.t0=Date.now();
     if(document.getElementById('vu-tm-time'))render();
@@ -1421,7 +1495,7 @@ function vuTimerPage(){
   const canSave=vuWritable()&&(vuTm.mode==='stoper'&&vuTmNow()>=60000||vuTm.mode==='interwaly'&&vuTm.done);
   return vuHeader('Licznik treningowy','Stoper, timer, interwały i powtórzenia.')+
     `<div class="vu-tm-modes" role="group" aria-label="${vuT('Tryb licznika')}">${modes.map(([k,l])=>`<button type="button" data-vu="tm" data-op="mode" data-k="${k}" aria-pressed="${vuTm.mode===k}">${vuT(l)}</button>`).join('')}</div>`+
-    `<section class="vu-tm${st.rest?' rest':''}"><div class="vu-tm-dial"><svg viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="112" class="vu-tm-track"/><circle id="vu-tm-ring" cx="130" cy="130" r="112" class="vu-tm-fill${st.f>0?'':' zero'}" pathLength="1000" stroke-dasharray="${(st.f*1000).toFixed(0)} 1000" transform="rotate(-90 130 130)"/></svg><div class="vu-tm-center"><small>${esc(tr(st.sub))}</small><strong id="vu-tm-time" role="timer" aria-live="off">${st.main}</strong></div></div>${settings}${controls}${laps}${canSave?`<button type="button" class="vu-primary" data-vu="tm" data-op="save">${vuIcon('move')}${vuT('Zapisz jako aktywność')}</button>`:''}</section>`;
+    `<section class="vu-tm${st.rest?' rest':''}"><div class="vu-tm-dial"><svg viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="112" class="vu-tm-track"/><circle id="vu-tm-ring" cx="130" cy="130" r="112" class="vu-tm-fill${st.f>0?'':' zero'}" pathLength="1000" stroke-dasharray="${(st.f*1000).toFixed(0)} 1000" transform="rotate(-90 130 130)"/></svg><div class="vu-tm-center"><small>${esc(tr(st.sub))}</small><strong id="vu-tm-time" role="timer" aria-live="off">${st.main}</strong></div></div>${settings}${controls}${laps}${canSave?`<button type="button" class="vu-primary" data-vu="tm" data-op="save">${vuIcon('move')}${vuT('Zapisz jako aktywność')}</button>`:''}</section>`+vuSoundCard();
 }
 function vuTimerClick(t){
   const op=t.dataset.op,k=t.dataset.k;

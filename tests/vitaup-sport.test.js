@@ -180,6 +180,20 @@ assert.match(run('vuDishRows()'),/name="dish"[\s\S]*Dodaj kolejne danie/,'formul
 run('vuDishDraft().push("Kanapka")');
 assert.equal(run('vuDishDraft().length'),2,'drugie danie dopisuje się do szkicu');
 assert.match(run('vuDishList("x")'),/<datalist id="x">/,'podpowiedzi idą z bazy dań');
+// Sygnał licznika, blokada wygaszania i budzik (13.12).
+assert.equal(run('vuSound()'),'dzwonek','domyślny sygnał');
+run('vitaupSportClick({dataset:{vu:"sound",v:"gong"}})');
+assert.equal(run('vuSound()'),'gong','wybór sygnału zapisuje się lokalnie');
+run('vitaupSportClick({dataset:{vu:"sound",v:"nieistniejacy"}})');
+assert.equal(run('vuSound()'),'dzwonek','nieznany sygnał wraca do domyślnego');
+assert.match(run('vuSoundCard()'),/data-vu="sound-test"/,'ustawienia mają przycisk odsłuchu');
+assert.match(run('vuTimerPage()'),/Sygnał licznika/,'wybór sygnału jest też przy liczniku');
+assert.equal(run('vuAlarmAt()'),null,'budzik domyślnie wyłączony');
+assert.match(run('vuAlarmCard("06:30")'),/Ustaw na[\s\S]*06:30/,'panel snu proponuje budzik na godzinę pobudki');
+run('vuPrefsSave({alarm:"06:30"})');
+assert.equal(run('vuAlarmAt()'),'06:30');
+assert.match(run('vuAlarmCard("06:30")'),/Dzwoni codziennie o/);
+run('vuPrefsSave({})');
 console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');
 // Nowe konto bez rodziny: przy starcie z sesją i przy logowaniu aplikacja zakłada rodzinę.
 (async()=>{
