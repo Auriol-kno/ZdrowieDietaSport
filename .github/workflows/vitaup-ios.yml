@@ -156,10 +156,10 @@ jobs:
             --type ios --file "$RUNNER_TEMP/vitaup-export/VitaUp.ipa"
           echo 'VitaUp wysłano do App Store Connect. Apple przetwarza kompilację przed udostępnieniem w TestFlight.' >> "$GITHUB_STEP_SUMMARY"
 
-  tag-testflight-11:
-    name: Utwórz tag i uruchom wydanie 11
+  tag-testflight:
+    name: Utwórz tag i uruchom wydanie TestFlight
     needs: verify-ios
-    if: github.event_name == 'push' && github.ref == 'refs/heads/release/vitaup' && contains(github.event.head_commit.message, '[testflight-11]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/vitaup' && contains(github.event.head_commit.message, '[testflight-')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -168,8 +168,12 @@ jobs:
       - name: Oznacz sprawdzoną wersję i uruchom wysyłkę
         env:
           GH_TOKEN: ${{ github.token }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           set -euo pipefail
+          # Numer wydania bierzemy z opisu commita, np. [testflight-13].
+          numer=$(printf '%s' "$COMMIT_MESSAGE" | grep -oE '\[testflight-[0-9]{1,4}\]' | head -1 | tr -dc '0-9')
+          [ -n "$numer" ] || { echo 'Brak numeru wydania w opisie commita.' >&2; exit 1; }
           gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
-            -f ref='refs/tags/vitaup-testflight-11' -f sha="$GITHUB_SHA"
-          gh workflow run vitaup-ios.yml --repo "$GITHUB_REPOSITORY" --ref vitaup-testflight-11
+            -f ref="refs/tags/vitaup-testflight-$numer" -f sha="$GITHUB_SHA"
+          gh workflow run vitaup-ios.yml --repo "$GITHUB_REPOSITORY" --ref "vitaup-testflight-$numer"

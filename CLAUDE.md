@@ -1,6 +1,6 @@
 # Praca nad VitaUp
 
-Najpierw przeczytaj `AGENTS.md` oraz aktualne przekazanie `docs/VITAUP_HANDOFF_2026-12-11.md`. Następnie sprawdź najnowszy commit `release/vitaup` i kod. `.ai/FROM_CHATGPT.md` zawiera wpis z 11 grudnia. Starsze wpisy w `.ai/STATE.md` i `docs/VITAUP_IOS.md` są historią, a nie aktualną specyfikacją funkcji.
+Najpierw przeczytaj `AGENTS.md` oraz aktualne przekazanie `docs/VITAUP_HANDOFF_2026-12-13.md`. Następnie sprawdź najnowszy commit `release/vitaup` i kod. `.ai/FROM_CHATGPT.md` zawiera wpis z 11 grudnia. Starsze wpisy w `.ai/STATE.md` i `docs/VITAUP_IOS.md` są historią, a nie aktualną specyfikacją funkcji.
 
 Po każdej zmianie dopisz wpis do `.ai/CHANGELOG.md` i zaktualizuj `.ai/STATE.md` / `.ai/TASKS.md` w zakresie dotyczącym tej zmiany.
 
