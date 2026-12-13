@@ -158,6 +158,28 @@ assert.equal(run('vuAuthFatal({code:"NO_SESSION",message:"Load failed"})'),false
 assert.equal(run('navigator.onLine=false;vuAuthFatal({code:"NO_SESSION",message:"Zaloguj się"})'),false,'telefon bez sieci nie wylogowuje');
 run('navigator.onLine=true');
 assert.equal(run('vuAuthFatal({code:"VITAUP_PAIR_FAILED"})'),false);
+// Kapsel „dodaj posiłek” i wiele dań w jednym posiłku (13.12).
+run('vitaup.local=true;vitaup.connected=true;vu.bubbleOff=null;vu.bubbleOpen=false;journalDate=null;state.mealTimes={sniadanie:"07:00",obiad:"13:00"}');
+assert.equal(run('vuMealDue(13*60-10)'),'obiad','10 minut przed porą posiłku kapsel się pokazuje');
+assert.equal(run('vuMealDue(13*60+10)'),'obiad','10 minut po porze posiłku jeszcze działa');
+assert.equal(run('vuMealDue(13*60+11)'),null,'później znika');
+assert.equal(run('vuMealDue(7*60)'),'sniadanie');
+run('meal(day(),"obiad").items=[{name:"Zupa"}]');
+assert.equal(run('vuMealDue(13*60)'),null,'po dodaniu wpisu kapsel nie wraca');
+run('meal(day(),"obiad").items=[]');
+// Render sprawdzamy na porze posiłku ustawionej na teraz, bo kapsel patrzy na zegar.
+const nowHM=(()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');})();
+run(`state.mealTimes={obiad:"${nowHM}"}`);
+assert.match(run('vuMealBubble()'),/vu-cap/,'najpierw zwinięty kapsel');
+run('vitaupSportClick({dataset:{vu:"bubble-open"}})');
+assert.match(run('vuMealBubble()'),/vu-bubble-x[\s\S]*name="dish"[\s\S]*Dodaj posiłek/,'rozwinięty kapsel ma iksik, pole i przycisk');
+run('vitaupSportClick({dataset:{vu:"bubble-close"}})');
+assert.equal(run('vuMealBubble()'),'','iksik zamyka kapsel do końca tego posiłku');
+run('vu.bubbleOff=null;vu.dishes=null;vu.edit=null');
+assert.match(run('vuDishRows()'),/name="dish"[\s\S]*Dodaj kolejne danie/,'formularz ma pole dania i przycisk kolejnego');
+run('vuDishDraft().push("Kanapka")');
+assert.equal(run('vuDishDraft().length'),2,'drugie danie dopisuje się do szkicu');
+assert.match(run('vuDishList("x")'),/<datalist id="x">/,'podpowiedzi idą z bazy dań');
 console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');
 // Nowe konto bez rodziny: przy starcie z sesją i przy logowaniu aplikacja zakłada rodzinę.
 (async()=>{
