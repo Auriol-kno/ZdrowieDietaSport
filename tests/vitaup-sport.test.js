@@ -6,7 +6,7 @@ const path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'..','vitaup.js'),'utf8');
 const deviceStore=new Map();
 const sandbox={console,Date,Set,Map,Math,Number,Array,Object,String,Intl,FormData,URL,
-  localStorage:{getItem:k=>deviceStore.get(k)||null,setItem:(k,v)=>deviceStore.set(k,v)},
+  localStorage:{getItem:k=>deviceStore.get(k)||null,setItem:(k,v)=>deviceStore.set(k,v),removeItem:k=>deviceStore.delete(k)},
   window:{scrollTo(){},ZDS_CONFIG:{VITAUP_FAMILY_WRITE:false}},navigator:{onLine:false},
   document:{getElementById(){return null;}},
   MEALS:[['sniadanie','Śniadanie','7:00'],['obiad','Obiad','13:00']],
@@ -234,6 +234,25 @@ assert.equal(setRange('2026-12-09','2026-12-01'),'Data „od” musi być wcześ
 assert.equal(setRange('2026-12-01','2026-12-31'),'Zakres nie może sięgać w przyszłość.');
 assert.equal(setRange('2026-01-01','2026-12-09'),'Maksymalny zakres to 92 dni.');
 assert.match(run('vuRangeCard()'),/data-vu-form="range"[\s\S]*name="from"[\s\S]*name="to"/,'karta zakresu ma obie daty');
+// Przypomnienie o porze posiłku (14.12): domyślnie włączone, z własnym dźwiękiem i wyłącznikiem.
+run('localStorage.removeItem("vitaup.prefs.v1");localStorage.removeItem("vitaup.mealrang.v1");');
+assert.equal(run('vuMealAlertOn()'),true,'przypomnienie działa bez ustawiania');
+assert.equal(run('vuMealSound()'),'dzwonek','domyślny dźwięk przypomnienia');
+run('vitaupSportClick({dataset:{vu:"meal-sound",v:"gong"}})');
+assert.equal(run('vuMealSound()'),'gong','dźwięk przypomnienia da się zmienić');
+assert.equal(run('vuSound()'),'dzwonek','sygnał licznika zostaje osobny');
+run('vitaupSportClick({dataset:{vu:"meal-alert",v:"off"}})');
+assert.equal(run('vuMealAlertOn()'),false,'przypomnienie da się wyłączyć');
+assert.doesNotMatch(run('vuMealAlertCard()'),/data-vu="meal-sound"/,'po wyłączeniu nie ma wyboru dźwięku');
+run('vitaupSportClick({dataset:{vu:"meal-alert",v:"on"}})');
+assert.match(run('vuMealAlertCard()'),/data-vu="meal-alert"[\s\S]*aria-pressed="true"/,'karta pokazuje stan włączony');
+// dzwoni raz na posiłek i tylko gdy nie jest jeszcze zapisany
+run('const n=new Date();state.mealTimes={obiad:String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")};');
+run('globalThis.__beeps=0;const realBeep=vuBeep;globalThis.vuBeep=(...a)=>{__beeps++;};');
+run('vuMealCheck();vuMealCheck()');
+assert.equal(run('__beeps'),1,'sygnał odzywa się raz na posiłek');
+run('localStorage.removeItem("vitaup.mealrang.v1");day().meals.obiad={done:true,items:[{name:"Zupa"}]};__beeps=0;vuMealCheck();');
+assert.equal(run('__beeps'),0,'zapisany posiłek nie przypomina');
 console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i render — OK');
 // Nowe konto bez rodziny: przy starcie z sesją i przy logowaniu aplikacja zakłada rodzinę.
 (async()=>{

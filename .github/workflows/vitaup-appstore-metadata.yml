@@ -11,9 +11,9 @@ on:
         options: [sprawdz, wyslij]
         default: sprawdz
       wersja:
-        description: "Numer wersji w App Store Connect (np. 1.0)"
+        description: "Numer wersji w App Store Connect (np. 1.1)"
         type: string
-        default: "1.0"
+        default: "1.1"
 
 permissions:
   contents: read
@@ -41,7 +41,7 @@ jobs:
             echo "::error::Dodaj sekrety ASC_DEMO_USER, ASC_DEMO_PASSWORD i ASC_REVIEW_PHONE w Settings → Secrets and variables → Actions."
             exit 1
           fi
-          test -s fastlane/screenshots/pl/1_6.9_home.png || { echo "::error::Brak zrzutów. Uruchom: npm run appstore:zrzuty"; exit 1; }
+          test -s fastlane/screenshots/pl/1_6.9_dzis.png || { echo "::error::Brak zrzutów. Uruchom: npm run appstore:zrzuty"; exit 1; }
 
       - uses: ruby/setup-ruby@v1
         with:

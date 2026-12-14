@@ -720,7 +720,8 @@ function vuFood(){
       return `<article class="vu-meal ${status?'logged':''}${key===nextKey?' next':''}"><time>${esc(state.mealTimes?.[key]||time)}</time><div class="vu-meal-thumb">${thumb?`<button type="button" data-action="photo-view" data-meal="${key}" data-i="0" aria-label="${vuT('Powiększ zdjęcie')}"><img src="${esc(photo.src)}" alt="${vuT(name)}"></button>`:vuIcon('food')}</div><div class="vu-meal-info">${key===nextKey?`<b class="vu-now">${vuT('TERAZ')}</b>`:''}<h2>${vuT(name)}</h2><p>${esc(label.text)}</p><small>${status?vuT('Zjedzone'):hasEntry?vuT('Do potwierdzenia'):label.planned?vuT('Plan'):vuT('Brak wpisu')}</small></div>${vuWritable()?`<button type="button" class="vu-status" data-vu="toggle-meal" data-key="${key}" aria-label="${vuT(status?'Cofnij potwierdzenie':'Potwierdź zjedzenie')}: ${vuT(name)}" aria-pressed="${status}">${status?vuIcon('check'):''}</button><button type="button" class="vu-edit-meal" data-vu="${hasEntry?'edit-meal':'meal'}" data-key="${key}" aria-label="${vuT(hasEntry?'Edytuj szczegóły':'Dodaj szczegóły')}: ${vuT(name)}">${hasEntry?vuIcon('food'):vuIcon('plus')}<span>${hasEntry?'Edytuj':'Dodaj szczegóły'}</span></button><button type="button" class="vu-propose" data-vu="propose" data-key="${key}" aria-label="${vuT(vuProposes()?'Zaproponuj danie na jutro':'Zaplanuj danie na jutro')}: ${vuT(name)}">${vuIcon('calendar')}<span>${vuT(vuProposes()?'Zaproponuj na jutro':'Zaplanuj na jutro')}</span></button>${hasEntry?`<div class="vu-row-actions"><button type="button" data-vu="remove-meal" data-key="${key}">Usuń wpis</button>${photosOf(m).map((_,i)=>`<button type="button" data-vu="remove-photo" data-key="${key}" data-index="${i}">Usuń zdjęcie ${i+1}</button>`).join('')}</div>`:''}`:`<span class="vu-status" aria-label="${status?vuT('Zjedzone'):vuT('Niepotwierdzone')}">${status?vuIcon('check'):''}</span>`}</article>`;
     }).join('')}</section>`+
     (vuWritable()?`<button type="button" class="vu-primary" data-vu="page" data-page="add-meal">${vuIcon('plus')}${vuT('Zapisz posiłek')}</button>`:`<p class="vu-footnote">${vuT('Nowe wpisy wprowadź w ZDS. Tutaj odświeżysz i obejrzysz dziennik.')}</p>`)+
-    `<button type="button" class="vu-secondary" data-tab="przepisy">${vuIcon('recipe')}${vuT('Dania dla mnie')}</button>`;
+    `<button type="button" class="vu-secondary" data-tab="przepisy">${vuIcon('recipe')}${vuT('Dania dla mnie')}</button>`+
+    (vuWritable()?vuMealAlertCard():'');
 }
 
 /* Kapsel „dodaj posiłek”: wychodzi z pierścieni 10 minut przed porą posiłku i znika 10 minut po niej
@@ -893,6 +894,12 @@ function vuQuick(){
 
 function vitaupSportRender(){
   void vuWakeSync();
+  if(vitaup.connected&&!parent){
+    vuMealWatch();
+    // Powiadomienia przeplanowujemy, gdy zmienią się pory posiłków albo ustawienia sygnału.
+    const sig=JSON.stringify([vuMealAlertOn(),vuMealSound(),MEALS.map(m=>vuMealTime(m[0]))]);
+    if(vuMealAlertSync.sig!==sig){vuMealAlertSync.sig=sig;void vuMealAlertSync();}
+  }
   const pages={home:vuHome,food:vuFood,move:vuMove,water:vuHydro,plan:vuPlan,progress:vuProgress,club:vuClub,more:vuMore,quick:vuQuick,'add-meal':vuMealForm,sleep:vuSleepPage,timer:vuTimerPage};
   const html=`<div class="vu-app">${(pages[vu.page]||vuHome)()}</div>`;
   return typeof ZdsI18n!=='undefined'&&ZdsI18n.lang()==='en'?ZdsI18n.fragment(html):html;
@@ -942,6 +949,9 @@ function vitaupSportClick(t){
     vuGo('plan');return vuShowPick();
   }
   if(a==='sound'){const p=vuPrefs();p.sound=t.dataset.v;vuPrefsSave(p);vuBeep(1);return render();}
+  if(a==='meal-alert'){const p=vuPrefs();p.mealAlert=t.dataset.v==='on';vuPrefsSave(p);vuMealAlertSync();if(p.mealAlert)vuBeep(1,false,vuMealSound());return render();}
+  if(a==='meal-sound'){const p=vuPrefs();p.mealSound=t.dataset.v;vuPrefsSave(p);vuMealAlertSync();vuBeep(1,false,vuMealSound());return render();}
+  if(a==='meal-sound-test'){return vuBeep(2,true,vuMealSound());}
   if(a==='sound-test')return vuBeep(1,true);
   if(a==='dish-add'){vuDishSync();vuDishDraft().push('');return render();}
   if(a==='dish-del'){vuDishSync();const rows=vuDishDraft();rows.splice(Number(t.dataset.i)||0,1);if(!rows.length)rows.push('');return render();}
@@ -1615,6 +1625,8 @@ const VU_SOUNDS=[['dzwonek','Dzwonek'],['gong','Gong'],['pik','Piknięcia'],['ci
 function vuPrefs(){try{const o=JSON.parse(localStorage.getItem(VU_PREF_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
 function vuPrefsSave(p){try{localStorage.setItem(VU_PREF_KEY,JSON.stringify(p));return true;}catch(e){return false;}}
 function vuSound(){const s=vuPrefs().sound;return VU_SOUNDS.some(([k])=>k===s)?s:'dzwonek';}
+function vuMealSound(){const s=vuPrefs().mealSound;return VU_SOUNDS.some(([k])=>k===s)?s:'dzwonek';}
+function vuMealAlertOn(){return vuPrefs().mealAlert!==false;} // domyślnie włączone
 function vuTone(c,t,freq,dur,type,gain){
   const o=c.createOscillator(),g=c.createGain();
   o.type=type;o.frequency.setValueAtTime(freq,t);
@@ -1622,8 +1634,7 @@ function vuTone(c,t,freq,dur,type,gain){
   o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.03);
 }
 // strong: główny sygnał końca. Bez dźwięku zostaje wibracja, jeśli telefon ją obsługuje.
-function vuBeep(n=1,strong=false){
-  const kind=vuSound();
+function vuBeep(n=1,strong=false,kind=vuSound()){
   if(kind==='cisza'){try{navigator.vibrate?.(strong?[220,120,220]:130);}catch(e){}return;}
   try{
     const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
@@ -1669,6 +1680,62 @@ async function vuAlarmSet(on,time){
 function vuAlarmCard(wake){
   const at=vuAlarmAt();
   return `<section class="vu-alarm"><div><h2>${vuT('Budzik')}</h2><p>${at?`${vuT('Dzwoni codziennie o')} <b>${esc(at)}</b>`:vuT('Wyłączony')}</p></div><div class="vu-alarm-btns"><button type="button" class="vu-secondary" data-vu="sleep-alarm">${at===wake?vuT('Ustaw ponownie'):`${vuT('Ustaw na')} ${esc(wake)}`}</button>${at?`<button type="button" class="vu-secondary" data-vu="sleep-alarm-off">${vuT('Wyłącz')}</button>`:''}</div>${vuAlarmPlugin()?'':`<p class="vu-footnote">${vuT('W przeglądarce budzik tylko zapamiętuje godzinę. Zadzwoni w aplikacji na iPhone.')}</p>`}</section>`;
+}
+
+/* Przypomnienie o porze posiłku. Domyślnie włączone.
+   Przy otwartej aplikacji gra wybrany sygnał, a w tle iPhone pokazuje powiadomienie. */
+const VU_RANG_KEY='vitaup.mealrang.v1';
+function vuMealRang(){try{const o=JSON.parse(localStorage.getItem(VU_RANG_KEY)||'{}');return o&&o.iso===dayKey()&&Array.isArray(o.keys)?o:{iso:dayKey(),keys:[]};}catch(e){return {iso:dayKey(),keys:[]};}}
+function vuMealRangAdd(key){const o=vuMealRang();if(!o.keys.includes(key))o.keys.push(key);try{localStorage.setItem(VU_RANG_KEY,JSON.stringify(o));}catch(e){}}
+function vuMealTime(key){const t=state.mealTimes?.[key]||(MEALS.find(m=>m[0]===key)||[])[2]||'';return vuValidTime(t)?t:null;}
+function vuMealBody(name){return vuEn()?`Time for ${name.toLowerCase()}. Add it in VitaUp.`:`Pora na ${name.toLowerCase()}. Zapisz go w VitaUp.`;}
+
+// Pilnujemy zegara co pół minuty: o porze posiłku dajemy sygnał i pokazujemy kapsel.
+function vuMealWatch(){
+  if(vuMealWatch.t)return;
+  vuMealWatch.t=setInterval(()=>{try{vuMealCheck();}catch(e){}},30000);
+  try{vuMealCheck();}catch(e){}
+}
+function vuMealCheck(){
+  if(!vuMealAlertOn()||parent||!vitaup.connected)return;
+  const now=new Date(),minutes=now.getHours()*60+now.getMinutes();
+  const rang=vuMealRang();
+  for(const [key,name] of MEALS){
+    const t=vuMealTime(key);if(!t||rang.keys.includes(key))continue;
+    const at=vuMinOf(t);
+    if(!Number.isFinite(at)||minutes<at||minutes>at+2)continue;
+    vuMealRangAdd(key);
+    const d=day(),m=d?.meals?.[key];
+    if(m&&(m.done||(m.items||[]).length))continue; // posiłek już zapisany
+    vuBeep(2,true,vuMealSound());
+    vu.bubbleOpen=false;vu.bubbleOff=null;vu.notice=tr(`${vuT('Pora na')} ${vuT(name).toLowerCase()}.`);
+    if(vu.page==='home'||vu.page==='food')render();
+  }
+}
+async function vuMealAlertSync(){
+  const plugin=vuAlarmPlugin();if(!plugin)return {native:false};
+  try{
+    if(!vuMealAlertOn()){await plugin.cancelMeals?.();return {native:true,off:true};}
+    const meals=MEALS.map(([key,name])=>{
+      const t=vuMealTime(key);if(!t)return null;
+      const [hour,minute]=t.split(':').map(Number);
+      return {key,hour,minute,title:'VitaUp',body:vuMealBody(tr(name))};
+    }).filter(Boolean);
+    const r=await plugin.setMeals?.({meals,silent:vuMealSound()==='cisza'});
+    return {native:true,granted:r?.granted!==false};
+  }catch(e){return {native:true,error:true};}
+}
+function vuMealAlertCard(){
+  const on=vuMealAlertOn();
+  return `<section class="vu-sound vu-mealalert"><h2>${vuT('Przypomnienie o porze posiłku')}</h2>
+    <p class="vu-footnote">${on?vuT('Telefon odezwie się o każdej porze posiłku, jeśli nie jest jeszcze zapisany.'):vuT('Przypomnienia są wyłączone.')}</p>
+    <div class="vu-sound-chips" role="group" aria-label="${vuT('Przypomnienie o porze posiłku')}">
+      <button type="button" data-vu="meal-alert" data-v="on" aria-pressed="${on}">${vuT('Włączone')}</button>
+      <button type="button" data-vu="meal-alert" data-v="off" aria-pressed="${!on}">${vuT('Wyłączone')}</button></div>
+    ${on?`<h3>${vuT('Dźwięk przypomnienia')}</h3><div class="vu-sound-chips" role="group" aria-label="${vuT('Dźwięk przypomnienia')}">${VU_SOUNDS.map(([k,l])=>`<button type="button" data-vu="meal-sound" data-v="${k}" aria-pressed="${vuMealSound()===k}">${vuT(l)}</button>`).join('')}</div>
+    <button type="button" class="vu-secondary" data-vu="meal-sound-test">${vuIcon('bolt')}${vuT('Posłuchaj sygnału')}</button>`:''}
+    <p class="vu-footnote">${vuAlarmPlugin()?vuT('Wybrany sygnał słychać przy otwartej aplikacji. Gdy telefon jest zablokowany, VitaUp pokazuje powiadomienie z dźwiękiem iPhone’a (albo ciche, jeśli wybierzesz „Bez dźwięku”).'):vuT('W przeglądarce sygnał odezwie się tylko przy otwartej aplikacji.')}</p>
+    <p class="vu-footnote">${vuT('Godziny posiłków zmienisz w ustawieniach pór posiłków. Ustawienie zostaje na tym telefonie.')}</p></section>`;
 }
 
 function vuSoundCard(){

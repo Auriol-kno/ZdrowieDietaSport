@@ -58,3 +58,12 @@ Gałąź `feat/vitaup-1-1` scalona do `release/vitaup` z dopiskiem `[testflight-
 | Brak tworzenia własnego dania do przepisów | Karta „Baza potraw” jest teraz także na ekranie planu (rodzic, tryb lokalny i demo), nie tylko w panelu rodzica |
 | „Zaproponuj danie” nie reagowało | Wybór dania otwiera się w karcie tego posiłku (wcześniej na dole strony, poza ekranem) i strona przewija się do niego (`vuShowPick`) |
 | Brak propozycji dania na kolejny dzień z poziomu Posiłków | Przy każdym posiłku przycisk „Zaproponuj na jutro” (`data-vu="propose"`) otwiera plan na jutro z wybranym posiłkiem |
+
+## 7. Przypomnienie o porze posiłku i karta App Store (wydanie 25, cache `zds-v114`, 14.12)
+
+- Przypomnienie o porze posiłku jest **domyślnie włączone**. Przy otwartej aplikacji gra wybrany sygnał (`vuMealCheck` sprawdza zegar co 30 s i odzywa się raz na posiłek, tylko gdy posiłek nie jest jeszcze zapisany). Gdy telefon jest zablokowany, powiadomienie pokazuje iOS — `VitaUpAlarm.setMeals` zakłada po jednym powtarzalnym powiadomieniu na posiłek (identyfikatory `vitaup.meal.<klucz>`), ciche, jeśli wybrano „Bez dźwięku”.
+- Ustawienia są w karcie „Przypomnienie o porze posiłku” na ekranie Posiłki: włącznik i cztery dźwięki. Sygnał licznika pozostaje osobnym ustawieniem.
+- Powiadomienia przeplanowują się same po zmianie pór posiłków albo ustawień (porównanie podpisu w `vitaupSportRender`).
+- Własny plik dźwiękowy w powiadomieniu wymagałby dodania nagrania do pakietu aplikacji — na razie w tle gra domyślny dźwięk iOS.
+- Karta App Store: podtytuł „Zdrowe nawyki z motywacją”, tekst promocyjny i pierwsze zdanie opisu mówią wprost, że VitaUp to motywacyjna aplikacja do budowania zdrowych nawyków; ósmy zrzut pokazuje plan posiłków. Teksty i zrzuty są w `fastlane/metadata` i `fastlane/screenshots` (PL i EN).
+- Aplikacja jest w App Store od 14.12 w wersji 1.0. Wersję 1.1 zakłada się w App Store Connect; teksty wyśle workflow „VitaUp — karta App Store” (tryb `wyslij`, wersja 1.1), o ile w repo są sekrety `ASC_DEMO_USER`, `ASC_DEMO_PASSWORD` i `ASC_REVIEW_PHONE`. Zgłoszenie do recenzji zostaje decyzją właściciela.

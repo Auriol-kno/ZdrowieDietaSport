@@ -1,4 +1,4 @@
-Version 1.1 - what's new:
+Version 1.1 - more motivation for everyday habits:
 
 - "Keep me signed in on this phone" at login; a weak network no longer clears the session.
 - Timer: stop button, a sound you choose in settings, and a screen that stays awake.
@@ -8,3 +8,4 @@ Version 1.1 - what's new:
 - Alarm clock in the sleep panel.
 - Reports with a date range, and rewards you can settle in part.
 - Parent panel in the new app design.
+- Meal-time reminder: your phone speaks up at every meal time; turn it off or change the sound in settings.

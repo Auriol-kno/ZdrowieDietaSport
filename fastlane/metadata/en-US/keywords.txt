@@ -1,1 +1,1 @@
-habits,tracker,water,meals,sleep,timer,stopwatch,intervals,motivation,family,kids,streak,routine
+healthy habits,motivation,habit,tracker,water,meals,movement,sleep,timer,family,kids,rewards
