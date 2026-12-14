@@ -2094,3 +2094,13 @@ html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18
 .vu-bubble-x{top:25%;left:76%;right:auto;transform:translate(-50%,-50%);border-color:color-mix(in srgb,var(--vu-accent-ink) 16%,transparent);background:#fff;color:var(--vu-ink);
   box-shadow:0 4px 10px color-mix(in srgb,var(--vu-ink) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.9)}
 .vu-bubble .vu-form-error{color:var(--vu-accent-ink)}
+/* Filtrowanie bazy potraw: [hidden] musi wygrać z display:flex na przyciskach listy. */
+.vu-pick-list button[hidden]{display:none!important}
+
+/* Prośba o danie w VitaUp: ten sam język wizualny co reszta aplikacji. */
+.vitaup-shell .card.want{border:1px solid var(--vu-line);border-radius:18px;background:var(--vu-surface);box-shadow:none;padding:14px 16px}
+.vitaup-shell .card.want h2{font-size:16px;font-weight:800}
+.vitaup-shell .card.want .chip{min-height:40px!important;border-radius:20px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-ink);font-weight:700;font-size:14px}
+.vitaup-shell .card.want .chip[aria-pressed="true"]{background:var(--vu-accent);border-color:var(--vu-accent);color:var(--vu-accent-ink)}
+.vitaup-shell .wantbtn{width:100%;min-height:49px!important;border-radius:13px;border:1px solid var(--vu-accent);background:var(--vu-accent);color:var(--vu-accent-ink);font-size:15px;font-weight:850}
+.vitaup-shell .card.wants-kid{border:1px solid var(--vu-line);border-radius:18px;background:var(--vu-surface);box-shadow:none}

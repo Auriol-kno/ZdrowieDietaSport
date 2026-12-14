@@ -18,6 +18,7 @@ const vitaupActions = new Set([
   'st-range', 'rep-prep', 'rep-send', 'stats-share',
   'k-back', 'k-open', 'k-kat', 'k-diet', 'k-port', 'k-cook', 'k-cook-exit', 'k-timer',
   'k-timer-stop', 'k-prev', 'k-next', 'k-day', 'k-mon', 'k-sub', 'k-wk', 'k-copy',
+  'k-want', 'k-wd', 'k-wm', 'k-want-cancel', 'k-want-open', 'k-want-add', 'k-want-later',
 ]);
 
 function vitaupEmpty() {
