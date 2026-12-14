@@ -37,9 +37,11 @@ jobs:
           if [ -n "${DEMO_USER:-}" ]; then printf '%s' "$DEMO_USER" > "$R/demo_user.txt"; fi
           if [ -n "${DEMO_PASSWORD:-}" ]; then printf '%s' "$DEMO_PASSWORD" > "$R/demo_password.txt"; fi
           if [ -n "${REVIEW_PHONE:-}" ]; then printf '%s' "$REVIEW_PHONE" > "$R/phone_number.txt"; fi
-          if grep -rl "UZUPELNIJ" "$R"; then
-            echo "::error::Dodaj sekrety ASC_DEMO_USER, ASC_DEMO_PASSWORD i ASC_REVIEW_PHONE w Settings → Secrets and variables → Actions."
-            exit 1
+          if grep -rlq "UZUPELNIJ" "$R"; then
+            # Dane recenzenta są już w App Store Connect z wersji 1.0, więc bez sekretów
+            # po prostu ich nie wysyłamy — zamiast przerywać wysyłkę tekstów i zrzutów.
+            rm -rf "$R"
+            echo "::warning::Brak sekretów z danymi recenzenta. Dane recenzenta w App Store Connect zostają bez zmian."
           fi
           test -s fastlane/screenshots/pl/1_6.9_dzis.png || { echo "::error::Brak zrzutów. Uruchom: npm run appstore:zrzuty"; exit 1; }
 
