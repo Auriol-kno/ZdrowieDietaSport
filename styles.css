@@ -2091,6 +2091,6 @@ html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18
 .vu-bubble-top strong,.vu-bubble-plus{color:var(--vu-accent-ink)}
 .vu-bubble-field{background:#fff;border-color:color-mix(in srgb,var(--vu-accent-ink) 18%,transparent);color:var(--vu-ink)}
 .vu-bubble-cta{background:var(--vu-accent-ink);border-color:var(--vu-accent-ink);color:var(--vu-accent)}
-.vu-bubble-x{top:18%;right:18%;border-color:color-mix(in srgb,var(--vu-accent-ink) 16%,transparent);background:#fff;color:var(--vu-ink);
+.vu-bubble-x{top:25%;left:76%;right:auto;transform:translate(-50%,-50%);border-color:color-mix(in srgb,var(--vu-accent-ink) 16%,transparent);background:#fff;color:var(--vu-ink);
   box-shadow:0 4px 10px color-mix(in srgb,var(--vu-ink) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.9)}
 .vu-bubble .vu-form-error{color:var(--vu-accent-ink)}
