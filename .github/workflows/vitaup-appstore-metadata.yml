@@ -15,12 +15,21 @@ on:
         type: string
         default: "1.1"
 
+  # Workflow nie leży na gałęzi domyślnej (main to osobna PWA ZDS), więc ręczne
+  # uruchomienie z menu Actions bywa niedostępne. Wysyłkę odpala wtedy sam push
+  # na jedną z tych gałęzi: sprawdzenie albo zapis w App Store Connect.
+  push:
+    branches: [karta-sklepu-sprawdz, karta-sklepu-wyslij]
+
 permissions:
   contents: read
 
 jobs:
   karta:
     runs-on: ubuntu-latest
+    env:
+      TRYB: ${{ inputs.tryb || (github.ref_name == 'karta-sklepu-wyslij' && 'wyslij' || 'sprawdz') }}
+      WERSJA: ${{ inputs.wersja || '1.1' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -71,8 +80,9 @@ jobs:
           FASTLANE_HIDE_CHANGELOG: "1"
         run: |
           set -euo pipefail
-          ARGS=(--api_key_path "$RUNNER_TEMP/asc.json" --app_version "${{ inputs.wersja }}")
-          if [ "${{ inputs.tryb }}" = "sprawdz" ]; then ARGS+=(--verify_only); fi
+          echo "Tryb: $TRYB, wersja: $WERSJA"
+          ARGS=(--api_key_path "$RUNNER_TEMP/asc.json" --app_version "$WERSJA")
+          if [ "$TRYB" != "wyslij" ]; then ARGS+=(--verify_only); fi
           fastlane deliver "${ARGS[@]}"
 
       - name: Posprzątaj klucz
