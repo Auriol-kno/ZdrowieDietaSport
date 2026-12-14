@@ -8,3 +8,4 @@ Version 1.1 - more motivation for everyday habits:
 - Alarm clock in the sleep panel.
 - Reports with a date range, and rewards you can settle in part.
 - Parent panel in the new app design.
+- Meal-time reminder: your phone speaks up at every meal time; turn it off or change the sound in settings.

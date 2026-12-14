@@ -197,10 +197,13 @@ public final class VitaUpAlarm: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cancel", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setMeals", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cancelMeals", returnType: CAPPluginReturnPromise)
     ]
 
     private let requestId = "vitaup.wake"
+    private let mealPrefix = "vitaup.meal." 
 
     @objc public func set(_ call: CAPPluginCall) {
         guard let hour = call.getInt("hour"), let minute = call.getInt("minute"),
@@ -233,6 +236,55 @@ public final class VitaUpAlarm: CAPPlugin, CAPBridgedPlugin {
                 if let addError = addError { call.reject("Alarm failed", nil, addError) }
                 else { call.resolve(["granted": true]) }
             }
+        }
+    }
+
+    /// Przypomnienia o porach posiłków: codziennie o tej samej godzinie, jedno na posiłek.
+    @objc public func setMeals(_ call: CAPPluginCall) {
+        let meals = call.getArray("meals", JSObject.self) ?? []
+        let silent = call.getBool("silent") ?? false
+        let center = UNUserNotificationCenter.current()
+        center.requestAuthorization(options: [.alert, .sound]) { granted, error in
+            if let error = error {
+                call.reject("Notification permission failed", nil, error)
+                return
+            }
+            guard granted else {
+                call.resolve(["granted": false])
+                return
+            }
+            self.removeMealRequests(center) {
+                var added = 0
+                for meal in meals {
+                    guard let key = meal["key"] as? String,
+                          let hour = meal["hour"] as? Int, let minute = meal["minute"] as? Int,
+                          (0...23).contains(hour), (0...59).contains(minute) else { continue }
+                    let content = UNMutableNotificationContent()
+                    content.title = (meal["title"] as? String) ?? "VitaUp"
+                    content.body = (meal["body"] as? String) ?? "Pora na posiłek"
+                    content.sound = silent ? nil : .default
+                    var components = DateComponents()
+                    components.hour = hour
+                    components.minute = minute
+                    let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
+                    let id = self.mealPrefix + key
+                    center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+                    added += 1
+                }
+                call.resolve(["granted": true, "count": added])
+            }
+        }
+    }
+
+    @objc public func cancelMeals(_ call: CAPPluginCall) {
+        removeMealRequests(UNUserNotificationCenter.current()) { call.resolve(["ok": true]) }
+    }
+
+    private func removeMealRequests(_ center: UNUserNotificationCenter, done: @escaping () -> Void) {
+        center.getPendingNotificationRequests { requests in
+            let ids = requests.map { $0.identifier }.filter { $0.hasPrefix(self.mealPrefix) }
+            if !ids.isEmpty { center.removePendingNotificationRequests(withIdentifiers: ids) }
+            done()
         }
     }
 

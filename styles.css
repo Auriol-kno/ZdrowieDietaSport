@@ -2072,3 +2072,8 @@ html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18
 .vu-parent .vu-base p,.vu-parent .vu-plan p,.vu-parent .vu-pick p{font-size:14px;margin:0}
 .vu-parent .vu-base h2{font-size:15px;font-weight:800}
 .vu-parent .vu-footnote{font-size:13px;color:var(--vu-muted)}
+
+/* VitaUp 14.12 — „Zaplanuj na jutro” w wierszu posiłku i karta przypomnień. */
+.vu-meal .vu-propose{grid-column:3/-1;justify-self:stretch;width:auto;white-space:nowrap}
+.vu-mealalert h3{margin:4px 0 0;font-size:13px;font-weight:800;color:var(--vu-muted);text-transform:none}
+.vu-mealalert .vu-footnote{margin:0}

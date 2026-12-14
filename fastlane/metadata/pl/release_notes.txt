@@ -8,3 +8,4 @@ Wersja 1.1 — więcej motywacji do codziennych nawyków:
 • Budzik w panelu snu.
 • Raport z wyborem zakresu dat i rozliczenie nagrody w dowolnej kwocie.
 • Panel rodzica w nowym wyglądzie aplikacji.
+• Przypomnienie o porze posiłku: telefon odzywa się o każdej porze posiłku, a w ustawieniach wyłączysz je albo zmienisz dźwięk.
