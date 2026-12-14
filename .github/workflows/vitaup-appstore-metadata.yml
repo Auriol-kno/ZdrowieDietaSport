@@ -27,6 +27,8 @@ permissions:
 jobs:
   karta:
     runs-on: ubuntu-latest
+    # Klucz App Store Connect leży w środowisku vitaup-testflight, tak jak przy wysyłce builda.
+    environment: vitaup-testflight
     env:
       TRYB: ${{ inputs.tryb || (github.ref_name == 'karta-sklepu-wyslij' && 'wyslij' || 'sprawdz') }}
       WERSJA: ${{ inputs.wersja || '1.1' }}
