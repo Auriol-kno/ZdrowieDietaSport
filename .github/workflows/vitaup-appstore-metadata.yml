@@ -15,12 +15,23 @@ on:
         type: string
         default: "1.1"
 
+  # Workflow nie leży na gałęzi domyślnej (main to osobna PWA ZDS), więc ręczne
+  # uruchomienie z menu Actions bywa niedostępne. Wysyłkę odpala wtedy sam push
+  # na jedną z tych gałęzi: sprawdzenie albo zapis w App Store Connect.
+  push:
+    branches: [karta-sklepu-sprawdz, karta-sklepu-wyslij]
+
 permissions:
   contents: read
 
 jobs:
   karta:
     runs-on: ubuntu-latest
+    # Klucz App Store Connect leży w środowisku vitaup-testflight, tak jak przy wysyłce builda.
+    environment: vitaup-testflight
+    env:
+      TRYB: ${{ inputs.tryb || (github.ref_name == 'karta-sklepu-wyslij' && 'wyslij' || 'sprawdz') }}
+      WERSJA: ${{ inputs.wersja || '1.1' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -37,9 +48,11 @@ jobs:
           if [ -n "${DEMO_USER:-}" ]; then printf '%s' "$DEMO_USER" > "$R/demo_user.txt"; fi
           if [ -n "${DEMO_PASSWORD:-}" ]; then printf '%s' "$DEMO_PASSWORD" > "$R/demo_password.txt"; fi
           if [ -n "${REVIEW_PHONE:-}" ]; then printf '%s' "$REVIEW_PHONE" > "$R/phone_number.txt"; fi
-          if grep -rl "UZUPELNIJ" "$R"; then
-            echo "::error::Dodaj sekrety ASC_DEMO_USER, ASC_DEMO_PASSWORD i ASC_REVIEW_PHONE w Settings → Secrets and variables → Actions."
-            exit 1
+          if grep -rlq "UZUPELNIJ" "$R"; then
+            # Dane recenzenta są już w App Store Connect z wersji 1.0, więc bez sekretów
+            # po prostu ich nie wysyłamy — zamiast przerywać wysyłkę tekstów i zrzutów.
+            rm -rf "$R"
+            echo "::warning::Brak sekretów z danymi recenzenta. Dane recenzenta w App Store Connect zostają bez zmian."
           fi
           test -s fastlane/screenshots/pl/1_6.9_dzis.png || { echo "::error::Brak zrzutów. Uruchom: npm run appstore:zrzuty"; exit 1; }
 
@@ -58,10 +71,22 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          printf '%s' "$ASC_KEY_BASE64" | base64 -d > "$RUNNER_TEMP/asc.p8"
-          jq -n --arg id "$ASC_KEY_ID" --arg iss "$ASC_ISSUER_ID" --rawfile key "$RUNNER_TEMP/asc.p8" \
-            '{key_id:$id, issuer_id:$iss, key:$key, duration:1200, in_house:false}' > "$RUNNER_TEMP/asc.json"
-          rm -f "$RUNNER_TEMP/asc.p8"
+          # Tak samo jak w wysyłce do TestFlight: białe znaki z sekretu trzeba usunąć,
+          # inaczej klucz rozsypuje się przy czytaniu (OpenSSL: invalid curve name).
+          python3 - <<'PY'
+          import base64, json, os
+          raw = ''.join(os.environ['ASC_KEY_BASE64'].split())
+          try:
+              key = base64.b64decode(raw, validate=True).decode('utf-8')
+          except Exception:
+              raise SystemExit('Niepoprawny format Base64 w ASC_KEY_BASE64')
+          if not key.startswith('-----BEGIN PRIVATE KEY-----'):
+              raise SystemExit('ASC_KEY_BASE64 musi zawierać klucz API App Store Connect (.p8)')
+          print('Klucz wczytany, znaków:', len(key))
+          with open(os.environ['RUNNER_TEMP'] + '/asc.json', 'w', encoding='utf-8') as f:
+              json.dump({'key_id': os.environ['ASC_KEY_ID'], 'issuer_id': os.environ['ASC_ISSUER_ID'],
+                         'key': key, 'duration': 1200, 'in_house': False}, f)
+          PY
 
       - name: Wyślij kartę sklepu
         env:
@@ -69,8 +94,9 @@ jobs:
           FASTLANE_HIDE_CHANGELOG: "1"
         run: |
           set -euo pipefail
-          ARGS=(--api_key_path "$RUNNER_TEMP/asc.json" --app_version "${{ inputs.wersja }}")
-          if [ "${{ inputs.tryb }}" = "sprawdz" ]; then ARGS+=(--verify_only); fi
+          echo "Tryb: $TRYB, wersja: $WERSJA"
+          ARGS=(--api_key_path "$RUNNER_TEMP/asc.json" --app_version "$WERSJA")
+          if [ "$TRYB" != "wyslij" ]; then ARGS+=(--verify_only); fi
           fastlane deliver "${ARGS[@]}"
 
       - name: Posprzątaj klucz
