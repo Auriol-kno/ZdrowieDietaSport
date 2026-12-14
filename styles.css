@@ -2077,3 +2077,20 @@ html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18
 .vu-meal .vu-propose{grid-column:3/-1;justify-self:stretch;width:auto;white-space:nowrap}
 .vu-mealalert h3{margin:4px 0 0;font-size:13px;font-weight:800;color:var(--vu-muted);text-transform:none}
 .vu-mealalert .vu-footnote{margin:0}
+
+/* VitaUp 14.12 — iksiki zawsze na środku (ikona zamiast znaku) i kapsel posiłku w limonce. */
+.vu-plan-items li button,.vu-base-row button,.vu-dish-del,.vu-log-row button,.vu-pick-x{display:grid!important;place-items:center;line-height:1;padding:0}
+.vu-plan-items li button svg,.vu-base-row button svg,.vu-dish-del svg,.vu-log-row button svg{width:18px!important;height:18px!important;stroke-width:2.6}
+.vu-cap{border-color:color-mix(in srgb,var(--vu-accent) 70%,var(--vu-ink));color:var(--vu-accent-ink);
+  background:radial-gradient(120% 120% at 32% 24%,color-mix(in srgb,var(--vu-accent) 80%,#fff) 0%,var(--vu-accent) 58%,color-mix(in srgb,var(--vu-accent) 86%,var(--vu-ink)) 100%)}
+.vu-cap .vu-cap-time{color:color-mix(in srgb,var(--vu-accent-ink) 72%,transparent)}
+.vu-bubble{border-color:color-mix(in srgb,var(--vu-accent) 70%,var(--vu-ink));color:var(--vu-accent-ink);
+  background:radial-gradient(120% 120% at 30% 20%,color-mix(in srgb,var(--vu-accent) 82%,#fff) 0%,var(--vu-accent) 56%,color-mix(in srgb,var(--vu-accent) 88%,var(--vu-ink)) 100%);
+  box-shadow:0 20px 38px color-mix(in srgb,var(--vu-ink) 24%,transparent),0 6px 14px color-mix(in srgb,var(--vu-ink) 18%,transparent),inset 0 2px 0 rgba(255,255,255,.55)}
+.vu-bubble-top small{color:color-mix(in srgb,var(--vu-accent-ink) 70%,transparent)}
+.vu-bubble-top strong,.vu-bubble-plus{color:var(--vu-accent-ink)}
+.vu-bubble-field{background:#fff;border-color:color-mix(in srgb,var(--vu-accent-ink) 18%,transparent);color:var(--vu-ink)}
+.vu-bubble-cta{background:var(--vu-accent-ink);border-color:var(--vu-accent-ink);color:var(--vu-accent)}
+.vu-bubble-x{top:18%;right:18%;border-color:color-mix(in srgb,var(--vu-accent-ink) 16%,transparent);background:#fff;color:var(--vu-ink);
+  box-shadow:0 4px 10px color-mix(in srgb,var(--vu-ink) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.9)}
+.vu-bubble .vu-form-error{color:var(--vu-accent-ink)}
