@@ -95,7 +95,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "Tryb: $TRYB, wersja: $WERSJA"
-          if [ "$TRYB" != "wyslij" ]; then
+          if [ "$TRYB" = "sprawdz" ]; then
             # Sprawdzenie lokalne: limity znaków i komplet zrzutów. Bez dotykania App Store Connect,
             # bo --verify_only próbuje weryfikować builda, a tu wysyłamy samą kartę sklepu.
             python3 - <<'PY'
