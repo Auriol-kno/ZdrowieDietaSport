@@ -1,4 +1,6 @@
-VitaUp helps children and adults keep a simple daily rhythm: regular meals, water, movement and good sleep. Your whole day fits on one screen.
+VitaUp is a motivational app for building healthy habits. It helps children and adults keep a simple daily rhythm: regular meals, water, movement and good sleep. Your whole day fits on one screen, and every day you complete earns a coin.
+
+Habits come from repetition, so VitaUp shows only what is still left for today and rewards days in a row. No weighing, no calorie counting, no judgement.
 
 YOUR WHOLE DAY IN RINGS
 • Four rings: meals, movement, water and sleep, with your day score in the middle.

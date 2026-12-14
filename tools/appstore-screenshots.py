@@ -27,6 +27,14 @@ SEED = r"""() => {
     state.days[k + '|' + cur().id] = { meals, water: slim ? 5 : 8, activities: [{ name: back % 2 ? 'Judo' : (ZdsI18n.lang() === 'en' ? 'Cycling' : 'Rower'), min: slim ? 20 : 60, sportTime: '16:30' }] };
   }
   localStorage.setItem('vitaup.sleep.v1', JSON.stringify({ [String(cur().id)]: sleep }));
+  const dzis = dayKey(), jutro = ZdsRecipes.dayAfter(dzis, 1);
+  const plan = ZdsI18n.lang() === 'en'
+    ? { sniadanie: 'Porridge with raspberries', ii: 'Apple and natural yoghurt', obiad: 'Chicken with rice and salad', przekaska: 'Carrot sticks with hummus', kolacja: 'Scrambled eggs with tomato' }
+    : { sniadanie: 'Owsianka z malinami', ii: 'Jabłko i jogurt naturalny', obiad: 'Kurczak z ryżem i surówką', przekaska: 'Marchewki z hummusem', kolacja: 'Jajecznica z pomidorem' };
+  for (const [m, name] of Object.entries(plan)) {
+    state.plan[dzis + '|' + m] = [{ name }];
+    if (m !== 'kolacja') state.plan[jutro + '|' + m] = [{ name }];
+  }
   const t = day();
   t.water = 6; t.activities = [{ name: 'Judo', min: 45, sportTime: '17:00' }];
   MEALS.slice(0, 4).forEach(([m], i) => { t.meals[m] = { done: true, items: [{ name: dishes[i] }] }; });
@@ -35,8 +43,8 @@ SEED = r"""() => {
 
 # (plik, ekran, motyw, PL nagłówek, PL podtytuł, EN nagłówek, EN podtytuł)
 SHOTS = [
-  ('1_6.9_dzis', 'home', 'blush', 'Cały dzień\nw pierścieniach', 'Posiłki, ruch, woda i sen składają się na Twój dzień',
-   'Your whole day\nin four rings', 'Meals, movement, water and sleep add up to your day'),
+  ('1_6.9_dzis', 'home', 'blush', 'Zdrowe nawyki\ndzień po dniu', 'Posiłki, ruch, woda i sen w czterech pierścieniach',
+   'Healthy habits,\nday after day', 'Meals, movement, water and sleep in four rings'),
   ('2_6.9_moneta', 'home-coin', 'blush', 'Zdobywaj monetę\nkażdego dnia', 'Seria dni i skarbonka widoczne od razu',
    'Earn a coin\nevery day', 'Your streak and piggy bank, always in sight'),
   ('3_6.9_licznik', 'timer', 'blush', 'Licznik\ntreningowy', 'Stoper, timer, interwały i powtórzenia',
@@ -47,7 +55,9 @@ SHOTS = [
    'Piggy bank\nand badges', 'Motivation without weighing or counting calories'),
   ('6_6.9_posilki', 'food', 'blush', 'Pięć posiłków\nw stałym rytmie', 'Plan dnia i potwierdzanie jednym dotknięciem',
    'Five meals,\nsteady rhythm', 'Daily plan, confirmed with one tap'),
-  ('7_6.9_ciemny', 'home', 'sport', 'Jasny albo ciemny –\nTy wybierasz', 'Czytelnie w dzień i wieczorem',
+  ('7_6.9_plan', 'plan', 'blush', 'Zaplanuj posiłki\nna dwa dni', 'Dania z bazy, propozycje dziecka, zgoda rodzica',
+   'Plan meals\ntwo days ahead', 'Pick dishes, kids suggest, parents approve'),
+  ('8_6.9_ciemny', 'home', 'sport', 'Jasny albo ciemny –\nTy wybierasz', 'Czytelnie w dzień i wieczorem',
    'Light or dark –\nyour choice', 'Easy to read day and night'),
 ]
 
@@ -92,6 +102,9 @@ def main():
                     app.evaluate("t=>{state.theme=t;vuPersist();}", theme)
                     if target == 'home-coin':
                         app.evaluate("vuGo('home')"); app.evaluate("window.scrollTo(0, document.querySelector('.vu-hero-coin').getBoundingClientRect().top + scrollY - 250)")
+                    elif target == 'plan':
+                        # Pole wyboru dnia zostawiamy w aplikacji, ale na zrzucie tylko rozprasza.
+                        app.evaluate("vuGo('plan')"); app.evaluate("document.querySelector('.vu-plan-date')?.remove()")
                     elif target == 'timer':
                         app.evaluate("vuGo('timer')")
                         app.locator('[data-op=mode][data-k=interwaly]').click(); app.locator('[data-op=start]').click(); app.wait_for_timeout(13300); app.evaluate('window.scrollTo(0,0)')

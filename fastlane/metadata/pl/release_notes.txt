@@ -1,4 +1,4 @@
-Wersja 1.1 — co nowego:
+Wersja 1.1 — więcej motywacji do codziennych nawyków:
 
 • „Nie wylogowuj mnie na tym telefonie” przy logowaniu; słaba sieć nie kasuje już sesji.
 • Licznik: zatrzymanie, sygnał dźwiękowy do wyboru w ustawieniach i ekran, który nie gaśnie.

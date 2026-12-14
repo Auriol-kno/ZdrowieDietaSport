@@ -1,4 +1,6 @@
-VitaUp pomaga dzieciom i dorosłym trzymać prosty rytm dnia: regularne posiłki, woda, ruch i dobry sen. Cały dzień widać na jednym ekranie.
+VitaUp to motywacyjna aplikacja do budowania zdrowych nawyków. Pomaga dzieciom i dorosłym trzymać prosty rytm dnia: regularne posiłki, woda, ruch i dobry sen. Cały dzień widać na jednym ekranie, a każdy udany dzień ma swoją monetę.
+
+Nawyk bierze się z powtarzania, więc VitaUp pokazuje tylko to, co dziś zostało do zrobienia, i nagradza serię dni z rzędu. Bez ważenia się, bez liczenia kalorii, bez ocen.
 
 CAŁY DZIEŃ W PIERŚCIENIACH
 • Cztery pierścienie: posiłki, ruch, woda i sen. W środku wynik Twojego dnia.

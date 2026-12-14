@@ -1,4 +1,4 @@
-Version 1.1 - what's new:
+Version 1.1 - more motivation for everyday habits:
 
 - "Keep me signed in on this phone" at login; a weak network no longer clears the session.
 - Timer: stop button, a sound you choose in settings, and a screen that stays awake.
