@@ -95,9 +95,31 @@ jobs:
         run: |
           set -euo pipefail
           echo "Tryb: $TRYB, wersja: $WERSJA"
-          ARGS=(--api_key_path "$RUNNER_TEMP/asc.json" --app_version "$WERSJA")
-          if [ "$TRYB" != "wyslij" ]; then ARGS+=(--verify_only); fi
-          fastlane deliver "${ARGS[@]}"
+          if [ "$TRYB" != "wyslij" ]; then
+            # Sprawdzenie lokalne: limity znaków i komplet zrzutów. Bez dotykania App Store Connect,
+            # bo --verify_only próbuje weryfikować builda, a tu wysyłamy samą kartę sklepu.
+            python3 - <<'PY'
+          import pathlib, sys
+          limity = {'name': 30, 'subtitle': 30, 'keywords': 100, 'promotional_text': 170, 'description': 4000, 'release_notes': 4000}
+          bledy = []
+          for loc in ('pl', 'en-US'):
+              folder = pathlib.Path('fastlane/metadata') / loc
+              for plik, limit in limity.items():
+                  f = folder / f'{plik}.txt'
+                  if not f.exists():
+                      bledy.append(f'brak {f}'); continue
+                  n = len(f.read_text(encoding='utf-8').rstrip('\n'))
+                  if n > limit: bledy.append(f'{f}: {n} znaków, limit {limit}')
+              zrzuty = sorted((pathlib.Path('fastlane/screenshots') / loc).glob('*.png'))
+              if not zrzuty: bledy.append(f'brak zrzutów dla {loc}')
+              print(f'{loc}: {len(zrzuty)} zrzutów')
+          if bledy:
+              print('\n'.join('::error::' + b for b in bledy)); sys.exit(1)
+          print('Karta sklepu gotowa do wysyłki.')
+          PY
+            exit 0
+          fi
+          fastlane deliver --api_key_path "$RUNNER_TEMP/asc.json" --app_version "$WERSJA"
 
       - name: Posprzątaj klucz
         if: always()

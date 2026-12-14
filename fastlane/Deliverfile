@@ -1,5 +1,6 @@
 # Karta App Store VitaUp. Wysyła wyłącznie teksty i zrzuty, nigdy builda.
 app_identifier "pl.knoflow.vitaup"
+platform "ios"
 skip_binary_upload true
 skip_app_version_update false
 overwrite_screenshots true
