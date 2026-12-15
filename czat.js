@@ -147,7 +147,7 @@ function calHtml() {
   const [y, m] = calMonth.split('-').map(Number);
   const first = new Date(y, m - 1, 1), lead = (first.getDay() + 6) % 7, total = new Date(y, m, 0).getDate(), today = dayKey(), p = cur();
   const pad = (n) => String(n).padStart(2, '0');
-  let coins = 0, full = 0, water = 0, h = '<div class="pk-grid">' + ['pn', 'wt', 'śr', 'cz', 'pt', 'sb', 'nd'].map((n, i) => `<span class="pk-h${i > 4 ? ' we' : ''}">${n}</span>`).join('');
+  let coins = 0, full = 0, water = 0, h = '<div class="pk-grid">' + (appLocale().startsWith('en') ? ['Mo','Tu','We','Th','Fr','Sa','Su'] : ['pn', 'wt', 'śr', 'cz', 'pt', 'sb', 'nd']).map((n, i) => `<span class="pk-h${i > 4 ? ' we' : ''}">${n}</span>`).join('');
   for (let i = 0; i < lead; i++) h += '<span></span>';
   for (let d = 1; d <= total; d++) {
     const iso = `${y}-${pad(m)}-${pad(d)}`, fut = iso > today, dd = state.days[iso + '|' + p.id];
