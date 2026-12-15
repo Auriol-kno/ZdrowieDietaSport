@@ -43,7 +43,8 @@ function dayCheck(pid, iso) {
   if (r.crit.clean) steps.push({ ok: !bad, label: tr('nic zakazanego'), miss: tr('coś zakazanego w posiłkach') });
   if (r.crit.move) steps.push({ ok: move >= r.moveMin, label: iMessage`ruch ${r.moveMin} min`, miss: iMessage`${Math.max(0, r.moveMin - move)} min ruchu` });
   if (r.crit.photo) steps.push({ ok: photos > 0, label: tr('zdjęcie dania'), miss: tr('zdjęcie dania') });
-  const manual = Boolean(r.manual && r.manual[iso]);
+  const personal = typeof VITAUP !== 'undefined' && VITAUP && state.fam?.role === 'rodzic' && pid === state.meId;
+  const manual = !personal && Boolean(r.manual && r.manual[iso]);
   const rules = steps.length > 0 && steps.every((s) => s.ok);
   return { good: rules || manual, manual: manual && !rules, steps, any: done > 0 || water > 0 || move > 0 };
 }
@@ -159,6 +160,7 @@ function rewardChange(t) {
 // Kalendarz: moneta przy dniu i przycisk przyznania wstecz (dla rodzica).
 function coinMark(iso) {
   if (iso > dayKey()) return '';
+  if (typeof VITAUP !== 'undefined' && VITAUP && vuOwnDay()) return vuEarned(iso) ? '<i class="coin on mini">★</i>' : '';
   const c = dayCheck(kidProfile().id, iso);
   if (!c.good) return '';
   const paidOut = rewardLedger(kidProfile().id).paidDays.has(iso);

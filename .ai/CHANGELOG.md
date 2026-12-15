@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-16 · VitaUp 1.3 · zds-v120 · Codex. Mój dzień rodzica, osobne monety i plan, tłumaczenia EN. Test mobilny tests/vitaup-parent.cjs.
+
 - 2026-12-15 · VitaUp 1.3 (zds-v119) · Codex. Panel rodzica, dziennik dziecka z historią, karta osobista z wyborem koloru, ochrona kolejki ZDS. Testy mobilne na danych przykładowych w tests/vitaup-parent.cjs.
 
 - 2026-12-15 · VitaUp 1.2 (cache `zds-v118`): podbita wersja, bo App Store zamyka „pociąg” 1.1 po zgłoszeniu do recenzji (błędy 90186 i 90062 przy wysyłce kompilacji 89.1). Notatki wydania 1.2 po polsku i angielsku. Nowy `docs/VITAUP_STAN_APLIKACJI.md` z pełną listą funkcji i pułapek dla agentów.

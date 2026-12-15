@@ -57,3 +57,7 @@ Przy otwartej aplikacji gra wybrany dźwięk (`vuMealCheck`, zegar sprawdzany co
 - **Karta App Store:** push gałęzi `karta-sklepu-sprawdz` (sprawdzenie limitów i kompletu zrzutów, bez dotykania App Store Connect), `karta-sklepu-wyslij` (teksty i zrzuty do wersji z `WERSJA`), `karta-sklepu-zglos` (dodatkowo wybór kompilacji z `fastlane/build.txt` i zgłoszenie do recenzji). Gałęzie `karta-sklepu-*` są dopuszczone do środowiska `vitaup-testflight`, w którym leżą sekrety.
 - **Teksty i zrzuty:** `fastlane/metadata/{pl,en-US}`, `fastlane/screenshots/{pl,en-US}` (8 zrzutów 1290 × 2796, `npm run appstore:zrzuty`). Dane recenzenta zostają te z App Store Connect, o ile nie ma sekretów `ASC_DEMO_*`.
 - **Testy przed wydaniem:** `npm test`, `npm run build`, `npm run ios:sync`, podgląd w Chromium 430 × 932 na danych fikcyjnych.
+
+## Profil osobisty rodzica · VitaUp 1.3 · zds-v120
+
+Ustawienia → Panel rodzica → Mój dzień. Pełna nawigacja VitaUp działa na własnym profilu. Dziennik posiłków, napojów i aktywności używa identyfikatora rodzica w ZDS. Sen i osobisty plan posiłków są lokalne. Plan rodziny pozostaje w zakładce Plan w panelu rodzica. Monety osobiste liczone są według kryteriów rodziny bez ręcznych monet dziecka i rozliczeń pieniężnych. Powrót przez zębatkę.
