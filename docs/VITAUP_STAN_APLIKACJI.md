@@ -1,0 +1,58 @@
+# VitaUp — co jest w aplikacji (stan na 15 grudnia 2026)
+
+Dokument dla agentów i programistów: pełna lista tego, co aplikacja **ma dzisiaj**, gdzie to siedzi w kodzie i czego pilnować przy zmianach. Źródła uzupełniające: `AGENTS.md`, `CLAUDE.md`, `docs/VITAUP_HANDOFF_2026-12-13.md`, `.ai/STATE.md`, `.ai/CHANGELOG.md`.
+
+## 1. Czym jest VitaUp
+
+Motywacyjna aplikacja do budowania zdrowych nawyków dla rodziny: posiłki, ruch, woda i sen w czterech pierścieniach, moneta za każdy udany dzień. Zbudowana z kodu PWA ZDS, wydawana na iOS przez Capacitor.
+
+- Gałąź: `release/vitaup`. **`main` to osobna, działająca PWA ZDS — nigdy nie scalać do niej VitaUp.**
+- Wersja: `MARKETING_VERSION = 1.1`, numer kompilacji nadaje GitHub Actions (`run_number.run_attempt`).
+- Bundle ID `pl.knoflow.vitaup`, tylko iPhone (`TARGETED_DEVICE_FAMILY = 1`), minimum iOS 16.
+- W App Store od 14.12.2026 w wersji 1.0. Wersja 1.1 zgłoszona do recenzji 14.12 z kompilacją 87.1, wydanie ręczne.
+- Cache service workera: podbijany przy każdej zmianie plików (`zds-vNN` w `sw.js`).
+
+## 2. Ekrany i funkcje (plik `vitaup.js`, o ile nie napisano inaczej)
+
+**Dziś (`vuHome`)** — powitanie, moneta dnia, seria, cztery pierścienie („Twój dzień” z wagami: posiłki 35%, ruch 25%, woda 20%, sen 20%), skróty do sekcji, wyzwanie tygodnia, podsumowanie tygodnia. Nad kartą dnia pojawia się kapsel pory posiłku.
+
+**Kapsel pory posiłku (`vuMealBubble`)** — limonkowe koło 10 minut przed porą posiłku i 10 minut po niej, znika po zapisaniu posiłku. Rozwija się w formularz: nazwa dania i „Dodaj posiłek”, zamykany iksem w środku koła.
+
+**Posiłki (`vuFood`)** — plan i rzeczywiste wpisy dnia, zdjęcia, edycja i usuwanie wpisu, „Zaplanuj / Zaproponuj na jutro” przy każdym posiłku, wejście w „Dźwięki i przypomnienia”.
+
+**Dodawanie posiłku (`vuMealForm`)** — kilka dań w jednym posiłku (do ośmiu), podpowiedzi nazw rysowane pod polem (`vuSuggShow`; `<datalist>` nie jest używany, bo iOS pokazuje go tylko nad klawiaturą), godzina, zdjęcie.
+
+**Plan posiłków (`vuPlan` / `vuPlanBody`)** — dziś, jutro, pojutrze, a dla rodzica dowolny dzień z kalendarza (pole „Inny dzień”, do 120 dni). Wybór dania z bazy rodziny albo własna nazwa. Dziecko proponuje (`prop: true`), rodzic akceptuje. Niżej karta „Baza potraw” — rodzic dodaje i usuwa własne dania.
+
+**Ruch, Woda, Sen** — wpisy aktywności, szklanki i napoje, sen z budzikiem (`vuAlarmCard`, powiadomienie iOS `vitaup.wake`).
+
+**Licznik treningowy (`vuTimerPage`)** — stoper, timer, interwały, powtórzenia; zatrzymanie, sygnał dźwiękowy z ustawień, ekran nie gaśnie (Screen Wake Lock).
+
+**Dźwięki i przypomnienia (`vuAlerts`)** — ekran w „Więcej” i skrót na ekranie Posiłki:
+- przypomnienie o porze posiłku: **domyślnie włączone**, wyłącznik, cztery dźwięki (dzwonek, gong, piknięcia, bez dźwięku), „Posłuchaj sygnału”;
+- osobny sygnał licznika treningowego.
+Przy otwartej aplikacji gra wybrany dźwięk (`vuMealCheck`, zegar sprawdzany co 30 s, raz na posiłek, tylko gdy posiłek nie jest zapisany). Przy zablokowanym telefonie powiadomienia iOS zakłada `VitaUpAlarm.setMeals` (identyfikatory `vitaup.meal.<klucz>`), ciche przy wyborze „Bez dźwięku”. Przeplanowanie następuje samo po zmianie pór posiłków albo ustawień (porównanie podpisu w `vitaupSportRender`).
+
+**Klub (`vuClub`)** — poziomy, punkty, kolekcja monet, skarbonka z bonusem tygodnia; rozliczone monety srebrnieją.
+
+**Twój tydzień (`vuProgress`)** — podsumowanie siedmiu dni.
+
+**Dania dla mnie** — przepisy ZDS (`kuchnia.js`) z prośbą o danie (`prosby.js`): dziecko wybiera dzień i posiłek i prosi, rodzic przyjmuje albo odkłada.
+
+**Panel rodzica** — zakładka „Dziś” pokazuje widok VitaUp dziecka, zakładka „Plan” to edytor planu VitaUp, pomiary z dodawaniem i edycją po dniach (`pomiary.js`), raport i statystyki z wyborem zakresu dat (`stats.js`, `report.js`), nagrody z rozliczeniem dowolnej kwoty, baza potraw, kopie zapasowe, usuwanie konta.
+
+## 3. Rzeczy, o które łatwo się potknąć
+
+- **Filtr VitaUp.** `vitaupActions` (lista dozwolonych `data-action`) i `vitaupLimit` ukrywają wszystko, czego nie ma na liście — także formularze bez `data-vu-form`. Dodajesz funkcję z ZDS do VitaUp? Dopisz jej akcje do listy, inaczej użytkownik zobaczy sam tekst bez przycisków.
+- **Zapis rodziny.** `vuPersistFamily(kind, before)`: `plan` wolno zapisać członkowi rodziny i rodzicowi, `reward` i `recipes` tylko rodzicowi z `VITAUP_FAMILY_WRITE`. Funkcje bazy: `vitaup_write_day`, `vitaup_write_plan`, `vitaup_write_reward`, `vitaup_write_recipes`, `vitaup_delete_account`.
+- **Sesja.** Błąd sieci nigdy nie kasuje sesji (`vuOffline`, `vuAuthFatal`); „Nie wylogowuj mnie na tym telefonie” trzyma token w Keychain, bez zaznaczenia sesja żyje w pamięci.
+- **Nowa strona.** Dopisz ją do mapy `pages` w `vitaupSportRender` **i** do białej listy w `vuGo`, inaczej nawigacja po cichu nic nie zrobi.
+- **Iksiki i ikony.** Krzyżyki rysuje `vuIcon('close')`, nie znak „×” — znak tekstowy ucieka ze środka przycisku.
+- **Service worker.** Każda zmiana plików aplikacji = podbity `CACHE` w `sw.js`.
+
+## 4. Wydawanie
+
+- **TestFlight:** scalenie do `release/vitaup` z dopiskiem `[testflight-NN]` w opisie commita. Job `tag-testflight` czyta numer z opisu, tworzy tag `vitaup-testflight-NN` i uruchamia wysyłkę. Sesje agentów nie mogą wysyłać tagów bezpośrednio (proxy zwraca 403), więc dopisek jest jedyną drogą.
+- **Karta App Store:** push gałęzi `karta-sklepu-sprawdz` (sprawdzenie limitów i kompletu zrzutów, bez dotykania App Store Connect), `karta-sklepu-wyslij` (teksty i zrzuty do wersji z `WERSJA`), `karta-sklepu-zglos` (dodatkowo wybór kompilacji z `fastlane/build.txt` i zgłoszenie do recenzji). Gałęzie `karta-sklepu-*` są dopuszczone do środowiska `vitaup-testflight`, w którym leżą sekrety.
+- **Teksty i zrzuty:** `fastlane/metadata/{pl,en-US}`, `fastlane/screenshots/{pl,en-US}` (8 zrzutów 1290 × 2796, `npm run appstore:zrzuty`). Dane recenzenta zostają te z App Store Connect, o ile nie ma sekretów `ASC_DEMO_*`.
+- **Testy przed wydaniem:** `npm test`, `npm run build`, `npm run ios:sync`, podgląd w Chromium 430 × 932 na danych fikcyjnych.

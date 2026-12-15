@@ -19,7 +19,7 @@ on:
   # uruchomienie z menu Actions bywa niedostępne. Wysyłkę odpala wtedy sam push
   # na jedną z tych gałęzi: sprawdzenie albo zapis w App Store Connect.
   push:
-    branches: [karta-sklepu-sprawdz, karta-sklepu-wyslij]
+    branches: [karta-sklepu-sprawdz, karta-sklepu-wyslij, karta-sklepu-zglos]
 
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
     # Klucz App Store Connect leży w środowisku vitaup-testflight, tak jak przy wysyłce builda.
     environment: vitaup-testflight
     env:
-      TRYB: ${{ inputs.tryb || (github.ref_name == 'karta-sklepu-wyslij' && 'wyslij' || 'sprawdz') }}
+      TRYB: ${{ inputs.tryb || (github.ref_name == 'karta-sklepu-zglos' && 'zglos' || github.ref_name == 'karta-sklepu-wyslij' && 'wyslij' || 'sprawdz') }}
       WERSJA: ${{ inputs.wersja || '1.1' }}
     steps:
       - uses: actions/checkout@v4
@@ -95,8 +95,40 @@ jobs:
         run: |
           set -euo pipefail
           echo "Tryb: $TRYB, wersja: $WERSJA"
+          if [ "$TRYB" = "sprawdz" ]; then
+            # Sprawdzenie lokalne: limity znaków i komplet zrzutów. Bez dotykania App Store Connect,
+            # bo --verify_only próbuje weryfikować builda, a tu wysyłamy samą kartę sklepu.
+            python3 - <<'PY'
+          import pathlib, sys
+          limity = {'name': 30, 'subtitle': 30, 'keywords': 100, 'promotional_text': 170, 'description': 4000, 'release_notes': 4000}
+          bledy = []
+          for loc in ('pl', 'en-US'):
+              folder = pathlib.Path('fastlane/metadata') / loc
+              for plik, limit in limity.items():
+                  f = folder / f'{plik}.txt'
+                  if not f.exists():
+                      bledy.append(f'brak {f}'); continue
+                  n = len(f.read_text(encoding='utf-8').rstrip('\n'))
+                  if n > limit: bledy.append(f'{f}: {n} znaków, limit {limit}')
+              zrzuty = sorted((pathlib.Path('fastlane/screenshots') / loc).glob('*.png'))
+              if not zrzuty: bledy.append(f'brak zrzutów dla {loc}')
+              print(f'{loc}: {len(zrzuty)} zrzutów')
+          if bledy:
+              print('\n'.join('::error::' + b for b in bledy)); sys.exit(1)
+          print('Karta sklepu gotowa do wysyłki.')
+          PY
+            exit 0
+          fi
           ARGS=(--api_key_path "$RUNNER_TEMP/asc.json" --app_version "$WERSJA")
-          if [ "$TRYB" != "wyslij" ]; then ARGS+=(--verify_only); fi
+          if [ "$TRYB" = "zglos" ]; then
+            # Zgłoszenie do recenzji: wybieramy kompilację z fastlane/build.txt i odpowiadamy na ankietę.
+            # Szyfrowanie jest już zadeklarowane w Info.plist (ITSAppUsesNonExemptEncryption = false).
+            BUILD="$(tr -d ' \n' < fastlane/build.txt)"
+            [ -n "$BUILD" ] || { echo '::error::Pusty fastlane/build.txt'; exit 1; }
+            echo "Zgłaszam kompilację $BUILD"
+            ARGS+=(--build_number "$BUILD" --submit_for_review true --automatic_release false
+                   --submission_information '{"add_id_info_uses_idfa": false, "content_rights_contains_third_party_content": false}')
+          fi
           fastlane deliver "${ARGS[@]}"
 
       - name: Posprzątaj klucz
