@@ -7,10 +7,10 @@ Dokument dla agentów i programistów: pełna lista tego, co aplikacja **ma dzis
 Motywacyjna aplikacja do budowania zdrowych nawyków dla rodziny: posiłki, ruch, woda i sen w czterech pierścieniach, moneta za każdy udany dzień. Zbudowana z kodu PWA ZDS, wydawana na iOS przez Capacitor.
 
 - Gałąź: `release/vitaup`. **`main` to osobna, działająca PWA ZDS — nigdy nie scalać do niej VitaUp.**
-- Wersja: `MARKETING_VERSION = 1.2`, numer kompilacji nadaje GitHub Actions (`run_number.run_attempt`).
+- Wersja: `MARKETING_VERSION = 1.3`, numer kompilacji nadaje GitHub Actions (`run_number.run_attempt`).
 - Bundle ID `pl.knoflow.vitaup`, tylko iPhone (`TARGETED_DEVICE_FAMILY = 1`), minimum iOS 16.
 - W App Store od 14.12.2026 w wersji 1.0. Wersja 1.1 zgłoszona do recenzji 14.12 z kompilacją 87.1, wydanie ręczne.
-- **Po zgłoszeniu wersji Apple zamyka jej „pociąg”:** kolejna kompilacja z tym samym `MARKETING_VERSION` dostaje błąd 90186 („train version is closed”) i 90062. Dalsze prace idą więc jako 1.2 — przy każdym nowym wydaniu po zgłoszeniu podbij `MARKETING_VERSION` i notatki w `fastlane/metadata/*/release_notes.txt`.
+- **Po zgłoszeniu wersji Apple zamyka jej „pociąg”:** kolejna kompilacja z tym samym `MARKETING_VERSION` dostaje błąd 90186 („train version is closed”) i 90062. Dalsze prace idą więc jako 1.3 — przy każdym nowym wydaniu po zgłoszeniu podbij `MARKETING_VERSION` i notatki w `fastlane/metadata/*/release_notes.txt`.
 - Cache service workera: podbijany przy każdej zmianie plików (`zds-vNN` w `sw.js`).
 
 ## 2. Ekrany i funkcje (plik `vitaup.js`, o ile nie napisano inaczej)
@@ -40,7 +40,7 @@ Przy otwartej aplikacji gra wybrany dźwięk (`vuMealCheck`, zegar sprawdzany co
 
 **Dania dla mnie** — przepisy ZDS (`kuchnia.js`) z prośbą o danie (`prosby.js`): dziecko wybiera dzień i posiłek i prosi, rodzic przyjmuje albo odkłada.
 
-**Panel rodzica** — zakładka „Dziś” pokazuje widok VitaUp dziecka, zakładka „Plan” to edytor planu VitaUp, pomiary z dodawaniem i edycją po dniach (`pomiary.js`), raport i statystyki z wyborem zakresu dat (`stats.js`, `report.js`), nagrody z rozliczeniem dowolnej kwoty, baza potraw, kopie zapasowe, usuwanie konta.
+**Panel rodzica** — zakładka „Dziś” i przycisk „Dziennik” otwierają dziennik wybranego dziecka lub własny. Rodzic edytuje posiłki, szklanki wody i aktywności także w historii. Karta osobista pozwala wybrać błękit lub popielaty róż lokalnie dla profilu. Dalej, zakładka „Plan” to edytor planu VitaUp, pomiary z dodawaniem i edycją po dniach (`pomiary.js`), raport i statystyki z wyborem zakresu dat (`stats.js`, `report.js`), nagrody z rozliczeniem dowolnej kwoty, baza potraw, kopie zapasowe, usuwanie konta.
 
 ## 3. Rzeczy, o które łatwo się potknąć
 

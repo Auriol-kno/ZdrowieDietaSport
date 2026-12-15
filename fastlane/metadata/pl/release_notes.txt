@@ -1,7 +1,1 @@
-Wersja 1.2 — drobne poprawki po Waszych uwagach:
-
-• Ustawienia dźwięków mają własne miejsce: Więcej → „Dźwięki i przypomnienia”. Tam wyłączysz przypomnienie o porze posiłku albo zmienisz jego sygnał.
-• Przypomnienie o porze posiłku pojawia się teraz nad kartą „Twój dzień” i jest wyraźniejsze.
-• Podpowiedzi nazw dań wyświetlają się pod polem, a szukanie w bazie potraw znowu zawęża listę.
-• W „Daniach dla mnie” wróciła prośba o danie: dziecko wybiera dzień i posiłek, rodzic potwierdza.
-• Rodzic układa plan posiłków na dowolny dzień z kalendarza i znowu dodaje oraz poprawia pomiary.
+W wersji 1.3 rodzic może dodawać, poprawiać i usuwać posiłki, wodę i aktywności dziecka także z poprzednich dni. Dotknij karty panelu osobistego, aby wybrać błękit lub popielaty róż w jasnym i ciemnym motywie.

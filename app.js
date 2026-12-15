@@ -77,6 +77,7 @@ let journalDate = null;
 const journalKey = () => tab === 'dzis' && journalDate && journalDate <= dayKey() ? journalDate : dayKey();
 function openJournalDate(iso) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || iso > dayKey()) return;
+  if (VITAUP) { vu.edit = null; vu.dishes = null; vu.formToken++; if (vu.page === 'add-meal') vu.page = 'food'; }
   journalDate = iso === dayKey() ? null : iso;
   tab = 'dzis'; addOpen = null; editOpen = null; render(); window.scrollTo(0, 0);
 }
@@ -109,7 +110,7 @@ function previewBar() {
   if (!previewing()) return '';
   const p = cur(), me = meProfile();
   return '<div class="previewbar" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' +
-    iHtml`<span><strong>Podgląd profilu: ${esc(pName(p))}</strong><small>${esc(tr(VITAUP ? 'Oglądasz wpisy tego profilu.' : 'Zmiany trafią do tego profilu, nie Twojego.'))}</small></span>` +
+    iHtml`<span><strong>Podgląd profilu: ${esc(pName(p))}</strong><small>${esc(tr(VITAUP && !vuParentJournal() ? 'Oglądasz wpisy tego profilu.' : 'Zmiany trafią do tego profilu, nie Twojego.'))}</small></span>` +
     iHtml`<button type="button" class="small" data-action="pick-profile" data-id="${me.id}" aria-label="Wróć do swojego profilu: ${esc(me.name)}">Wróć do mnie</button></div>`;
 }
 
@@ -754,6 +755,7 @@ document.addEventListener('click', (e) => {
     if ((DEMO && !demo.base) || (VITAUP && !vitaup.connected)) return;
     if (isKid() && t.dataset.tab === 'plan') return;
     journalDate = null; addOpen = null; editOpen = null;
+    if (VITAUP && parent) vitaupSportReset();
     if (t.dataset.tab === 'przepisy') {
       if (tab === 'przepisy') { ku.cook = null; ku.timer = null; wakeOff(); }
       if (!ku.cook) ku.rid = null;
@@ -810,7 +812,7 @@ document.addEventListener('click', (e) => {
   }
   else if (a === 'hero-sync') return heroSync(t);
   else if (a === 'kid-device') { if (!parent) return; state.kidDevice = t.dataset.id || null; save(true); return render(); }
-  else if (a === 'pick-profile') { if (isKid() || ((DEMO || VITAUP) && (!parent || !state.profiles.some((p) => p.id === t.dataset.id)))) return; state.current = t.dataset.id; journalDate = null; addOpen = null; editOpen = null; }
+  else if (a === 'pick-profile') { if (isKid() || ((DEMO || VITAUP) && (!parent || !state.profiles.some((p) => p.id === t.dataset.id)))) return; if (VITAUP) vitaupSportReset(); state.current = t.dataset.id; journalDate = null; addOpen = null; editOpen = null; }
   else if (a === 'stats-share') return statsShare();
   else if (a === 'rep-prep') { const i = $('#smail'); if (i) { state.statsMail = i.value.trim(); save(true); } return reportPrepare(); }
   else if (a === 'rep-send') return reportSend();
