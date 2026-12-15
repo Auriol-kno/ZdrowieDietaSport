@@ -13,7 +13,7 @@ on:
       wersja:
         description: "Numer wersji w App Store Connect (np. 1.1)"
         type: string
-        default: "1.1"
+        default: "1.2"
 
   # Workflow nie leży na gałęzi domyślnej (main to osobna PWA ZDS), więc ręczne
   # uruchomienie z menu Actions bywa niedostępne. Wysyłkę odpala wtedy sam push
@@ -31,7 +31,7 @@ jobs:
     environment: vitaup-testflight
     env:
       TRYB: ${{ inputs.tryb || (github.ref_name == 'karta-sklepu-zglos' && 'zglos' || github.ref_name == 'karta-sklepu-wyslij' && 'wyslij' || 'sprawdz') }}
-      WERSJA: ${{ inputs.wersja || '1.1' }}
+      WERSJA: ${{ inputs.wersja || '1.2' }}
     steps:
       - uses: actions/checkout@v4
 

@@ -1,11 +1,7 @@
-Version 1.1 - more motivation for everyday habits:
+Version 1.2 - small fixes after your feedback:
 
-- "Keep me signed in on this phone" at login; a weak network no longer clears the session.
-- Timer: stop button, a sound you choose in settings, and a screen that stays awake.
-- A round "+ Add meal" button appears 10 minutes before and after each meal time.
-- A meal can hold several dishes, with name suggestions as you type.
-- Plan for today and two days ahead: pick a dish from the family list, children can suggest their own, and parents can edit the dish list.
-- Alarm clock in the sleep panel.
-- Reports with a date range, and rewards you can settle in part.
-- Parent panel in the new app design.
-- Meal-time reminder: your phone speaks up at every meal time; turn it off or change the sound in settings.
+- Sound settings now have their own place: More > "Sounds and reminders". Turn the meal-time reminder off or change its sound there.
+- The meal-time reminder now appears above the "Your day" card and is easier to spot.
+- Dish name suggestions show under the field, and searching the dish list narrows it again.
+- "Meals for me" has the dish request back: children pick a day and a meal, parents confirm.
+- Parents can plan meals for any day in the calendar and add or edit measurements again.

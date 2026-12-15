@@ -1,11 +1,7 @@
-Wersja 1.1 — więcej motywacji do codziennych nawyków:
+Wersja 1.2 — drobne poprawki po Waszych uwagach:
 
-• „Nie wylogowuj mnie na tym telefonie” przy logowaniu; słaba sieć nie kasuje już sesji.
-• Licznik: zatrzymanie, sygnał dźwiękowy do wyboru w ustawieniach i ekran, który nie gaśnie.
-• Przy porze posiłku pojawia się okrągły przycisk „+ Dodaj posiłek” — 10 minut przed i po godzinie.
-• Posiłek może mieć kilka dań naraz, z podpowiedziami nazw podczas pisania.
-• Plan na dziś i dwa dni do przodu: wybór dania z bazy, własne propozycje dziecka i edytowalna baza potraw rodzica.
-• Budzik w panelu snu.
-• Raport z wyborem zakresu dat i rozliczenie nagrody w dowolnej kwocie.
-• Panel rodzica w nowym wyglądzie aplikacji.
-• Przypomnienie o porze posiłku: telefon odzywa się o każdej porze posiłku, a w ustawieniach wyłączysz je albo zmienisz dźwięk.
+• Ustawienia dźwięków mają własne miejsce: Więcej → „Dźwięki i przypomnienia”. Tam wyłączysz przypomnienie o porze posiłku albo zmienisz jego sygnał.
+• Przypomnienie o porze posiłku pojawia się teraz nad kartą „Twój dzień” i jest wyraźniejsze.
+• Podpowiedzi nazw dań wyświetlają się pod polem, a szukanie w bazie potraw znowu zawęża listę.
+• W „Daniach dla mnie” wróciła prośba o danie: dziecko wybiera dzień i posiłek, rodzic potwierdza.
+• Rodzic układa plan posiłków na dowolny dzień z kalendarza i znowu dodaje oraz poprawia pomiary.

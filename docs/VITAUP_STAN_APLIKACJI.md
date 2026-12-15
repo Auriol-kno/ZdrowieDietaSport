@@ -7,9 +7,10 @@ Dokument dla agentów i programistów: pełna lista tego, co aplikacja **ma dzis
 Motywacyjna aplikacja do budowania zdrowych nawyków dla rodziny: posiłki, ruch, woda i sen w czterech pierścieniach, moneta za każdy udany dzień. Zbudowana z kodu PWA ZDS, wydawana na iOS przez Capacitor.
 
 - Gałąź: `release/vitaup`. **`main` to osobna, działająca PWA ZDS — nigdy nie scalać do niej VitaUp.**
-- Wersja: `MARKETING_VERSION = 1.1`, numer kompilacji nadaje GitHub Actions (`run_number.run_attempt`).
+- Wersja: `MARKETING_VERSION = 1.2`, numer kompilacji nadaje GitHub Actions (`run_number.run_attempt`).
 - Bundle ID `pl.knoflow.vitaup`, tylko iPhone (`TARGETED_DEVICE_FAMILY = 1`), minimum iOS 16.
 - W App Store od 14.12.2026 w wersji 1.0. Wersja 1.1 zgłoszona do recenzji 14.12 z kompilacją 87.1, wydanie ręczne.
+- **Po zgłoszeniu wersji Apple zamyka jej „pociąg”:** kolejna kompilacja z tym samym `MARKETING_VERSION` dostaje błąd 90186 („train version is closed”) i 90062. Dalsze prace idą więc jako 1.2 — przy każdym nowym wydaniu po zgłoszeniu podbij `MARKETING_VERSION` i notatki w `fastlane/metadata/*/release_notes.txt`.
 - Cache service workera: podbijany przy każdej zmianie plików (`zds-vNN` w `sw.js`).
 
 ## 2. Ekrany i funkcje (plik `vitaup.js`, o ile nie napisano inaczej)

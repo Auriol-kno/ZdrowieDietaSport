@@ -4,6 +4,7 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-15 · VitaUp 1.2 (cache `zds-v118`): podbita wersja, bo App Store zamyka „pociąg” 1.1 po zgłoszeniu do recenzji (błędy 90186 i 90062 przy wysyłce kompilacji 89.1). Notatki wydania 1.2 po polsku i angielsku. Nowy `docs/VITAUP_STAN_APLIKACJI.md` z pełną listą funkcji i pułapek dla agentów.
 - 2026-12-15 · VitaUp (cache `zds-v117`): ustawienia dźwięków mają własny ekran „Dźwięki i przypomnienia” (`vuAlerts`) — wejście z „Więcej” i z ekranu Posiłki, z podpisem, czy przypomnienie o porze posiłku jest włączone. Wcześniej karta wisiała na dole listy posiłków i trudno ją było znaleźć. Na jednym ekranie: włącznik i dźwięk przypomnienia o posiłku oraz sygnał licznika.
 - 2026-12-14 · VitaUp (wydanie TestFlight 28, cache `zds-v116`): szukanie w bazie potraw znowu filtruje listę (`[hidden]` przegrywało z `display:flex` na przyciskach), a w „Daniach dla mnie” wróciła prośba o danie — akcje `k-want`, `k-wd`, `k-wm`, `k-want-cancel`, `k-want-open`, `k-want-add`, `k-want-later` były obcinane przez filtr VitaUp, więc dziecko widziało samą kartę bez przycisków; karta prośby dostała wygląd VitaUp.
 - 2026-12-14 · VitaUp (cache `zds-v115`): kapsel „pora posiłku” przeniesiony nad kartę „Twój dzień” i przemalowany na limonkę (zwinięty i rozwinięty), iksik zamykający w całości wewnątrz koła; wszystkie iksiki (plan, baza potraw, dania w formularzu, aktywności, napoje) rysowane ikoną zamiast znaku „×”, więc są wyśrodkowane.
