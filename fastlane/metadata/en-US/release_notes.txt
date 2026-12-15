@@ -1,7 +1,1 @@
-Version 1.2 - small fixes after your feedback:
-
-- Sound settings now have their own place: More > "Sounds and reminders". Turn the meal-time reminder off or change its sound there.
-- The meal-time reminder now appears above the "Your day" card and is easier to spot.
-- Dish name suggestions show under the field, and searching the dish list narrows it again.
-- "Meals for me" has the dish request back: children pick a day and a meal, parents confirm.
-- Parents can plan meals for any day in the calendar and add or edit measurements again.
+In 1.3, parents can add, edit and delete meals, water and activities in their child’s journal, including past days. Tap your personal card to choose blue or dusty pink in light and dark mode.
