@@ -781,16 +781,17 @@ function vuMealDue(now){
   }
   return null;
 }
+function vuMealSlot(key){return [cur().id,journalKey(),key].join('|');}
 function vuMealBubble(){
   const key=vuMealDue();
-  if(!key||vu.bubbleOff===key)return '';
+  if(!key||vu.bubbleOff===vuMealSlot(key))return '';
   const [,name,time]=MEALS.find(x=>x[0]===key);
   const at=state.mealTimes?.[key]||time;
   const plan=vuPlanList(journalKey(),key).map(x=>String(x.name||'').trim()).filter(Boolean);
   if(!vu.bubbleOpen)return `<button type="button" class="vu-cap" data-vu="bubble-open" aria-label="${vuT('Dodaj posiłek')}: ${vuT(name)} ${esc(at)}">${vuIcon('plus')}<span class="vu-cap-time">${esc(at)}</span></button>`;
   return `<div class="vu-bubble-wrap" role="dialog" aria-modal="false" aria-label="${vuT('Dodaj posiłek')}: ${vuT(name)}">
+    <button type="button" class="vu-bubble-x" data-vu="bubble-close" aria-label="${vuT('Zamknij')}">${vuIcon('close')}</button>
     <form class="vu-bubble" data-vu-form="meal" data-vu-stay="1">
-      <button type="button" class="vu-bubble-x" data-vu="bubble-close" aria-label="${vuT('Zamknij')}">${vuIcon('close')}</button>
       <div class="vu-bubble-top"><small>${esc(at)} · ${vuT('PORA POSIŁKU')}</small><strong>${vuT(name)}</strong></div>
       <div class="vu-bubble-plus" aria-hidden="true">${vuIcon('plus')}</div>
       <input type="hidden" name="meal" value="${esc(key)}"><input type="hidden" name="time" value="${esc(vuLocalTime())}">
@@ -831,7 +832,7 @@ function vuSuggMatch(q){
   return starts.concat(rest).slice(0,6);
 }
 function vuSuggShow(input){
-  const host=input?.parentElement;if(!host)return;
+  const host=input?.closest?.('.vu-bubble-wrap')||input?.parentElement;if(!host)return;
   const list=vuSuggMatch(input.value);
   let box=host.querySelector('.vu-sugg');
   if(!list.length){if(box)box.remove();return;}
@@ -847,7 +848,7 @@ function vuSuggPick(t){
   const box=t.parentElement,host=box?.parentElement;
   const input=host?.querySelector('input[type=text],input[name=dish],input[name=name]');
   if(input){input.value=t.dataset.v||'';try{input.focus();}catch(e){}}
-  box?.remove();vuDishSync();
+  box?.remove();if(!input?.closest?.('.vu-bubble'))vuDishSync();
 }
 function vuDishDraft(){
   if(!Array.isArray(vu.dishes)){
@@ -1025,7 +1026,7 @@ function vitaupSportClick(t){
   if(a==='dish-add'){vuDishSync();vuDishDraft().push('');return render();}
   if(a==='dish-del'){vuDishSync();const rows=vuDishDraft();rows.splice(Number(t.dataset.i)||0,1);if(!rows.length)rows.push('');return render();}
   if(a==='bubble-open'){vu.bubbleOpen=true;return render();}
-  if(a==='bubble-close'){vu.bubbleOpen=false;vu.bubbleOff=vuMealDue()||vu.bubbleOff;return render();}
+  if(a==='bubble-close'){vu.bubbleOpen=false;vu.bubbleOff=vuMealSlot(vuMealDue());return render();}
   if(a.startsWith('sleep-'))return vuSleepClick(a,t);
   if(a==='resolve')return vuResolveConflict(t.dataset.choice);
   if(a==='resolve-family')return vuResolveFamily(t.dataset.kind,t.dataset.choice);
@@ -1215,7 +1216,7 @@ async function vitaupSportSubmit(form){
       }else for(const dish of dishes)(m.items||=[]).push({name:dish,kid:true,sportTime:time});
       if(photo){m.photos=photosOf(m).concat(photo);delete m.photo;}
       m.done=true;m.sportTime=time;d.u=Date.now();vu.dishes=null;
-      if(form.dataset.vuStay==='1'){vu.bubbleOpen=false;vu.bubbleOff=key;}else vu.page='food';
+      if(form.dataset.vuStay==='1'){vu.bubbleOpen=false;vu.bubbleOff=vuMealSlot(key);}else vu.page='food';
     }else if(kind==='activity'){
       const min=Number(form.querySelector('#vu-duration-number')?.value||data.get('minutes'));
       if(!name||name.length>100||!Number.isInteger(min)||min<5||min>180)return fail('Podaj aktywność i poprawny czas.');
@@ -1825,7 +1826,8 @@ function vuMealCheck(){
     const d=day(),m=d?.meals?.[key];
     if(m&&(m.done||(m.items||[]).length))continue; // posiłek już zapisany
     vuBeep(2,true,vuMealSound());
-    vu.bubbleOpen=false;vu.bubbleOff=null;vu.notice=tr(`${vuT('Pora na')} ${vuT(name).toLowerCase()}.`);
+    if(vu.bubbleOff===vuMealSlot(key)||vu.bubbleOpen)continue;
+    vu.notice=tr(`${vuT('Pora na')} ${vuT(name).toLowerCase()}.`);
     if(vu.page==='home'||vu.page==='food')render();
   }
 }
