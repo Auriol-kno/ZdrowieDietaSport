@@ -11,6 +11,7 @@ const assert = require('node:assert/strict');
     const errors = [];
     p.on('pageerror', e => errors.push(e.message));
     await p.goto('http://127.0.0.1:8765/');
+    await p.waitForFunction(()=>vitaup.ready);
     await p.addStyleTag({content:'* { animation:none!important; transition:none!important }'});
     await p.evaluate(async () => {
       await ZdsI18n.set('en');
@@ -63,8 +64,9 @@ const assert = require('node:assert/strict');
         const issues=await p.evaluate(()=>{
           setParent(true);state.current=state.meId;vitaupSportReset();
           const issues=[];
-          for(const page of ['home','food','move','water','quick','club','more','progress','add-meal','plan','timer','interwaly','sleep','alerts','profile']){
+          for(const page of ['home','food','move','water','quick','club','more','progress','add-meal','plan','timer','interwaly','sleep','profile','sounds']){
             if(page==='profile'){tab='profile';render();}
+            else if(page==='sounds'){document.querySelector('[data-section="sounds"]').open=true;}
             else if(page==='interwaly'){vuTm.mode='interwaly';vuGo('timer');}
             else {vuTm.mode='stoper';vuGo(page);}
             if(document.documentElement.scrollWidth>innerWidth+1)issues.push(page);

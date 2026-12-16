@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-16 · VitaUp 1.3 · zds-v122 · Codex. Rozwijane ustawienia, dźwięki i przypomnienia pod zębatką. Dodano tests/vitaup-settings.cjs.
+
 - 2026-12-16 · VitaUp 1.3 · zds-v121 · Codex. Zamknięcie poza okręgiem, lista podpowiedzi pod formularzem, układ snu, licznika, filtrów ruchu i panelu rodzica. Testy mobilne tests/vitaup-layout.cjs.
 
 - 2026-12-16 · VitaUp 1.3 · zds-v120 · Codex. Mój dzień rodzica, osobne monety i plan, tłumaczenia EN. Test mobilny tests/vitaup-parent.cjs.

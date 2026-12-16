@@ -2133,3 +2133,25 @@ html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18
 .vu-app .vu-personal .vu-wave{position:absolute;bottom:-1px;right:0;width:74%;height:39%;fill:var(--tone);z-index:-1}
 html[data-theme="blush"] .vitaup-shell .vu-head .vu-personal{--ink:#17567d;background:linear-gradient(112deg,color-mix(in srgb,var(--tone) 26%,white),#fff);color:#182534}
 html[data-theme="blush"] .vitaup-shell .vu-head .vu-personal.rose{--ink:#883e5c}
+
+/* Ustawienia VitaUp */
+.vu-settings,.vu-section-body{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.vu-settings .vu-section{min-width:0;background:var(--vu-surface);color:var(--vu-ink);border:1px solid var(--vu-line);border-radius:18px;box-shadow:var(--vu-up)}
+.vu-section>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:12px 16px;cursor:pointer;line-height:1.28;font-size:16px;font-weight:750;overflow-wrap:anywhere;border-radius:inherit}
+.vu-section>summary::-webkit-details-marker{display:none}
+.vu-section>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--vu-action);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin-right:4px}
+.vu-section[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.vu-section>summary:focus-visible{outline:2px solid var(--vu-action);outline-offset:2px}
+.vu-section[open]>summary{color:var(--vu-action)}
+.vu-settings .vu-section>.card,.vu-section>.vu-family-summary{margin:0!important;box-shadow:none!important;border:0!important;background:transparent!important;padding:0 16px 16px}
+.vu-section-body{padding:0 14px 14px}
+.vu-section-body .vu-sound{padding:12px;background:var(--bg)}
+.vu-section-body .vu-sound h3,.vu-section-body .vu-footnote{margin:0}
+.vu-section-body .vu-sound h3{font-size:14px}
+.vu-settings .vu-local-sections{border:0;background:none;box-shadow:none;padding:0}
+.vu-local-sections:not(:has(details[open]))>button[type=submit]{display:none}
+.vu-settings .vu-parent{grid-template-columns:minmax(0,1fr)}
+.vu-settings .vu-sound .vu-secondary svg{width:22px;height:22px;flex:none}
+.vu-settings .vu-sound,.vu-settings .vu-sound>*{min-width:0}
+.vu-settings .vu-section-body .vu-footnote{overflow-wrap:anywhere}
+.vu-settings summary{-webkit-tap-highlight-color:transparent}
