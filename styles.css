@@ -1411,7 +1411,7 @@ html[data-theme="sport"] .vitaup-shell button.gearbtn{background:var(--card)!imp
 .vu-acttile strong{position:relative;font-size:14px;z-index:1;line-height:1.2;overflow-wrap:anywhere;}
 .vu-actart{display:grid;place-items:center;min-height:76px;position:relative;isolation:isolate;}
 .vu-actart>svg{width:68px;height:68px;stroke-width:1.25;color:#e4faad;transform:rotate(-8deg);filter:drop-shadow(0 6px 8px #0005);}
-.vu-actart i{position:absolute;z-index:-1;width:90px;height:65px;transform:skewX(-26deg);background:linear-gradient(135deg,#d1fc5930,#d1fc5900);right:3px;top:3px;border-radius:12px;}
+.vu-actart i{position:absolute;z-index:-1;width:90px;height:65px;transform:skewX(-26deg);background:linear-gradient(135deg,#d1fc5930,#d1fc5900);right:9px;top:3px;border-radius:12px;}
 .vu-cat-outside{background:linear-gradient(145deg,#344429,#1c2921 55%,#111b16);}
 .vu-cat-water{background:linear-gradient(145deg,#12506c,#152c3a 55%,#111d26);}
 .vu-cat-water .vu-actart>svg{color:#8ce7ff;}
@@ -1775,7 +1775,7 @@ body.vitaup-shell .vu-head-tools .gearbtn{box-shadow:var(--vu-up)!important;bord
 .vu-add-grid .vu-add-sleep{background:var(--vu-c-sleep)!important;color:#fff!important;}
 .vu-add-grid .vu-add-sleep>span{font-size:24px;line-height:1;}
 /* Mój sen */
-.vu-sleep{padding:16px!important;display:grid;gap:14px;}
+.vu-sleep{padding:16px!important;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;}
 .vu-dial-box{position:relative;width:min(100%,290px);margin:0 auto;aspect-ratio:1;border-radius:50%;background:var(--vu-surface);box-shadow:var(--vu-up);}
 .vu-dial{width:100%;height:100%;display:block;}
 .vu-dial-track{fill:none;stroke:var(--track);stroke-width:30;}
@@ -1787,7 +1787,7 @@ body.vitaup-shell .vu-head-tools .gearbtn{box-shadow:var(--vu-up)!important;bord
 .vu-dial-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;}
 .vu-dial-center strong{font-size:34px;font-weight:850;}
 .vu-dial-center small{font-size:12px;font-weight:700;color:var(--vu-muted);}
-.vu-sleep-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.vu-sleep-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,176px),1fr));gap:10px;}
 .vu-sleep-step{padding:10px;border-radius:18px;background:var(--vu-surface);box-shadow:var(--vu-up);display:grid;gap:6px;text-align:center;}
 .vu-sleep-step small{font-size:12px;font-weight:700;color:var(--vu-muted);}
 .vu-sleep-step div{display:flex;align-items:center;justify-content:space-between;gap:4px;}
@@ -1805,7 +1805,7 @@ body.vitaup-shell .vu-head-tools .gearbtn{box-shadow:var(--vu-up)!important;bord
 .vu-tm-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:18px;box-shadow:var(--vu-in);}
 .vu-tm-modes button{min-height:44px!important;border:0!important;border-radius:14px!important;background:transparent!important;color:var(--vu-muted)!important;font-weight:750;font-size:13px;padding:0 2px!important;}
 .vu-tm-modes button[aria-pressed=true]{background:var(--vu-accent)!important;color:var(--vu-accent-ink)!important;}
-.vu-tm{padding:18px 16px!important;display:grid;gap:16px;}
+.vu-tm{padding:18px 16px!important;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;}
 .vu-tm-dial{position:relative;width:min(100%,270px);margin:0 auto;aspect-ratio:1;border-radius:50%;background:var(--vu-surface);box-shadow:var(--vu-up);}
 .vu-tm-dial svg{width:100%;height:100%;display:block;}
 .vu-tm-track{fill:none;stroke:var(--track);stroke-width:16;}
@@ -1817,18 +1817,18 @@ html[data-theme="blush"] .vu-tm-fill{stroke:#A8D12A;}
 .vu-tm.rest .vu-tm-center small{color:#6F849B;}
 .vu-tm-center strong{font-size:52px;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1;}
 .vu-tm-center strong small{font-size:24px;letter-spacing:0;color:var(--vu-muted);}
-.vu-tm-sets{display:grid;gap:8px;}.vu-tm-sets.three{grid-template-columns:repeat(3,1fr);}
+.vu-tm-sets{display:grid;gap:8px;}.vu-tm-sets.three{grid-template-columns:1fr;}
 .vu-tm-set{padding:8px;border-radius:16px;background:var(--vu-tile);display:grid;gap:4px;text-align:center;}
 .vu-tm-set small{font-size:11px;font-weight:750;color:var(--vu-muted);}
 .vu-tm-set div{display:flex;align-items:center;justify-content:space-between;gap:2px;}
 .vu-tm-set strong{font-size:17px;font-weight:850;font-variant-numeric:tabular-nums;}
 .vu-tm-set strong span{font-size:12px;color:var(--vu-muted);margin-left:1px;}
-.vu-tm-sets.three .vu-tm-set button{width:36px;height:36px;min-height:36px!important;font-size:17px;}
+.vu-tm-sets.three .vu-tm-set{grid-template-columns:minmax(0,1fr) minmax(164px,62%);align-items:center;text-align:left}
 .vu-tm-set button{background:var(--vu-surface)!important;}
-.vu-tm-ctrl{display:flex;align-items:center;justify-content:center;gap:16px;}
+.vu-tm-ctrl{display:flex;align-items:center;justify-content:center;gap:clamp(6px,3vw,16px);min-width:0}
 .vu-tm-round{width:56px;height:56px;min-height:56px!important;padding:0!important;border-radius:50%!important;border:0!important;background:var(--vu-surface)!important;color:var(--vu-ink)!important;box-shadow:var(--vu-up)!important;font-size:20px;font-weight:800;}
 .vu-tm-gap{width:56px;}
-.vu-tm-main{min-width:150px;min-height:62px!important;border-radius:31px!important;border:0!important;background:var(--vu-accent)!important;color:var(--vu-accent-ink)!important;font-size:18px;font-weight:850;box-shadow:0 8px 18px rgba(80,110,10,.28)!important;}
+.vu-tm-main{min-width:0;width:150px;padding-inline:8px;min-height:62px!important;border-radius:31px!important;border:0!important;background:var(--vu-accent)!important;color:var(--vu-accent-ink)!important;font-size:18px;font-weight:850;box-shadow:0 8px 18px rgba(80,110,10,.28)!important;}
 .vu-tm-laps{list-style:none;margin:0;padding:0;display:grid;gap:6px;}
 .vu-tm-laps li{display:flex;justify-content:space-between;padding:8px 12px;border-radius:12px;background:var(--vu-tile);font-size:14px;}
 .vu-tm-laps strong{font-variant-numeric:tabular-nums;}
@@ -1959,8 +1959,10 @@ html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18
 @keyframes vu-cap-in{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
 
 /* rozwinięty popup: cały formularz w jednym kole */
-.vu-bubble-wrap{display:grid;place-items:center;padding:4px 0 6px}
-.vu-bubble{position:relative;width:min(320px,86vw);aspect-ratio:1;border-radius:50%;display:block;padding:0;border:1px solid var(--vu-line);
+.vu-bubble-wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;width:min(100%,372px);margin-inline:auto;padding:16px 0 6px}
+.vu-bubble-wrap .vu-sugg{width:100%;margin-top:12px;grid-template-columns:minmax(0,1fr)}
+.vu-bubble-wrap .vu-sugg button{overflow-wrap:anywhere;white-space:normal}
+.vu-bubble{position:relative;width:min(320px,86vw,100%);aspect-ratio:1;border-radius:50%;display:block;padding:0;border:1px solid var(--vu-line);
   background:radial-gradient(120% 120% at 30% 20%,color-mix(in srgb,var(--vu-surface) 94%,#fff) 0%,var(--vu-surface) 56%,color-mix(in srgb,var(--vu-surface) 90%,var(--vu-ink)) 100%);
   color:var(--vu-ink);box-shadow:0 20px 38px color-mix(in srgb,var(--vu-ink) 24%,transparent),0 6px 14px color-mix(in srgb,var(--vu-ink) 18%,transparent),inset 0 2px 0 rgba(255,255,255,.9);
   animation:vu-cap-in .4s ease-out both}
@@ -1975,10 +1977,10 @@ html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18
 .vu-bubble-cta{position:absolute;left:50%;transform:translateX(-50%);top:71%;width:64%;min-height:46px!important;border-radius:23px;border:1px solid var(--vu-accent);
   background:var(--vu-accent);color:var(--vu-accent-ink);font-size:14.5px;font-weight:800;font-family:inherit}
 /* iksik: większy i też wypukły */
-.vu-bubble-x{position:absolute;top:12%;right:12%;width:46px;height:46px;border-radius:23px;border:1px solid var(--vu-line);display:grid;place-items:center;
+.vu-bubble-x{position:absolute;top:0;right:0;z-index:2;box-sizing:border-box;width:46px;height:46px;min-height:46px;padding:0!important;margin:0;line-height:1;border-radius:50%;border:1px solid var(--vu-line);display:grid;place-items:center;touch-action:manipulation;
   background:radial-gradient(120% 120% at 32% 24%,color-mix(in srgb,var(--vu-surface) 96%,#fff) 0%,var(--vu-surface) 60%,color-mix(in srgb,var(--vu-surface) 86%,var(--vu-ink)) 100%);
   color:var(--vu-ink);box-shadow:0 4px 9px color-mix(in srgb,var(--vu-ink) 26%,transparent),inset 0 1px 0 rgba(255,255,255,.85)}
-.vu-bubble-x svg{width:22px!important;height:22px!important;stroke-width:2.8}
+.vu-bubble-x svg{display:block;pointer-events:none;width:22px!important;height:22px!important;stroke-width:2.8}
 .vu-bubble .vu-form-error{position:absolute;left:10%;right:10%;top:86%;text-align:center;font-size:12px;margin:0}
 /* Sygnał licznika w ustawieniach. */
 .vu-sound{display:grid;gap:10px;padding:14px 16px;border:1px solid var(--vu-line);border-radius:16px;background:var(--vu-surface)}
@@ -2043,8 +2045,11 @@ html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18
 .vu-parent .card h3{font-size:14.5px;font-weight:800}
 .vu-parent .chips{gap:8px}
 .vu-parent .chip,.vu-parent .seg button{min-height:40px!important;border-radius:20px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-ink);font-weight:700;font-size:14px}
-.vu-parent .chip[aria-pressed="true"],.vu-parent .seg button.on{background:var(--vu-accent);border-color:var(--vu-accent);color:var(--vu-accent-ink)}
+.vu-parent .chip[aria-pressed="true"],body.vitaup-shell .vu-parent .seg button.on{background:var(--vu-accent);border-color:var(--vu-accent);color:var(--vu-accent-ink)}
 .vu-parent .seg{gap:8px;background:transparent;padding:0;border:0}
+.vitaup-shell .vu-parent .tabsseg{display:flex;flex-wrap:wrap}
+.vitaup-shell .vu-parent .tabsseg button{flex:1 0 auto;min-width:0;max-width:100%;padding:7px 10px;white-space:normal;min-height:44px!important}
+.vu-app .vu-filters{flex-wrap:wrap;overflow-x:visible}
 .vu-parent .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .vu-parent .kpi{border:1px solid var(--vu-line);border-radius:14px;background:var(--bg);padding:10px 12px}
 .vu-parent button.ghost,.vu-parent button.vu-secondary{min-height:44px!important;border-radius:22px;border:1px solid var(--vu-line);background:var(--bg);color:var(--vu-ink);font-weight:700}
@@ -2089,9 +2094,13 @@ html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18
   box-shadow:0 20px 38px color-mix(in srgb,var(--vu-ink) 24%,transparent),0 6px 14px color-mix(in srgb,var(--vu-ink) 18%,transparent),inset 0 2px 0 rgba(255,255,255,.55)}
 .vu-bubble-top small{color:color-mix(in srgb,var(--vu-accent-ink) 70%,transparent)}
 .vu-bubble-top strong,.vu-bubble-plus{color:var(--vu-accent-ink)}
-.vu-bubble-field{background:#fff;border-color:color-mix(in srgb,var(--vu-accent-ink) 18%,transparent);color:var(--vu-ink)}
+.vu-bubble .vu-bubble-field{min-height:46px!important;box-sizing:border-box;background:#fff;border-color:color-mix(in srgb,var(--vu-accent-ink) 18%,transparent);color:#192431;font-size:16px;height:46px;top:52%}
+.vu-bubble .vu-bubble-field::placeholder{color:#536071}
+.vu-bubble .vu-bubble-cta{top:calc(52% + 57px);padding:0 8px}
+.vu-bubble-wrap:has(.vu-form-error:not(:empty)) .vu-bubble{margin-bottom:48px}
+.vu-bubble .vu-form-error:not(:empty){top:calc(100% + 8px);left:0;right:0;color:var(--vu-ink);line-height:1.35}
 .vu-bubble-cta{background:var(--vu-accent-ink);border-color:var(--vu-accent-ink);color:var(--vu-accent)}
-.vu-bubble-x{top:25%;left:76%;right:auto;transform:translate(-50%,-50%);border-color:color-mix(in srgb,var(--vu-accent-ink) 16%,transparent);background:#fff;color:var(--vu-ink);
+.vu-bubble-x{border-color:color-mix(in srgb,var(--vu-accent-ink) 16%,transparent);background:#fff;color:#192431;
   box-shadow:0 4px 10px color-mix(in srgb,var(--vu-ink) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.9)}
 .vu-bubble .vu-form-error{color:var(--vu-accent-ink)}
 /* Filtrowanie bazy potraw: [hidden] musi wygrać z display:flex na przyciskach listy. */
@@ -2124,3 +2133,25 @@ html[data-theme="blush"] body.vitaup-shell .vu-hero-coin{backdrop-filter:blur(18
 .vu-app .vu-personal .vu-wave{position:absolute;bottom:-1px;right:0;width:74%;height:39%;fill:var(--tone);z-index:-1}
 html[data-theme="blush"] .vitaup-shell .vu-head .vu-personal{--ink:#17567d;background:linear-gradient(112deg,color-mix(in srgb,var(--tone) 26%,white),#fff);color:#182534}
 html[data-theme="blush"] .vitaup-shell .vu-head .vu-personal.rose{--ink:#883e5c}
+
+/* Ustawienia VitaUp */
+.vu-settings,.vu-section-body{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.vu-settings .vu-section{min-width:0;background:var(--vu-surface);color:var(--vu-ink);border:1px solid var(--vu-line);border-radius:18px;box-shadow:var(--vu-up)}
+.vu-section>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:12px 16px;cursor:pointer;line-height:1.28;font-size:16px;font-weight:750;overflow-wrap:anywhere;border-radius:inherit}
+.vu-section>summary::-webkit-details-marker{display:none}
+.vu-section>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--vu-action);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin-right:4px}
+.vu-section[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.vu-section>summary:focus-visible{outline:2px solid var(--vu-action);outline-offset:2px}
+.vu-section[open]>summary{color:var(--vu-action)}
+.vu-settings .vu-section>.card,.vu-section>.vu-family-summary{margin:0!important;box-shadow:none!important;border:0!important;background:transparent!important;padding:0 16px 16px}
+.vu-section-body{padding:0 14px 14px}
+.vu-section-body .vu-sound{padding:12px;background:var(--bg)}
+.vu-section-body .vu-sound h3,.vu-section-body .vu-footnote{margin:0}
+.vu-section-body .vu-sound h3{font-size:14px}
+.vu-settings .vu-local-sections{border:0;background:none;box-shadow:none;padding:0}
+.vu-local-sections:not(:has(details[open]))>button[type=submit]{display:none}
+.vu-settings .vu-parent{grid-template-columns:minmax(0,1fr)}
+.vu-settings .vu-sound .vu-secondary svg{width:22px;height:22px;flex:none}
+.vu-settings .vu-sound,.vu-settings .vu-sound>*{min-width:0}
+.vu-settings .vu-section-body .vu-footnote{overflow-wrap:anywhere}
+.vu-settings summary{-webkit-tap-highlight-color:transparent}

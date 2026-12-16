@@ -19,7 +19,7 @@ Motywacyjna aplikacja do budowania zdrowych nawyków dla rodziny: posiłki, ruch
 
 **Kapsel pory posiłku (`vuMealBubble`)** — limonkowe koło 10 minut przed porą posiłku i 10 minut po niej, znika po zapisaniu posiłku. Rozwija się w formularz: nazwa dania i „Dodaj posiłek”, zamykany iksem w środku koła.
 
-**Posiłki (`vuFood`)** — plan i rzeczywiste wpisy dnia, zdjęcia, edycja i usuwanie wpisu, „Zaplanuj / Zaproponuj na jutro” przy każdym posiłku, wejście w „Dźwięki i przypomnienia”.
+**Posiłki (`vuFood`)** — plan i rzeczywiste wpisy dnia, zdjęcia, edycja i usuwanie wpisu, „Zaplanuj / Zaproponuj na jutro” przy każdym posiłku.
 
 **Dodawanie posiłku (`vuMealForm`)** — kilka dań w jednym posiłku (do ośmiu), podpowiedzi nazw rysowane pod polem (`vuSuggShow`; `<datalist>` nie jest używany, bo iOS pokazuje go tylko nad klawiaturą), godzina, zdjęcie.
 
@@ -29,7 +29,7 @@ Motywacyjna aplikacja do budowania zdrowych nawyków dla rodziny: posiłki, ruch
 
 **Licznik treningowy (`vuTimerPage`)** — stoper, timer, interwały, powtórzenia; zatrzymanie, sygnał dźwiękowy z ustawień, ekran nie gaśnie (Screen Wake Lock).
 
-**Dźwięki i przypomnienia (`vuAlerts`)** — ekran w „Więcej” i skrót na ekranie Posiłki:
+**Dźwięki i przypomnienia (`vuAlerts`)** — rozwijana sekcja w Ustawieniach (zębatka). Karty ustawień otwierają się niezależnie w widoku rodzica, dziecka i lokalnym. Zmiana sygnału odświeża tylko tę sekcję.
 - przypomnienie o porze posiłku: **domyślnie włączone**, wyłącznik, cztery dźwięki (dzwonek, gong, piknięcia, bez dźwięku), „Posłuchaj sygnału”;
 - osobny sygnał licznika treningowego.
 Przy otwartej aplikacji gra wybrany dźwięk (`vuMealCheck`, zegar sprawdzany co 30 s, raz na posiłek, tylko gdy posiłek nie jest zapisany). Przy zablokowanym telefonie powiadomienia iOS zakłada `VitaUpAlarm.setMeals` (identyfikatory `vitaup.meal.<klucz>`), ciche przy wyborze „Bez dźwięku”. Przeplanowanie następuje samo po zmianie pór posiłków albo ustawień (porównanie podpisu w `vitaupSportRender`).
