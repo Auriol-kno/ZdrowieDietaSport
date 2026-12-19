@@ -94,7 +94,9 @@ public final class VitaUpKeychain: CAPPlugin, CAPBridgedPlugin {
 public final class VitaUpPrint: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "VitaUpPrint"
     public let jsName = "VitaUpPrint"
-    public let pluginMethods = [CAPPluginMethod(name: "present", returnType: CAPPluginReturnPromise)]
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "present", returnType: CAPPluginReturnPromise)
+    ]
 
     @objc public func present(_ call: CAPPluginCall) {
         guard let html = call.getString("html") else { call.reject("Missing report"); return }
