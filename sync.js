@@ -220,7 +220,10 @@ const ZdsSync = (() => {
     try { rows = await measList(ids); }
     catch (e) { if (/schema cache|does not exist/i.test(e.message)) return; throw e; }
     // Starszy schemat zwraca rekordy bez kolumny updated_at.
-    if (rows.length && !('updated_at' in rows[0])) return;
+    if (rows.length && !('updated_at' in rows[0])) {
+      mergeMeasurements(st, rows);
+      return;
+    }
     const pending = mergeMeasurements(st, rows);
     for (const m of pending) {
       const profile = st.profiles.find((p) => p.id === m.profile && p.remoteId);
