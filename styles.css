@@ -2155,3 +2155,25 @@ html[data-theme="blush"] .vitaup-shell .vu-head .vu-personal.rose{--ink:#883e5c}
 .vu-settings .vu-sound,.vu-settings .vu-sound>*{min-width:0}
 .vu-settings .vu-section-body .vu-footnote{overflow-wrap:anywhere}
 .vu-settings summary{-webkit-tap-highlight-color:transparent}
+
+.vu-onboard button.vu-login-first{display:block;width:min(100%,400px);margin:14px auto;padding:14px;border:0;border-radius:16px;background:#c9eb62;color:#1d2b0d;font-size:16px;font-weight:750}
+.vu-fieldset{min-width:0}
+.vu-dish-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.vu-dish-row input[name=dish]{grid-column:1;grid-row:1;width:100%;font-size:16px;color:var(--vu-ink);-webkit-text-fill-color:var(--vu-ink)}
+.vu-dish-row .vu-dish-del{grid-column:2;grid-row:1}
+.vu-dish-row .vu-sugg{grid-column:1/-1;grid-row:2;min-width:0;width:100%;gap:0;margin:0;padding:2px 6px}
+.vu-sugg button{font-size:13px;font-weight:500;line-height:1.3;border-radius:0;padding:6px 9px;white-space:normal}
+.vu-sugg button+button{border-top:1px solid var(--vu-line)}
+.vu-wheel{position:relative;container-type:inline-size}
+.vu-wheel-menu summary{position:absolute;left:54.87%;top:50%;transform:translate(-50%,-50%);z-index:2;display:grid;place-items:center;width:clamp(44px,14cqw,65px);aspect-ratio:1;border-radius:50%;background:linear-gradient(140deg,#e3ffa3,#b2d848);color:#223314;box-shadow:0 3px 14px #253c192a;cursor:pointer;list-style:none}
+.vu-wheel-menu summary::-webkit-details-marker{display:none}
+.vu-wheel-menu summary svg{transition:rotate .2s}
+.vu-wheel-menu[open] summary svg{rotate:45deg}
+.vu-wheel-menu[open] summary{animation:none}
+.vu-wheel-due{animation:vu-wheel-pulse 1.65s ease-in-out 3}
+@keyframes vu-wheel-pulse{50%{transform:translate(-50%,-50%) scale(1.13);box-shadow:0 0 0 9px #b4df5233}}
+.vu-wheel-options{position:absolute;inset:0;background:var(--vu-surface);border-radius:24px;animation:vu-wheel-in .22s ease-out}
+@keyframes vu-wheel-in{from{opacity:0;transform:scale(.88)}}
+.vu-wheel-options button{position:absolute;transform:translate(-50%,-50%);width:29%;min-height:48px;display:grid;justify-items:center;gap:3px;padding:7px 3px;border:1px solid var(--vu-line);border-radius:16px;background:var(--vu-surface);color:var(--vu-ink);font:600 clamp(11px,3.8cqw,15px)/1.15 system-ui}
+.vu-wheel-options button:nth-child(1){left:52%;top:14%}.vu-wheel-options button:nth-child(2){left:82%;top:33%}.vu-wheel-options button:nth-child(3){left:82%;top:68%}.vu-wheel-options button:nth-child(4){left:52%;top:85%}.vu-wheel-options button:nth-child(5){left:18%;top:68%}.vu-wheel-options button:nth-child(6){left:18%;top:33%}
+@media(prefers-reduced-motion:reduce){.vu-wheel *{animation:none!important;transition:none!important}}
