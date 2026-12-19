@@ -220,7 +220,16 @@ const ZdsSync = (() => {
     try { rows = await measList(ids); }
     catch (e) { if (/schema cache|does not exist/i.test(e.message)) return; throw e; }
     // Starszy schemat zwraca rekordy bez kolumny updated_at.
-    if (rows.length && !('updated_at' in rows[0])) return;
+    if (rows.length && !('updated_at' in rows[0])) {
+      const legacy = rows.map(row => {
+        let detail;
+        try { detail = JSON.parse(row.note); } catch { return row; }
+        if (detail?.format !== 'vitaup.measure.1') return row;
+        return {...row, height_cm:detail.height_cm, source:detail.source, device:detail.device, note:detail.note};
+      });
+      mergeMeasurements(st, legacy);
+      return;
+    }
     const pending = mergeMeasurements(st, rows);
     for (const m of pending) {
       const profile = st.profiles.find((p) => p.id === m.profile && p.remoteId);
