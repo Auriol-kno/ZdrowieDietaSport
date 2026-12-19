@@ -318,3 +318,62 @@ async function reportSend() {
 }
 
 if (typeof module !== 'undefined') module.exports = { colL, cellXml, sheetXml, drawingXml, XE };
+
+// Lokalny wydruk z zakresu wskazanego w statystykach rodzica.
+function dietPrintHtml() {
+  const profile = cur(), last = st.to && st.to <= dayKey() ? st.to : dayKey();
+  const dates = Array.from({length: st.range}, (_, i) => ZdsRecipes.dayAfter(last, i + 1 - st.range));
+  const recipes = byIdMap(), plan = vuActivePlan() || {};
+  const label = s => esc(tr(s));
+  const date = iso => new Date(iso + 'T12:00:00').toLocaleDateString(appLocale());
+  function section(iso) {
+    const d = state.days[iso + '|' + profile.id] || {};
+    let sum = 0, known = 0, missing = 0;
+    const rows = [];
+    function row(kind, name, kcal) {
+      if (Number.isFinite(kcal)) { sum += kcal; known++; } else missing++;
+      rows.push(`<tr><td>${label(kind)}</td><td>${esc(name)}</td><td>${kcal ?? '—'}</td></tr>`);
+    }
+    for (const [key, kind] of MEALS) {
+      const m = d.meals?.[key];
+      if (!m) continue;
+      let items = (m.items || []).filter(i => counts(m, i));
+      if (!items.length && m.done) {
+        items = (plan[iso + '|' + key] || []).map(e => recipes[e.rid] || e);
+        if (!items.length) items = [{}];
+      }
+      for (const i of items) row(kind, i.name || tr('Brak opisu'), Number(i.kcal) > 0 ? Number(i.kcal) : i.name ? estKcal(i.name, null) : null);
+    }
+    for (const x of d.drinks || []) row('Napój', [x.name, x.ml && x.ml + ' ml'].filter(Boolean).join(' · '), Number(x.kcal) > 0 ? Number(x.kcal) : null);
+    const acts = d.activities || [];
+    const movement = acts.map(x => esc(tr(x.name)) + ' · ' + esc(String(x.min)) + ' min').join(', ');
+    const expenditure = acts.length && Number(profile.kg) > 0 && acts.every(x => Number(x.min) > 0)
+      ? '≈ ' + acts.reduce((total,x) => total + burned(x, profile), 0) + ' kcal' : '—';
+    return `<section><header><b>${date(iso)}</b><span>${label('Woda')} · ${d.water > 0 ? Number(d.water) * GLASS_ML + ' ml' : '—'}</span></header>
+      <table><thead><tr><th>${label('Posiłek')}</th><th>${label('Danie lub napój')}</th><th>≈ kcal</th></tr></thead><tbody>${rows.join('') || '<tr><td colspan="3">' + label('Brak wpisów') + '</td></tr>'}</tbody></table>
+      <p>${label('Aktywność')} · ${movement || '—'}</p><footer><b>${label('Suma dnia')} · ${known ? '≈ ' + sum + ' kcal' : '—'} ${known && missing ? label('(częściowo)') : ''}</b><b>${label('Wydatek podczas ruchu')} · ${expenditure}</b></footer></section>`;
+  }
+  let pages = '';
+  for (let i = 0; i < dates.length; i += 5) pages += `<article><h1>${label('Raport dla dietetyka')}</h1><h2>${esc(pName(profile))} · ${date(dates[0])} – ${date(last)}</h2>
+    <p>${label('Kalorie są przybliżone. Suma obejmuje wycenione wpisy. Kreska oznacza brak danych. Wydatek obejmuje czas zapisanej aktywności (MET × kg × godziny).')}</p>${dates.slice(i,i+5).map(section).join('')}</article>`;
+  return `<!doctype html><meta charset="utf-8"><title>${label('Raport dla dietetyka')}</title><style>@page{size:A4;margin:11mm}*{box-sizing:border-box}body{font:9pt -apple-system,Arial,sans-serif;color:#173b3b;margin:0}article+article{break-before:page}h1{font-size:18pt;margin:0}h2{font-size:12pt}section{break-inside:avoid;margin:2mm 0}header,footer{display:flex;justify-content:space-between;border-bottom:1px solid #679390;padding:3px 0}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{text-align:left;overflow-wrap:anywhere;padding:0 3px}th{font-size:8pt}td:first-child,th:first-child{width:20%}td:last-child,th:last-child{width:14%;text-align:right}p{margin:4px 0}footer{background:#edf4f2;font-size:9pt}</style>${pages}`;
+}
+
+async function printDietReport() {
+  if (!VITAUP || !allowEnergy()) return;
+  try {
+    const html = dietPrintHtml();
+    const plugin = window.Capacitor?.Plugins?.VitaUpPrint;
+    if (plugin) return await plugin.present({html});
+    const page = window.open('', '_blank');
+    if (!page) throw new Error();
+    page.opener = null;
+    page.document.write(html);
+    page.document.close();
+    page.focus();
+    page.print();
+  } catch {
+    rep.msg = tr('Nie udało się otworzyć wydruku.');
+    render();
+  }
+}

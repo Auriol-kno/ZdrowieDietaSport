@@ -15,7 +15,7 @@ const vitaupActions = new Set([
   'vitaup-ask-delete', 'vitaup-cancel-delete', 'vitaup-delete-account',
   'chk-top', 'measure-month', 'measure-add', 'measure-edit', 'measure-delete', 'measure-cancel', 'measure-photo',
   'doc-propose', 'bk-download',
-  'st-range', 'rep-prep', 'rep-send', 'stats-share',
+  'st-range', 'rep-print', 'rep-prep', 'rep-send', 'stats-share',
   'k-back', 'k-open', 'k-kat', 'k-diet', 'k-port', 'k-cook', 'k-cook-exit', 'k-timer',
   'k-timer-stop', 'k-prev', 'k-next', 'k-day', 'k-mon', 'k-sub', 'k-wk', 'k-copy',
   'k-want', 'k-wd', 'k-wm', 'k-want-cancel', 'k-want-open', 'k-want-add', 'k-want-later',
@@ -232,7 +232,7 @@ function vuAuthFatal(error) {
 }
 
 function vitaupAllowsAction(action) {
-  const restricted = ['bk-download', 'rep-prep', 'rep-send', 'stats-share', 'st-range'];
+  const restricted = ['bk-download', 'rep-print', 'rep-prep', 'rep-send', 'stats-share', 'st-range'];
   if(vitaup.local && ['vitaup-refresh','hero-sync','parent-toggle'].includes(action))return false;
   return vitaupActions.has(action) && (!restricted.includes(action) || allowEnergy());
 }

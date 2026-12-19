@@ -128,6 +128,7 @@ function statsCard() {
     [['ok', q.ok], ['lim', q.lim], ['no', q.no], ['unk', q.unk]].map(([k, v]) => v ? `<i class="${k}" style="width:${(v / tot * 100).toFixed(1)}%"></i>` : '').join('') + '</div>' +
     iHtml`<div class="row wrap small"><span class="pill ok tiny">Dozwolone ${q.ok}</span><span class="pill lim tiny">Ograniczone ${q.lim}</span><span class="pill no tiny">Zakazane ${q.no}</span><span class="pill tiny">Spoza listy ${q.unk}</span></div>` +
     (bad.length ? iHtml`<div class="note warn">Zakazane w tym okresie: ${esc(bad.join(', '))}.</div>` : '');
+  if (VITAUP && allowEnergy()) h += `<button type="button" class="ghost" data-action="rep-print">${vuT('Drukuj raport dla dietetyka')}</button>`;
   h += iFragment('<h3>Raport do wysłania mailem</h3><div class="field"><label for="smail" class="muted">Adres e-mail</label>') +
     iHtml`<input type="email" id="smail" value="${esc(state.statsMail || '')}" placeholder="np. mama@example.com" autocomplete="email" inputmode="email"></div>` +
     iFragment('<p class="muted small">Skoroszyt Excel z ostatnich ') + st.range + iFragment(' dni: podsumowanie z wykresem dni, wszystkie posiłki z oceną wg zaleceń, zdjęcia dań, napoje i aktywność ze spalonymi kcal. Żółta kolumna służy do dopisania kalorii, podsumowanie przelicza się samo.</p>') +

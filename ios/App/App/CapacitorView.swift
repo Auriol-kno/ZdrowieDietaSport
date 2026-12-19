@@ -17,6 +17,7 @@ final class VitaUpViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(VitaUpKeychain())
         bridge?.registerPluginInstance(VitaUpScanner())
         bridge?.registerPluginInstance(VitaUpBackup())
+        bridge?.registerPluginInstance(VitaUpPrint())
         bridge?.registerPluginInstance(VitaUpAlarm())
     }
 }
@@ -88,6 +89,33 @@ public final class VitaUpKeychain: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
+
+@objc(VitaUpPrint)
+public final class VitaUpPrint: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "VitaUpPrint"
+    public let jsName = "VitaUpPrint"
+    public let pluginMethods = [CAPPluginMethod(name: "present", returnType: CAPPluginReturnPromise)]
+
+    @objc public func present(_ call: CAPPluginCall) {
+        guard let html = call.getString("html") else { call.reject("Missing report"); return }
+        DispatchQueue.main.async {
+            guard UIPrintInteractionController.isPrintingAvailable, let view = self.bridge?.viewController?.view else {
+                call.reject("Printing unavailable"); return
+            }
+            let printer = UIPrintInteractionController.shared
+            let info = UIPrintInfo(dictionary: nil)
+            info.jobName = "VitaUp"
+            info.outputType = .general
+            printer.printInfo = info
+            printer.printFormatter = UIMarkupTextPrintFormatter(markupText: html)
+            let anchor = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+            if !printer.present(from: anchor, in: view, animated: true, completionHandler: { _, _, error in
+                printer.printFormatter = nil
+                if let error = error { call.reject(error.localizedDescription) } else { call.resolve() }
+            }) { call.reject("Printing unavailable") }
+        }
+    }
+}
 
 @objc(VitaUpBackup)
 public final class VitaUpBackup: CAPPlugin, CAPBridgedPlugin {

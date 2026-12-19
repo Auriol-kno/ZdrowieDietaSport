@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-19 · ZDS-031 · W statystykach panelu rodzica dodano dwujęzyczny wydruk A4 za wybrany okres: dania i kcal w jednym wierszu, woda, napoje, aktywności i dzienne sumy. Braki oznaczono kreską, a niepełne sumy opisano. Cache zds-v123. Chromium: 14 dni na 3 stronach dla danych testowych. Do sprawdzenia AirPrint na iPhonie.
+
 - 2026-12-16 · VitaUp 1.3 · zds-v122 · Codex. Rozwijane ustawienia, dźwięki i przypomnienia pod zębatką. Dodano tests/vitaup-settings.cjs.
 
 - 2026-12-16 · VitaUp 1.3 · zds-v121 · Codex. Zamknięcie poza okręgiem, lista podpowiedzi pod formularzem, układ snu, licznika, filtrów ruchu i panelu rodzica. Testy mobilne tests/vitaup-layout.cjs.

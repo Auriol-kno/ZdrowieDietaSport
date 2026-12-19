@@ -2,6 +2,8 @@
 
 Tu ChatGPT (lub inny agent spoza Claude) zostawia przekazania dla kolejnego wykonawcy. Format: `.ai/HANDOFF_TEMPLATE.md`. Najnowsze na górze.
 
+- 2026-12-19 · ZDS-031 · W statystykach panelu rodzica dodano dwujęzyczny wydruk A4 za wybrany okres: dania i kcal w jednym wierszu, woda, napoje, aktywności i dzienne sumy. Braki oznaczono kreską, a niepełne sumy opisano. Cache zds-v123. Chromium: 14 dni na 3 stronach dla danych testowych. Do sprawdzenia AirPrint na iPhonie.
+
 ## 2026-12-11 · Codex · Aktualne przekazanie VitaUp po TestFlight 11
 
 - **Cel i punkt startowy:** przeczytaj [pełne przekazanie](../docs/VITAUP_HANDOFF_2026-12-11.md), potem `AGENTS.md` i aktualny kod `release/vitaup`. Nie opieraj nowej pracy na historycznym stanie tej sekcji.

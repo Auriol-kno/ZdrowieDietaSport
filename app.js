@@ -134,7 +134,7 @@ const KCAL_EST = [[/zup|rosół|krem z/, 150], [/pizz/, 600], [/frytk/, 350], [/
   [/banan/, 105], [/jabłk/, 80], [/gruszk/, 90], [/winogron/, 70], [/pomarańcz/, 70], [/brzoskwin|nektaryn/, 50], [/mandaryn|klementyn/, 40], [/kiwi/, 45],
   [/truskaw|borówk|malin|jagod|porzecz/, 35], [/śliwk/, 40], [/marchew/, 30], [/papryk/, 30], [/pomidor/, 20], [/ogór/, 15], [/rzodkiew/, 10], [/kalarep|brokuł|kalafior/, 30],
   [/herbat|woda|kawa/, 0]];
-function estKcal(name) {
+function estKcal(name, unknown = 150) {
   const n = String(name || '').toLowerCase().trim();
   if (!n) return 0;
   if (typeof allRecipes === 'function') {
@@ -142,7 +142,7 @@ function estKcal(name) {
     if (r && r.kcal) return r.kcal;
   }
   const f = KCAL_EST.find(([re]) => re.test(n));
-  return f ? f[1] : 150;
+  return f ? f[1] : unknown;
 }
 // Pozycja się liczy, gdy posiłek jest zjedzony albo syn sam ją dopisał (wpisuje to, co zjadł).
 const counts = (m, it) => !it.prop && (m.done || it.kid);
@@ -815,6 +815,7 @@ document.addEventListener('click', (e) => {
   else if (a === 'pick-profile') { if (isKid() || ((DEMO || VITAUP) && (!parent || !state.profiles.some((p) => p.id === t.dataset.id)))) return; if (VITAUP) vitaupSportReset(); state.current = t.dataset.id; journalDate = null; addOpen = null; editOpen = null; }
   else if (a === 'stats-share') return statsShare();
   else if (a === 'rep-prep') { const i = $('#smail'); if (i) { state.statsMail = i.value.trim(); save(true); } return reportPrepare(); }
+  else if (a === 'rep-print' && VITAUP && allowEnergy()) return printDietReport();
   else if (a === 'rep-send') return reportSend();
   else if (a === 'stats-mail') return statsMail();
   else if (a === 'chat-open' && typeof chatOpen === 'function') return chatOpen();

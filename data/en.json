@@ -1,4 +1,13 @@
 {
+  "Drukuj raport dla dietetyka": "Print dietitian report",
+  "Raport dla dietetyka": "Dietitian report",
+  "Brak opisu": "No description",
+  "Danie lub napój": "Dish or drink",
+  "Suma dnia": "Daily intake",
+  "(częściowo)": "(partial)",
+  "Wydatek podczas ruchu": "Activity expenditure",
+  "Kalorie są przybliżone. Suma obejmuje wycenione wpisy. Kreska oznacza brak danych. Wydatek obejmuje czas zapisanej aktywności (MET × kg × godziny).": "Calories are approximate. Intake includes entries with an energy value. A dash means no data. Expenditure covers recorded activity time (MET × kg × hours).",
+  "Nie udało się otworzyć wydruku.": "Could not open the print dialog.",
   "\" aria-label=\"Twoja wiadomość:": "\"aria-label=\"Your message:",
   "\" aria-pressed=\"": "\"aria-pressed=\"",
   "\" customHeight=\"1\"": "\"customHeight=\"1\"",
