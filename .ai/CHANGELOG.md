@@ -4,6 +4,8 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+- 2026-12-19 · Claude · Naprawa po pracy ChatGPT/Codex z 19.12. (1) Kompilacja iOS padała od `ae48bd9` (wydruk dla dietetyka): `VitaUpPrint.pluginMethods` bez jawnego typu dawało `[CAPPluginMethod?]` i klasa nie spełniała `CAPBridgedPlugin` (VitaUp iOS #99, błąd w logu Xcode). Poprawka z `0cc9e91` przeniesiona na `release/vitaup`. (2) Przebieg #100 z `[testflight-1219]` został anulowany, więc tag `vitaup-testflight-1219` nie powstał i nic nie trafiło do TestFlight. (3) Graficzny podgląd padał od 16.12: skrypt czekał na usuniętą klasę `.vu-daily`, a potem na dwa przyciski `cal-peek`. Naprawione w `tools/vitaup-preview.cjs`, 14 podglądów odświeżonych. `npm test` zielone.
+
 - 2026-12-19 · ZDS-031 · W statystykach panelu rodzica dodano dwujęzyczny wydruk A4 za wybrany okres: dania i kcal w jednym wierszu, woda, napoje, aktywności i dzienne sumy. Braki oznaczono kreską, a niepełne sumy opisano. Cache zds-v123. Chromium: 14 dni na 3 stronach dla danych testowych. Do sprawdzenia AirPrint na iPhonie.
 
 - 2026-12-16 · VitaUp 1.3 · zds-v122 · Codex. Rozwijane ustawienia, dźwięki i przypomnienia pod zębatką. Dodano tests/vitaup-settings.cjs.

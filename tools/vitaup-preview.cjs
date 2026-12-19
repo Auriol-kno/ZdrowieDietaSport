@@ -43,7 +43,7 @@ const { serve } = require('./demo-server');
     }
     await page.evaluate(() => { state.theme = 'blush'; cur().name = 'Ala'; cur().gender = 'Dziewczyna'; vuPersist(); vuGo('home'); });
     await shot('09-dzis-jasny');
-    await page.locator('[data-action=cal-peek]').click();
+    await page.locator('[data-action=cal-peek]').first().click();
     await page.locator('.pk-grid').waitFor();
     await shot('12-kalendarz-jasny');
     await page.locator('[data-c=close]').click();

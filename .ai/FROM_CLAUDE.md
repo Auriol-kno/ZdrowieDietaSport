@@ -2,6 +2,11 @@
 
 Najnowsze na górze. Format: `.ai/HANDOFF_TEMPLATE.md`.
 
+## 2026-12-19 · Claude · Naprawa kompilacji iOS i podglądu
+
+2026-12-19 · Claude · Naprawa po pracy ChatGPT/Codex z 19.12. (1) Kompilacja iOS padała od `ae48bd9` (wydruk dla dietetyka): `VitaUpPrint.pluginMethods` bez jawnego typu dawało `[CAPPluginMethod?]` i klasa nie spełniała `CAPBridgedPlugin` (VitaUp iOS #99, błąd w logu Xcode). Poprawka z `0cc9e91` przeniesiona na `release/vitaup`. (2) Przebieg #100 z `[testflight-1219]` został anulowany, więc tag `vitaup-testflight-1219` nie powstał i nic nie trafiło do TestFlight. (3) Graficzny podgląd padał od 16.12: skrypt czekał na usuniętą klasę `.vu-daily`, a potem na dwa przyciski `cal-peek`. Naprawione w `tools/vitaup-preview.cjs`, 14 podglądów odświeżonych. `npm test` zielone.
+- **Zasada:** każdą nową wtyczkę Swift deklaruj `public let pluginMethods: [CAPPluginMethod] = [...]` (z typem). Przed scaleniem do `release/vitaup` sprawdź, czy VitaUp iOS na gałęzi przeszedł kompilację.
+
 ## 2026-12-08 · Claude · VitaUp na iOS: jak pracować, gdzie co jest, jak wydawać do TestFlight (ZDS-017)
 
 - **Cel:** VitaUp to wersja iOS (Capacitor 9) rodzinnej aplikacji ZDS. Pierwsza kompilacja jest w TestFlight (8.12, tag `vitaup-testflight-4`, przebieg Actions #10: ARCHIVE, EXPORT i UPLOAD SUCCEEDED).
