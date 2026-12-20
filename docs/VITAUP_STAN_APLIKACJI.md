@@ -25,7 +25,7 @@ Motywacyjna aplikacja do budowania zdrowych nawyków dla rodziny: posiłki, ruch
 
 **Plan posiłków (`vuPlan` / `vuPlanBody`)** — dziś, jutro, pojutrze, a dla rodzica dowolny dzień z kalendarza (pole „Inny dzień”, do 120 dni). Wybór dania z bazy rodziny albo własna nazwa. Dziecko proponuje (`prop: true`), rodzic akceptuje. Niżej karta „Baza potraw” — rodzic dodaje i usuwa własne dania.
 
-**Ruch, Woda, Sen** — wpisy aktywności, szklanki i napoje, sen z budzikiem (`vuAlarmCard`, powiadomienie iOS `vitaup.wake`).
+**Ruch, Woda, Sen** — wpisy aktywności, szklanki i napoje, sen z budzikiem (`vuAlarmCard`, powiadomienie iOS `vitaup.wake`). Na ekranie „Mój sen” (od 20.12): karty Poranek i Wieczór, banner „Ciekawostki o śnie” (strona `sleep-facts`, treść `sen-wiedza.js`), karta „Podróż przez noc” i „Wycisz się” (strona `calm`). Wszystko lokalne per profil, bez punktów.
 
 **Licznik treningowy (`vuTimerPage`)** — stoper, timer, interwały, powtórzenia; zatrzymanie, sygnał dźwiękowy z ustawień, ekran nie gaśnie (Screen Wake Lock).
 

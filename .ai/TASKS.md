@@ -42,3 +42,12 @@ Statusy: TODO / IN_PROGRESS / BLOCKED / REVIEW / VERIFIED / RELEASED.
 | ZDS-029 | VitaUp 1.1 po teście na iPhonie: podpowiedzi pod polem, wybór dania w karcie posiłku, plan rodzica na dowolny dzień, pomiary u rodzica, „Zaproponuj na jutro” | REVIEW | Wydanie 24, cache `zds-v113`. Testy Node i Chromium 430×932 (także udawany panel rodzica). |
 | ZDS-028 | VitaUp 1.1: zapamiętane logowanie, licznik z dźwiękiem i bez wygaszania, kapsel posiłku, kilka dań, plan na 3 dni z bazą potraw, budzik, zakres raportu, rozliczenie częściowe, panel rodzica w nowym wyglądzie | REVIEW | Wydane: `a8387a4`, tag `vitaup-testflight-23`, wysłane do App Store Connect 13.12. Funkcje SQL uruchomione. Zostaje test na iPhonie. |
 | ZDS-031 | Wydruk dla dietetyka z dziennym podsumowaniem energii | REVIEW | Raport PL/EN na gałęzi wydania. Do zrobienia: test AirPrint na iPhonie. |
+
+## ZDS-032 · Mój sen: ciekawostki, podróż przez noc, wycisz się (20.12)
+- [x] Biblioteka 36 ciekawostek ze źródłami, wyszukiwarka, tematy
+- [x] Karta „Podróż przez noc”
+- [x] „Wycisz się” – 4 ćwiczenia
+- [x] Wieczór / Poranek, obserwacje w panelu rodzica
+- [ ] Akceptacja podglądu przez właściciela, potem scalenie do `release/vitaup` i TestFlight (wersja 1.5 – 1.4 zgłoszona? sprawdzić pociąg)
+- [ ] Do decyzji: synchronizacja snu z rodziną (dziś sen jest tylko na telefonie, na którym go wpisano, więc panel rodzica widzi tylko wpisy z tego telefonu)
+- [ ] Tłumaczenie treści ciekawostek na angielski (teraz tylko po polsku)

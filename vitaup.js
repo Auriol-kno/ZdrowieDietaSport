@@ -138,7 +138,7 @@ function vitaupParentPanel() {
   const wrap = (body) => `<div class="vu-parent">${body}</div>`;
   if (setTab === 'pomiary') return wrap(header + vuSection('measurements','Pomiary',viewMeasurements()));
   if (setTab === 'lekarz') return wrap(header + vuSection('doctor','Notatki lekarza',viewDoctor()));
-  const overview=header+vuSoundSettings()+vitaupSportFamilyOverview();
+  const overview=header+vuSoundSettings()+vitaupSportFamilyOverview()+vuSenParentCard();
   const status = vitaup.message ? iHtml`<p class="note${vitaup.notice ? '' : ' warn'}" role="status">${esc(tr(vitaup.message))}</p>` : '';
   if (vitaup.demo) return wrap(overview + status + statsCard() + vuPrivacyCard());
   return wrap(overview + status + vitaupPairingCard() + statsCard() + (window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true?iHtml`<section class="card"><h2>Zasady nagrody</h2>${vuRewardAckCard()}<p>Kwotę, warunki i samą nagrodę ustala i finansuje rodzic – nie aplikacja ani jej autorzy. Zmiany zapiszą się w ZDS.</p><form class="vu-form" data-vu-form="family-reward"><label>Kwota za dzień (zł)<input type="number" name="amount" min="0" max="100" step="0.01" required value="${esc(String(state.reward?.perDay??2))}"></label><p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz zasadę</button></form>${vuPayoutCard()}${vuFamilyQueue().reward?.conflict?`<p role="alert">Zasady zmieniły się także w ZDS.</p><button type="button" data-vu="resolve-family" data-kind="reward" data-choice="server">Użyj ZDS</button><button type="button" data-vu="resolve-family" data-kind="reward" data-choice="mine">Zachowaj moje</button>`:''}</section>`:'')+iHtml`<section class="card"><h2>Kopia zapasowa</h2>
@@ -520,7 +520,7 @@ const vu = {page:'home',filter:'all',sport:'Rower',duration:30,meal:'obiad',noti
 function vitaupSportReset(){
   vuTmStop();Object.assign(vuTm,{run:false,acc:0,laps:[],round:1,phase:'work',reps:0,done:false});
   // Zachowaj oryginalną nawigację także przy wylogowaniu z ekranu Sport Energy.
-  Object.assign(vu,{page:'home',colors:false,filter:'all',sport:'Rower',duration:30,meal:'obiad',notice:'',edit:null,sleep:null,dishes:null,bubbleOpen:false,bubbleOff:null,pick:null,pickQ:'',planIso:null,formToken:vu.formToken+1});
+  Object.assign(vu,{page:'home',colors:false,filter:'all',sport:'Rower',duration:30,meal:'obiad',notice:'',edit:null,sleep:null,dishes:null,bubbleOpen:false,bubbleOff:null,pick:null,pickQ:'',planIso:null,senMorning:null,senStage:'',senHalf:'',calm:null,calmDim:false,senScroll:0,senBackScroll:0,formToken:vu.formToken+1});
 }
 
 function vuIcon(name, cls=''){
@@ -567,7 +567,7 @@ function vuHeader(title,sub){
   const personal=home&&cur().id===state.meId&&cur().role!=='dziecko';
   const conflict=vuFamilyWritable()?vuQueue()[journalKey()+'|'+cur().id]?.conflict:null;
   const pending=vuFamilyWritable()&&(Object.keys(vuQueue()).length||Object.keys(vuFamilyQueue()).length);
-  return `<header class="vu-head"><div class="vu-head-top">${vuLogo()}<div class="vu-head-tools">${vuWalletBtn()}<button type="button" class="vu-icon-btn" data-action="cal-peek" aria-label="${vuT('Kalendarz')}">${vuIcon('calendar')}</button>${!vuWritable()?syncBtn():''}${gearBtn()}</div></div>${personal?vuPersonal():''}<div class="vu-date"><button type="button" class="vu-date-btn" data-action="cal-peek">${esc(vuFormatDate(journalKey()))}</button>${journalKey()!==dayKey()?`<button type="button" class="vu-today" data-vu="date" data-date="${dayKey()}">${vuT('Wróć do dzisiaj')}</button>`:''}</div>${personal?'':`<h1>${vuT(title)}${home?` <span class="vu-bolt">${vuIcon('bolt')}</span>`:''}</h1><p>${vuT(sub)}</p>`}</header>${vu.page==='plan'?'':vuWeek()}${vitaup.local?`<div class="vu-mode">${vuIcon('shield')} ${vuT('Na urządzeniu · bez synchronizacji')}</div>`:vitaup.demo?`<div class="vu-mode">${vuIcon('shield')} ${vuT('DEMO · dane przykładowe · zapisy tylko w tej sesji')}</div>`:vuFamilyWritable()?`<div class="vu-mode">${vuIcon('shield')} ZDS · ${pending?'zmiany oczekują na synchronizację':'zsynchronizowano'}</div>`:`<div class="vu-mode">${vuIcon('shield')} Podgląd ZDS · bez zapisu</div>`}${conflict?`<div class="vu-notice" role="alert">Dzień zmienił się również w ZDS. Wybierz wersję: <button type="button" data-vu="resolve" data-choice="server">Użyj ZDS</button><button type="button" data-vu="resolve" data-choice="mine">Zachowaj mój wpis</button></div>`:''}${vu.notice?`<div class="vu-notice" role="status">${vuT(vu.notice)}</div>`:''}`;
+  return `<header class="vu-head"><div class="vu-head-top">${vuLogo()}<div class="vu-head-tools">${vuWalletBtn()}<button type="button" class="vu-icon-btn" data-action="cal-peek" aria-label="${vuT('Kalendarz')}">${vuIcon('calendar')}</button>${!vuWritable()?syncBtn():''}${gearBtn()}</div></div>${personal?vuPersonal():''}<div class="vu-date"><button type="button" class="vu-date-btn" data-action="cal-peek">${esc(vuFormatDate(journalKey()))}</button>${journalKey()!==dayKey()?`<button type="button" class="vu-today" data-vu="date" data-date="${dayKey()}">${vuT('Wróć do dzisiaj')}</button>`:''}</div>${personal?'':`<h1>${vuT(title)}${home?` <span class="vu-bolt">${vuIcon('bolt')}</span>`:''}</h1><p>${vuT(sub)}</p>`}</header>${['plan','sleep-facts','calm'].includes(vu.page)?'':vuWeek()}${vitaup.local?`<div class="vu-mode">${vuIcon('shield')} ${vuT('Na urządzeniu · bez synchronizacji')}</div>`:vitaup.demo?`<div class="vu-mode">${vuIcon('shield')} ${vuT('DEMO · dane przykładowe · zapisy tylko w tej sesji')}</div>`:vuFamilyWritable()?`<div class="vu-mode">${vuIcon('shield')} ZDS · ${pending?'zmiany oczekują na synchronizację':'zsynchronizowano'}</div>`:`<div class="vu-mode">${vuIcon('shield')} Podgląd ZDS · bez zapisu</div>`}${conflict?`<div class="vu-notice" role="alert">Dzień zmienił się również w ZDS. Wybierz wersję: <button type="button" data-vu="resolve" data-choice="server">Użyj ZDS</button><button type="button" data-vu="resolve" data-choice="mine">Zachowaj mój wpis</button></div>`:''}${vu.notice?`<div class="vu-notice" role="status">${vuT(vu.notice)}</div>`:''}`;
 }
 
 function vuCount(d){
@@ -1014,7 +1014,7 @@ function vitaupSportRender(){
     const sig=JSON.stringify([cur().id,appLocale(),vuMealAlertOn(),vuMealSound(),MEALS.map(m=>vuMealTime(m[0]))]);
     if(vuMealAlertSync.sig!==sig){vuMealAlertSync.sig=sig;void vuMealAlertSync();}
   }
-  const pages={home:vuHome,food:vuFood,move:vuMove,water:vuHydro,plan:vuPlan,progress:vuProgress,club:vuClub,more:vuMore,quick:vuQuick,'add-meal':vuMealForm,sleep:vuSleepPage,timer:vuTimerPage};
+  const pages={home:vuHome,food:vuFood,move:vuMove,water:vuHydro,plan:vuPlan,progress:vuProgress,club:vuClub,more:vuMore,quick:vuQuick,'add-meal':vuMealForm,sleep:vuSleepPage,timer:vuTimerPage,'sleep-facts':vuSenFactsPage,calm:vuSenCalmPage};
   const back=parent&&!vuOwnDay()&&vu.page!=='home'?`<button type="button" class="vu-link" data-vu="page" data-page="home">‹ ${vuT('Dziennik')} · ${esc(pName(cur()))}</button>`:'';
   const html=`<div class="vu-app${parent&&!vuOwnDay()?' vu-journal':''}">${back}${(pages[vu.page]||vuHome)()}</div>`;
   return typeof ZdsI18n!=='undefined'&&ZdsI18n.lang()==='en'?ZdsI18n.fragment(html):html;
@@ -1028,7 +1028,7 @@ function vitaupSportNav(nav){
   if(!nav||!vitaup.connected||(parent&&!vuOwnDay()))return;
   vu.nav=nav.innerHTML;nav.dataset.vuNav='1';
   const page=tab==='dzis'?vu.page:'more';
-  const active=page==='add-meal'?'food':['water','move','plan','progress','sleep','timer'].includes(page)?'more':page;
+  const active=page==='add-meal'?'food':['water','move','plan','progress','sleep','timer','sleep-facts','calm'].includes(page)?'more':page;
   const tabs=[['home','Dziś','home'],['food','Posiłki','food'],['quick','Dodaj','plus'],['club','Klub','club'],['more','Więcej','more']];
   nav.innerHTML=tabs.map(([id,label,ic])=>`<button type="button" class="${id==='quick'?'vu-nav-plus':''}" data-vu="page" data-page="${id}"${active===id?' aria-current="page"':''}>${vuIcon(ic)}<span>${vuT(label)}</span></button>`).join('');
 }
@@ -1036,7 +1036,7 @@ function vitaupSportNav(nav){
 function vuGo(page,keepEdit=false){
   vu.dishes=null;
   if(!keepEdit)vu.edit=null;
-  if(!['home','food','move','water','plan','progress','club','more','quick','add-meal','sleep','timer'].includes(page))return;
+  if(!['home','food','move','water','plan','progress','club','more','quick','add-meal','sleep','timer','sleep-facts','calm'].includes(page))return;
   vu.notice='';vu.formToken++;vu.page=page;tab='dzis';addOpen=null;editOpen=null;
   render();window.scrollTo(0,0);
 }
@@ -1090,6 +1090,7 @@ function vitaupSportClick(t){
   if(a==='bubble-open'){vu.bubbleOpen=true;return render();}
   if(a==='bubble-close'){vu.bubbleOpen=false;vu.bubbleOff=vuMealSlot(vuMealDue());return render();}
   if(a.startsWith('sleep-'))return vuSleepClick(a,t);
+  if(a.startsWith('sen-'))return vuSenClick(a,t);
   if(a==='resolve')return vuResolveConflict(t.dataset.choice);
   if(a==='resolve-family')return vuResolveFamily(t.dataset.kind,t.dataset.choice);
   if(a==='family-import')return vuPickFamilyImport();
@@ -1678,7 +1679,12 @@ function vuSleepId(){return String(cur()?.id||'me');}
 function vuSleepData(){
   const s=vuSleepAll()[vuSleepId()]||{};
   const log={};for(const [k,v] of Object.entries(s.log&&typeof s.log==='object'?s.log:{}))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&vuValidTime(v?.bed)&&vuValidTime(v?.wake))log[k]={bed:v.bed,wake:v.wake};
-  return {bed:vuValidTime(s.bed)?s.bed:'21:30',wake:vuValidTime(s.wake)?s.wake:'07:00',log};
+  const morning={};for(const [k,v] of Object.entries(s.morning&&typeof s.morning==='object'?s.morning:{})){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!v||typeof v!=='object')continue;const e={};
+    if(Number.isInteger(v.w)&&v.w>=0&&v.w<=10)e.w=v.w;if(Array.isArray(v.h))e.h=v.h.filter(x=>typeof x==='string'&&/^[a-z]{2,12}$/.test(x)).slice(0,6);if(typeof v.o==='string'&&v.o.trim())e.o=v.o.slice(0,80);
+    if(Object.keys(e).length)morning[k]=e;}
+  const t=s.tomorrow,tomorrow=t&&/^\d{4}-\d{2}-\d{2}$/.test(t.iso||'')&&(typeof t.text==='string'||typeof t.act==='string')?{iso:t.iso,text:String(t.text||'').slice(0,200),act:String(t.act||'').slice(0,80)}:null;
+  const out={bed:vuValidTime(s.bed)?s.bed:'21:30',wake:vuValidTime(s.wake)?s.wake:'07:00',log,morning};if(tomorrow)out.tomorrow=tomorrow;return out;
 }
 function vuSleepSave(s){const all=vuSleepAll();all[vuSleepId()]=s;try{localStorage.setItem(VU_SLEEP_KEY,JSON.stringify(all));return true;}catch(e){return false;}}
 function vuMinOf(t){const [h,m]=String(t).split(':').map(Number);return h*60+m;}
@@ -1775,7 +1781,7 @@ function vuSleepPage(){
   const bars=days.map(k=>{const n=s.log[k],l=n?vuSleepLen(n.bed,n.wake):0;return `<span><i style="height:${l?Math.max(10,Math.round(64*Math.min(1,l/hi))):4}px" class="${l?'on':''}"></i><small>${esc(short.format(new Date(k+'T12:00:00')).replace('.',''))}</small></span>`;}).join('');
   return vuHeader('Mój sen','Przesuń końce łuku albo użyj przycisków ±15 min.')+
     `<section class="vu-sleep"><div class="vu-dial-box">${vuSleepDial(dr.bed,dr.wake)}<div class="vu-dial-center"><strong id="vu-sleep-len">${vuFmtLen(len)}</strong><small>${vuT('snu')}</small></div></div><div class="vu-sleep-steps">${step('bed','Zasypiam','☾')}${step('wake','Wstaję','☀')}</div><p class="vu-sleep-verdict ${sc>=1?'ok':''}">${vuT(verdict)} <span>${vuT('Zalecane')}: ${lo/60}–${hi/60} h</span></p><button type="button" class="vu-primary" data-vu="sleep-save">${vuIcon('check')}${vuT(saved?'Zaktualizuj sen z tej nocy':'Zapisz sen z tej nocy')}</button><button type="button" class="vu-secondary" data-vu="sleep-plan">${vuT('Ustaw jako mój stały plan snu')} · ${esc(s.bed)}–${esc(s.wake)}</button></section>`+
-    vuAlarmCard(dr.wake)+
+    vuSenBlocks()+vuAlarmCard(dr.wake)+
     `<section class="vu-log"><h2>${vuT('Ostatnie 7 nocy')}</h2><div class="vu-sleep-bars" aria-hidden="true">${bars}</div><p class="vu-footnote">${vuT('Sen liczy się do wyniku Twojego dnia (20%). Dane snu zostają na tym telefonie.')}</p></section>`;
 }
 function vuSleepClick(a,t){
@@ -2078,4 +2084,194 @@ function vuRewardAcked(){try{return localStorage.getItem(VU_REWARD_ACK)==='1';}c
 function vuRewardAckCard(){
   if(vuRewardAcked())return '';
   return `<div class="vu-ack" role="note"><strong>${vuT('Zanim ustawisz nagrody')}</strong><ul><li>${vuT('Monety to tylko licznik postępów dziecka.')}</li><li>${vuT('O nagrodzie, jej formie, wysokości i finansowaniu decydujesz Ty – nie aplikacja ani jej autorzy.')}</li><li>${vuT('Aplikacja nie przyjmuje, nie przechowuje i nie wypłaca pieniędzy. „Rozliczono” tylko zapisuje, że nagroda została rozliczona poza aplikacją.')}</li></ul><button type="button" class="vu-primary" data-vu="reward-ack">${vuT('Rozumiem')}</button></div>`;
+}
+
+/* VitaUp 20.12 — Mój sen: ciekawostki o śnie, „Podróż przez noc”, „Wycisz się” i poranne/wieczorne pytania.
+   Treść w sen-wiedza.js. Wszystko lokalne, osobno dla każdego profilu (klucz VU_SLEEP_KEY). Bez punktów i monet. */
+function vuSen(){return globalThis.VuSenWiedza||{TOPICS:[],FACTS:[],NIGHT:[],STAGES:{},CALM:[],HELPED:[]};}
+function vuSenFold(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');}
+// Wyszukiwanie odporne na odmianę: „melatonina” znajduje też „melatoniny”.
+function vuSenQuery(q){const f=vuSenFold(q).trim();return f.length>=5?f.replace(/[aeiouy]$/,''):f;}
+function vuSenDaily(list){if(!list.length)return null;const n=Math.floor(new Date(journalKey()+'T12:00:00').getTime()/864e5);return list[((n%list.length)+list.length)%list.length];}
+function vuSenAnim(){try{return localStorage.getItem('vitaup.sen.anim')!=='off';}catch(e){return true;}}
+function vuSenTopicName(id){return (vuSen().TOPICS.find(([k])=>k===id)||[,''])[1];}
+function vuSenMorningDraft(){
+  const s=vuSleepData(),iso=journalKey(),key=iso+'|'+vuSleepId(),m=s.morning[iso]||{};
+  if(!vu.senMorning||vu.senMorning.key!==key)vu.senMorning={key,w:Number.isInteger(m.w)?m.w:null,h:[...(m.h||[])],o:m.o||''};
+  return vu.senMorning;
+}
+function vuSenMorningCard(){
+  const s=vuSleepData(),dr=vuSenMorningDraft(),iso=journalKey(),yest=ZdsRecipes.dayAfter(iso,-1),note=s.tomorrow&&s.tomorrow.iso===yest?s.tomorrow:null;
+  const helped=[...vuSen().HELPED,['wlasne','Własna odpowiedź']];
+  return `<section class="vu-log vu-sen-morning"><h2>☀ ${vuT('Poranek')}<span>${vuT('opcjonalnie')}</span></h2>`+
+    (note?`<p class="vu-sen-note">${vuT('Myśl zostawiona wczoraj na dziś')}: <b>${esc(note.text||'')}</b>${note.act?` · ${vuT('małe działanie')}: <b>${esc(note.act)}</b>`:''}</p>`:'')+
+    `<div class="vu-sen-wake"><span>${vuT('Nocne pobudki, które pamiętasz')}</span><div><button type="button" data-vu="sen-wake" data-d="-1" aria-label="${vuT('Mniej pobudek')}">−</button><strong id="vu-sen-wakes" aria-live="polite">${dr.w==null?'–':dr.w>=10?'10+':dr.w}</strong><button type="button" data-vu="sen-wake" data-d="1" aria-label="${vuT('Więcej pobudek')}">+</button></div></div>`+
+    `<fieldset class="vu-sen-helped"><legend>${vuT('Czy coś wczoraj pomogło?')}</legend><div class="chips">${helped.map(([k,l])=>`<button type="button" class="chip" data-vu="sen-help" data-k="${k}" aria-pressed="${dr.h.includes(k)}">${vuT(l)}</button>`).join('')}</div>`+
+    (dr.h.includes('wlasne')?`<label class="vu-sen-field">${vuT('Co pomogło?')}<input id="vu-sen-other" maxlength="80" autocomplete="off" value="${esc(dr.o)}"></label>`:'')+`</fieldset>`+
+    `<button type="button" class="vu-secondary" data-vu="sen-morning-save">${vuIcon('check')}${vuT(s.morning[iso]?'Zaktualizuj poranek':'Zapisz poranek')}</button><p>${vuT('Pobudki zapisuj rano. To tylko notatka dla Ciebie – nie zmienia wyniku dnia.')}</p></section>`;
+}
+function vuSenEveningCard(){
+  const ex=vuSenDaily(vuSen().CALM);if(!ex)return '';
+  return `<section class="vu-log vu-sen-evening"><h2>☾ ${vuT('Wieczór')}<span>${vuT('propozycja na dziś')}</span></h2><button type="button" class="vu-sen-tile" data-vu="sen-calm" data-id="${esc(ex.id)}"><strong>${esc(ex.n)}</strong><small>${ex.min} min · ${esc(ex.tip)}</small>${vuIcon('chevron','vu-arrow')}</button></section>`;
+}
+function vuSenBanners(){
+  const f=vuSenDaily(vuSen().FACTS);
+  const facts=f?`<button type="button" class="vu-sen-banner vu-sen-banner-facts" data-vu="sen-facts"><span class="vu-sen-banner-ic" aria-hidden="true">✦</span><span><strong>${vuT('Ciekawostki o śnie')}</strong><small>${esc(f.q)}</small></span>${vuIcon('chevron','vu-arrow')}</button>`:'';
+  return facts+vuSenNightCard()+`<button type="button" class="vu-sen-banner vu-sen-banner-calm" data-vu="page" data-page="calm"><span class="vu-sen-banner-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7" opacity=".6"/><circle cx="12" cy="12" r="10.5" opacity=".3"/></svg></span><span><strong>${vuT('Wycisz się')}</strong><small>${vuT('Krótkie ćwiczenia na wieczór, od 1 do 2 minut')}</small></span>${vuIcon('chevron','vu-arrow')}</button>`;
+}
+function vuSenBlocks(){
+  const hour=new Date().getHours(),m=vuSenMorningCard(),e=vuSenEveningCard();
+  return (journalKey()!==dayKey()||hour<14?m+e:e+m)+vuSenBanners();
+}
+
+/* Podróż przez noc: przykładowy hipnogram, dotknięcie fazy pokazuje opis, porównanie początku i końca nocy. */
+function vuSenNightStats(half){
+  const N=vuSen().NIGHT,total=N.reduce((a,x)=>a+x[1],0),out={};let t=0;
+  for(const [st,min] of N){for(let i=0;i<min;i++){const inHalf=!half||(half==='early'?t<total/2:t>=total/2);if(inHalf)out[st]=(out[st]||0)+1;t++;}}
+  return out;
+}
+function vuSenNightCard(){
+  const W=vuSen(),N=W.NIGHT;if(!N.length)return '';
+  const Y={W:14,R:40,1:66,2:92,3:118},total=N.reduce((a,x)=>a+x[1],0),sx=310/total,half=vu.senHalf||'',stage=vu.senStage||'';
+  let t=0,d='',rem='';
+  for(const [st,min] of N){const x1=10+t*sx,x2=10+(t+min)*sx;d+=(d?` L ${x1.toFixed(1)} ${Y[st]}`:`M ${x1.toFixed(1)} ${Y[st]}`)+` L ${x2.toFixed(1)} ${Y[st]}`;
+    if(st==='R')rem+=`<rect x="${x1.toFixed(1)}" y="${Y.R-5}" width="${Math.max(2,x2-x1).toFixed(1)}" height="10" rx="3" class="vu-hyp-rem"/>`;t+=min;}
+  const mid=10+155;
+  const shade=half==='early'?`<rect x="${mid}" y="4" width="155" height="124" class="vu-hyp-dim"/>`:half==='late'?`<rect x="10" y="4" width="155" height="124" class="vu-hyp-dim"/>`:'';
+  const hl=stage?`<rect x="6" y="${Y[stage]-9}" width="318" height="18" rx="9" class="vu-hyp-hl"/>`:'';
+  const labels=[['W','Czuwanie'],['R','REM'],['1','N1'],['2','N2'],['3','N3']].map(([k,l])=>`<text x="2" y="${Y[k]+4}" class="vu-hyp-lab">${l==='Czuwanie'?'W':l}</text>`).join('');
+  const hours=Array.from({length:Math.floor(total/60)+1},(_,h)=>`<text x="${(10+h*60*sx).toFixed(1)}" y="144" class="vu-hyp-h" text-anchor="middle">${h} h</text>`).join('');
+  const svg=`<svg class="vu-hyp${vuSenAnim()?' vu-anim':''}" viewBox="-14 0 344 150" role="img" aria-label="${vuT('Przykładowy przebieg nocy: na początku więcej snu N3, nad ranem dłuższe okresy REM.')}">${shade}${hl}${labels}<line x1="10" y1="128" x2="320" y2="128" class="vu-hyp-axis"/><path d="${d}" class="vu-hyp-line" pathLength="1"/>${rem}${hours}</svg>`;
+  const chip=(k,l)=>`<button type="button" class="chip" data-vu="sen-stage" data-k="${k}" aria-pressed="${stage===k}">${l}</button>`;
+  const seg=(k,l)=>`<button type="button" class="${half===k?'on':''}" data-vu="sen-half" data-k="${k}" aria-pressed="${half===k}">${vuT(l)}</button>`;
+  const info=stage&&W.STAGES[stage]?`<div class="vu-sen-stage" role="status"><h3>${esc(W.STAGES[stage].n)}</h3><p><b>${vuT('W mózgu')}:</b> ${esc(W.STAGES[stage].brain)}</p><p><b>${vuT('Jak rozpoznają to badacze')}:</b> ${esc(W.STAGES[stage].lab)}</p></div>`:`<p class="vu-footnote">${vuT('Dotknij N1, N2, N3 lub REM, aby zobaczyć, co się wtedy dzieje.')}</p>`;
+  let cmp='';
+  if(half){const s=vuSenNightStats(half),tot=Object.values(s).reduce((a,b)=>a+b,0)||1,pc=k=>Math.round(100*(s[k]||0)/tot);
+    cmp=`<p class="vu-sen-cmp" role="status">${vuT(half==='early'?'Pierwsza połowa nocy':'Druga połowa nocy')}: N3 ${pc('3')}% · REM ${pc('R')}% · N2 ${pc('2')}%. ${vuT(half==='early'?'Głęboki sen przeważa na początku, bo wtedy presja snu jest największa.':'Nad ranem okresy REM są dłuższe, a głębokiego snu jest mniej.')}</p>`;}
+  return `<section class="vu-log vu-sen-night"><h2>${vuT('Podróż przez noc')}<span>${vuT('Przykładowy przebieg nocy')}</span></h2>${svg}<div class="chips" role="group" aria-label="${vuT('Fazy snu')}">${chip('1','N1')}${chip('2','N2')}${chip('3','N3')}${chip('R','REM')}</div>${info}<div class="seg vu-sen-halves" role="group" aria-label="${vuT('Porównaj części nocy')}">${seg('','Cała noc')}${seg('early','Początek nocy')}${seg('late','Koniec nocy')}</div>${cmp}<div class="vu-sen-night-foot"><p class="vu-footnote">${vuT('To przykład z badań nad snem (około 7 godzin). Dziennik zapisuje tylko godziny snu, więc nie pokazuje Twoich faz.')}</p><button type="button" class="vu-sen-mini" data-vu="sen-anim" aria-pressed="${vuSenAnim()}">${vuT(vuSenAnim()?'Animacja: włączona':'Animacja: wyłączona')}</button></div></section>`;
+}
+
+/* Biblioteka: przewijana lista, wyszukiwarka, tematy. Rozwijanie zmienia tylko DOM, więc lista nie skacze. */
+function vuSenFactsPage(){
+  const W=vuSen(),q=vu.senQ||'',topic=vu.senTopic||'',open=vu.senOpen||(vu.senOpen=new Set()),more=vu.senMore||(vu.senMore=new Set());
+  const rows=W.FACTS.map(f=>{
+    const hay=vuSenFold([f.q,f.short,f.more,vuSenTopicName(f.t)].join(' ')),show=(!topic||f.t===topic)&&(!q||hay.includes(vuSenQuery(q))),o=open.has(f.id),m=more.has(f.id);
+    return `<li class="vu-sen-item" data-t="${f.t}" data-hay="${esc(hay)}"${show?'':' hidden'}><h3><button type="button" class="vu-sen-q" data-vu="sen-open" data-id="${f.id}" aria-expanded="${o}" aria-controls="vu-sen-a-${f.id}"><span><small>${esc(vuSenTopicName(f.t))}</small>${esc(f.q)}</span>${vuIcon('chevron','vu-arrow')}</button></h3>`+
+      `<div class="vu-sen-a" id="vu-sen-a-${f.id}"${o?'':' hidden'}><h4>${vuT('W skrócie')}</h4><p>${esc(f.short)}</p><button type="button" class="vu-sen-more-btn" data-vu="sen-more" data-id="${f.id}" aria-expanded="${m}" aria-controls="vu-sen-m-${f.id}">${vuT(m?'Zwiń szczegóły':'Chcę wiedzieć więcej')}</button>`+
+      `<div class="vu-sen-more" id="vu-sen-m-${f.id}"${m?'':' hidden'}><p>${esc(f.more)}</p><p class="vu-sen-who">${vuT('Kogo dotyczą badania')}: ${esc(f.who)}</p><h4>${vuT('Źródła')}</h4><ul class="vu-sen-src">${f.src.map(s=>`<li>${esc(s.n)}${s.u?`<br><span class="vu-sen-url">${esc(s.u)}</span>`:''}</li>`).join('')}</ul></div></div></li>`;
+  }).join('');
+  const count=W.FACTS.filter(f=>(!topic||f.t===topic)&&(!q||vuSenFold([f.q,f.short,f.more,vuSenTopicName(f.t)].join(' ')).includes(vuSenQuery(q)))).length;
+  return vuHeader('Ciekawostki o śnie','Pytania i odpowiedzi ze źródłami. Dotknij pytania, aby je rozwinąć.')+
+    `<button type="button" class="vu-sen-back" data-vu="sen-back">${vuIcon('chevron','vu-back-ic')}${vuT('Mój sen')}</button>`+
+    `<section class="vu-sen-lib"><label class="vu-sen-search">${vuIcon('search')}<span class="sr-only">${vuT('Szukaj w ciekawostkach')}</span><input id="vu-sen-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${vuT('Szukaj, np. REM, melatonina, koszmar')}" value="${esc(q)}"></label>`+
+    `<div class="chips vu-sen-topics" role="group" aria-label="${vuT('Tematy')}"><button type="button" class="chip" data-vu="sen-topic" data-t="" aria-pressed="${!topic}">${vuT('Wszystkie')}</button>${W.TOPICS.map(([k,l])=>`<button type="button" class="chip" data-vu="sen-topic" data-t="${k}" aria-pressed="${topic===k}">${vuT(l)}</button>`).join('')}</div>`+
+    `<p class="vu-sen-count" id="vu-sen-count" role="status">${vuSenCountText(count)}</p><ul class="vu-sen-list">${rows}</ul><p class="vu-footnote">${vuT('Treść opiera się na materiałach NIH, AASM, AAP i badaniach recenzowanych. Nie zastępuje porady lekarza.')}</p></section>`;
+}
+function vuSenCountText(n){return n?`${n} ${n===1?'pytanie':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'pytania':'pytań'}`:tr('Brak pytań dla tego wyszukiwania. Spróbuj innego słowa.');}
+function vuSenFilterDom(){
+  if(typeof document==='undefined')return;
+  const q=vuSenQuery(vu.senQ||''),topic=vu.senTopic||'';let n=0;
+  document.querySelectorAll('.vu-sen-item').forEach(li=>{const show=(!topic||li.dataset.t===topic)&&(!q||li.dataset.hay.includes(q));li.hidden=!show;if(show)n++;});
+  const c=document.getElementById('vu-sen-count');if(c)c.textContent=vuSenCountText(n);
+  document.querySelectorAll('[data-vu="sen-topic"]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.t||'')===topic)));
+}
+function vuSenToggle(t,kind){
+  const id=t.dataset.id,set=kind==='open'?vu.senOpen:vu.senMore;if(!set||!id)return;
+  const on=!set.has(id);on?set.add(id):set.delete(id);
+  const panel=document.getElementById((kind==='open'?'vu-sen-a-':'vu-sen-m-')+id);
+  if(panel)panel.hidden=!on;
+  t.setAttribute('aria-expanded',String(on));
+  if(kind==='more')t.textContent=tr(on?'Zwiń szczegóły':'Chcę wiedzieć więcej');
+  if(!on){const head=kind==='open'?t:document.querySelector(`.vu-sen-q[data-id="${id}"]`);const r=head?.getBoundingClientRect?.();if(r&&r.top<0)head.scrollIntoView({block:'start'});}
+}
+
+/* Wycisz się: cztery ćwiczenia, Zacznij / Pauza / Zakończ, dźwięk domyślnie wyłączony, bez punktów. */
+function vuSenCalmTotal(ex){return ex.steps.reduce((a,[s])=>a+s,0)*1000;}
+function vuSenCalmState(){const c=vu.calm;if(!c)return null;const ex=vuSen().CALM.find(x=>x.id===c.id);if(!ex)return null;const el=c.elapsed+(c.running?Date.now()-c.since:0);return {c,ex,el:Math.min(el,vuSenCalmTotal(ex)),done:el>=vuSenCalmTotal(ex)};}
+function vuSenCalmStep(ex,el){let t=0;for(const [s,txt] of ex.steps){t+=s*1000;if(el<t)return txt;}return tr('Koniec ćwiczenia. Możesz zostać w ciszy tak długo, jak chcesz.');}
+function vuSenFmt(ms){const s=Math.ceil(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}
+function vuSenSoundOn(){try{return localStorage.getItem('vitaup.sen.sound')==='on';}catch(e){return false;}}
+function vuSenCalmPage(){
+  const st=vuSenCalmState();
+  if(!st)return vuHeader('Wycisz się','Sposoby na spokojny wieczór. Każde ćwiczenie możesz przerwać w dowolnej chwili.')+
+    `<button type="button" class="vu-sen-back" data-vu="sen-back">${vuIcon('chevron','vu-back-ic')}${vuT('Mój sen')}</button>`+
+    `<section class="vu-sen-calm-list">${vuSen().CALM.map(ex=>`<button type="button" class="vu-sen-tile" data-vu="sen-calm" data-id="${ex.id}"><strong>${esc(ex.n)}</strong><small>${ex.min} min · ${esc(ex.tip)}</small>${vuIcon('chevron','vu-arrow')}</button>`).join('')}</section><p class="vu-footnote">${vuT('To sposoby na wyciszenie. Nie każdego dnia działają tak samo i nie trzeba ich kończyć.')}</p>`;
+  const {c,ex,el,done}=st,total=vuSenCalmTotal(ex),s=vuSleepData(),note=s.tomorrow&&s.tomorrow.iso===journalKey()?s.tomorrow:{text:'',act:''};
+  const visual=ex.kind==='breath'?`<div class="vu-breath${c.running&&!done?' run':''}${vuSenAnim()?'':' still'}" aria-hidden="true"><i></i></div>`:`<div class="vu-calm-dot${c.running&&!done?' run':''}" aria-hidden="true">◌</div>`;
+  const noteBox=ex.kind==='note'?`<div class="vu-sen-notebox"><label class="vu-sen-field">${vuT('O czym chcę pamiętać jutro? (opcjonalnie)')}<textarea id="vu-calm-note" maxlength="200" rows="2">${esc(note.text||'')}</textarea></label><label class="vu-sen-field">${vuT('Jedno małe działanie na rano (opcjonalnie)')}<input id="vu-calm-act" maxlength="80" autocomplete="off" value="${esc(note.act||'')}"></label><p class="vu-footnote">${vuT('Możesz też nic nie wpisywać i zrobić to ćwiczenie w myślach.')}</p></div>`:'';
+  const main=done?'':c.running?`<button type="button" class="vu-secondary" data-vu="sen-calm-pause">${vuT('Pauza')}</button>`:`<button type="button" class="vu-primary" data-vu="sen-calm-start">${vuT(c.elapsed?'Wznów':'Zacznij')}</button>`;
+  return vuHeader(ex.n,`${ex.min} min · ${ex.tip}`)+
+    `<section class="vu-log vu-sen-run" data-kind="${ex.kind}">${visual}<p class="vu-sen-run-text" id="vu-calm-text" aria-live="polite">${esc(c.elapsed||c.running?vuSenCalmStep(ex,el):ex.steps[0][1])}</p><div class="vu-sen-bar" aria-hidden="true"><i id="vu-calm-bar" style="width:${Math.round(100*el/total)}%"></i></div><p class="vu-sen-left" id="vu-calm-left">${vuSenFmt(total-el)}</p>${noteBox}<div class="vu-sen-run-btns">${main}<button type="button" class="vu-secondary" data-vu="sen-calm-end">${vuT('Zakończ')}</button></div>`+
+    `<div class="vu-sen-run-opts">${ex.dim?`<button type="button" class="vu-sen-mini" data-vu="sen-dim">${vuT('Wygaś ekran')}</button>`:''}<button type="button" class="vu-sen-mini" data-vu="sen-sound" aria-pressed="${vuSenSoundOn()}">${vuT(vuSenSoundOn()?'Sygnał na koniec: włączony':'Sygnał na koniec: wyłączony')}</button>${ex.kind==='breath'?`<button type="button" class="vu-sen-mini" data-vu="sen-anim" aria-pressed="${vuSenAnim()}">${vuT(vuSenAnim()?'Animacja: włączona':'Animacja: wyłączona')}</button>`:''}</div></section>`+
+    (vu.calmDim?`<button type="button" class="vu-sen-dim" data-vu="sen-undim" aria-label="${vuT('Dotknij, aby wrócić')}"><span>${vuT('Dotknij, aby wrócić')}</span></button>`:'');
+}
+let vuSenTimer=null;
+function vuSenTick(){
+  const st=vuSenCalmState();
+  if(!st||vu.page!=='calm'||!st.c.running){clearInterval(vuSenTimer);vuSenTimer=null;if(st&&st.c.running&&vu.page!=='calm'){st.c.elapsed=st.el;st.c.running=false;}return;}
+  const {c,ex,el,done}=st,total=vuSenCalmTotal(ex);
+  const tx=document.getElementById('vu-calm-text'),txt=vuSenCalmStep(ex,el);if(tx&&tx.textContent!==txt)tx.textContent=txt;
+  const bar=document.getElementById('vu-calm-bar');if(bar)bar.style.width=Math.round(100*el/total)+'%';
+  const left=document.getElementById('vu-calm-left');if(left)left.textContent=vuSenFmt(total-el);
+  if(done){c.elapsed=total;c.running=false;clearInterval(vuSenTimer);vuSenTimer=null;if(vuSenSoundOn())try{vuBeep(1);}catch(e){}vuSenNoteSave();if(!vu.calmDim)render();}
+}
+function vuSenNoteSave(){
+  if(typeof document==='undefined')return;
+  const n=document.getElementById('vu-calm-note'),a=document.getElementById('vu-calm-act');if(!n&&!a)return;
+  const text=String(n?.value||'').trim().slice(0,200),act=String(a?.value||'').trim().slice(0,80),s=vuSleepData();
+  if(!text&&!act){if(s.tomorrow?.iso===journalKey()){delete s.tomorrow;vuSleepSave(s);}return;}
+  s.tomorrow={iso:journalKey(),text,act};vuSleepSave(s);
+}
+function vuSenClick(a,t){
+  if(a==='sen-facts'){vu.senBackScroll=window.scrollY||0;vuGo('sleep-facts');if(vu.senScroll)window.scrollTo(0,vu.senScroll);return;}
+  if(a==='sen-back'){if(vu.page==='sleep-facts')vu.senScroll=window.scrollY||0;if(vu.page==='calm'){vuSenNoteSave();vu.calm=null;vu.calmDim=false;}vuGo('sleep');if(vu.senBackScroll)window.scrollTo(0,vu.senBackScroll);return;}
+  if(a==='sen-open')return vuSenToggle(t,'open');
+  if(a==='sen-more')return vuSenToggle(t,'more');
+  if(a==='sen-topic'){vu.senTopic=t.dataset.t||'';return vuSenFilterDom();}
+  if(a==='sen-stage'){const k=t.dataset.k;vu.senStage=vu.senStage===k?'':(['1','2','3','R'].includes(k)?k:'');return render();}
+  if(a==='sen-half'){vu.senHalf=['early','late'].includes(t.dataset.k)?t.dataset.k:'';return render();}
+  if(a==='sen-anim'){try{localStorage.setItem('vitaup.sen.anim',vuSenAnim()?'off':'on');}catch(e){}return render();}
+  if(a==='sen-sound'){try{localStorage.setItem('vitaup.sen.sound',vuSenSoundOn()?'off':'on');}catch(e){}return render();}
+  if(a==='sen-calm'){const ex=vuSen().CALM.find(x=>x.id===t.dataset.id);if(!ex)return;vu.calm={id:ex.id,elapsed:0,running:false,since:0};vu.calmDim=false;return vuGo('calm');}
+  if(a==='sen-calm-start'){const st=vuSenCalmState();if(!st||st.done)return;st.c.running=true;st.c.since=Date.now();render();clearInterval(vuSenTimer);vuSenTimer=setInterval(vuSenTick,250);return;}
+  if(a==='sen-calm-pause'){const st=vuSenCalmState();if(!st)return;st.c.elapsed=st.el;st.c.running=false;vuSenNoteSave();return render();}
+  if(a==='sen-calm-end'){vuSenNoteSave();clearInterval(vuSenTimer);vuSenTimer=null;vu.calm=null;vu.calmDim=false;vu.notice=tr('Ćwiczenie zakończone.');return render();}
+  if(a==='sen-dim'){vu.calmDim=true;return render();}
+  if(a==='sen-undim'){vu.calmDim=false;return render();}
+  const dr=vuSenMorningDraft();
+  const other=typeof document!=='undefined'?document.getElementById('vu-sen-other'):null;if(other)dr.o=String(other.value||'').slice(0,80);
+  if(a==='sen-wake'){const d=Number(t.dataset.d);if(![-1,1].includes(d))return;dr.w=dr.w==null?(d>0?1:0):Math.max(0,Math.min(10,dr.w+d));return render();}
+  if(a==='sen-help'){const k=t.dataset.k,ok=[...vuSen().HELPED.map(([x])=>x),'wlasne'];if(!ok.includes(k))return;dr.h=dr.h.includes(k)?dr.h.filter(x=>x!==k):[...dr.h,k];return render();}
+  if(a==='sen-morning-save'){
+    const s=vuSleepData(),iso=journalKey(),entry={};
+    if(dr.w!=null)entry.w=dr.w;if(dr.h.length)entry.h=[...dr.h];if(dr.h.includes('wlasne')&&dr.o.trim())entry.o=dr.o.trim().slice(0,80);
+    if(Object.keys(entry).length)s.morning[iso]=entry;else delete s.morning[iso];
+    const keys=Object.keys(s.morning).sort();while(keys.length>120)delete s.morning[keys.shift()];
+    vu.notice=tr(vuSleepSave(s)?'Poranek zapisany na tym telefonie.':'Brak miejsca na urządzeniu. Poranek nie został zapisany.');
+    return render();
+  }
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('input',e=>{
+  if(e.target?.id!=='vu-sen-q')return;vu.senQ=String(e.target.value||'').slice(0,60);vuSenFilterDom();
+});
+
+/* Panel rodzica: zestawienie z kilku nocy z liczbą wpisów. Bez wniosków o przyczynach. */
+function vuSenObservations(profileId,days=14){
+  const raw=vuSleepAll()[String(profileId)]||{},end=dayKey();
+  const keys=Array.from({length:days},(_,i)=>ZdsRecipes.dayAfter(end,-i));
+  const log=raw.log&&typeof raw.log==='object'?raw.log:{},morning=raw.morning&&typeof raw.morning==='object'?raw.morning:{};
+  const nights=keys.filter(k=>vuValidTime(log[k]?.bed)&&vuValidTime(log[k]?.wake)).map(k=>vuSleepLen(log[k].bed,log[k].wake));
+  const mk=keys.filter(k=>morning[k]&&typeof morning[k]==='object');
+  const wakes=mk.map(k=>morning[k].w).filter(Number.isInteger);
+  const helped={};mk.forEach(k=>(Array.isArray(morning[k].h)?morning[k].h:[]).forEach(h=>{helped[h]=(helped[h]||0)+1;}));
+  return {days,nights:nights.length,avg:nights.length?Math.round(nights.reduce((a,b)=>a+b,0)/nights.length):0,morning:mk.length,wakeEntries:wakes.length,wakeAvg:wakes.length?Math.round(10*wakes.reduce((a,b)=>a+b,0)/wakes.length)/10:null,helped};
+}
+function vuSenParentCard(){
+  const kids=(state.profiles||[]).filter(p=>p.role==='dziecko');if(!kids.length)return '';
+  const names=Object.fromEntries([...vuSen().HELPED,['wlasne','własna odpowiedź']].map(([k,l])=>[k,l.toLowerCase()]));
+  const body=kids.map(p=>{const o=vuSenObservations(p.id);
+    if(o.nights+o.morning<3)return `<p><b>${esc(pName(p))}</b>: ${vuT('za mało wpisów z ostatnich 14 dni, żeby zobaczyć wzór')} (${o.nights+o.morning}).</p>`;
+    const h=Object.entries(o.helped).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${esc(names[k]||k)} ${n}×`).join(', ');
+    return `<p><b>${esc(pName(p))}</b> · ${vuT('ostatnie 14 dni')}: ${vuT('wpisy snu')} ${o.nights}${o.nights?` (${vuT('średnio')} ${vuFmtLen(o.avg)})`:''} · ${vuT('poranne odpowiedzi')} ${o.morning}${o.wakeAvg!=null?` · ${vuT('pobudki średnio')} ${o.wakeAvg} (${vuT('z')} ${o.wakeEntries} ${vuT('wpisów')})`:''}${h?` · ${vuT('„pomogło”')}: ${h}`:''}.</p>`;}).join('');
+  return `<section class="card vu-sen-parent"><h2>${vuT('Sen – obserwacje z kilku nocy')}</h2>${body}<p class="vu-footnote">${vuT('To zestawienie wpisów, a nie ocena przyczyn. Pojedyncza noc niewiele mówi. Sen zapisuje się na telefonie, na którym go wpisano, osobno dla każdego profilu.')}</p></section>`;
 }
