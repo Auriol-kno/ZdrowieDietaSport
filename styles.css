@@ -2428,3 +2428,101 @@ html[data-theme] body.vitaup-shell.vu-own .vu-steps i.ok{background:var(--vu-c-f
 html[data-theme] body.vitaup-shell.vu-own .vu-wheel-menu summary{background:var(--own-ac)!important;color:#0F1D24!important;box-shadow:none!important;}
 html[data-theme] body.vitaup-shell.vu-own .vu-hydro-hero>p{color:var(--own-mu);}
 html[data-theme] body.vitaup-shell.vu-own{background:var(--own-bg)!important;}
+
+/* Ponowne połączenie na wysokości „Masz już konto?” i kółko wody jako przycisk (26.12) */
+.vitaup-shell .vitaup-welcome .vu-login-first{display:block;width:min(100%,400px);min-height:52px;margin:0 auto;padding:14px;border:0;border-radius:16px;background:#c9eb62;color:#1d2b0d;font-size:16px;font-weight:750;}
+.vitaup-welcome.has-retry .demo-intro{min-height:142px;}
+.vu-onboard .vu-retry-note{margin:0 auto 4px;max-width:36ch;font-size:14px;}
+.vu-onboard button.vu-retry-other{display:block;margin:0 auto 12px;min-height:44px;padding:0 14px;border:0;background:transparent;box-shadow:none;color:inherit;font:inherit;font-size:15px;font-weight:700;text-decoration:underline;}
+.vitaup-shell .vu-app .vu-ring-tap{position:relative;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:inherit;font:inherit;cursor:pointer;transition:transform .12s;}
+.vu-ring-tap:active{transform:scale(.96);}.vu-ring-tap:focus-visible{outline:3px solid var(--vu-c-water);outline-offset:4px;}
+@media(prefers-reduced-motion:reduce){.vu-ring-tap{transition:none}}
+.vitaup-welcome.has-retry .demo-intro{min-height:150px;}
+@media(max-height:700px){.vitaup-welcome.has-retry .demo-intro{min-height:102px;}.vitaup-welcome.has-retry .demo-intro>p:not(.vitaup-eyebrow){display:none;}}
+.vitaup-welcome.has-retry .vu-login-first{margin-bottom:14px!important;}
+html[data-theme="blush"] body.vitaup-shell .vu-hydro-hero>p{color:var(--vu-muted);}
+
+/* ROZWÓJ 27.12 · koło „+”, tarcza aktywności, „Nie chce mi się”, dobre słowo, poziomy */
+.vu-plus-wheel{container-type:inline-size;}
+.vu-wheel-options.vu-plus-wheel{background:var(--vu-surface);}
+.vu-app .vu-plus-wheel button.vu-plus-i{position:absolute;transform:translate(-50%,-50%);width:27%;min-height:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;color:var(--vu-ink);display:grid;justify-items:center;gap:5px;font:inherit;font-size:14px;font-weight:750;line-height:1.15;}
+.vu-plus-i>i{display:grid;place-items:center;width:clamp(56px,19cqw,72px);aspect-ratio:1;border-radius:50%;}
+.vu-app .vu-plus-i svg{width:42%;height:42%;}
+.vu-plus-food>i{background:var(--vu-c-food);color:#0F1D24}.vu-plus-move>i{background:#FF9A5A;color:#0F1D24}.vu-plus-water>i{background:#7CC4EC;color:#0F1D24}.vu-plus-calm>i{background:#BFE3EA;color:#0F1D24}.vu-plus-sleep>i{background:#5B52C4;color:#fff}.vu-plus-train>i{background:#0F1D24;color:#fff}.vu-plus-check>i{background:#E8C46A;color:#0F1D24}
+html[data-theme="sport"] .vu-plus-train>i{background:#EEF3F5;color:#0F1D24;}
+.vu-plus-i:nth-child(1){left:50%;top:15%}.vu-plus-i:nth-child(2){left:83%;top:32%}.vu-plus-i:nth-child(3){left:83%;top:69%}.vu-plus-i:nth-child(4){left:50%;top:86%}.vu-plus-i:nth-child(5){left:17%;top:69%}.vu-plus-i:nth-child(6){left:17%;top:32%}
+.vu-wheel-options.vu-plus-wheel .vu-plus-i:nth-child(1),.vu-wheel-options.vu-plus-wheel .vu-plus-i:nth-child(4){left:54.87%;}
+.vu-plus-page{background:var(--vu-surface);border-radius:26px;box-shadow:var(--vu-up);padding:14px;}
+.vu-plus-page .vu-plus-wheel{position:relative;aspect-ratio:350/345;max-width:440px;margin:auto;}
+.vu-app .vu-plus-wheel button.vu-plus-mid{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:84px;height:84px;border:0;border-radius:50%;background:var(--vu-accent);color:var(--vu-accent-ink);display:grid;place-content:center;justify-items:center;gap:2px;font:inherit;font-size:13px;font-weight:800;box-shadow:none;}
+.vu-app .vu-plus-mid svg{width:28px;height:28px;}
+.vu-app .vu-lazy-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:68px;padding:12px 18px;border:0!important;border-radius:22px;background:var(--own-hd)!important;color:#fff!important;text-align:left;box-shadow:none!important;font:inherit;}
+html[data-theme="sport"] .vu-app .vu-lazy-bar{background:var(--own-hd2)!important;}
+.vu-lazy-bar span{display:grid;gap:2px;}.vu-lazy-bar strong{font-size:18px;font-weight:850;letter-spacing:-.01em;}.vu-lazy-bar small{font-size:14px;color:#C4D0D6;}.vu-app .vu-lazy-bar svg{width:20px;height:20px;flex:none;}
+.vu-rings .vu-lazy-bar{display:none;margin:4px 0 12px;}.vu-rings:has(.vu-wheel-menu[open]) .vu-lazy-bar{display:flex;}
+.vu-lazy{display:grid;gap:14px;}
+.vu-lazy-why{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.vu-app .vu-lazy-why button{min-height:50px;border:0;border-radius:16px;background:var(--vu-surface);color:var(--vu-ink);font:inherit;font-size:15px;font-weight:750;box-shadow:var(--vu-up);}
+.vu-app .vu-lazy-why button[aria-pressed="true"]{background:var(--own-hd);color:#fff;}html[data-theme="sport"] .vu-app .vu-lazy-why button[aria-pressed="true"]{background:var(--vu-accent);color:var(--vu-accent-ink);}
+.vu-lazy-card{background:var(--vu-accent);color:#0F1D24;border-radius:28px;padding:24px 20px 18px;display:grid;gap:14px;}
+.vu-lazy-card strong{font-size:clamp(25px,7.6vw,31px);line-height:1.17;font-weight:850;letter-spacing:-.025em;min-height:3.5em;text-wrap:balance;}
+.vu-lazy-card p{margin:0;font-size:16px;line-height:1.45;font-weight:650;color:inherit;}
+.vu-app .vu-lazy-card .vu-lazy-go{min-height:56px;border:0;border-radius:18px;background:#0F1D24;color:#fff;font:inherit;font-size:17px;font-weight:850;}
+.vu-lazy-card>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;}.vu-app .vu-lazy-card>div button{min-height:46px;border:0;border-radius:14px;background:rgba(255,255,255,.42);color:#0F1D24;font:inherit;font-size:14px;font-weight:750;}
+/* tarcza */
+.vu-dial-form{display:grid;gap:12px;}
+.vu-dial{position:relative;width:100%;max-width:420px;aspect-ratio:350/358;margin:0 auto;}
+.vu-app .vu-dial button.vu-dial-i{position:absolute;transform:translate(-50%,-28px);width:27%;padding:0;border:0;background:none;box-shadow:none;color:var(--vu-ink);display:grid;justify-items:center;gap:3px;font:inherit;font-size:13px;font-weight:750;line-height:1.15;}
+.vu-dial-i>i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--vu-surface);box-shadow:var(--vu-up);}
+.vu-app .vu-dial-i svg{width:27px;height:27px;}
+.vu-dial-i[aria-pressed="true"]>i{background:var(--vu-accent);color:var(--vu-accent-ink);box-shadow:none;}
+.vu-dial>svg{position:absolute;left:28%;top:28%;width:44%!important;height:auto!important;aspect-ratio:1;fill:none;stroke-width:12;stroke-linecap:round;}
+.vu-dial>svg circle:first-child{fill:var(--vu-surface);stroke:var(--track);}#vu-act-ring{stroke:var(--vu-action);}
+.vu-dial-mid{position:absolute;left:31%;top:31%;width:38%;height:37%;display:grid;place-content:center;justify-items:center;text-align:center;}
+.vu-dial-mid b{font-size:14px;line-height:1.15;max-width:104px;overflow-wrap:anywhere;}
+.vu-app .vu-dial-mid input{width:96px;padding:0;border:0;background:none;box-shadow:none;color:var(--vu-ink);text-align:center;font:inherit;font-size:38px;line-height:1.1;font-weight:850;letter-spacing:-.03em;appearance:textfield;-moz-appearance:textfield;}
+.vu-dial-mid input::-webkit-inner-spin-button,.vu-dial-mid input::-webkit-outer-spin-button{appearance:none;margin:0;}
+.vu-dial-mid small{font-size:13px;font-weight:700;color:var(--vu-muted);}
+.vu-dial-row{display:grid;grid-template-columns:60px 1fr 60px;gap:10px;align-items:stretch;}
+.vu-app .vu-dial-row button{min-height:54px;border:0;border-radius:16px;background:var(--vu-surface);box-shadow:var(--vu-up);color:var(--vu-ink);font:inherit;font-size:26px;font-weight:700;padding:0;}
+.vu-dial-row label{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700;color:var(--vu-ink);}
+.vu-app .vu-dial-row input{min-height:44px;border:0;border-radius:12px;padding:0 10px;background:var(--vu-surface);color:var(--vu-ink);font:inherit;font-size:16px;font-weight:750;}
+.vu-dial-own{display:grid;gap:6px;font-size:14px;font-weight:700;color:var(--vu-ink);}.vu-app .vu-dial-own input{min-height:50px;box-sizing:border-box;width:100%;border:1px solid var(--vu-muted);border-radius:15px;padding:0 14px;background:var(--vu-surface);color:var(--vu-ink);font:inherit;font-size:16px;font-weight:600;}
+.vu-dial-more{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}.vu-app .vu-dial-more button{min-height:44px;border:0;border-radius:14px;padding:0 14px;background:var(--vu-surface);color:var(--vu-ink);font:inherit;font-size:14px;font-weight:700;box-shadow:var(--vu-up);}.vu-app .vu-dial-more button[aria-pressed="true"]{background:var(--vu-accent);color:var(--vu-accent-ink);}
+/* posiłki */
+.vu-status{position:relative;}.vu-status em{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:700;line-height:1;color:var(--vu-muted);white-space:nowrap;}
+/* dorosły */
+.vu-day-ok{position:absolute;right:2px;bottom:2px;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;background:var(--own-dp);color:#fff;}html[data-theme="sport"] .vu-day-ok{color:#0F1D24;}.vu-app .vu-day-ok svg{width:10px;height:10px;stroke-width:3.4;}
+.vu-lvpill i{display:grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:var(--own-dp);color:#fff;font-style:normal;font-weight:850;font-size:14px;}html[data-theme="sport"] .vu-lvpill i{color:#0F1D24;}
+.vu-word{background:var(--own-dp);color:#fff;border-radius:26px;padding:18px;display:grid;gap:8px;justify-items:start;}
+html[data-theme="sport"] .vu-word{color:#0F1D24;}
+.vu-word small{font-size:14px;font-weight:750;}.vu-word strong{font-size:23px;line-height:1.2;font-weight:850;letter-spacing:-.02em;text-wrap:balance;}.vu-word p{margin:0;font-size:15px;line-height:1.4;font-weight:600;color:inherit;}
+.vu-app .vu-word button{min-height:44px;margin-top:4px;border:0;border-radius:14px;padding:0 18px;background:#fff;color:#0F1D24;font:inherit;font-size:14px;font-weight:750;box-shadow:none;}
+.vu-word.empty{background:var(--own-card);color:var(--own-ink);}.vu-app .vu-word.empty button{background:var(--own-ac);}
+.vu-word.up{background:var(--own-ac);color:#0F1D24;}
+.vu-lv-head{background:var(--own-hd);color:#fff;border-radius:26px;padding:20px 18px;display:grid;gap:3px;}
+.vu-lv-head small{font-size:15px;font-weight:750;color:var(--own-ac);}.vu-lv-head h1{margin:0;font-size:30px;line-height:1.1;font-weight:850;letter-spacing:-.03em;}.vu-lv-head p{margin:0;font-size:15px;color:#C4D0D6;}
+.vu-lv-bar{display:grid;gap:6px;}.vu-lv-bar span{display:flex;justify-content:space-between;gap:10px;font-size:15px;}.vu-lv-bar b{color:var(--m-mu);white-space:nowrap;}.vu-lv-bar i{height:12px;border-radius:6px;background:var(--m-line);overflow:hidden;}.vu-lv-bar em{display:block;height:100%;border-radius:6px;background:var(--m-dp);}
+.vu-lv-map{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;}
+.vu-lv-map i{aspect-ratio:1;border-radius:5px;box-sizing:border-box;border:1.5px solid var(--m-line);}.vu-lv i.z{background:var(--m-line);border-color:var(--m-line);}
+.vu-lv i.l{background:color-mix(in srgb,var(--own-ac) 45%,var(--m-card));border-color:transparent;}.vu-lv i.m{background:var(--own-ac);border-color:transparent;}.vu-lv i.f{background:var(--m-dp);border-color:transparent;}.vu-lv-map i.now{outline:2.5px solid var(--m-ink);outline-offset:1px;}
+.vu-lv-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;font-weight:650;color:var(--m-mu);}.vu-lv-key span{display:flex;align-items:center;gap:6px;}.vu-lv-key i{width:14px;height:14px;border-radius:4px;}
+.vu-lv-sum{grid-template-columns:repeat(3,1fr);text-align:center;}.vu-lv-sum div{display:grid;}.vu-lv-sum strong{font-size:26px;line-height:1.15;font-weight:850;letter-spacing:-.02em;}.vu-lv-sum span{font-size:13px;color:var(--m-mu);font-weight:650;}
+.vu-lv-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;}
+.vu-lv-list li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:var(--m-card);}
+.vu-lv-list i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--m-line);font-style:normal;font-size:14px;font-weight:850;}.vu-lv-list span{display:grid;gap:1px;}.vu-lv-list strong{font-size:16px;}.vu-lv-list small{font-size:13px;line-height:1.35;color:var(--m-mu);font-weight:600;}
+.vu-lv-list .done i,.vu-lv-list .cur i{background:var(--m-dp);color:var(--m-dpi);}.vu-lv-list .cur{background:var(--own-ac);color:#0F1D24;}.vu-lv-list .cur small{color:#0F1D24;}.vu-lv-list .cur i{background:#0F1D24;color:#fff;}.vu-lv-list .next{outline:2px solid var(--m-dp);outline-offset:-2px;}
+/* logowanie na pierwszym ekranie */
+.vu-onboard-login form{display:grid;gap:12px;width:min(100%,400px);margin:16px auto 0;text-align:left;}
+.vu-onboard-login form>label:not(.vu-check){display:grid;gap:6px;font-size:15px;font-weight:700;}
+.vu-onboard-login input:is([type=email],[type=password]){width:100%;box-sizing:border-box;min-height:52px;border:1px solid #8b97a5;border-radius:16px;padding:0 14px;background:#fff;color:#1F2A37;font:inherit;font-size:16px;font-weight:500;}
+.vu-onboard-login .vu-check{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px;}
+.vu-onboard-login .note{width:min(100%,400px);box-sizing:border-box;margin:14px auto 0;}
+.vu-onboard-login form .vu-login-first{width:100%;margin:2px 0 0;min-height:54px;}
+.vu-login-more{display:grid;justify-items:center;gap:2px;margin-top:10px;}
+.vu-onboard .vu-login-more button{min-height:44px;padding:0 14px;border:0;background:transparent;box-shadow:none;color:inherit;font:inherit;font-size:15px;font-weight:700;text-decoration:underline;}
+.vitaup-shell .vitaup-demo-button{background:transparent!important;box-shadow:none!important;border:1px solid var(--line)!important;color:var(--ink)!important;}
+.vu-status em{left:auto;right:0;transform:none;}.vu-meal{row-gap:14px;}
+.vu-app .vu-lazy-card>div button{padding:0 6px;}
+@media(max-width:350px){.vu-dial-row{grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;}.vu-dial-row label{flex-direction:column;gap:2px;font-size:13px;}.vu-app .vu-dial-row input{width:100%;min-width:0;box-sizing:border-box;padding:0 6px;}.vu-app .vu-dial button.vu-dial-i{font-size:12px;transform:translate(-50%,-24px);}.vu-dial-i>i{width:48px;height:48px;}.vu-app .vu-dial-mid input{font-size:32px;}.vu-dial-mid b{font-size:12px;}}
+html[data-theme="sport"] .vu-word.empty{color:var(--own-ink);}html[data-theme="sport"] .vu-word.up{color:#0F1D24;}

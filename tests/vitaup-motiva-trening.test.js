@@ -22,7 +22,7 @@ const sandbox={console,Date:FakeDate,Set,Map,Math,Number,Array,Object,String,Int
   iHtml:(p,...v)=>p.reduce((a,x,i)=>a+x+(i<v.length?v[i]:''),''),iMessage:(p,...v)=>p.reduce((a,x,i)=>a+x+(i<v.length?v[i]:''),''),
 };
 sandbox.globalThis=sandbox;vm.createContext(sandbox);
-for(const f of ['reward.js','trening.js','motiva.js','vitaup.js'])vm.runInContext(read(f),sandbox);
+for(const f of ['reward.js','trening.js','motiva.js','rozwoj.js','vitaup.js'])vm.runInContext(read(f),sandbox);
 const run=x=>vm.runInContext(x,sandbox),J=x=>JSON.parse(run(`JSON.stringify(${x})`));
 run('vitaup.connected=true;vuFlushPending=async()=>{};');
 sandbox.raw=JSON.parse(read('data/motiva.json'));run('vuMotDb=vuMotBuild(raw)');
@@ -97,6 +97,32 @@ click('tr-edit',{id:slot});run('vuTr.form.time="18:00"');click('tr-save');assert
 /* cel startowy */
 run('var g=vuTrData();g.goal={name:"Półmaraton",date:"2027-03-28"};vuTrSave(g)');let r=J('vuTrRace()');assert.equal(r.days,79);assert.ok(r.left>30);assert.equal(r.say,J('VU_TR_SAY.race.far'));
 NOW='2027-03-20T08:00:00';assert.equal(J('vuTrRace()').say,J('VU_TR_SAY.race.taper'));NOW='2027-03-28T08:00:00';assert.equal(J('vuTrRace()').say,J('VU_TR_SAY.race.day'));
+/* ---- POZIOMY ---- */
+{
+  const keep=JSON.stringify(sandbox.state.days),t=NOW;NOW='2029-06-10T20:00:00';
+  const add=(iso,n)=>run(`ZdsRecipes.dayAfter("${iso}",${n})`);
+  // weeks: lista [dni ruchu, minut dziennie] od poniedziałku 2027-01-04
+  const fill=weeks=>{sandbox.state.days={};weeks.forEach(([n,m],w)=>{for(let i=0;i<n;i++)sandbox.state.days[add('2027-01-04',w*7+i)+'|tata']={meals:{},water:0,activities:[{name:'Rower',min:m}]};});NOW=add('2027-01-04',weeks.length*7-1)+'T20:00:00';return J('vuLv()');};
+  const rep=(n,x)=>Array.from({length:n},()=>x);
+  assert.equal(J('VU_LV').at(-1)[1],104,'najwyższy poziom to dwa lata');
+  sandbox.state.days={};assert.equal(J('vuLv()').lv,0);
+  assert.equal(fill([[1,30]]).lv,1);assert.equal(fill(rep(3,[2,30])).lv,2);assert.equal(fill(rep(6,[3,40])).lv,3);assert.equal(fill(rep(10,[3,50])).lv,4);
+  assert.equal(fill(rep(6,[3,9])).lv,0,'krócej niż 10 minut to nie dzień ruchu');
+  assert.equal(fill(rep(9,[3,50])).lv,3);assert.equal(J('vuLv()').run.n,9);
+  assert.equal(fill([...rep(5,[3,50]),[0,0],...rep(5,[3,50])]).lv,4,'jeden słabszy tydzień nie kasuje licznika');
+  const two=fill([...rep(8,[3,50]),[0,0],[0,0],...rep(2,[3,50])]);assert.equal(two.lv,3);assert.equal(two.run.n,2,'dwa słabsze z rzędu zerują licznik do następnego poziomu');
+  assert.equal(fill([...rep(10,[3,50]),...rep(6,[0,0])]).lv,4,'zdobytego poziomu się nie traci');
+  assert.equal(fill(rep(103,[4,50])).lv,9);assert.equal(fill(rep(104,[4,50])).lv,10);assert.match(run('vuClub()'),/Dwa lata w rytmie/);assert.equal((run('vuClub()').match(/<i class="f/g)||[]).length>=104,true);
+  fill(rep(7,[3,50]));const pg=run('vuClub()');assert.match(pg,/Do poziomu Forma/);assert.match(pg,/7 z 10/);assert.doesNotMatch(pg,/monet| zł/i,'bez monet u dorosłego');
+  assert.equal(run('vuRewardsOn()'),false);assert.match(run('vuHome()'),/Dobre słowo/);assert.doesNotMatch(run('vuHome()'),/MONETA/);
+  run('state.current="kid"');assert.doesNotMatch(run('vuHome()'),/Dobre słowo|vu-lvpill/);run('state.current="tata"');
+  /* tarcza: własna aktywność zostaje na kole, dorosły bez W-F, dziecko bez siłowni */
+  run('vuActRemember("Squash",50);vuActRemember("Rower",50)');let l=J('vuActList()').map(x=>x[0]);assert.equal(l[0],'Squash');assert.equal(l.filter(x=>x==='Rower').length,1);assert.ok(!l.includes('W-F w szkole')&&l.includes('Trenażer'));
+  run('state.current="kid"');l=J('vuActList()').map(x=>x[0]);assert.ok(l.includes('W-F w szkole')&&!l.includes('Siłownia')&&!l.includes('Squash'));
+  for(let i=0;i<4;i++){run(`vu.lazy={i:${i},n:0}`);const h=run('vuLazyPage()');assert.doesNotMatch(h,/tr-free|pracy|torby/,'dziecko ma własne zdania');}run('state.current="tata"');
+  assert.doesNotMatch(JSON.stringify([J('VU_WORD'),J('VU_LAZY_OWN'),J('VU_LAZY_KID')]),/(łeś|łaś)[ .,!?]|wstyd|leniw|kalori|schudn/i);
+  sandbox.state.days=JSON.parse(keep);NOW=t;
+}
 /* teksty: bez form „-łeś/-łaś” i bez zawstydzania */
 assert.doesNotMatch(JSON.stringify(J('VU_TR_SAY')),/(łeś|łaś)[ .,!?]|zawiod|wstyd|leniw/i);
 for(const [k] of J('VU_TR_KINDS')){const c=J(`vuTrCues({kind:"${k}",min:45,iso:"2027-01-01"})`);assert.equal(c.length,6);assert.equal(new Set(c.map(x=>x[2])).size,6,'bez powtórek: '+k);}
