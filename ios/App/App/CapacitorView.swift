@@ -229,11 +229,14 @@ public final class VitaUpAlarm: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "cancel", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setMeals", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "cancelMeals", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "cancelMeals", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setPlan", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cancelPlan", returnType: CAPPluginReturnPromise)
     ]
 
     private let requestId = "vitaup.wake"
     private let mealPrefix = "vitaup.meal." 
+    private let planPrefix = "vitaup.plan."
 
     @objc public func set(_ call: CAPPluginCall) {
         guard let hour = call.getInt("hour"), let minute = call.getInt("minute"),
@@ -308,6 +311,69 @@ public final class VitaUpAlarm: CAPPlugin, CAPBridgedPlugin {
 
     @objc public func cancelMeals(_ call: CAPPluginCall) {
         removeMealRequests(UNUserNotificationCenter.current()) { call.resolve(["ok": true]) }
+    }
+
+    /// Przypomnienia osobistego profilu (trening, woda, MOTIVA): jednorazowe, na konkretną datę.
+    /// O zgodę pytamy tylko przy ask = true, czyli po włączeniu przypomnienia przez użytkownika.
+    @objc public func setPlan(_ call: CAPPluginCall) {
+        let items = call.getArray("items", JSObject.self) ?? []
+        let ask = call.getBool("ask") ?? false
+        let center = UNUserNotificationCenter.current()
+        let schedule: (Bool) -> Void = { granted in
+            self.removePlanRequests(center) {
+                guard granted else {
+                    call.resolve(["granted": false])
+                    return
+                }
+                var added = 0
+                for item in items.prefix(50) {
+                    guard let id = item["id"] as? String,
+                          let year = item["year"] as? Int, let month = item["month"] as? Int, let day = item["day"] as? Int,
+                          let hour = item["hour"] as? Int, let minute = item["minute"] as? Int,
+                          (0...23).contains(hour), (0...59).contains(minute) else { continue }
+                    let content = UNMutableNotificationContent()
+                    content.title = (item["title"] as? String) ?? "VitaUp"
+                    content.body = (item["body"] as? String) ?? ""
+                    content.sound = .default
+                    var components = DateComponents()
+                    components.year = year
+                    components.month = month
+                    components.day = day
+                    components.hour = hour
+                    components.minute = minute
+                    components.second = (item["second"] as? Int) ?? 0
+                    let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+                    center.add(UNNotificationRequest(identifier: self.planPrefix + id, content: content, trigger: trigger))
+                    added += 1
+                }
+                call.resolve(["granted": true, "count": added])
+            }
+        }
+        if ask && !items.isEmpty {
+            center.requestAuthorization(options: [.alert, .sound]) { granted, error in
+                if let error = error {
+                    call.reject("Notification permission failed", nil, error)
+                    return
+                }
+                schedule(granted)
+            }
+        } else {
+            center.getNotificationSettings { settings in
+                schedule(settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional)
+            }
+        }
+    }
+
+    @objc public func cancelPlan(_ call: CAPPluginCall) {
+        removePlanRequests(UNUserNotificationCenter.current()) { call.resolve(["ok": true]) }
+    }
+
+    private func removePlanRequests(_ center: UNUserNotificationCenter, done: @escaping () -> Void) {
+        center.getPendingNotificationRequests { requests in
+            let ids = requests.map { $0.identifier }.filter { $0.hasPrefix(self.planPrefix) }
+            if !ids.isEmpty { center.removePendingNotificationRequests(withIdentifiers: ids) }
+            done()
+        }
     }
 
     private func removeMealRequests(_ center: UNUserNotificationCenter, done: @escaping () -> Void) {
