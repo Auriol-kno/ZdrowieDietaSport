@@ -616,7 +616,7 @@ function render() {
   document.body.classList.toggle('vitaup-shell', VITAUP);
   document.body.classList.toggle('demo-gate', gate);
   if (gate) {
-    document.body.classList.remove('kid', 'previewing');
+    document.body.classList.remove('kid', 'previewing', 'vu-own');
     $("#view").innerHTML = VITAUP ? vitaupWelcome() : demoWelcome();
     return;
   }
@@ -644,7 +644,13 @@ function render() {
     : `<div class="topgear">${gearBtn()}</div>`;
   const view = $("#view");
   view.innerHTML = (VITAUP ? vitaupContext(tab) : '') + controls + (showPreview ? previewBar() : '') + (views[tab] || viewToday)();
-  if (VITAUP) { vitaupLimit(view); vitaupSportNav(nav); }
+  if (VITAUP) {
+    vitaupLimit(view); vitaupSportNav(nav);
+    // Osobisty profil dorosłego ma własne kolory, żeby nie mylił się z widokiem dziecka.
+    const own = tab === 'dzis' && typeof vuOwn === 'function' && vuOwn();
+    document.body.classList.toggle('vu-own', own);
+    if (own) document.body.dataset.own = vuAccent(); else delete document.body.dataset.own;
+  }
 }
 
 // ---------- zdarzenia ----------

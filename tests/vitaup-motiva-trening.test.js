@@ -1,0 +1,107 @@
+'use strict';
+// MOTIVA i Trening (26.12): treść, programy, ochrona przed podwójnym zapisem, kopia, plan, seria i powiadomienia.
+const assert=require('node:assert/strict');
+const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const store=new Map();let full=false,NOW='2026-12-30T05:00:00';
+class FakeDate extends Date{constructor(...a){if(a.length)super(...a);else super(NOW);}static now(){return new Date(NOW).getTime();}}
+const sandbox={console,Date:FakeDate,Set,Map,Math,Number,Array,Object,String,Intl,JSON,Promise,isNaN,
+  localStorage:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>{if(full)throw new Error('quota');store.set(k,v);},removeItem:k=>store.delete(k)},
+  window:{scrollTo(){},scrollY:0,ZDS_CONFIG:{VITAUP_FAMILY_WRITE:true}},navigator:{onLine:false},
+  document:{getElementById(){return null;},querySelectorAll(){return [];},querySelector(){return null;}},
+  MEALS:[['sniadanie','Śniadanie','7:00']],WATER_GOAL:8,GLASS_ML:250,
+  state:{days:{},dayVersions:{},plan:{},fam:{role:'rodzic',id:'f'},meId:'tata',profiles:[{id:'kid',role:'dziecko',name:'Alex'},{id:'tata',role:'rodzic',name:'Tata'}],current:'tata'},
+  tab:'dzis',parent:true,journalDate:null,addOpen:null,editOpen:null,
+  tr:x=>x,esc:x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]),appLocale:()=>'pl-PL',
+  dayKey:()=>NOW.slice(0,10),journalKey:()=>sandbox.journalDate||NOW.slice(0,10),pName:p=>p.name,uid:()=>Math.random().toString(36).slice(2,9),
+  cur:()=>sandbox.state.profiles.find(p=>p.id===sandbox.state.current),
+  kidOf:()=>sandbox.state.profiles[0],photosOf:()=>[],
+  day:(iso=NOW.slice(0,10),p='tata')=>sandbox.state.days[iso+'|'+p]||=({meals:{},water:0}),
+  ZdsRecipes:{dayAfter:(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE');}},
+  render(){},setInterval:()=>0,clearInterval:()=>{},gearBtn:()=>'',syncBtn:()=>'',nextMealCard:()=>'',
+  iHtml:(p,...v)=>p.reduce((a,x,i)=>a+x+(i<v.length?v[i]:''),''),iMessage:(p,...v)=>p.reduce((a,x,i)=>a+x+(i<v.length?v[i]:''),''),
+};
+sandbox.globalThis=sandbox;vm.createContext(sandbox);
+for(const f of ['reward.js','trening.js','motiva.js','vitaup.js'])vm.runInContext(read(f),sandbox);
+const run=x=>vm.runInContext(x,sandbox),J=x=>JSON.parse(run(`JSON.stringify(${x})`));
+run('vitaup.connected=true;vuFlushPending=async()=>{};');
+sandbox.raw=JSON.parse(read('data/motiva.json'));run('vuMotDb=vuMotBuild(raw)');
+
+/* ---- MOTIVA: treść 1:1 ---- */
+const cards=J('vuMotDb.cards');
+assert.equal(cards.length,1000);assert.equal(new Set(cards.map(c=>c.text)).size,1000);assert.equal(new Set(cards.map(c=>c.id)).size,1000);
+for(const c of sandbox.raw.categories){const g=cards.filter(x=>x.categoryId===c.id);assert.equal(g.length,50);g.forEach((x,i)=>assert.equal(x.position,i+1));}
+assert.deepEqual(['soft','meaning','action'].map(k=>new Set(cards.map(c=>c[k])).size),[339,201,201]);
+assert.equal(sandbox.raw.programs.reduce((a,p)=>a+p.cardIds.length,0),116);
+assert.equal(crypto.createHash('sha256').update(JSON.stringify(cards)).digest('hex'),SHA(),'pola kart zgodne z MOTIVA 1.0');
+assert.deepEqual(J('VU_MOT_GROUPS').flatMap(x=>x[1]).sort(),sandbox.raw.categories.map(c=>c.id).sort(),'każda kategoria raz w bibliotece');
+/* wyszukiwanie */
+assert.equal(run('vuMotFind("Wdzięczność").length>=50'),true);assert.equal(run('vuMotFind("mogę").length>80'),true);assert.equal(run('vuMotFind("xyzq").length'),0);
+/* dostęp: tylko własny profil dorosłego */
+assert.equal(run('vuMotOk()'),true);
+run('state.current="kid"');assert.equal(run('vuMotOk()'),false);assert.equal(run('vuTrEntry()+vuMotEntry()'),'');run('state.current="tata"');
+run('vitaup.deviceKey="x"');assert.equal(run('vuOwn()'),false);run('vitaup.deviceKey=null');
+/* program: jeden wpis i jedno zaliczenie mimo podwójnego dotknięcia, zmiana karty odłącza program */
+const click=(a,d={})=>{sandbox.t={dataset:{vu:a,...d}};run('vitaupSportClick(t)');};
+click('mot-prog',{id:'plan-1'});assert.equal(run('vuMotUi.card'),'motiva-08-01');
+click('mot-refl');run('vuMotUi.drafts["motiva-08-01"]=" krok "');click('mot-finish');click('mot-finish');
+let m=J('vuMotData()');assert.equal(m.hist.length,1);assert.equal(m.hist[0].note,'krok');assert.equal(m.plans['plan-1'],1);
+click('mot-prog',{id:'plan-1'});assert.equal(run('vuMotUi.card'),'motiva-08-02');click('mot-next');assert.equal(run('vuMotUi.prog'),null);
+click('mot-refl');click('mot-finish');assert.equal(J('vuMotData()').plans['plan-1'],1,'bez programu nie zalicza kroku');
+/* pomijanie, serce i ocena niezależne */
+click('mot-cat',{id:'cat-01'});click('mot-fav');click('mot-like');m=J('vuMotData()');assert.ok(m.favs.includes('motiva-01-01')&&m.ratings['motiva-01-01']===1);
+click('mot-skip');assert.equal(run('vuMotUi.card'),'motiva-01-02');click('mot-prev');assert.equal(run('vuMotUi.card'),'motiva-01-50','pominięta nie wraca przy przewijaniu');
+for(let i=0;i<50;i++)click('mot-skip');assert.match(run('vuMotPage()'),/Pokaż je ponownie/);click('mot-unskip');assert.doesNotMatch(run('vuMotPage()'),/Pokaż je ponownie/);
+/* brak miejsca: szkic zostaje */
+click('mot-refl');const card=run('vuMotUi.card');run(`vuMotUi.drafts["${card}"]="ważne"`);full=true;click('mot-finish');full=false;
+assert.equal(run(`vuMotUi.drafts["${card}"]`),'ważne');assert.match(run('vuMotUi.msg'),/Brak miejsca/);
+/* kopia z MOTIVA 1.0: dokłada, niczego nie nadpisuje, drugi import nie dubluje */
+sandbox.copy={version:1,favs:[cards[5].text,'Moja własna'],hist:[{q:'Stary wpis',note:'n',date:'15.12.2026'}],ratings:{[cards[0].text]:1,'Nieznany':1},plans:{'Siła mentalna':4,'Inny':2},theme:'zen'};
+sandbox.JSON=JSON;run('var dd=vuMotData();var r1=vuMotMerge(dd,copy);vuMotSave(dd);var r2=vuMotMerge(vuMotData(),copy)');
+assert.deepEqual(J('r1'),{favs:2,hist:1});assert.deepEqual(J('r2'),{favs:0,hist:0});
+m=J('vuMotData()');assert.equal(m.plans['plan-5'],4);assert.equal(m.plans['plan-1'],1);assert.equal(m.hist.at(-1).date,'15.12.2026');
+const ex=J('vuMotExportData()');assert.equal(ex.version,1);assert.ok(ex.favs.includes('Moja własna')&&ex.ratings['Nieznany']===1&&ex.plans['Inny']===2&&ex.plans['Siła mentalna']===4);
+sandbox.ex=ex;run('var d3=vuMotData();var r3=vuMotMerge(d3,ex)');assert.deepEqual(J('r3'),{favs:0,hist:0},'własna kopia nie dubluje wpisów');
+assert.throws(()=>run('vuMotMerge(vuMotData(),{version:2})'));
+
+/* ---- TRENING ---- */
+// 30.12.2026 to środa. Plan: pn, śr, pt 6:00 i czwartek 18:30.
+click('tr-new');run('Object.assign(vuTr.form,{days:[0,2,4],time:"06:00",kind:"Siłownia",min:60})');click('tr-save');
+click('tr-new');run('Object.assign(vuTr.form,{days:[3],time:"18:30",kind:"Trenażer",min:45})');click('tr-save');
+click('tr-new');run('Object.assign(vuTr.form,{days:[2],time:"06:00"})');click('tr-save');assert.match(run('vuTr.msg'),/masz już trening/);run('vuTr.form=null');
+assert.equal(J('vuTrData().plan').length,2);
+let n=J('vuTrNext()');assert.equal(n.iso+n.time,'2026-12-3006:00');
+/* powiadomienia: wieczorem przed poranną, pół godziny przed każdą, bez dzieci i bez przeszłości */
+let al=J('vuPlanAlerts()');const at=a=>`${a.year}-${a.month}-${a.day} ${a.hour}:${String(a.minute).padStart(2,'0')}`;
+assert.ok(al.some(a=>at(a)==='2026-12-30 5:30'));assert.ok(al.some(a=>at(a)==='2026-12-31 18:00'));assert.ok(al.some(a=>at(a)==='2026-12-31 20:30'));
+assert.ok(!al.some(a=>at(a)==='2026-12-29 20:30'));assert.ok(al.length<=50);
+click('tr-sw',{k:'water'});run('vuRemSave({...vuRem(),motiva:"21:00"})');al=J('vuPlanAlerts()');assert.ok(al.length<=50&&al.some(a=>a.id.startsWith('water.'))&&al.some(a=>a.id.startsWith('motiva.')));
+run('day().water=6');assert.ok(!J('vuPlanAlerts()').some(a=>a.id.startsWith('water.2026-12-30')),'wypita woda kasuje dzisiejsze przypomnienia');
+/* sesja na żywo zapisuje zwykłą aktywność, raz */
+click('tr-start',{key:n.key});assert.ok(J('vuTrData().live').run);assert.ok(J('vuPlanAlerts()').some(a=>a.id==='live.half'));
+click('tr-end');assert.match(run('vuTr.msg'),/od 5 minut/);
+NOW='2026-12-30T05:58:00';click('tr-end');click('tr-end');
+assert.deepEqual(J('day().activities').map(a=>[a.name,a.min]),[['Siłownia',58]]);assert.equal(run('vuTrSeries().n'),1);assert.equal(run('vuTrData().live'),null);
+/* następnego dnia: opuszczona jedna nie kończy serii, dwie kończą */
+const act=(iso,name,min)=>run(`(day("${iso}").activities||=[]).push({name:"${name}",min:${min}})`);
+NOW='2027-01-01T05:00:00';assert.deepEqual([J('vuTrSeries()').n,J('vuTrSeries()').miss],[1,1]);
+assert.match(run('vuTrLine(vuTrNext(),vuTrSeries())'),new RegExp(J('VU_TR_SAY.back').map(x=>x.replace(/[.?]/g,'\\$&')).join('|')));
+act('2027-01-01','Rower',40);assert.deepEqual([J('vuTrSeries()').n,J('vuTrSeries()').miss],[2,0],'inny ruch też zalicza sesję');
+NOW='2027-01-07T05:00:00';assert.equal(J('vuTrSeries()').n,0,'dwie opuszczone z rzędu kończą serię');assert.equal(J('vuTrSeries()').best,2);
+/* przełożenie */
+n=J('vuTrNext()');assert.equal(n.iso+n.kind,'2027-01-07Trenażer');click('tr-to',{key:n.key,to:'next'});
+const fri=J('vuTrSessions("2027-01-07","2027-01-08")');assert.deepEqual(fri.map(x=>x.iso+x.kind),['2027-01-08Siłownia','2027-01-08Trenażer']);
+/* zmiana planu zostawia historię */
+NOW='2027-01-08T07:30:00';act('2027-01-08','Siłownia',60);const s0=J('vuTrSeries()').total,slot=J('vuTrData().plan').find(s=>s.kind==='Siłownia').id;
+click('tr-edit',{id:slot});run('vuTr.form.time="18:00"');click('tr-save');assert.equal(J('vuTrSeries()').total,s0,'historia bez zmian');
+/* cel startowy */
+run('var g=vuTrData();g.goal={name:"Półmaraton",date:"2027-03-28"};vuTrSave(g)');let r=J('vuTrRace()');assert.equal(r.days,79);assert.ok(r.left>30);assert.equal(r.say,J('VU_TR_SAY.race.far'));
+NOW='2027-03-20T08:00:00';assert.equal(J('vuTrRace()').say,J('VU_TR_SAY.race.taper'));NOW='2027-03-28T08:00:00';assert.equal(J('vuTrRace()').say,J('VU_TR_SAY.race.day'));
+/* teksty: bez form „-łeś/-łaś” i bez zawstydzania */
+assert.doesNotMatch(JSON.stringify(J('VU_TR_SAY')),/(łeś|łaś)[ .,!?]|zawiod|wstyd|leniw/i);
+for(const [k] of J('VU_TR_KINDS')){const c=J(`vuTrCues({kind:"${k}",min:45,iso:"2027-01-01"})`);assert.equal(c.length,6);assert.equal(new Set(c.map(x=>x[2])).size,6,'bez powtórek: '+k);}
+/* strony się rysują, dziennik dziecka nietknięty */
+assert.match(run('vuTrPage()'),/w serii/);for(const k of ['today','library','studio','mine']){run(`vuMotUi.tab="${k}"`);assert.match(run('vuMotPage()'),/MOTIVA/);}
+assert.ok(!Object.keys(sandbox.state.days).some(k=>k.endsWith('|kid')));
+console.log('vitaup-motiva-trening: ok');
+function SHA(){return '056de8526a8b5f1406da5dee6539a701ca4f104d01cedb7b74ba70e23b983a8f';}

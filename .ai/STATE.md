@@ -76,3 +76,7 @@ Tryb samodzielny z osobnym magazynem vitaup.local.v1, bez zapisu do ZDS. Ekran s
 
 ## VitaUp lokalne kopie i ikona · 2026-12-09
 Cache v87. Pełny zestaw zatwierdzonej limonkowo-czarnej ikony, natywny eksport JSON na iOS, import formatu 1 VitaUp/ZDS z wyborem profilu i cofnięciem. Testy Node (w tym quota/izolacja/round-trip) i ios:prepare przechodzą. Brak zmian main, bazy i odczytowego transportu rodzinnego. Dokumentacja zakresu importu i powrotu do wcześniejszego buildu: docs/VITAUP_IOS.md. Xcode/podpis/wysyłkę weryfikuje workflow wydania.
+
+
+## Osobisty profil: Trening i MOTIVA · 2026-12-26 · zds-v126
+Strony `train` (`trening.js`) i `motiva` (`motiva.js`, treść `data/motiva.json`) działają tylko w osobistym profilu dorosłego (`vuOwn()`), po polsku. Dane lokalne dla profilu: `vitaup.train.v1.<id>`, `vitaup.motiva.v1.<id>`, `vitaup.rem.v1.<id>`, `vitaup.tint.<id>`; usuwane razem z kontem. Refleksje nie trafiają do synchronizacji ani kopii rodzinnej. Do sprawdzenia na iPhonie: głos trenera, powiadomienia, muzyka w tle podczas komunikatu.

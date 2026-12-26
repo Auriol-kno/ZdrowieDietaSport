@@ -61,3 +61,12 @@ Przy otwartej aplikacji gra wybrany dźwięk (`vuMealCheck`, zegar sprawdzany co
 ## Profil osobisty rodzica · VitaUp 1.3 · zds-v120
 
 Ustawienia → Panel rodzica → Mój dzień. Pełna nawigacja VitaUp działa na własnym profilu. Dziennik posiłków, napojów i aktywności używa identyfikatora rodzica w ZDS. Sen i osobisty plan posiłków są lokalne. Plan rodziny pozostaje w zakładce Plan w panelu rodzica. Monety osobiste liczone są według kryteriów rodziny bez ręcznych monet dziecka i rozliczeń pieniężnych. Powrót przez zębatkę.
+
+
+## Trening i MOTIVA w osobistym profilu · zds-v126 (26.12)
+
+**Trening (`vuTrPage`, `trening.js`)** — plan: rodzaj, dni, godzina, czas. Karta najbliższej sesji na „Mój dzień”. Sesję zalicza aktywność z dziennika: najpierw ten sam rodzaj, potem dowolny ruch od 10 minut. Zmiana planu nie przepisuje historii (pola `from` i `to`). Seria kończy się po dwóch opuszczonych z rzędu. Teksty w `VU_TR_SAY`: druga osoba, bez form rodzaju i bez zawstydzania.
+
+**MOTIVA (`vuMotPage`, `motiva.js`)** — Dzisiaj, Biblioteka, Studio, Moje. Identyfikatorów kart nie przeliczać. Format kopii zgodny z MOTIVA 1.0 (`version: 1`).
+
+**Powiadomienia (`vuPlanAlerts`)** — lista na 14 dni, najwyżej 50. Odświeża się po każdej zmianie i przy otwarciu własnego dnia. O zgodę iOS pytamy dopiero po włączeniu przypomnienia.
