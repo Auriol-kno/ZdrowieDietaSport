@@ -55,7 +55,7 @@ function vuTrData(){
     goal:o.goal&&/^\d{4}-\d{2}-\d{2}$/.test(o.goal.date||'')?o.goal:null,live:o.live&&Number(o.live.t0)?o.live:null,voice:o.voice!==false};
 }
 function vuTrSave(d){try{localStorage.setItem(VU_TR_KEY+state.meId,JSON.stringify(d));return true;}catch(e){vuTr.msg='Brak miejsca na telefonie. Zmiana nie została zapisana.';return false;}}
-function vuRem(){let o={};try{o=JSON.parse(localStorage.getItem(VU_REM_KEY+state.meId)||'{}')||{};}catch(e){}return {eve:o.eve!==false,pre:o.pre!==false,water:o.water===true,motiva:vuValidTime(o.motiva)?o.motiva:null};}
+function vuRem(){let o={};try{o=JSON.parse(localStorage.getItem(VU_REM_KEY+state.meId)||'{}')||{};}catch(e){}return {eve:o.eve!==false,pre:o.pre!==false,water:o.water===true,motiva:vuValidTime(o.motiva)?o.motiva:null,grow:o.grow===true};}
 function vuRemSave(r){try{localStorage.setItem(VU_REM_KEY+state.meId,JSON.stringify(r));return true;}catch(e){return false;}}
 const vuTrAdd=(iso,n)=>ZdsRecipes.dayAfter(iso,n);
 const vuTrWd=iso=>(new Date(iso+'T12:00:00').getDay()+6)%7;
@@ -321,7 +321,7 @@ function vuTrClick(a,t){
   if(a==='tr-sw'){
     const k=t.dataset.k;
     if(k==='voice'){d.voice=!d.voice;if(vuTrSave(d)&&d.voice)vuTrSpeak('Tu Twój trener. Do usłyszenia na treningu.',true);return render();}
-    if(!['eve','pre','water'].includes(k))return;
+    if(!['eve','pre','water','grow'].includes(k))return;
     const r=vuRem();r[k]=!r[k];vuTr.msg=vuRemSave(r)?'':'Nie udało się zapisać ustawienia.';
     void vuPlanAlertSync(r[k]).then(q=>{if(q?.granted===false){vu.notice=vuTr.msg='Włącz powiadomienia dla VitaUp w ustawieniach telefonu.';render();}});return render();
   }
@@ -351,6 +351,7 @@ function vuPlanAlerts(now=new Date()){
     if(r.water)[[10,2],[13,4],[17,6]].forEach(([h,n])=>{if(i||vuWater(vuDayData(today))<n)add(`water.${iso}.${h}`,iso,h*60,'Szklanka wody',h===10?'Zacznij od jednej, najlepiej teraz.':h===13?'Dobra pora, żeby wypić ją do obiadu.':'Jedna szklanka na przejście z pracy do domu.',2);});
     if(r.motiva)add('motiva.'+iso,iso,vuTrMin(r.motiva),'MOTIVA','Masz minutę? Jedna myśl czeka na Ciebie.',2);
   }
+  vuKiAlerts(add,today);
   return out.sort((a,b)=>a.p-b.p||a.s.localeCompare(b.s)).slice(0,50).map(({p,s,...x})=>x);
 }
 // ask: pytamy o zgodę iOS tylko wtedy, gdy użytkownik właśnie coś włączył.

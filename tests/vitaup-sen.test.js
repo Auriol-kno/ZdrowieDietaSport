@@ -49,6 +49,7 @@ vm.runInContext(fs.readFileSync(path.join(__dirname,'..','reward.js'),'utf8'),sa
 vm.runInContext(fs.readFileSync(path.join(__dirname,'..','trening.js'),'utf8'),sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'..','motiva.js'),'utf8'),sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'..','rozwoj.js'),'utf8'),sandbox);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'..','kierunek.js'),'utf8'),sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'..','vitaup.js'),'utf8'),sandbox);
 const run=x=>vm.runInContext(x,sandbox);
 run('vitaup.connected=true;vitaup.local=true;');

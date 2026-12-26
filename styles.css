@@ -2526,3 +2526,42 @@ html[data-theme="sport"] .vu-word{color:#0F1D24;}
 .vu-app .vu-lazy-card>div button{padding:0 6px;}
 @media(max-width:350px){.vu-dial-row{grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;}.vu-dial-row label{flex-direction:column;gap:2px;font-size:13px;}.vu-app .vu-dial-row input{width:100%;min-width:0;box-sizing:border-box;padding:0 6px;}.vu-app .vu-dial button.vu-dial-i{font-size:12px;transform:translate(-50%,-24px);}.vu-dial-i>i{width:48px;height:48px;}.vu-app .vu-dial-mid input{font-size:32px;}.vu-dial-mid b{font-size:12px;}}
 html[data-theme="sport"] .vu-word.empty{color:var(--own-ink);}html[data-theme="sport"] .vu-word.up{color:#0F1D24;}
+
+/* ROZWÓJ W KIERUNKU · piąty krąg i pętla 9 tygodni (tylko osobisty profil) */
+body.vitaup-shell{--own-gr:#F2A0BF;--own-gr2:#F9CFDF;}
+.vu-arc-grow .vu-arc-fill{stroke:var(--own-gr);}.vu-arc-grow .vu-arc-label.on,.vu-arc-grow .vu-arc-value.on{fill:#0F1D24;}
+.vu-rl-grow i{background:var(--own-gr)!important;}.vu-rings-legend .vu-rl-grow{grid-column:1/-1;}
+.vu-ki-card{background:var(--own-hd);color:#fff;border-radius:26px;padding:18px;display:grid;gap:10px;}
+html[data-theme="sport"] .vu-ki-card{background:var(--own-hd2);}
+.vu-ki-card small{font-size:15px;font-weight:750;color:var(--own-gr);}.vu-ki-card>strong{font-size:23px;line-height:1.22;font-weight:850;letter-spacing:-.02em;text-wrap:balance;}.vu-ki-card p{margin:0;font-size:15px;line-height:1.45;color:#D3DDE2;}
+.vitaup-shell .vu-app .vu-ki-go{min-height:54px;margin-top:4px;border:0;border-radius:18px;background:var(--own-gr);color:#0F1D24;font:inherit;font-size:17px;font-weight:850;box-shadow:none;}
+.vu-ki-links{display:grid;margin-bottom:-8px;}
+.vitaup-shell .vu-app .vu-ki-links button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:0;border:0;border-top:1px solid rgba(255,255,255,.14);border-radius:0;background:none;box-shadow:none;color:#fff;font:inherit;font-size:15px;font-weight:700;text-align:left;}.vu-app .vu-ki-links svg{width:18px;height:18px;flex:none;}
+.vu-ki-h{margin:4px 0 -4px;font-size:18px!important;line-height:1.3;font-weight:850;color:var(--m-ink);}
+.vu-ki .vu-mot-head h1{letter-spacing:0!important;font-size:17px!important;}
+.vu-ki-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;}.vu-ki-chips.three{grid-template-columns:repeat(3,1fr);}
+.vitaup-shell .vu-ki .vu-ki-chips button{min-height:50px;padding:6px 8px;border-radius:16px;background:var(--m-card);font-size:15px;font-weight:750;line-height:1.25;}
+.vitaup-shell .vu-ki .vu-ki-chips button[aria-pressed="true"]{background:var(--own-hd);color:#fff;}html[data-theme="sport"] .vitaup-shell .vu-ki .vu-ki-chips button[aria-pressed="true"]{background:var(--own-ac);color:#0F1D24;}
+.vitaup-shell .vu-ki .vu-ki-dark{min-height:54px;border-radius:18px;background:#0F1D24;color:#fff;font-size:17px;font-weight:850;}
+.vu-ki-plan,.vu-ki-ans{background:var(--own-ac);color:#0F1D24;border-radius:26px;padding:18px;display:grid;gap:10px;}
+.vu-ki-plan small{font-size:15px;line-height:1.4;font-weight:750;}.vu-ki-plan>strong{font-size:22px;line-height:1.25;font-weight:850;letter-spacing:-.02em;}.vu-ki-plan p,.vu-ki-ans p{margin:0;font-size:15px;line-height:1.45;font-weight:600;}
+.vu-ki-plan>div{display:grid;grid-template-columns:1fr 104px;gap:8px;}.vu-ki-plan>div>:only-child{grid-column:1/-1;}
+.vitaup-shell .vu-ki .vu-ki-plan>div button:not(.vu-ki-dark){background:var(--own-ac3);color:#0F1D24;border-radius:18px;font-size:15px;font-weight:750;}
+.vu-ki :is(.vu-ki-plan,.vu-ki-ans) input{background:#fff!important;color:#0F1D24!important;border-color:transparent!important;}
+.vu-ki-bars{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}.vu-ki-bars i{height:6px;border-radius:3px;background:var(--m-line);}.vu-ki-bars i.on{background:var(--own-gr);}
+.vu-ki-say{min-height:min(480px,58vh);box-sizing:border-box;background:var(--own-gr);color:#0F1D24;border-radius:28px;padding:22px 20px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;}
+.vu-ki-say small{font-size:15px;font-weight:750;}.vu-ki-say>strong{font-size:clamp(27px,8.6vw,34px);line-height:1.17;font-weight:850;letter-spacing:-.03em;text-wrap:balance;}.vu-ki-say p{margin:0;font-size:16px;line-height:1.45;font-weight:600;}
+.vu-ki-say>div{display:grid;gap:8px;}.vitaup-shell .vu-ki .vu-ki-say>div button:first-child{min-height:50px;border-radius:16px;background:var(--own-gr2);color:#0F1D24;font-size:15px;font-weight:750;}.vitaup-shell .vu-ki .vu-ki-say>div button[aria-pressed="true"]{background:#fff;}
+.vu-ki-say.step{background:var(--own-ac);}
+.vu-ki-step{font-size:20px;line-height:1.3;font-weight:850;letter-spacing:-.01em;}
+.vu-ki-ans{gap:14px;}.vu-ki-ans>strong{font-size:26px;line-height:1.2;font-weight:850;letter-spacing:-.025em;text-wrap:balance;min-height:2.4em;}.vu-ki-ans.r1{background:var(--own-ac3);}.vu-ki-ans.r0{background:#BFE3EA;}
+.vitaup-shell .vu-ki .vu-ki-ans button:not(.vu-ki-dark){background:var(--own-ac3);color:#0F1D24;border-radius:18px;min-height:50px;font-size:15px;font-weight:750;}
+.vu-ki-row{display:flex;justify-content:space-between;align-items:baseline;}.vu-ki-row strong{font-size:21px;font-weight:850;}
+.vu-ki-week{display:grid;grid-template-columns:repeat(7,1fr);}.vu-ki-week span{display:grid;justify-items:center;gap:5px;font-size:13px;font-weight:700;}.vu-ki-week i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--m-line);font-style:normal;font-weight:850;}
+.vu-ki .r2:not(.vu-ki-ans)>i,.vu-ki i.r2{background:var(--m-dp);color:var(--m-dpi);}.vu-ki .r1:not(.vu-ki-ans)>i,.vu-ki i.r1{background:#7FC4CF;color:#0F1D24;}.vu-ki .r0:not(.vu-ki-ans)>i,.vu-ki i.r0{background:var(--own-gr2);color:#0F1D24;}.vu-ki-week .rx>i{background:none;border:1.5px dashed var(--m-line);box-sizing:border-box;}
+.vu-ki-num{display:flex;align-items:baseline;gap:8px;}.vu-ki-num strong{font-size:40px;line-height:1;font-weight:850;letter-spacing:-.03em;}.vu-ki-num span{font-size:16px;font-weight:700;}
+.vu-ki-map{display:grid;grid-template-columns:18px repeat(7,1fr);gap:5px;}.vu-ki-map b{font-size:13px;color:var(--m-mu);align-self:center;}.vu-ki-map i{height:20px;border-radius:7px;border:1.5px solid var(--m-line);box-sizing:border-box;}.vu-ki-map i:is(.r0,.r1,.r2){border:0;}.vu-ki-map i.rx{background:var(--m-line);}.vu-ki-map i.now{outline:2.5px solid var(--own-ac);outline-offset:1px;}
+.vu-ki-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;font-weight:650;color:var(--m-mu);}.vu-ki-key span{display:flex;align-items:center;gap:6px;}.vu-ki-key i{width:14px;height:14px;border-radius:4px;}
+.vu-ki-letter{background:var(--own-hd);color:#fff;border-radius:26px;padding:18px;display:grid;gap:6px;}html[data-theme="sport"] .vu-ki-letter{background:var(--own-hd2);}.vu-ki-letter small{font-size:15px;font-weight:750;color:var(--own-gr);}.vu-ki-letter strong{font-size:21px;font-weight:850;}.vu-ki-letter p{margin:0;font-size:17px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;}
+html[data-theme="sport"] .vu-ki .r1:not(.vu-ki-ans)>i,html[data-theme="sport"] .vu-ki i.r1{background:#3D7682;color:#fff;}
+.vu-ki details summary{min-height:44px;display:flex;align-items:center;font-weight:750;color:var(--m-dp);cursor:pointer;}.vu-ki details p{white-space:pre-wrap;overflow-wrap:anywhere;}@media(max-width:350px){.vu-ki-week i{width:30px;height:30px;}}
