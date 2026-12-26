@@ -70,3 +70,8 @@ Ustawienia → Panel rodzica → Mój dzień. Pełna nawigacja VitaUp działa na
 **MOTIVA (`vuMotPage`, `motiva.js`)** — Dzisiaj, Biblioteka, Studio, Moje. Identyfikatorów kart nie przeliczać. Format kopii zgodny z MOTIVA 1.0 (`version: 1`).
 
 **Powiadomienia (`vuPlanAlerts`)** — lista na 14 dni, najwyżej 50. Odświeża się po każdej zmianie i przy otwarciu własnego dnia. O zgodę iOS pytamy dopiero po włączeniu przypomnienia.
+
+## Rozwój: koło, tarcza, „Nie chce mi się”, poziomy (26.12.2026)
+
+- 2026-12-26 · Claude · VitaUp 1.5, wydanie TestFlight 1227, cache `zds-v128`. Nowy moduł `rozwoj.js`. (1) „Mam już konto” najpierw łączy z zapamiętanym kontem (`vitaup-connect`), a formularz logowania pokazuje na pierwszym ekranie dopiero, gdy konta nie ma; przy braku sieci ponowienie stoi w tym samym miejscu. (2) Oba plusy mają tę samą listę: posiłek, ruch, woda, oddech, sen, a szóste miejsce to trening (rodzic) albo skaner (dziecko). (3) „Nie chce mi się”: powody, zdania i najmniejszy krok, osobno dla rodzica i dziecka; `tr-free` uruchamia sesję poza planem. (4) Ruch wybierany na tarczy, własne aktywności na telefonie (`vitaup.acts.v1.<id>`). (5) Osobisty profil rodzica po polsku: dobre słowo i 10 poziomów (do 104 tygodni) zamiast monet i Klubu; liczone z dziennika, na telefonie tylko ostatnio obejrzany poziom (`vitaup.level.v1.<id>`). Angielski interfejs rodzica zostaje przy monetach. (6) Pasek panelu rodzica z „Mój dzień”, prostsze nazwy ekranów, napisy bez skrótu ZDS, zapis minutnika jako ruchu. Bez zmian w bazie. Do sprawdzenia na iPhonie.
+

@@ -511,7 +511,7 @@ const ZdsSync = (() => {
 
   async function vitaUpParentPairing(action, memberId) {
     const { data, error } = await sb.rpc(action, { p_member_id: memberId });
-    if (error?.code === 'PGRST202') throw Object.assign(new Error('Parowanie trzeba włączyć w bazie ZDS.'), { code: 'VITAUP_PAIR_DISABLED' });
+    if (error?.code === 'PGRST202') throw Object.assign(new Error('Parowanie trzeba włączyć w bazie VitaUp.'), { code: 'VITAUP_PAIR_DISABLED' });
     if (error) throw new Error(error.message);
     return data;
   }

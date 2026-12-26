@@ -37,7 +37,7 @@ async function vitaupManagePairing(action, id) {
   vitaup.message = '';
   try {
     if (action === 'vitaup-revoke-phones') {
-      if (!await askConfirm({ title: 'Odłączyć telefony dziecka?', text: 'Do ponownego połączenia będzie potrzebny nowy kod. Dziennik pozostanie w ZDS.', yes: 'Odłącz' })) return;
+      if (!await askConfirm({ title: 'Odłączyć telefony dziecka?', text: 'Do ponownego połączenia będzie potrzebny nowy kod. Dziennik pozostanie na koncie rodziny.', yes: 'Odłącz' })) return;
       await ZdsSync.vitaUpParentPairing('vitaup_revoke_child_devices', id);
       if (vitaupPairing.invite?.id === id) vitaupPairing.invite = null;
       vitaup.message = 'Telefony dziecka zostały odłączone.';

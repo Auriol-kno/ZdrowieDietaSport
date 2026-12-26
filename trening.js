@@ -31,7 +31,7 @@ const VU_TR_SAY={
   half:['Połowa za Tobą. Teraz każda minuta przybliża do końca.','Połowa zrobiona. Trzymaj swoje tempo.'],
   last:['Ostatnia prosta. Zakończ tak, jak chcesz to zapamiętać.','Już blisko. Utrzymaj technikę do samego końca.'],
   done:['Zrobione. Ta sesja już jest Twoja.','Słowo dane sobie, słowo dotrzymane.','Kolejna cegła położona. Z takich dni robi się forma.','Koniec. Napij się wody i zapamiętaj to uczucie.'],
-  short:['Krótko, ale jednak. Nawyk trwa.','Dziesięć minut wygrywa z zerem. Zawsze.'],
+  short:['Krótko, ale jednak. Nawyk trwa.','Krótki ruch wygrywa z zerem. Zawsze.'],
   returned:['To jest powrót. On liczy się bardziej niż sama przerwa.','Wracasz mimo przerwy. Właśnie tak wygląda konsekwencja.'],
   race:{far:'Teraz budujesz bazę. Liczy się regularność, nie rekordy.',mid:'To najważniejsze tygodnie. Każda sesja pracuje na dzień startu.',taper:'Forma jest zrobiona. Teraz mniej i lżej, za to regularnie.',week:'Ostatni tydzień. Sen, spokój i lekki ruch.',day:'To dziś. Zacznij wolniej i ciesz się trasą.',after:'Start za Tobą. Wybierz następny cel albo zostań przy rytmie tygodnia.'}
 };
@@ -283,6 +283,13 @@ function vuTrClick(a,t){
     if(x.iso!==today)d.moves[x.key]={iso:today,time:vuLocalTime()};
     if(!vuTrSave(d))return render();
     vuTr.said={start:true};vuTr.done=null;vuTr.move=false;vuTrSpeak(vuTrCues(d.live)[0][2]);vu.page='train';vuTrTickOn();void vuPlanAlertSync();return top();
+  }
+  // Mały krok z „Nie chce mi się”: sesja poza planem.
+  if(a==='tr-free'){
+    const kind=t.dataset.kind,min=Number(t.dataset.min);if(!VU_TR_KINDS.some(([k])=>k===kind)||![5,10].includes(min))return;
+    if(d.live)return vuGo('train');
+    d.live={kind,min,iso:today,at:vuLocalTime(),t0:Date.now(),acc:0,run:true};if(!vuTrSave(d))return render();
+    vuTr.said={start:true};vuTr.done=null;vuTrSpeak(vuTrCues(d.live)[0][2]);vu.page='train';vuTrTickOn();void vuPlanAlertSync();return top();
   }
   if(a==='tr-pause'&&d.live){d.live.acc=vuTrElapsed(d.live);d.live.run=false;vuTrSave(d);try{window.speechSynthesis?.cancel();}catch(e){}void vuPlanAlertSync();return render();}
   if(a==='tr-resume'&&d.live){d.live.t0=Date.now();d.live.run=true;vuTrSave(d);vuTrTickOn();void vuPlanAlertSync();return render();}

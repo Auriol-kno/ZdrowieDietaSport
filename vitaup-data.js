@@ -84,7 +84,7 @@ const VitaUpData = (() => {
 
   async function childRequest(config, action, body, request = fetch) {
     if (!childRpc.has(action) || !config.SUPABASE_URL || !config.SUPABASE_ANON_KEY) {
-      throw fail('VITAUP_PAIR_DISABLED', 'Parowanie wymaga połączenia z bazą ZDS.');
+      throw fail('VITAUP_PAIR_DISABLED', 'Parowanie wymaga połączenia z kontem rodziny.');
     }
     const base = new URL(config.SUPABASE_URL).origin;
     const key = config.SUPABASE_ANON_KEY;
@@ -96,7 +96,7 @@ const VitaUpData = (() => {
     if (response.status === 204) return null;
     const data = await response.json();
     if (response.ok) return data;
-    if (missing(data)) throw fail('VITAUP_PAIR_DISABLED', 'Parowanie trzeba włączyć w bazie ZDS.');
+    if (missing(data)) throw fail('VITAUP_PAIR_DISABLED', 'Parowanie trzeba włączyć w bazie VitaUp.');
     if (data.message === 'VITAUP_DEVICE_INVALID') throw fail(data.message, 'Połączenie tego telefonu wygasło. Poproś rodzica o nowy kod.');
     if (data.message === 'VITAUP_PAIR_INVALID') throw fail(data.message, 'Kod wygasł, został użyty lub jest nieprawidłowy.');
     throw fail('VITAUP_PAIR_FAILED', 'Nie udało się połączyć telefonu. Spróbuj ponownie.');
@@ -160,16 +160,16 @@ const VitaUpData = (() => {
 
   async function snapshot(sb, parentPanel = true) {
     const user = result(await sb.auth.getUser()).user;
-    if (!user?.id) throw fail('NO_SESSION', 'Zaloguj się do swojego konta ZDS.');
+    if (!user?.id) throw fail('NO_SESSION', 'Zaloguj się do swojego konta VitaUp.');
     const memberships = result(await sb.from('members').select('id,family_id,role,name,families(name)')
       .eq('user_id', user.id).limit(2));
     if (memberships.length !== 1) {
       throw memberships.length ? fail('MULTIPLE', 'To konto ma kilka profili. Skontaktuj się z administratorem rodziny.')
-        : fail('NO_PROFILE', 'To konto nie jest połączone z profilem ZDS.');
+        : fail('NO_PROFILE', 'To konto nie jest połączone z profilem VitaUp.');
     }
     const membership = memberships[0];
     const role = membership.role, family = membership.family_id;
-    if (!roles.includes(role) || !family) throw fail('NO_PROFILE', 'To konto nie jest połączone z profilem ZDS.');
+    if (!roles.includes(role) || !family) throw fail('NO_PROFILE', 'To konto nie jest połączone z profilem VitaUp.');
     const parent = role === 'rodzic';
     const privateParent = parent && parentPanel;
 
