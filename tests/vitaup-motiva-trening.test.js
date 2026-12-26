@@ -22,7 +22,7 @@ const sandbox={console,Date:FakeDate,Set,Map,Math,Number,Array,Object,String,Int
   iHtml:(p,...v)=>p.reduce((a,x,i)=>a+x+(i<v.length?v[i]:''),''),iMessage:(p,...v)=>p.reduce((a,x,i)=>a+x+(i<v.length?v[i]:''),''),
 };
 sandbox.globalThis=sandbox;vm.createContext(sandbox);
-for(const f of ['reward.js','trening.js','motiva.js','rozwoj.js','vitaup.js'])vm.runInContext(read(f),sandbox);
+for(const f of ['reward.js','trening.js','motiva.js','rozwoj.js','kierunek.js','vitaup.js'])vm.runInContext(read(f),sandbox);
 const run=x=>vm.runInContext(x,sandbox),J=x=>JSON.parse(run(`JSON.stringify(${x})`));
 run('vitaup.connected=true;vuFlushPending=async()=>{};');
 sandbox.raw=JSON.parse(read('data/motiva.json'));run('vuMotDb=vuMotBuild(raw)');
@@ -97,6 +97,34 @@ click('tr-edit',{id:slot});run('vuTr.form.time="18:00"');click('tr-save');assert
 /* cel startowy */
 run('var g=vuTrData();g.goal={name:"Półmaraton",date:"2027-03-28"};vuTrSave(g)');let r=J('vuTrRace()');assert.equal(r.days,79);assert.ok(r.left>30);assert.equal(r.say,J('VU_TR_SAY.race.far'));
 NOW='2027-03-20T08:00:00';assert.equal(J('vuTrRace()').say,J('VU_TR_SAY.race.taper'));NOW='2027-03-28T08:00:00';assert.equal(J('vuTrRace()').say,J('VU_TR_SAY.race.day'));
+/* ---- ROZWÓJ: 9 tygodni ---- */
+{
+  const keepN=NOW,keepD=JSON.stringify(sandbox.state.days);NOW='2026-12-28T07:10:00';sandbox.state.days={};
+  const click=(x,set={})=>run(`vuKiClick(${JSON.stringify(x)},${JSON.stringify({dataset:set})})`),add=(iso,n)=>run(`ZdsRecipes.dayAfter("${iso}",${n})`);
+  run('state.current="tata"');
+  const before=run('vuHygiene(vuDayData(dayKey()),dayKey()).score');assert.match(run('vuKiHome()'),/Wybieram kierunek/);assert.equal(J('vuKiRing(dayKey())').on,false,'bez kierunku wynik dnia bez zmian');
+  run('vuGo("grow-set")');run('vuKiSetPage()');click('ki-dir',{i:'1'});assert.match(run('vuKiSetPage()'),/trzech oddechach/);click('ki-dir',{i:'0'});click('ki-start');
+  let d=J('vuKiData()');assert.equal(d.cur.dir,'Konsekwencja');assert.equal(d.cur.start,'2026-12-28');assert.equal(J('vuRem()').grow,true);assert.equal(before,0);
+  const al=J('vuPlanAlerts(new Date("2026-12-28T06:00:00"))').filter(x=>x.id.startsWith('grow.'));assert.ok(al.some(x=>x.id==='grow.am.2026-12-28')&&al.some(x=>x.id==='grow.pm.2026-12-28'));assert.doesNotMatch(JSON.stringify(al),/buty|Konsekwencja/,'treść planu nie trafia na ekran blokady');
+  /* 50 dni bez powtórki myśli o kierunku w pierwszych 3 tygodniach i zawsze trzy różne */
+  const seen=[];for(let i=0;i<63;i++){const t=J(`vuKiThoughts("${add('2026-12-28',i)}",vuKiData().cur)`).map(x=>x.text);assert.equal(new Set(t).size,3);seen.push(t[0]);}assert.equal(new Set(seen.slice(0,21)).size,21);
+  click('ki-take');assert.equal(J('vuKiData()').days['2026-12-28']?.took,undefined,'krok dopiero po myślach');
+  run('vuGo("grow-read");vuKiReadPage()');click('ki-pick');click('ki-next');click('ki-next');click('ki-next');assert.equal(J('vuKiRing(dayKey())').n,1);assert.match(run('vuKiReadPage()'),/Biorę ten krok/);click('ki-take');assert.equal(J('vuKiRing(dayKey())').n,2);
+  run('vuGo("grow-eve")');assert.doesNotMatch(run('vuKiEvePage()'),/Zamykam krąg/,'żadna odpowiedź nie jest zaznaczona z góry');click('ki-close');assert.equal(J('vuKiRing(dayKey())').n,2);
+  click('ki-res',{i:'0'});run('vuKi.drafts.note="<b>korek</b>"');click('ki-close');assert.equal(J('vuKiRing(dayKey())').n,3,'szczere „nie dziś” też zamyka krąg');assert.equal(run('vuHygiene(vuDayData(dayKey()),dayKey()).score'),15);assert.match(run('vuKiHome()'),/Krąg zamknięty/);
+  assert.equal(run('vuHygiene(vuDayData("2026-12-27"),"2026-12-27").parts.grow'),undefined,'dni sprzed startu bez zmian');
+  /* tydzień: 2 udane z 6, więc podpowiedź mniejszego kroku; decyzja zapisuje się raz */
+  d=J('vuKiData()');[2,2,0,1,0].forEach((res,i)=>{d.days[add('2026-12-28',i+1)]={read:true,took:true,res};});store.set('vitaup.kier.v1.tata',JSON.stringify(d));
+  NOW='2027-01-03T19:00:00';assert.equal(run('vuKiWeekDue(vuKiData())'),'2026-12-28');run('vuGo("grow-week")');let w=run('vuKiWeekPage()');assert.match(w,/2 z 6/);assert.match(w,/stawiam buty przy drzwiach/);assert.match(w,/&lt;b&gt;korek/);click('ki-week');
+  d=J('vuKiData()');assert.equal(d.cur.then,'stawiam buty przy drzwiach');assert.equal(run('vuKiWeekDue(vuKiData())'),null);
+  /* list i koniec 9 tygodni */
+  run('vuGo("grow");vuKi.drafts.letter="Robię to dla zdrowia."');click('ki-letter');assert.doesNotMatch(run('vuKiRoadPage()'),/dla zdrowia/,'list zamknięty do końca');
+  NOW='2027-02-28T12:00:00';assert.match(run('vuKiHome()'),/tydzień 9 z 9/);NOW='2027-03-01T08:00:00';assert.match(run('vuKiHome()'),/9 tygodni za Tobą/);assert.match(run('vuKiRoadPage()'),/dla zdrowia/);
+  click('ki-again');d=J('vuKiData()');assert.equal(d.cur.start,'2027-03-01');assert.equal(d.past.length,1);assert.equal(d.past[0].ok,2);assert.equal(d.past[0].letter,'Robię to dla zdrowia.');assert.match(run('vuKiRoadPage()'),/Twój list<\/summary><p>Robię to dla zdrowia/);
+  run('state.current="kid"');assert.equal(run('vuKiHome()'),'');assert.equal(run('vuKiRing(dayKey())'),null);assert.doesNotMatch(run('vuDayRings(day())'),/Rozwój/);run('state.current="tata"');
+  assert.doesNotMatch(JSON.stringify([J('VU_KI_DIRS'),J('VU_KI_ASK'),J('VU_KI_RES')]),/(łeś|łaś)[ .,!?"]|wstyd|leniw|kalori|schudn/i);
+  run('localStorage.removeItem(VU_KI_KEY+"tata");const q=vuRem();q.grow=false;vuRemSave(q);vuKiReset();vuGo("home")');sandbox.state.days=JSON.parse(keepD);NOW=keepN;
+}
 /* ---- POZIOMY ---- */
 {
   const keep=JSON.stringify(sandbox.state.days),t=NOW;NOW='2029-06-10T20:00:00';

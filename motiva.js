@@ -28,7 +28,7 @@ function vuMotLoad(){
   if(vuMotDb||vuMotLoading)return;
   vuMotFail=false;
   vuMotLoading=fetch('data/motiva.json').then(r=>{if(!r.ok)throw new Error('motiva '+r.status);return r.json();}).then(d=>{vuMotDb=vuMotBuild(d);})
-    .catch(()=>{vuMotFail=true;}).finally(()=>{vuMotLoading=null;if(vu.page==='motiva'||vu.page==='home')render();});
+    .catch(()=>{vuMotFail=true;}).finally(()=>{vuMotLoading=null;if(vu.page==='motiva'||vu.page==='home'||vu.page==='grow-read')render();});
 }
 const vuMotCat=id=>vuMotDb.categories.find(c=>c.id===id);
 

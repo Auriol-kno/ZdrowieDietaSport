@@ -118,7 +118,7 @@ const VU_WORD={
   some:['Pierwszy krok zrobiony. Następny będzie lżejszy.','Dobry początek. Zostań przy tym rytmie.']
 };
 VU_WORD.long[1]='To był solidny kawał ruchu. Masz prawo do dumy.';
-function vuGoodDay(iso){const d=vuDayData(iso);return (d.activities||[]).some(a=>Number(a?.min)>=10)||vuWater(d)>=WATER_GOAL||vuCount(d)>=4;}
+function vuGoodDay(iso){const d=vuDayData(iso);return (d.activities||[]).some(a=>Number(a?.min)>=10)||vuWater(d)>=WATER_GOAL||vuCount(d)>=4||(vuKiRing(iso)?.n===3);}
 function vuWord(iso=journalKey()){
   const d=vuDayData(iso),min=vuMinutes(d),water=vuWater(d),meals=vuCount(d),n=vuSleepData().log[iso],len=n?vuSleepLen(n.bed,n.wake):0,facts=[];
   const acts=(d.activities||[]).filter(a=>Number(a?.min)>0);
@@ -126,6 +126,7 @@ function vuWord(iso=journalKey()){
   if(water)facts.push(`${water} ${vuTrPl(water,'szklanka','szklanki','szklanek')} wody`);
   if(meals)facts.push(`${meals} ${vuTrPl(meals,'posiłek','posiłki','posiłków')}`);
   if(len>=420)facts.push(`sen ${vuFmtLen(len)}`);
+  if(vuKiRing(iso)?.n===3)facts.push('zamknięty krąg rozwoju');
   const k=min>=10&&water>=6?'both':min>=45?'long':min>=10?'move':water>=WATER_GOAL?'water':meals>=4?'meals':len>=420?'sleep':facts.length?'some':null;
   return k?{text:vuTrPick(VU_WORD[k],iso+k),facts}:null;
 }

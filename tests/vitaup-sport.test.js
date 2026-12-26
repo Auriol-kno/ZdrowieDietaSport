@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const fs=require('node:fs');
 const path=require('node:path');
-const src=['trening.js','motiva.js','rozwoj.js','vitaup.js'].map(f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')).join('\n');
+const src=['trening.js','motiva.js','rozwoj.js','kierunek.js','vitaup.js'].map(f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')).join('\n');
 const deviceStore=new Map();
 const sandbox={console,Date,Set,Map,Math,Number,Array,Object,String,Intl,FormData,URL,
   localStorage:{getItem:k=>deviceStore.get(k)||null,setItem:(k,v)=>deviceStore.set(k,v),removeItem:k=>deviceStore.delete(k)},
