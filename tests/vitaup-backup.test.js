@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const stored=new Map([['zds.v1','DO NOT CHANGE']]);let failKey;
 const ctx={console,localStorage:{getItem:k=>stored.get(k)||null,setItem(k,v){if(k===failKey)throw Error('quota');stored.set(k,v);}},state:{},journalDate:null};
-vm.createContext(ctx);for(const f of ['trening.js','motiva.js','rozwoj.js','kierunek.js','vitaup.js'])vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8'),ctx);
+vm.createContext(ctx);for(const f of ['plynnosc.js','trening.js','motiva.js','rozwoj.js','kierunek.js','vitaup.js'])vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx);
 const backup={app:'ZdrowieDietaSport',format:1,state:{profiles:[{id:'one',name:'Test A',role:'dziecko'},{id:'two',name:'Test B'}],fam:{id:'private'},days:{'2026-12-09|one':{meals:{obiad:{items:[{name:'Zupa'}],photos:[{src:'data:image/jpeg;base64,AAAA'}]}},water:3,activities:[{name:'Spacer',min:20}],drinks:[{name:'Mleko',ml:200}]},'2026-12-09|two':{meals:{}}},mealTimes:{obiad:'13:00'},docInfo:{two:'private'},plan:{private:true}}};
 ctx.backup=backup;

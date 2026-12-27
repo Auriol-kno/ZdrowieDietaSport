@@ -150,9 +150,9 @@ const ZdsRecipes = (() => {
   }
 
   const dayAfter = (iso, n) => {
-    const d = new Date(iso + 'T12:00:00');
-    d.setDate(d.getDate() + n);
-    return d.toLocaleDateString('sv-SE');
+    // Sama arytmetyka na dacie: bez strefy czasowej i bez kosztownego formatowania.
+    const [y, m, d] = String(iso).split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d + n));
+    return isNaN(t) ? 'Invalid Date' : t.toISOString().slice(0, 10);
   };
 
   // Indeks glikemiczny (zalecenia z 03.12.2026: dieta z IG do 55). Bierzemy najwyższy przybliżony IG

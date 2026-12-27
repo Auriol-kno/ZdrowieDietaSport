@@ -17,6 +17,7 @@
 		9575E845302683A8004C1ED7 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E844302683A6004C1ED7 /* App.swift */; };
 		9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E846302683BC004C1ED7 /* CapacitorView.swift */; };
 		9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E848302683D5004C1ED7 /* SceneDelegate.swift */; };
+		C1D2E3F4A5B60718293A4B5C /* VitaUpNative.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1D2E3F4A5B60718293A4B5D /* VitaUpNative.swift */; };
 		B847D812A44042F4A8B935ED /* VitaUpScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 703C861BB5AB4E568405077F /* VitaUpScanner.swift */; };
 /* End PBXBuildFile section */
 
@@ -32,6 +33,7 @@
 		9575E844302683A6004C1ED7 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		9575E846302683BC004C1ED7 /* CapacitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapacitorView.swift; sourceTree = "<group>"; };
 		9575E848302683D5004C1ED7 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		C1D2E3F4A5B60718293A4B5D /* VitaUpNative.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VitaUpNative.swift; sourceTree = "<group>"; };
 		703C861BB5AB4E568405077F /* VitaUpScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VitaUpScanner.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -67,6 +69,7 @@
 			isa = PBXGroup;
 			children = (
 				9575E846302683BC004C1ED7 /* CapacitorView.swift */,
+				C1D2E3F4A5B60718293A4B5D /* VitaUpNative.swift */,
 				703C861BB5AB4E568405077F /* VitaUpScanner.swift */,
 				9575E844302683A6004C1ED7 /* App.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
@@ -164,6 +167,7 @@
 				9575E845302683A8004C1ED7 /* App.swift in Sources */,
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */,
+				C1D2E3F4A5B60718293A4B5C /* VitaUpNative.swift in Sources */,
 				B847D812A44042F4A8B935ED /* VitaUpScanner.swift in Sources */,
 				9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */,
 			);

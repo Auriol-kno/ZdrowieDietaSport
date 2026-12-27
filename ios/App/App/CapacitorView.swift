@@ -19,6 +19,7 @@ final class VitaUpViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(VitaUpBackup())
         bridge?.registerPluginInstance(VitaUpPrint())
         bridge?.registerPluginInstance(VitaUpAlarm())
+        bridge?.registerPluginInstance(VitaUpNative())
     }
 }
 

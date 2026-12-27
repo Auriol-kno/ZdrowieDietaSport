@@ -1,0 +1,72 @@
+# Podgląd ekranu Swift na fikcyjnych danych. Bez sekretów, podpisu i wydania.
+name: VitaUp podgląd Swift
+
+on:
+  push:
+    branches:
+      - feature/vitaup-plynnosc-*
+    paths:
+      - 'ios/**'
+      - '.github/workflows/vitaup-natywny-podglad.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vitaup-podglad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  podglad:
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npm test && npm run ios:sync
+      - name: Kompilacja
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme VitaUp -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO build | grep -E "error:|warning: .*VitaUpNative|BUILD" || exit 1
+          test -d "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+      - name: Zrzuty z symulatora
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          device=$(xcrun simctl list devices available --json | jq -er '[.devices | to_entries[] | select(.key | contains(".iOS-")) | .value[] | select(.name | startswith("iPhone")) | .udid][0]')
+          xcrun simctl boot "$device" || true
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          mkdir -p "$RUNNER_TEMP/out"
+          xcrun simctl launch "$device" pl.knoflow.vitaup
+          for t in 20 60 120; do
+            sleep $((t == 20 ? 20 : t == 60 ? 40 : 60))
+            xcrun simctl io "$device" screenshot "$RUNNER_TEMP/out/0-start-$t.png"
+          done
+          xcrun simctl spawn "$device" log show --last 4m --style compact --predicate 'process == "App" AND (eventMessage CONTAINS "⚡️" OR eventMessage CONTAINS[c] "JS Eval" OR eventMessage CONTAINS[c] "terminated")' | tail -40 || true
+          for v in jasny ciemny plus; do
+            xcrun simctl terminate "$device" pl.knoflow.vitaup || true
+            xcrun simctl launch "$device" pl.knoflow.vitaup -VitaUpDayPreview "$v"
+            sleep 12
+            xcrun simctl io "$device" screenshot "$RUNNER_TEMP/out/$v.png"
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: podglad-swift
+          path: ${{ runner.temp }}/out
+          retention-days: 3
+      - name: Zapisz zrzuty na gałęzi
+        run: |
+          mkdir -p docs/vitaup-preview
+          for f in "$RUNNER_TEMP"/out/*.png; do sips --resampleWidth 620 "$f" --out "docs/vitaup-preview/swift-$(basename "$f")"; done
+          git add docs/vitaup-preview/swift-*.png
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Aktualizuj podgląd ekranu Swift'
+          git checkout -q -- . && git pull -q --rebase && git push

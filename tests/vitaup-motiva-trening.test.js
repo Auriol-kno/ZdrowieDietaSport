@@ -22,7 +22,7 @@ const sandbox={console,Date:FakeDate,Set,Map,Math,Number,Array,Object,String,Int
   iHtml:(p,...v)=>p.reduce((a,x,i)=>a+x+(i<v.length?v[i]:''),''),iMessage:(p,...v)=>p.reduce((a,x,i)=>a+x+(i<v.length?v[i]:''),''),
 };
 sandbox.globalThis=sandbox;vm.createContext(sandbox);
-for(const f of ['reward.js','trening.js','motiva.js','rozwoj.js','kierunek.js','vitaup.js'])vm.runInContext(read(f),sandbox);
+for(const f of ['reward.js','plynnosc.js','trening.js','motiva.js','rozwoj.js','kierunek.js','vitaup.js'])vm.runInContext(read(f),sandbox);
 const run=x=>vm.runInContext(x,sandbox),J=x=>JSON.parse(run(`JSON.stringify(${x})`));
 run('vitaup.connected=true;vuFlushPending=async()=>{};');
 sandbox.raw=JSON.parse(read('data/motiva.json'));run('vuMotDb=vuMotBuild(raw)');
