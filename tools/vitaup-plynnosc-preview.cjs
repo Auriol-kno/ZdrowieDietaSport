@@ -24,6 +24,21 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{ser
       assert.deepEqual(bad,[],'różnice po podmianie');
     }
     assert.equal(await p.evaluate(()=>{const e=document.querySelector('.vu-arc-water .vu-arc-fill');vitaupSportClick({dataset:{vu:'water',delta:'1'}});return e===document.querySelector('.vu-arc-water .vu-arc-fill');}),true,'krąg dopływa, bo zostaje ten sam element');
+    // Przewijanie palcem zaczęte na kole aktywności i zapis widoczny bez przewijania (część strony widoczna na iPhonie).
+    for(const [w,h] of [[393,772],[320,568]]){
+      const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,serviceWorkers:'block',locale:'pl-PL'}),q=await c.newPage();
+      await q.goto(`http://127.0.0.1:${s.address().port}/`);await q.waitForFunction(()=>vitaup.ready);
+      await q.evaluate(()=>{vitaupStartDemo();vitaup.demo=false;window.ZDS_CONFIG.VITAUP_FAMILY_WRITE=true;state.fam.id='t';rw();setParent(true);vitaupSportReset();state.current=state.meId;state.theme='sport';vuGo('move');});
+      for(const g of ['move','add-meal']){
+        await q.evaluate(g=>vuGo(g),g);await q.waitForTimeout(250);
+        const r=await q.evaluate(()=>{const x=document.querySelector('.vu-app form .vu-primary').getBoundingClientRect(),n=document.querySelector('nav').getBoundingClientRect(),card=document.querySelector('.vu-app form').getBoundingClientRect();return {gap:Math.round(n.top-x.bottom),top:x.top,out:[...document.querySelectorAll('.vu-app form :is(input:not([type=file]),select,button)')].filter(e=>e.getBoundingClientRect().right>card.right+1).length};});
+        assert.ok(r.gap>=0&&r.top>0,`${g} ${w}: zapis nad paskiem ${JSON.stringify(r)}`);assert.equal(r.out,0);
+        if(process.env.OUT)await q.screenshot({path:`${process.env.OUT}/${g}-${w}.png`});
+      }
+      await q.evaluate(()=>vuGo('move'));const box=await q.locator('.vu-act-dial').boundingBox(),cdp=await c.newCDPSession(q);
+      await cdp.send('Input.synthesizeScrollGesture',{x:box.x+box.width/2,y:Math.min(h-200,box.y+box.height/2),yDistance:-160,gestureSourceType:'touch',speed:600});
+      assert.ok(await q.evaluate(()=>scrollY)>80,'koło aktywności przewija ekran');await c.close();
+    }
     assert.deepEqual(errs,[]);console.log('Podgląd płynności: OK');
   }finally{await b.close();s.close();}
 })().catch(e=>{console.error(e);process.exit(1);});
