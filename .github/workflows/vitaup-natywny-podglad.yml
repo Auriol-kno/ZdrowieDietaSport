@@ -46,12 +46,16 @@ jobs:
           xcrun simctl launch "$device" pl.knoflow.vitaup
           sleep 40
           xcrun simctl io "$device" screenshot "$RUNNER_TEMP/out/0-start.png"
-          for v in jasny ciemny posilki zegar; do
+          for v in posilki ciemny; do
             xcrun simctl terminate "$device" pl.knoflow.vitaup || true
             xcrun simctl launch "$device" pl.knoflow.vitaup -VitaUpDayPreview "$v"
-            sleep 12
+            sleep 20
             xcrun simctl io "$device" screenshot "$RUNNER_TEMP/out/$v.png"
+            sleep 15
+            xcrun simctl io "$device" screenshot "$RUNNER_TEMP/out/$v.png"
+            xcrun simctl spawn "$device" launchctl list | grep -i vitaup || echo "AWARIA: $v nie działa"
           done
+          for f in $(ls -t ~/Library/Logs/DiagnosticReports/App* 2>/dev/null | head -2); do head -c 6000 "$f"; done
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
