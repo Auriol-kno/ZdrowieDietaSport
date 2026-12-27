@@ -121,10 +121,6 @@ public final class VitaUpNative: CAPPlugin, CAPBridgedPlugin {
         }
         let model = DayModel(state: state)
         model.send = { [weak self] id in self?.script("vuNatAct(\(id))") }
-        model.leave = { [weak self] in
-            self?.dismiss()
-            self?.script("vuNatClosed()")
-        }
         let controller = UIHostingController(rootView: DayScreen(model: model))
         // Widok aplikacji zostaje pod spodem i dalej wykonuje swój kod.
         controller.modalPresentationStyle = .overFullScreen
@@ -516,7 +512,6 @@ final class DayModel: ObservableObject {
     @Published private(set) var state: DayState
     @Published var plusOpen = false
     var send: (Int) -> Void = { _ in }
-    var leave: () -> Void = {}
 
     init(state: DayState) { self.state = state }
 
@@ -901,16 +896,6 @@ struct DayScreen: View {
     private func header(_ s: DayState, _ p: Palette) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Button {
-                    Buzz.play("tap")
-                    model.leave()
-                } label: {
-                    Label("Zwykła wersja", systemImage: "chevron.left")
-                        .font(.system(size: 15, weight: .bold))
-                        .frame(minHeight: 44)
-                }
-                .buttonStyle(Press())
-                Spacer()
                 Button { model.act(s.levelAct) } label: {
                     HStack(spacing: 8) {
                         Text("\(s.level)")
@@ -930,20 +915,28 @@ struct DayScreen: View {
                     .buttonStyle(Press())
                     .accessibilityLabel("Ustawienia")
                 }
+                Spacer(minLength: 8)
+                // Wejście do dziennika dziecka: małe, w rogu i w innym kolorze niż własny profil.
+                if let kid = s.kid, s.page == "home" {
+                    Button { model.act(kid.act) } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "person.fill").font(.system(size: 13, weight: .bold))
+                            Text(kid.label.replacingOccurrences(of: "Dziennik: ", with: "")).font(.system(size: 15, weight: .heavy)).lineLimit(1)
+                            Image(systemName: "chevron.right").font(.system(size: 11, weight: .heavy))
+                        }
+                        .foregroundColor(.night)
+                        .padding(.horizontal, 13)
+                        .frame(height: 36)
+                        .background(Capsule().fill(Color(css: "", 0xC8F04F)))
+                        .frame(minHeight: 44)
+                    }
+                    .buttonStyle(Press())
+                    .accessibilityLabel(kid.label)
+                }
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(s.page == "food" ? "Posiłki" : "Hej, \(s.name)!").font(.system(size: 29, weight: .heavy)).tracking(-0.6)
                 Text(s.date).font(.system(size: 15)).foregroundColor(.white.opacity(0.8))
-            }
-            if let kid = s.kid, s.page == "home" {
-                Button { model.act(kid.act) } label: {
-                    Label(kid.label, systemImage: "person.fill")
-                        .font(.system(size: 15, weight: .bold))
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: 44)
-                        .background(Capsule().fill(Color.white.opacity(0.14)))
-                }
-                .buttonStyle(Press())
             }
         }
         .foregroundColor(.white)

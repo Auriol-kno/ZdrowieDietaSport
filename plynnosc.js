@@ -121,7 +121,6 @@ function vuNatAct(i){
   if(d.live)d.live.click();else vitaupSportClick({dataset:{...d}});
   vuNatSync();
 }
-function vuNatClosed(){vuNatState.open=false;vuNatSetPref(false);vu.notice='Zwykła wersja włączona. Do Swift wrócisz w „Więcej”.';render();}
 // Aplikacja mogła odświeżyć się w tle, kiedy ekranu nie wolno było otworzyć.
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(vuNatSync,50);});
 /* ---------- dźwięk i głos na iPhonie ---------- */
