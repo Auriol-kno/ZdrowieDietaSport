@@ -1,8 +1,11 @@
+import AlarmKit
+import AVFoundation
 import Capacitor
 import SwiftUI
 import UIKit
+import UserNotifications
 
-// Wibracje oraz próbny ekran „Mój dzień” w SwiftUI. Ekran dostaje z aplikacji gotowy opis (JSON)
+// Dźwięk, głos, wibracje, budziki, wybór godziny oraz „Mój dzień” i „Posiłki” w SwiftUI. Ekran dostaje z aplikacji gotowy opis (JSON)
 // i odsyła tylko numer akcji, więc zasady, dane i synchronizacja zostają w jednym miejscu.
 @objc(VitaUpNative)
 public final class VitaUpNative: CAPPlugin, CAPBridgedPlugin {
@@ -10,6 +13,10 @@ public final class VitaUpNative: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "VitaUpNative"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "buzz", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "sound", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "speak", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "hush", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pickTime", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openDay", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "updateDay", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "closeDay", returnType: CAPPluginReturnPromise)
@@ -17,6 +24,65 @@ public final class VitaUpNative: CAPPlugin, CAPBridgedPlugin {
 
     private var model: DayModel?
     private weak var host: UIViewController?
+    private let banners = BannerHandler()
+
+    override public func load() {
+        // Bez tego iOS nie pokazuje przypomnień, gdy aplikacja jest otwarta.
+        bridge?.notificationRouter.localNotificationHandler = banners
+    }
+
+    @objc public func sound(_ call: CAPPluginCall) {
+        let kind = call.getString("kind") ?? "dzwonek"
+        let strong = call.getBool("strong") ?? false
+        let count = min(5, max(1, call.getInt("n") ?? 1))
+        let loud = call.getBool("loud") ?? true
+        DispatchQueue.main.async {
+            Speaker.shared.play(kind: kind, count: count, strong: strong, loud: loud)
+            call.resolve()
+        }
+    }
+
+    @objc public func speak(_ call: CAPPluginCall) {
+        let text = call.getString("text") ?? ""
+        DispatchQueue.main.async {
+            Speaker.shared.say(text)
+            call.resolve()
+        }
+    }
+
+    @objc public func hush(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            Speaker.shared.hush()
+            call.resolve()
+        }
+    }
+
+    @objc public func pickTime(_ call: CAPPluginCall) {
+        let parts = (call.getString("time") ?? "").split(separator: ":").compactMap { Int($0) }
+        let hour = parts.count == 2 ? min(23, max(0, parts[0])) : 6
+        let minute = parts.count == 2 ? min(59, max(0, parts[1])) : 0
+        let alarm = call.getBool("alarm") ?? false
+        let dark = call.getBool("dark") ?? false
+        DispatchQueue.main.async { [weak self] in
+            guard let root = self?.bridge?.viewController, root.presentedViewController == nil else {
+                call.reject("Clock unavailable")
+                return
+            }
+            var answered = false
+            let finish: (String?) -> Void = { [weak root] value in
+                guard !answered else { return }
+                answered = true
+                call.resolve(value.map { ["time": $0] } ?? [:])
+                root?.dismiss(animated: true)
+            }
+            let sheet = ClockController(rootView: ClockSheet(hour: hour, minute: minute, alarm: alarm, done: finish))
+            sheet.closed = { finish(nil) }
+            sheet.overrideUserInterfaceStyle = dark ? .dark : .light
+            sheet.sheetPresentationController?.detents = [.large()]
+            sheet.sheetPresentationController?.prefersGrabberVisible = true
+            root.present(sheet, animated: true)
+        }
+    }
 
     @objc public func buzz(_ call: CAPPluginCall) {
         let kind = call.getString("kind") ?? "tap"
@@ -36,26 +102,37 @@ public final class VitaUpNative: CAPPlugin, CAPBridgedPlugin {
             call.reject("Invalid day")
             return
         }
-        DispatchQueue.main.async { [weak self] in
-            guard let self = self, self.host == nil, let root = self.bridge?.viewController else {
-                call.reject("Day screen unavailable")
+        DispatchQueue.main.async { [weak self] in self?.present(state, call, tries: 4) }
+    }
+
+    private func present(_ state: DayState, _ call: CAPPluginCall, tries: Int) {
+        guard let root = bridge?.viewController else {
+            call.reject("Day screen unavailable")
+            return
+        }
+        // Poprzedni ekran może się jeszcze zamykać.
+        guard root.presentedViewController == nil else {
+            guard tries > 0 else {
+                call.reject("Day screen busy")
                 return
             }
-            let model = DayModel(state: state)
-            model.send = { [weak self] id in self?.script("vuNatAct(\(id))") }
-            model.leave = { [weak self] in
-                self?.script("vuNatClosed()")
-                self?.dismiss()
-            }
-            let controller = UIHostingController(rootView: DayScreen(model: model))
-            // Widok aplikacji zostaje pod spodem i dalej wykonuje swój kod.
-            controller.modalPresentationStyle = .overFullScreen
-            controller.modalTransitionStyle = .crossDissolve
-            controller.overrideUserInterfaceStyle = state.dark ? .dark : .light
-            self.model = model
-            self.host = controller
-            root.present(controller, animated: true) { call.resolve() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in self?.present(state, call, tries: tries - 1) }
+            return
         }
+        let model = DayModel(state: state)
+        model.send = { [weak self] id in self?.script("vuNatAct(\(id))") }
+        model.leave = { [weak self] in
+            self?.dismiss()
+            self?.script("vuNatClosed()")
+        }
+        let controller = UIHostingController(rootView: DayScreen(model: model))
+        // Widok aplikacji zostaje pod spodem i dalej wykonuje swój kod.
+        controller.modalPresentationStyle = .overFullScreen
+        controller.modalTransitionStyle = .crossDissolve
+        controller.overrideUserInterfaceStyle = state.dark ? .dark : .light
+        self.model = model
+        host = controller
+        root.present(controller, animated: true) { call.resolve() }
     }
 
     @objc public func updateDay(_ call: CAPPluginCall) {
@@ -103,6 +180,284 @@ enum Buzz {
     }
 }
 
+// MARK: - Dźwięk i głos
+
+// Dźwięki budujemy sami i gramy przez AVAudioPlayer. Kategoria playback gra także przy włączonym
+// trybie cichym; muzyka z innych aplikacji tylko na chwilę cichnie.
+final class Speaker: NSObject, AVAudioPlayerDelegate, AVSpeechSynthesizerDelegate {
+    static let shared = Speaker()
+    private var player: AVAudioPlayer?
+    private let voice = AVSpeechSynthesizer()
+
+    override init() {
+        super.init()
+        voice.delegate = self
+    }
+
+    private func session(loud: Bool) {
+        let session = AVAudioSession.sharedInstance()
+        if loud {
+            try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers, .duckOthers])
+        } else {
+            try? session.setCategory(.ambient)
+        }
+        try? session.setActive(true)
+    }
+
+    private func release() {
+        guard player?.isPlaying != true, !voice.isSpeaking else { return }
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    func play(kind: String, count: Int, strong: Bool, loud: Bool) {
+        session(loud: loud)
+        player = try? AVAudioPlayer(data: Tone.wav(kind: kind, count: strong ? max(3, count) : count, strong: strong))
+        player?.delegate = self
+        player?.volume = 1
+        player?.play()
+    }
+
+    func say(_ text: String) {
+        guard !text.isEmpty else { return }
+        session(loud: true)
+        voice.stopSpeaking(at: .immediate)
+        let speech = AVSpeechUtterance(string: text)
+        speech.voice = AVSpeechSynthesisVoice(language: "pl-PL")
+        speech.rate = AVSpeechUtteranceDefaultSpeechRate * 0.98
+        voice.speak(speech)
+    }
+
+    func hush() { voice.stopSpeaking(at: .immediate) }
+
+    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        DispatchQueue.main.async { self.release() }
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        DispatchQueue.main.async { self.release() }
+    }
+}
+
+enum Tone {
+    // [częstotliwość, czas, głośność] dla jednego uderzenia.
+    private static func parts(_ kind: String, _ strong: Bool) -> [(Double, Double, Double)] {
+        switch kind {
+        case "gong": return [(196, strong ? 1.8 : 1.0, 0.6), (392, strong ? 1.2 : 0.6, 0.25)]
+        case "pik": return [(1046, 0.14, 0.6), (3138, 0.12, 0.15)]
+        default: return [(880, strong ? 0.95 : 0.5, 0.55), (1320, strong ? 0.7 : 0.35, 0.25)]
+        }
+    }
+
+    static func wav(kind: String, count: Int, strong: Bool) -> Data {
+        let rate = 44100.0
+        let gap = strong ? 0.55 : 0.3
+        let parts = parts(kind, strong)
+        let length = Double(count - 1) * gap + (parts.map { $0.1 }.max() ?? 1) + 0.05
+        var wave = [Double](repeating: 0, count: Int(length * rate))
+        for hit in 0..<count {
+            let start = Int(Double(hit) * gap * rate)
+            for (frequency, time, gain) in parts {
+                for i in 0..<Int(time * rate) where start + i < wave.count {
+                    let t = Double(i) / rate
+                    let envelope = min(1, t / 0.008) * exp(-5 * t / time)
+                    wave[start + i] += sin(2 * .pi * frequency * t) * gain * envelope
+                }
+            }
+        }
+        var data = Data()
+        func add<T: FixedWidthInteger>(_ value: T) { withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) } }
+        let bytes = UInt32(wave.count * 2)
+        data.append(contentsOf: Array("RIFF".utf8)); add(36 + bytes)
+        data.append(contentsOf: Array("WAVEfmt ".utf8)); add(UInt32(16)); add(UInt16(1)); add(UInt16(1))
+        add(UInt32(44100)); add(UInt32(88200)); add(UInt16(2)); add(UInt16(16))
+        data.append(contentsOf: Array("data".utf8)); add(bytes)
+        for sample in wave { add(Int16(max(-1, min(1, sample)) * 32000)) }
+        return data
+    }
+}
+
+final class BannerHandler: NSObject, NotificationHandlerProtocol {
+    func willPresent(notification: UNNotification) -> UNNotificationPresentationOptions {
+        // Porę posiłku przy otwartej aplikacji ogłasza już sama aplikacja.
+        notification.request.identifier.hasPrefix("vitaup.meal.") ? [] : [.banner, .list, .sound]
+    }
+
+    func didReceive(response: UNNotificationResponse) {}
+}
+
+// MARK: - Budziki
+
+// Od iOS 26 to prawdziwe alarmy: dzwonią także w trybie cichym i przy skupieniu.
+// Na starszym systemie albo bez zgody zostaje zwykłe powiadomienie z dźwiękiem.
+enum WakeUp {
+    struct Item {
+        let title: String
+        let date: Date
+    }
+
+    private static let morning = UUID(uuidString: "7E0C2F1A-6B1D-4C5E-9A51-56495441A001") ?? UUID()
+
+    static func allowed(ask: Bool, _ done: @escaping (Bool) -> Void) {
+        guard #available(iOS 26.0, *) else { return done(false) }
+        Task { @MainActor in
+            var state = AlarmManager.shared.authorizationState
+            if state == .notDetermined && ask {
+                state = (try? await AlarmManager.shared.requestAuthorization()) ?? .denied
+            }
+            done(state == .authorized)
+        }
+    }
+
+    /// Zastępuje budziki treningów; dzwoniącego teraz i porannego nie rusza.
+    static func replace(_ items: [Item], _ done: @escaping () -> Void) {
+        guard #available(iOS 26.0, *) else { return done() }
+        Task { @MainActor in
+            for alarm in (try? AlarmManager.shared.alarms) ?? [] where alarm.id != morning && alarm.state != .alerting {
+                try? AlarmManager.shared.cancel(id: alarm.id)
+            }
+            for item in items {
+                _ = try? await AlarmManager.shared.schedule(id: UUID(), configuration: configuration(item.title, .fixed(item.date)))
+            }
+            done()
+        }
+    }
+
+    static func setMorning(hour: Int, minute: Int, title: String, _ done: @escaping (Bool) -> Void) {
+        guard #available(iOS 26.0, *) else { return done(false) }
+        Task { @MainActor in
+            try? AlarmManager.shared.cancel(id: morning)
+            let days: [Locale.Weekday] = [.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday]
+            let schedule = Alarm.Schedule.relative(.init(time: .init(hour: hour, minute: minute), repeats: .weekly(days)))
+            let alarm = try? await AlarmManager.shared.schedule(id: morning, configuration: configuration(title, schedule))
+            done(alarm != nil)
+        }
+    }
+
+    static func cancelMorning() {
+        guard #available(iOS 26.0, *) else { return }
+        try? AlarmManager.shared.cancel(id: morning)
+    }
+
+    static func hasMorning() -> Bool {
+        guard #available(iOS 26.0, *) else { return false }
+        return ((try? AlarmManager.shared.alarms) ?? []).contains { $0.id == morning }
+    }
+
+    @available(iOS 26.0, *)
+    private static func configuration(_ title: String, _ schedule: Alarm.Schedule) -> AlarmManager.AlarmConfiguration<WakeMeta> {
+        let stop = AlarmButton(text: "Wyłącz", textColor: .white, systemImageName: "checkmark")
+        let alert = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: title), stopButton: stop)
+        let attributes = AlarmAttributes<WakeMeta>(presentation: AlarmPresentation(alert: alert), tintColor: Color(css: "", 0xFF9A5A))
+        return .alarm(schedule: schedule, attributes: attributes)
+    }
+}
+
+@available(iOS 26.0, *)
+struct WakeMeta: AlarmMetadata {}
+
+// MARK: - Wybór godziny
+
+final class ClockController: UIHostingController<ClockSheet> {
+    var closed: () -> Void = {}
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        closed()
+    }
+}
+
+struct ClockSheet: View {
+    @State private var hour: Int
+    @State private var minute: Int
+    let alarm: Bool
+    let done: (String?) -> Void
+    @Environment(\.colorScheme) private var scheme
+
+    init(hour: Int, minute: Int, alarm: Bool, done: @escaping (String?) -> Void) {
+        _hour = State(initialValue: hour)
+        _minute = State(initialValue: minute)
+        self.alarm = alarm
+        self.done = done
+    }
+
+    private func text(_ total: Int) -> String {
+        let t = (total + 1440) % 1440
+        return "\(t / 60):" + String(format: "%02d", t % 60)
+    }
+
+    var body: some View {
+        let dark = scheme == .dark
+        let ink = dark ? Color(css: "", 0xEEF3F5) : .night
+        let accent = Color(css: "", 0xFF9A5A)
+        VStack(spacing: 18) {
+            Text("O której trening?").font(.system(size: 24, weight: .heavy)).padding(.top, 34)
+            face(ink, accent, dark)
+                .frame(maxWidth: 270, maxHeight: 270)
+            Text(text(hour * 60 + minute)).font(.system(size: 58, weight: .heavy, design: .rounded)).monospacedDigit()
+            HStack(spacing: 0) {
+                Picker("Godzina", selection: $hour) {
+                    ForEach(0..<24, id: \.self) { Text("\($0)").font(.system(size: 24, weight: .bold)).tag($0) }
+                }
+                Text(":").font(.system(size: 26, weight: .heavy))
+                Picker("Minuty", selection: $minute) {
+                    ForEach(0..<60, id: \.self) { Text(String(format: "%02d", $0)).font(.system(size: 24, weight: .bold)).tag($0) }
+                }
+            }
+            .pickerStyle(.wheel)
+            .frame(maxHeight: 150)
+            if alarm {
+                Label("Budzik zadzwoni o \(text(hour * 60 + minute - 15))", systemImage: "alarm.fill")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundColor(dark ? accent : Color(css: "", 0x16697A))
+            }
+            Spacer(minLength: 0)
+            Button {
+                Buzz.play("ok")
+                done(String(format: "%02d:%02d", hour, minute))
+            } label: {
+                Text("Ustaw godzinę")
+                    .font(.system(size: 18, weight: .heavy))
+                    .foregroundColor(.night)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(accent))
+            }
+            .buttonStyle(Press())
+            .padding(.bottom, 12)
+        }
+        .foregroundColor(ink)
+        .padding(.horizontal, 22)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background((dark ? Color(css: "", 0x10171C) : Color(css: "", 0xEBF0F2)).ignoresSafeArea())
+    }
+
+    private func face(_ ink: Color, _ accent: Color, _ dark: Bool) -> some View {
+        GeometryReader { geo in
+            let size = min(geo.size.width, geo.size.height)
+            let c = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
+            ZStack {
+                Circle().fill(dark ? Color(css: "", 0x1C262C) : .white).frame(width: size, height: size).position(c)
+                ForEach(0..<60, id: \.self) { i in
+                    Capsule()
+                        .fill(ink.opacity(i % 5 == 0 ? 0.9 : 0.22))
+                        .frame(width: i % 5 == 0 ? 4 : 2, height: i % 5 == 0 ? 14 : 7)
+                        .offset(y: -size / 2 + 16)
+                        .rotationEffect(.degrees(Double(i) * 6))
+                        .position(c)
+                }
+                hand(ink, width: 9, length: size * 0.25, turn: Double(hour % 12) * 30 + Double(minute) / 2).position(c)
+                hand(accent, width: 6, length: size * 0.36, turn: Double(minute) * 6).position(c)
+                Circle().fill(accent).frame(width: 18, height: 18).position(c)
+            }
+            .animation(.spring(response: 0.45, dampingFraction: 0.75), value: hour * 60 + minute)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func hand(_ color: Color, width: CGFloat, length: CGFloat, turn: Double) -> some View {
+        Capsule().fill(color).frame(width: width, height: length).offset(y: -length / 2).rotationEffect(.degrees(turn))
+    }
+}
+
 // MARK: - Dane ekranu
 
 struct DayState: Decodable, Equatable {
@@ -132,12 +487,21 @@ struct DayState: Decodable, Equatable {
         let key, small, title, text: String
         let buttons, links: [Link]
     }
+    struct Meal: Decodable, Equatable {
+        let key, name, time, text, photo: String
+        let done, now: Bool
+        let toggle: Int
+        let buttons: [Link]
+    }
     struct Tab: Decodable, Equatable {
         let key, label: String
         let act: Int
     }
 
-    let name, date: String
+    let page, name, date, notice: String
+    let kid, gear: Link?
+    let add, dishes: Int
+    let meals: [Meal]
     let dark: Bool
     let score, level, levelAct, lazyAct, water, goal, waterAct: Int
     let colors: Colors
@@ -370,12 +734,91 @@ struct Press: ButtonStyle {
     }
 }
 
+// MARK: - Posiłek
+
+private struct MealRow: View {
+    let meal: DayState.Meal
+    let p: Palette
+    @ObservedObject var model: DayModel
+    @State private var open = false
+
+    private static let photos = NSCache<NSString, UIImage>()
+
+    private var photo: UIImage? {
+        guard let comma = meal.photo.firstIndex(of: ",") else { return nil }
+        let id = "\(meal.photo.count)-\(meal.photo.suffix(48))" as NSString
+        if let ready = Self.photos.object(forKey: id) { return ready }
+        guard let data = Data(base64Encoded: String(meal.photo[meal.photo.index(after: comma)...]), options: .ignoreUnknownCharacters),
+              let image = UIImage(data: data) else { return nil }
+        Self.photos.setObject(image, forKey: id)
+        return image
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 14) {
+                Button { withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { open.toggle() }; Buzz.play("tap") } label: {
+                    HStack(spacing: 14) {
+                        Group {
+                            if let photo = photo {
+                                Image(uiImage: photo).resizable().scaledToFill()
+                            } else {
+                                Image(systemName: "fork.knife").font(.system(size: 22, weight: .semibold)).foregroundColor(p.mu)
+                            }
+                        }
+                        .frame(width: 60, height: 60)
+                        .background(p.bg)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(meal.name).font(.system(size: 18, weight: .heavy)).foregroundColor(p.ink)
+                            Text(meal.text).font(.system(size: 15)).foregroundColor(p.mu).lineLimit(open ? nil : 2).multilineTextAlignment(.leading)
+                            Text(meal.now ? "\(meal.time), teraz" : meal.time)
+                                .font(.system(size: 13, weight: .bold)).monospacedDigit().foregroundColor(meal.now ? p.deep : p.mu)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                }
+                .buttonStyle(Press())
+                .accessibilityHint("Pokazuje czynności")
+                Button { model.act(meal.toggle, "ok") } label: {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 20, weight: .heavy))
+                        .foregroundColor(meal.done ? .night : p.line)
+                        .frame(width: 50, height: 50)
+                        .background(Circle().fill(meal.done ? Color(css: "", 0x45B39D) : .clear))
+                        .overlay(Circle().stroke(meal.done ? Color.clear : p.line, lineWidth: 2.5))
+                }
+                .buttonStyle(Press())
+                .accessibilityLabel(meal.done ? "Zjedzone, cofnij" : "Potwierdź zjedzenie")
+            }
+            .padding(14)
+            if open {
+                VStack(spacing: 0) {
+                    ForEach(Array(meal.buttons.enumerated()), id: \.offset) { _, b in
+                        Divider().overlay(p.line)
+                        Button { model.act(b.act) } label: {
+                            Text(b.label).font(.system(size: 16, weight: .bold)).foregroundColor(p.ink)
+                                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                        }
+                        .buttonStyle(Press())
+                    }
+                }
+                .padding(.horizontal, 18)
+                .padding(.bottom, 6)
+            }
+        }
+        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(p.card))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(meal.now ? p.accent : .clear, lineWidth: 2))
+    }
+}
+
 // MARK: - Ekran
 
 struct DayScreen: View {
     @ObservedObject var model: DayModel
     // Podgląd w przełączniku aplikacji nie pokazuje danych.
     @State private var covered = false
+    @State private var toast = false
 
     var body: some View {
         let s = model.state
@@ -386,21 +829,73 @@ struct DayScreen: View {
                 VStack(spacing: 14) {
                     header(s, p)
                     week(s, p)
-                    rings(s, p)
-                    water(s, p)
-                    ForEach(s.cards, id: \.key) { card($0, p) }
+                    if s.page == "food" {
+                        food(s, p)
+                    } else {
+                        ForEach(s.cards.filter { $0.key == "train" }, id: \.key) { card($0, p) }
+                        rings(s, p)
+                        water(s, p)
+                        ForEach(s.cards.filter { $0.key != "train" }, id: \.key) { card($0, p) }
+                    }
                 }
                 .padding(.horizontal, 14)
                 .padding(.bottom, 104)
             }
-            tabs(s, p)
+            VStack(spacing: 10) {
+                if toast && !s.notice.isEmpty {
+                    Text(s.notice)
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(.night)
+                        .padding(.horizontal, 18)
+                        .frame(minHeight: 46)
+                        .background(Capsule().fill(p.accent))
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+                tabs(s, p)
+            }
             if covered {
                 p.bg.ignoresSafeArea()
                 Text("VitaUp").font(.title2.bold()).foregroundColor(p.ink).frame(maxHeight: .infinity)
             }
         }
+        .onAppear { show(s.notice) }
+        .onChange(of: s.notice) { show($0) }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in covered = true }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in covered = false }
+    }
+
+    private func show(_ notice: String) {
+        withAnimation(.spring(response: 0.4)) { toast = !notice.isEmpty }
+        guard !notice.isEmpty else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.8) {
+            if model.state.notice == notice { withAnimation { toast = false } }
+        }
+    }
+
+    private func food(_ s: DayState, _ p: Palette) -> some View {
+        VStack(spacing: 12) {
+            Button { model.act(s.add) } label: {
+                Label("Zapisz posiłek", systemImage: "plus")
+                    .font(.system(size: 18, weight: .heavy))
+                    .foregroundColor(.night)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(p.accent))
+            }
+            .buttonStyle(Press())
+            ForEach(s.meals, id: \.key) { MealRow(meal: $0, p: p, model: model) }
+            Button { model.act(s.dishes) } label: {
+                HStack {
+                    Label("Dania dla mnie", systemImage: "book.fill").font(.system(size: 17, weight: .heavy))
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold))
+                }
+                .foregroundColor(p.ink)
+                .padding(.horizontal, 18)
+                .frame(minHeight: 58)
+                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(p.card))
+            }
+            .buttonStyle(Press())
+        }
     }
 
     private func header(_ s: DayState, _ p: Palette) -> some View {
@@ -428,10 +923,27 @@ struct DayScreen: View {
                     .frame(minHeight: 44)
                 }
                 .buttonStyle(Press())
+                if let gear = s.gear {
+                    Button { model.act(gear.act) } label: {
+                        Image(systemName: "gearshape.fill").font(.system(size: 20, weight: .semibold)).frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(Press())
+                    .accessibilityLabel("Ustawienia")
+                }
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text("Hej, \(s.name)!").font(.system(size: 29, weight: .heavy)).tracking(-0.6)
+                Text(s.page == "food" ? "Posiłki" : "Hej, \(s.name)!").font(.system(size: 29, weight: .heavy)).tracking(-0.6)
                 Text(s.date).font(.system(size: 15)).foregroundColor(.white.opacity(0.8))
+            }
+            if let kid = s.kid, s.page == "home" {
+                Button { model.act(kid.act) } label: {
+                    Label(kid.label, systemImage: "person.fill")
+                        .font(.system(size: 15, weight: .bold))
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 44)
+                        .background(Capsule().fill(Color.white.opacity(0.14)))
+                }
+                .buttonStyle(Press())
             }
         }
         .foregroundColor(.white)
@@ -516,7 +1028,7 @@ struct DayScreen: View {
     }
 
     private func card(_ c: DayState.Card, _ p: Palette) -> some View {
-        let word = c.key == "word"
+        let word = c.key == "word" || c.key == "rest"
         let main = c.key == "grow" ? p.grow : p.accent
         return VStack(alignment: .leading, spacing: 10) {
             if !c.small.isEmpty {
@@ -572,7 +1084,7 @@ struct DayScreen: View {
                         Image(systemName: tabIcon(t.key)).font(.system(size: 21, weight: .semibold)).frame(height: 26)
                         Text(t.label).font(.system(size: 12, weight: .bold))
                     }
-                    .foregroundColor(t.key == "home" ? p.ink : p.mu)
+                    .foregroundColor(t.key == s.page ? p.ink : p.mu)
                     .frame(maxWidth: .infinity, minHeight: 58)
                 }
                 .buttonStyle(Press())
@@ -588,6 +1100,8 @@ struct DayScreen: View {
 #if DEBUG
 // Podgląd na fikcyjnych danych, tylko w kompilacji testowej: uruchomienie z -VitaUpDayPreview jasny|ciemny|plus.
 enum DayPreview {
+    static var clock: Bool { UserDefaults.standard.string(forKey: "VitaUpDayPreview") == "zegar" }
+
     static var screen: DayScreen? {
         guard let kind = UserDefaults.standard.string(forKey: "VitaUpDayPreview"),
               var text = String(data: Data(sample.utf8), encoding: .utf8) else { return nil }
@@ -597,6 +1111,7 @@ enum DayPreview {
                 text = text.replacingOccurrences(of: a, with: b)
             }
         }
+        if kind == "posilki" { text = text.replacingOccurrences(of: "\"page\": \"home\"", with: "\"page\": \"food\"") }
         guard let state = try? JSONDecoder().decode(DayState.self, from: Data(text.utf8)) else { return nil }
         let model = DayModel(state: state)
         model.plusOpen = kind == "plus"
@@ -604,7 +1119,7 @@ enum DayPreview {
     }
 
     private static let sample = #"""
-{"name": "Tomek", "date": "niedziela, 27 grudnia", "dark": false, "score": 57, "level": 3, "levelAct": 13, "lazyAct": 14, "water": 5, "goal": 8, "waterAct": 15, "colors": {"bg": "#EBF0F2", "card": "#FFFFFF", "ink": "#0F1D24", "mu": "#4C5E67", "line": "#DDE5E9", "accent": "#FF9A5A", "deep": "#16697A", "head": "#0F1D24", "head2": "#22353F", "grow": "#F2A0BF"}, "week": [{"wd": "pon", "num": "21", "on": false, "off": false, "ok": true, "act": 0}, {"wd": "wt", "num": "22", "on": false, "off": false, "ok": false, "act": 1}, {"wd": "śr", "num": "23", "on": false, "off": false, "ok": true, "act": 2}, {"wd": "czw", "num": "24", "on": false, "off": false, "ok": true, "act": 3}, {"wd": "pt", "num": "25", "on": false, "off": false, "ok": false, "act": 4}, {"wd": "sob", "num": "26", "on": false, "off": false, "ok": true, "act": 5}, {"wd": "niedz", "num": "27", "on": true, "off": false, "ok": false, "act": 6}], "rings": [{"key": "food", "label": "Posiłki", "value": "3/5", "more": "0 / 5", "f": 0.6, "color": "#45B5A0", "act": 16}, {"key": "move", "label": "Ruch", "value": "35 min", "more": "0 / 30 min", "f": 1, "color": "#F2702E", "act": 17}, {"key": "water", "label": "Woda", "value": "5/8", "more": "1 / 8 szkl.", "f": 0.62, "color": "#2F9BD6", "act": 18}, {"key": "sleep", "label": "Sen", "value": "7 h 10", "more": "Zapisz sen", "f": 0.92, "color": "#7563E8", "act": 19}, {"key": "grow", "label": "Rozwój", "value": "2/3", "more": "0 / 3", "f": 0.67, "color": "#F2A0BF", "act": 20}], "plus": [{"label": "Posiłek", "key": "food", "act": 7}, {"label": "Ruch", "key": "move", "act": 8}, {"label": "Woda, +1", "key": "water", "act": 9}, {"label": "Oddech", "key": "calm", "act": 10}, {"label": "Sen", "key": "sleep", "act": 11}, {"label": "Trening", "key": "train", "act": 12}], "cards": [{"key": "train", "small": "Trening", "title": "Wybierz dni i godzinę. O resztę zadba przypomnienie.", "text": "", "buttons": [{"label": "Zaplanuj ruch", "act": 21}], "links": []}, {"key": "grow", "small": "Krok na dziś", "title": "Jeśli wrócę z pracy, to od razu zakładam buty.", "text": "Mogę wrócić do celu po przerwie.", "buttons": [{"label": "Jak poszło?", "act": 22}], "links": [{"label": "Konsekwencja: tydzień 5 z 9", "act": 22}]}, {"key": "word", "small": "Dobre słowo", "title": "Pierwszy krok zrobiony. Następny będzie lżejszy.", "text": "Za: 1 szklanka wody", "buttons": [{"label": "Zachowaj", "act": 23}], "links": []}], "tabs": [{"key": "home", "label": "Dziś", "act": 24}, {"key": "food", "label": "Posiłki", "act": 25}, {"key": "quick", "label": "Dodaj", "act": 26}, {"key": "club", "label": "Poziom", "act": 27}, {"key": "more", "label": "Więcej", "act": 28}]}
+{"page": "home", "notice": "", "kid": {"label": "Dziennik: dziecko", "act": 0}, "gear": {"label": "", "act": 0}, "add": 0, "dishes": 0, "meals": [{"key": "śn", "name": "Śniadanie", "time": "7:00", "text": "Owsianka z borówkami i orzechami", "done": true, "now": false, "photo": "", "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "d2", "name": "II śniadanie", "time": "10:00", "text": "Jogurt naturalny", "done": true, "now": false, "photo": "", "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "ob", "name": "Obiad", "time": "13:00", "text": "Zupa pomidorowa, makaron pełnoziarnisty", "done": false, "now": true, "photo": "", "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "prz", "name": "Przekąska", "time": "16:00", "text": "Brak wpisu", "done": false, "now": false, "photo": "", "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "kol", "name": "Kolacja", "time": "19:00", "text": "Brak wpisu", "done": false, "now": false, "photo": "", "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}], "name": "Tomek", "date": "niedziela, 27 grudnia", "dark": false, "score": 57, "level": 3, "levelAct": 13, "lazyAct": 14, "water": 5, "goal": 8, "waterAct": 15, "colors": {"bg": "#EBF0F2", "card": "#FFFFFF", "ink": "#0F1D24", "mu": "#4C5E67", "line": "#DDE5E9", "accent": "#FF9A5A", "deep": "#16697A", "head": "#0F1D24", "head2": "#22353F", "grow": "#F2A0BF"}, "week": [{"wd": "pon", "num": "21", "on": false, "off": false, "ok": true, "act": 0}, {"wd": "wt", "num": "22", "on": false, "off": false, "ok": false, "act": 1}, {"wd": "śr", "num": "23", "on": false, "off": false, "ok": true, "act": 2}, {"wd": "czw", "num": "24", "on": false, "off": false, "ok": true, "act": 3}, {"wd": "pt", "num": "25", "on": false, "off": false, "ok": false, "act": 4}, {"wd": "sob", "num": "26", "on": false, "off": false, "ok": true, "act": 5}, {"wd": "niedz", "num": "27", "on": true, "off": false, "ok": false, "act": 6}], "rings": [{"key": "food", "label": "Posiłki", "value": "3/5", "more": "0 / 5", "f": 0.6, "color": "#45B5A0", "act": 16}, {"key": "move", "label": "Ruch", "value": "35 min", "more": "0 / 30 min", "f": 1, "color": "#F2702E", "act": 17}, {"key": "water", "label": "Woda", "value": "5/8", "more": "1 / 8 szkl.", "f": 0.62, "color": "#2F9BD6", "act": 18}, {"key": "sleep", "label": "Sen", "value": "7 h 10", "more": "Zapisz sen", "f": 0.92, "color": "#7563E8", "act": 19}, {"key": "grow", "label": "Rozwój", "value": "2/3", "more": "0 / 3", "f": 0.67, "color": "#F2A0BF", "act": 20}], "plus": [{"label": "Posiłek", "key": "food", "act": 7}, {"label": "Ruch", "key": "move", "act": 8}, {"label": "Woda, +1", "key": "water", "act": 9}, {"label": "Oddech", "key": "calm", "act": 10}, {"label": "Sen", "key": "sleep", "act": 11}, {"label": "Trening", "key": "train", "act": 12}], "cards": [{"key": "train", "small": "Trening", "title": "Wybierz dni i godzinę. O resztę zadba przypomnienie.", "text": "", "buttons": [{"label": "Zaplanuj ruch", "act": 21}], "links": []}, {"key": "grow", "small": "Krok na dziś", "title": "Jeśli wrócę z pracy, to od razu zakładam buty.", "text": "Mogę wrócić do celu po przerwie.", "buttons": [{"label": "Jak poszło?", "act": 22}], "links": [{"label": "Konsekwencja: tydzień 5 z 9", "act": 22}]}, {"key": "word", "small": "Dobre słowo", "title": "Pierwszy krok zrobiony. Następny będzie lżejszy.", "text": "Za: 1 szklanka wody", "buttons": [{"label": "Zachowaj", "act": 23}], "links": []}], "tabs": [{"key": "home", "label": "Dziś", "act": 24}, {"key": "food", "label": "Posiłki", "act": 25}, {"key": "quick", "label": "Dodaj", "act": 26}, {"key": "club", "label": "Poziom", "act": 27}, {"key": "more", "label": "Więcej", "act": 28}]}
 """#
 }
 #endif

@@ -26,6 +26,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>VitaUp ustawia budzik przed treningiem i na pobudkę, gdy o to poprosisz.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Aparat skanuje kod QR, aby połączyć ten telefon z profilem dziecka w VitaUp.</string>
 	<key>UIApplicationSceneManifest</key>

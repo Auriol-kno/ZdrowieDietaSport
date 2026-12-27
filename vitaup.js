@@ -672,7 +672,7 @@ function vuHome(){
   const writable=vuWritable();
   const hero=progress?`<button type="button" class="vu-hero-coin${progress.good?' earned':''}" data-vu="page" data-page="club"><span class="vu-hero-top"><small>${progress.good?'MONETA ZDOBYTA':'MONETA DNIA'}</small>${vuStreakChip(streak)}</span><span class="vu-hero-main"><i class="vu-coin vu-coin-big ${progress.good?'earned':''}" aria-hidden="true">${!vuOwnDay()&&Number(rw().perDay)>0?`${esc(String(rw().perDay))}<small>★</small>`:'★'}</i><span><strong>${progress.good?'Brawo! Dzień zaliczony':remaining.length===1?'Jeszcze 1 krok do monety':remaining.length&&vuEn()?`${remaining.length} steps left to the coin`:remaining.length?`Jeszcze ${remaining.length} ${remaining.length<5?'kroki':'kroków'} do monety`:'Zdobądź monetę za ten dzień'}</strong><em>${progress.good?'Moneta jest w Twojej kolekcji · zobacz Klub':remaining.slice(0,2).map(s=>esc(s.miss)).join(' · ')}</em></span></span><span class="vu-steps">${progress.steps.map(s=>`<i class="${s.ok?'ok':''}">${s.ok?vuIcon('check'):''}${esc(s.label)}</i>`).join('')}</span></button>`:'';
   const quick=writable?`<section class="vu-quick" aria-label="${vuT('Szybkie dodawanie')}"><button type="button" data-vu="page" data-page="add-meal"><i class="vu-q-food">${vuIcon('plus')}</i>${vuT('Posiłek')}</button><button type="button" data-vu="water" data-delta="1"><i class="vu-q-water">+1</i>${vuT('Woda')}</button><button type="button" data-vu="page" data-page="move"><i class="vu-q-move">${vuIcon('plus')}</i>${vuT('Ruch')}</button><button type="button" data-vu="page" data-page="sleep"><i class="vu-q-sleep">☾</i>${vuT('Sen')}</button></section>`:'';
-  return vuHeader(`${tr('Hej')}, ${name}!`,progress?.good?'Twój dzień zaliczony. Tak trzymaj!':'Twój dzień. Twój rytm.')+(vu.bubbleOpen?vuMealBubble():'')+(typeof vuTrEntry==='function'?vuTrEntry():'')+vuDayRings(d)+(vuOwnPl()?vuKiHome()+vuLvUpCard()+vuWordCard():'')+(vuOwnPl()&&vuKiData().cur?'':vuMotEntry())+hero+
+  return vuHeader(`${tr('Hej')}, ${name}!`,progress?.good?'Twój dzień zaliczony. Tak trzymaj!':'Twój dzień. Twój rytm.')+(vu.bubbleOpen?vuMealBubble():'')+vuTrEntry()+vuDayRings(d)+vuTrRest()+(vuOwnPl()?vuKiHome()+vuLvUpCard()+vuWordCard():'')+(vuOwnPl()&&vuKiData().cur?'':vuMotEntry())+hero+
     quick+
     `<button type="button" class="vu-challenge${ch.done?' done':''}" data-vu="page" data-page="${vuOwnPl()?'water':'club'}"><span><small>WYZWANIE TYGODNIA</small><strong>${vuT(ch.title)}</strong></span><b>${ch.n}/${ch.goal}</b></button>`+
     (vuOwnPl()?`<button type="button" class="vu-week-card" data-vu="page" data-page="progress">${vuIcon('calendar')}<span><strong>Twój tydzień</strong><small>Dobre dni: ${vuWeekDays().filter(k=>k<=dayKey()&&vuGoodDay(k)).length} z 7</small></span>${vuIcon('chevron','vu-arrow')}</button>`:'')+
@@ -835,7 +835,7 @@ function vuFood(){
       const photo=photosOf(m)[0];
       const thumb=photo&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(photo.src||'');
       const hasEntry=!!(m.items?.length||photosOf(m).length);
-      return `<article class="vu-meal ${status?'logged':''}${key===nextKey?' next':''}"><time>${esc(state.mealTimes?.[key]||time)}</time><div class="vu-meal-thumb">${thumb?`<button type="button" data-action="photo-view" data-meal="${key}" data-i="0" aria-label="${vuT('Powiększ zdjęcie')}"><img src="${esc(photo.src)}" alt="${vuT(name)}"></button>`:vuIcon('food')}</div><div class="vu-meal-info">${key===nextKey?`<b class="vu-now">${vuT('TERAZ')}</b>`:''}<h2>${vuT(name)}</h2><p>${esc(label.text)}</p><small>${status?vuT('Zjedzone'):hasEntry?vuT('Do potwierdzenia'):label.planned?vuT('Plan'):vuT('Brak wpisu')}</small></div>${vuWritable()?`<button type="button" class="vu-status" data-vu="toggle-meal" data-key="${key}" aria-label="${vuT(status?'Cofnij potwierdzenie':'Potwierdź zjedzenie')}: ${vuT(name)}" aria-pressed="${status}">${status?vuIcon('check'):''}<em aria-hidden="true">${vuT(status?'Zjedzone':'Potwierdź')}</em></button><button type="button" class="vu-edit-meal" data-vu="${hasEntry?'edit-meal':'meal'}" data-key="${key}" aria-label="${vuT(hasEntry?'Edytuj szczegóły':'Dodaj szczegóły')}: ${vuT(name)}">${hasEntry?vuIcon('food'):vuIcon('plus')}<span>${hasEntry?'Edytuj':'Dodaj szczegóły'}</span></button><button type="button" class="vu-propose" data-vu="propose" data-key="${key}" aria-label="${vuT(vuProposes()?'Zaproponuj danie na jutro':'Zaplanuj danie na jutro')}: ${vuT(name)}">${vuIcon('calendar')}<span>${vuT(vuProposes()?'Zaproponuj na jutro':'Zaplanuj na jutro')}</span></button>${hasEntry?`<div class="vu-row-actions"><button type="button" data-vu="remove-meal" data-key="${key}">${vuT('Usuń wpis')}</button>${photosOf(m).map((_,i)=>`<button type="button" data-vu="remove-photo" data-key="${key}" data-index="${i}">${vuT('Usuń zdjęcie')} ${i+1}</button>`).join('')}</div>`:''}`:`<span class="vu-status" aria-label="${status?vuT('Zjedzone'):vuT('Niepotwierdzone')}">${status?vuIcon('check'):''}</span>`}</article>`;
+      return `<article class="vu-meal ${status?'logged':''}${key===nextKey?' next':''}"><div class="vu-meal-thumb">${thumb?`<button type="button" data-action="photo-view" data-meal="${key}" data-i="0" aria-label="${vuT('Powiększ zdjęcie')}"><img src="${esc(photo.src)}" alt="${vuT(name)}"></button>`:vuIcon('food')}</div><div class="vu-meal-info"><h2>${vuT(name)}</h2><p>${esc(label.text)}</p><small><time>${esc(state.mealTimes?.[key]||time)}</time>${key===nextKey?`, <b class="vu-now">${vuT('teraz')}</b>`:!status&&label.planned?`, ${vuT('Plan').toLowerCase()}`:''}</small></div>${vuWritable()?`<button type="button" class="vu-status" data-vu="toggle-meal" data-key="${key}" aria-label="${vuT(status?'Cofnij potwierdzenie':'Potwierdź zjedzenie')}: ${vuT(name)}" aria-pressed="${status}">${status?vuIcon('check'):''}<em aria-hidden="true">${vuT(status?'Zjedzone':'Potwierdź')}</em></button><button type="button" class="vu-edit-meal" data-vu="${hasEntry?'edit-meal':'meal'}" data-key="${key}" aria-label="${vuT(hasEntry?'Edytuj szczegóły':'Dodaj szczegóły')}: ${vuT(name)}">${hasEntry?vuIcon('food'):vuIcon('plus')}<span>${hasEntry?'Edytuj':'Dodaj szczegóły'}</span></button><button type="button" class="vu-propose" data-vu="propose" data-key="${key}" aria-label="${vuT(vuProposes()?'Zaproponuj danie na jutro':'Zaplanuj danie na jutro')}: ${vuT(name)}">${vuIcon('calendar')}<span>${vuT(vuProposes()?'Zaproponuj na jutro':'Zaplanuj na jutro')}</span></button>${hasEntry?`<div class="vu-row-actions"><button type="button" data-vu="remove-meal" data-key="${key}">${vuT('Usuń wpis')}</button>${photosOf(m).map((_,i)=>`<button type="button" data-vu="remove-photo" data-key="${key}" data-index="${i}">${vuT('Usuń zdjęcie')} ${i+1}</button>`).join('')}</div>`:''}`:`<span class="vu-status" aria-label="${status?vuT('Zjedzone'):vuT('Niepotwierdzone')}">${status?vuIcon('check'):''}</span>`}</article>`;
     }).join('')}</section>`+
     (vuWritable()?'':`<p class="vu-footnote">${vuT('Nowe wpisy wprowadź na koncie rodziny. Tutaj odświeżysz i obejrzysz dziennik.')}</p>`)+
     `<button type="button" class="vu-secondary" data-tab="przepisy">${vuIcon('recipe')}${vuT('Dania dla mnie')}</button>`;
@@ -1025,7 +1025,7 @@ function vuAlerts(){
 
 function vuMore(){
   return vuHeader('Więcej','Wszystkie Twoje funkcje w jednym miejscu.')+(typeof vuStartCard==='function'?vuStartCard():'')+
-    (vuNatCan()?`<div class="vu-stack"><button type="button" class="vu-link" data-vu="nat-open">${vuIcon('bolt')}<span><strong>Mój dzień w Swift (próba)</strong><small>Ten sam dzień, drugi sposób rysowania. Porównaj płynność.</small></span>${vuIcon('chevron','vu-arrow')}</button></div>`:'')+
+    (vuNatCan()?`<section class="vu-mot-box vu-tr vu-own-box"><button type="button" class="vu-tr-sw" role="switch" aria-checked="${vuNatPref()}" data-vu="nat-open"><span><strong>Ekrany w Swift</strong><small>Mój dzień i Posiłki w szybszej wersji na iPhone’a</small></span><i aria-hidden="true"></i></button></section>`:'')+
     `<div class="vu-stack">${typeof vuOwnPl==='function'&&vuOwnPl()?vuPage('train','Trening','dumbbell','Plan, seria i przypomnienia')+vuPage('grow','Rozwój','star','Jeden kierunek na 9 tygodni')+vuPage('motiva','MOTIVA','bolt','Myśl na dziś, ćwiczenia i programy'):''}${vuPage('sleep','Mój sen','clock',(()=>{const z=vuSleepData();return z.bed+'–'+z.wake;})())}${vuPage('timer','Licznik treningowy','bolt')}${vuPage('progress','Twój tydzień','star')}${vuPage('move','Ruch','move')}${vuPage('water','Woda','water')}${vuPage('plan','Plan dnia','calendar')}${vuPage('club',vuOwnPl()?'Twój poziom':'Klub','club')}<button type="button" class="vu-link" data-tab="przepisy">${vuIcon('recipe')}<span><strong>${vuT('Dania dla mnie')}</strong><small>${vuT('Przepisy i pomysły')}</small></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-tab="sprawdz">${vuIcon('search')}<span><strong>${vuT('Sprawdź produkt')}</strong><small>${vuT('Zalecenia specjalisty')}</small></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-action="cal-peek">${vuIcon('calendar')}<span><strong>${vuT('Kalendarz')}</strong></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-action="open-settings">${vuIcon('family')}<span><strong>${vuT('Rodzina i ustawienia')}</strong><small>${vuT('Przypomnienia, prywatność, konto i dane')}</small></span>${vuIcon('chevron','vu-arrow')}</button></div><section class="vu-appearance"><h2>${vuT('Wygląd')}</h2><div role="group" aria-label="${vuT('Wygląd')}">${vitaupThemes.map(([id,n])=>`<button type="button" data-action="theme" data-v="${id}" aria-pressed="${state.theme===id}">${vuT(n)}</button>`).join('')}</div></section>`;
 }
 
@@ -1134,7 +1134,7 @@ function vitaupSportClick(t){
   if(a.startsWith('tr-'))return vuTrClick(a,t);
   if(a.startsWith('lazy-'))return vuLazyClick(a,t);
   if(a.startsWith('ki-'))return vuKiClick(a,t);
-  if(a==='nat-open')return void vuNatOpen();
+  if(a==='nat-open')return vuNatSwitch();
   if(a.startsWith('act-'))return vuActClick(a,t);
   if(a==='word-keep')return vuWordKeep();
   if(a==='lv-seen'){vuLvSetSeen(vuLv().lv);return vuGo('club');}
@@ -1909,12 +1909,14 @@ function vuTone(c,t,freq,dur,type,gain){
   o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.03);
 }
 // strong: główny sygnał końca. Bez dźwięku zostaje wibracja, jeśli telefon ją obsługuje.
-function vuBeep(n=1,strong=false,kind=vuSound()){
+// loud: gra też przy wyciszonym iPhonie (licznik, trening, próba dźwięku). Pora posiłku szanuje tryb cichy.
+function vuBeep(n=1,strong=false,kind=vuSound(),loud=true){
   if(kind==='cisza')return vuBuzz(strong?'alert':'tap');
+  if(vuNatSound(kind,n,strong,loud)){if(strong)vuBuzz('alert');return;}
   try{
     const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
     const c=vuBeep.c||(vuBeep.c=new A());
-    if(c.state==='suspended')c.resume();
+    if(c.state!=='running')c.resume();
     const t0=c.currentTime+.03,rep=strong?Math.max(n,3):n,gap=strong?.55:.3;
     for(let i=0;i<rep;i++){
       const t=t0+i*gap;
@@ -1983,7 +1985,7 @@ function vuMealCheck(){
     vuMealRangAdd(key);
     const d=day(),m=d?.meals?.[key];
     if(m&&(m.done||(m.items||[]).length))continue; // posiłek już zapisany
-    vuBeep(2,true,vuMealSound());
+    vuBeep(2,true,vuMealSound(),false);
     if(vu.bubbleOff===vuMealSlot(key)||vu.bubbleOpen)continue;
     vu.notice=tr(`${vuT('Pora na')} ${vuT(name).toLowerCase()}.`);
     if(vu.page==='home'||vu.page==='food')render();

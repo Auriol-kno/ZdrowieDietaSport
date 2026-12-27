@@ -4,7 +4,7 @@ name: VitaUp podgląd Swift
 on:
   push:
     branches:
-      - feature/vitaup-plynnosc-*
+      - feature/vitaup-swift-*
     paths:
       - 'ios/**'
       - '.github/workflows/vitaup-natywny-podglad.yml'
@@ -45,12 +45,9 @@ jobs:
           xcrun simctl install "$device" "$app"
           mkdir -p "$RUNNER_TEMP/out"
           xcrun simctl launch "$device" pl.knoflow.vitaup
-          for t in 20 60 120; do
-            sleep $((t == 20 ? 20 : t == 60 ? 40 : 60))
-            xcrun simctl io "$device" screenshot "$RUNNER_TEMP/out/0-start-$t.png"
-          done
-          xcrun simctl spawn "$device" log show --last 4m --style compact --predicate 'process == "App" AND (eventMessage CONTAINS "⚡️" OR eventMessage CONTAINS[c] "JS Eval" OR eventMessage CONTAINS[c] "terminated")' | tail -40 || true
-          for v in jasny ciemny plus; do
+          sleep 40
+          xcrun simctl io "$device" screenshot "$RUNNER_TEMP/out/0-start.png"
+          for v in jasny ciemny posilki zegar; do
             xcrun simctl terminate "$device" pl.knoflow.vitaup || true
             xcrun simctl launch "$device" pl.knoflow.vitaup -VitaUpDayPreview "$v"
             sleep 12

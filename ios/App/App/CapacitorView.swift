@@ -266,9 +266,17 @@ public final class VitaUpAlarm: CAPPlugin, CAPBridgedPlugin {
             components.minute = minute
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
             center.removePendingNotificationRequests(withIdentifiers: [self.requestId])
-            center.add(UNNotificationRequest(identifier: self.requestId, content: content, trigger: trigger)) { addError in
-                if let addError = addError { call.reject("Alarm failed", nil, addError) }
-                else { call.resolve(["granted": true]) }
+            let notify = {
+                center.add(UNNotificationRequest(identifier: self.requestId, content: content, trigger: trigger)) { addError in
+                    if let addError = addError { call.reject("Alarm failed", nil, addError) }
+                    else { call.resolve(["granted": true]) }
+                }
+            }
+            WakeUp.allowed(ask: true) { ok in
+                guard ok else { return notify() }
+                WakeUp.setMorning(hour: hour, minute: minute, title: title) { done in
+                    if done { call.resolve(["granted": true, "alarm": true]) } else { notify() }
+                }
             }
         }
     }
@@ -320,7 +328,21 @@ public final class VitaUpAlarm: CAPPlugin, CAPBridgedPlugin {
         let items = call.getArray("items", JSObject.self) ?? []
         let ask = call.getBool("ask") ?? false
         let center = UNUserNotificationCenter.current()
+        let alarms = items.filter { ($0["alarm"] as? Bool) == true }
         let schedule: (Bool) -> Void = { granted in
+            WakeUp.allowed(ask: ask && !alarms.isEmpty) { ring in
+            let wake: [WakeUp.Item] = ring ? alarms.compactMap { item in
+                var c = DateComponents()
+                c.year = item["year"] as? Int
+                c.month = item["month"] as? Int
+                c.day = item["day"] as? Int
+                c.hour = item["hour"] as? Int
+                c.minute = item["minute"] as? Int
+                guard let date = Calendar.current.date(from: c), date > Date() else { return nil }
+                return WakeUp.Item(title: (item["title"] as? String) ?? "VitaUp", date: date)
+            } : []
+            WakeUp.replace(wake) {
+            let items = ring ? items.filter { ($0["alarm"] as? Bool) != true } : items
             self.removePlanRequests(center) {
                 guard granted else {
                     call.resolve(["granted": false])
@@ -347,7 +369,9 @@ public final class VitaUpAlarm: CAPPlugin, CAPBridgedPlugin {
                     center.add(UNNotificationRequest(identifier: self.planPrefix + id, content: content, trigger: trigger))
                     added += 1
                 }
-                call.resolve(["granted": true, "count": added])
+                call.resolve(["granted": true, "count": added, "alarms": wake.count])
+            }
+            }
             }
         }
         if ask && !items.isEmpty {
@@ -366,7 +390,9 @@ public final class VitaUpAlarm: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc public func cancelPlan(_ call: CAPPluginCall) {
-        removePlanRequests(UNUserNotificationCenter.current()) { call.resolve(["ok": true]) }
+        WakeUp.replace([]) {
+            self.removePlanRequests(UNUserNotificationCenter.current()) { call.resolve(["ok": true]) }
+        }
     }
 
     private func removePlanRequests(_ center: UNUserNotificationCenter, done: @escaping () -> Void) {
@@ -386,13 +412,14 @@ public final class VitaUpAlarm: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc public func cancel(_ call: CAPPluginCall) {
+        WakeUp.cancelMorning()
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [requestId])
         call.resolve()
     }
 
     @objc public func status(_ call: CAPPluginCall) {
         UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
-            call.resolve(["set": requests.contains { $0.identifier == self.requestId }])
+            call.resolve(["set": WakeUp.hasMorning() || requests.contains { $0.identifier == self.requestId }])
         }
     }
 }

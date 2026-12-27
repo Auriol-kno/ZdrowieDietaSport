@@ -126,6 +126,7 @@ function vuTrLine(x,s){
 /* ---------- głos i przebieg sesji ---------- */
 function vuTrSpeak(text,force=false){
   if(!force&&!vuTrData().voice)return;
+  if(vuNatSpeak(text))return;
   try{const s=window.speechSynthesis;if(!s)return;const u=new SpeechSynthesisUtterance(text);u.lang='pl-PL';const v=s.getVoices().find(y=>/^pl/i.test(y.lang));if(v)u.voice=v;u.rate=.98;s.cancel();s.speak(u);}catch(e){}
 }
 const vuTrElapsed=l=>l.acc+(l.run?Date.now()-l.t0:0);
@@ -195,7 +196,16 @@ function vuTrMoveBox(x){
   const evening=vuTrMin(x.time)<18*60+30&&vuTrNow()<18*60+30;
   return `<div class="vu-tr-move">${evening?vuTrBtn('to','Dziś o 18:30','',` data-key="${esc(x.key)}" data-to="pm"`):''}${vuTrBtn('to',`Jutro o ${esc(x.time.replace(/^0/,''))}`,'',` data-key="${esc(x.key)}" data-to="next"`)}${vuTrBtn('to','Tym razem odpuszczam','',` data-key="${esc(x.key)}" data-to="skip"`)}</div>`;
 }
-function vuTrEntry(){return vuOwnPl()&&journalKey()===dayKey()?vuTrHero(true):'';}
+// Duża karta tylko wtedy, gdy jest co zrobić: sesja trwa, jest dziś albo nie ma jeszcze planu.
+function vuTrFar(){const d=vuTrData();if(d.live||vuTr.done?.iso===dayKey()||!d.plan.some(s=>!s.to))return null;const x=vuTrNext(d);return x&&x.iso!==dayKey()?x:null;}
+function vuTrEntry(){return vuOwnPl()&&journalKey()===dayKey()&&!vuTrFar()?vuTrHero(true):'';}
+// Dzień bez treningu: mówimy to wprost, a następny termin jest tylko informacją pod kręgami.
+function vuTrRest(){
+  const x=vuOwnPl()&&journalKey()===dayKey()?vuTrFar():null;if(!x)return '';
+  const today=dayKey(),n=Math.round((Date.parse(x.iso+'T12:00:00Z')-Date.parse(today+'T12:00:00Z'))/864e5),h=x.time.replace(/^0/,''),was=vuTrSessions(today,today).some(y=>y.done);
+  const when=n===1?'jutro':`${['w poniedziałek','we wtorek','w środę','w czwartek','w piątek','w sobotę','w niedzielę'][vuTrWd(x.iso)]}${n>6?', '+new Date(x.iso+'T12:00:00').toLocaleDateString('pl-PL',{day:'numeric',month:'long'}):`, za ${n} dni`}`;
+  return `<section class="vu-word empty vu-tr-rest"><small>${was?'Dzisiejszy trening zrobiony':'Dziś dzień bez treningu'}</small><strong>${esc(x.kind)} ${when}, o ${esc(h)}.</strong><div class="vu-ki-links"><button type="button" data-vu="page" data-page="train">Plan i godziny${vuIcon('chevron')}</button></div></section>`;
+}
 function vuTrLive(d){
   const l=d.live,e=vuTrElapsed(l),cue=vuTrCues(l).filter(c=>c[0]<=e).at(-1);
   return `<section class="vu-tr-live"><small>${esc(l.kind)} · plan ${l.min} min</small><strong id="vu-tr-time" role="timer">${vuTrFmt(e)}</strong><div class="vu-tr-bar" aria-hidden="true"><i id="vu-tr-bar" style="width:${Math.min(100,100*e/(l.min*60000))}%"></i></div><p id="vu-tr-say" aria-live="polite">${esc(cue?cue[2]:'')}</p>
@@ -214,13 +224,14 @@ function vuTrGoal(d){
   return `<section class="vu-tr-race"><div><small>${esc(r.name)}</small>${vuTrBtn('goal','Zmień','vu-mot-text')}</div><h2>${r.days>14?`${r.weeks} ${vuTrPl(r.weeks,'tydzień','tygodnie','tygodni')} do startu`:r.days>0?`${r.days} ${r.days===1?'dzień':'dni'} do startu`:r.days===0?'Dzień startu':'Po starcie'}</h2>${r.days>0?`<p><b>${r.left} ${vuTrPl(r.left,'sesja','sesje','sesji')}</b> w planie do tego dnia.</p>`:''}<p>${esc(r.say)}</p></section>`;
 }
 const vuTrDaysText=days=>days.length===7?'Codziennie':days.map(i=>VU_TR_DAYS[i]).join(', ');
+const vuTrBefore=t=>{const m=(vuTrMin(t)-15+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0');};
 function vuTrForm(){
   const f=vuTr.form,on=(a,b)=>` aria-pressed="${a===b}"`;
-  const known=['06:00','18:00','18:30','19:00'];
   return `<section class="vu-mot-box vu-tr-form"><h3>${f.id?'Zmień trening':'Nowy trening'}</h3>
     <h4>Co robisz?</h4><div class="vu-mot-cats" role="group" aria-label="Rodzaj ruchu">${VU_TR_KINDS.map(([k])=>`<button type="button" data-vu="tr-f" data-k="kind" data-v="${esc(k)}"${on(f.kind,k)}>${esc(k)}</button>`).join('')}</div>
     <h4>W które dni?</h4><div class="vu-tr-wd" role="group" aria-label="Dni tygodnia">${VU_TR_DAYS.map((l,i)=>`<button type="button" data-vu="tr-f" data-k="day" data-v="${i}" aria-label="${VU_TR_DAYS_L[i]}" aria-pressed="${f.days.includes(i)}">${l}</button>`).join('')}</div>
-    <h4>O której?</h4><div class="vu-mot-cats" role="group" aria-label="Godzina">${known.map(t=>`<button type="button" data-vu="tr-f" data-k="time" data-v="${t}"${on(f.time,t)}>${t.replace(/^0/,'')}</button>`).join('')}</div><label>Inna godzina<input type="time" id="vu-tr-time-in" value="${esc(f.time)}"></label>
+    <h4>O której?</h4>${vuNat()?`<button type="button" class="vu-tr-clock" data-vu="tr-clock" aria-label="Zmień godzinę, teraz ${esc(f.time)}"><strong>${esc(f.time.replace(/^0/,''))}</strong><span>Ustaw na zegarze</span></button>`:`<label class="vu-tr-clock">Godzina treningu<input type="time" id="vu-tr-time-in" value="${esc(f.time)}"></label>`}
+    ${vuTrSwitch('pre','Budzik 15 minut przed',`${f.days.length?'W te dni o ':'O '}${vuTrBefore(f.time)}`,vuRem().pre)}
     <h4>Jak długo?</h4><div class="vu-mot-cats" role="group" aria-label="Czas">${[20,30,45,60,90].map(m=>`<button type="button" data-vu="tr-f" data-k="min" data-v="${m}"${on(f.min,m)}>${m} min</button>`).join('')}</div>
     <p class="vu-tr-sum">${f.days.length?`${esc(vuTrDaysText(f.days))} o ${esc(f.time.replace(/^0/,''))}: ${esc(f.kind.toLowerCase())}, ${f.min} min.`:'Wybierz przynajmniej jeden dzień.'}</p>
     ${vuTrBtn('save','Zapisz w planie','vu-mot-main')}${vuTrBtn('form-x','Anuluj','vu-mot-text')}</section>`;
@@ -235,7 +246,7 @@ function vuTrPage(){
     ${vuTr.form&&!active.length?'':vuTrHero(false)}${missed&&!vuTr.done?`<button type="button" class="vu-mot-text" data-vu="tr-log" data-key="${esc(missed.key)}">Wczorajsza sesja się odbyła? Dopisz ją</button>`:''}
     ${active.length?vuTrWeek(d):''}${vuTr.form?vuTrForm():''}${active.length?vuTrGoal(d):''}
     ${active.length?`<section class="vu-mot-box"><h3>Twój plan</h3>${active.map(s=>`<div class="vu-tr-slot"><button type="button" data-vu="tr-edit" data-id="${esc(s.id)}"><strong>${esc(s.kind)}, ${s.min} min</strong><small>${esc(vuTrDaysText(s.days))} o ${esc(s.time.replace(/^0/,''))}</small></button><button type="button" class="vu-mot-x" data-vu="tr-del" data-id="${esc(s.id)}" aria-label="Usuń z planu: ${esc(s.kind)}">${vuIcon('close')}</button></div>`).join('')}${vuTr.form?'':vuTrBtn('new','Dodaj trening','vu-mot-text')}</section>
-    <section class="vu-mot-box"><h3>Motywacja</h3>${vuTrSwitch('voice','Głos trenera','Mówi na starcie, w trakcie i na końcu sesji',d.voice)}${vuTrSwitch('eve','Wieczorem przed poranną sesją','O 20:30, żeby spakować rzeczy',r.eve)}${vuTrSwitch('pre','30 minut przed sesją','Krótkie zdanie na wyjście z domu',r.pre)}${vuAlarmPlugin()?'':'<p class="vu-mot-sub">Powiadomienia przychodzą w aplikacji na iPhonie.</p>'}</section>`:vuTr.form?'':vuTrBtn('new','Zaplanuj pierwszy trening','vu-mot-main')}</div>`);
+    <section class="vu-mot-box"><h3>Motywacja</h3>${vuTrSwitch('voice','Głos trenera','Mówi na starcie, w trakcie i na końcu sesji',d.voice)}${vuTrSwitch('eve','Wieczorem przed poranną sesją','O 20:30, żeby spakować rzeczy',r.eve)}${vuTrSwitch('pre','Budzik 15 minut przed treningiem','Na iOS 26 dzwoni także w trybie cichym',r.pre)}${vuAlarmPlugin()?'':'<p class="vu-mot-sub">Powiadomienia przychodzą w aplikacji na iPhonie.</p>'}</section>`:vuTr.form?'':vuTrBtn('new','Zaplanuj pierwszy trening','vu-mot-main')}</div>`);
 }
 
 /* ---------- działania ---------- */
@@ -254,11 +265,14 @@ function vuTrClick(a,t){
   if(a==='tr-new'){vuTr.form={kind:'Siłownia',days:[0,2,4],time:'06:00',min:60};return render();}
   if(a==='tr-form-x'){vuTr.form=null;return render();}
   if(a==='tr-edit'){const s=d.plan.find(x=>x.id===t.dataset.id);if(s)vuTr.form={id:s.id,kind:s.kind,days:[...s.days],time:s.time,min:s.min};return render();}
+  if(a==='tr-clock'){
+    const f=vuTr.form,p=vuNat();if(!f||!p)return;
+    return void p.pickTime({time:f.time,alarm:vuRem().pre,dark:document.documentElement.dataset.theme==='sport'}).then(r=>{if(vuTr.form===f&&vuValidTime(r?.time)){f.time=r.time;render();}}).catch(()=>{});
+  }
   if(a==='tr-f'){
     vuTrFields();const f=vuTr.form,v=t.dataset.v;if(!f)return;
     if(t.dataset.k==='kind'&&VU_TR_KINDS.some(([k])=>k===v))f.kind=v;
     if(t.dataset.k==='day'){const i=Number(v);if(i>=0&&i<7)f.days=(f.days.includes(i)?f.days.filter(x=>x!==i):[...f.days,i]).sort();}
-    if(t.dataset.k==='time'&&vuValidTime(v))f.time=v;
     if(t.dataset.k==='min'&&Number(v)>0)f.min=Number(v);
     return render();
   }
@@ -291,16 +305,16 @@ function vuTrClick(a,t){
     d.live={kind,min,iso:today,at:vuLocalTime(),t0:Date.now(),acc:0,run:true};if(!vuTrSave(d))return render();
     vuTr.said={start:true};vuTr.done=null;vuTrSpeak(vuTrCues(d.live)[0][2]);vu.page='train';vuTrTickOn();void vuPlanAlertSync();return top();
   }
-  if(a==='tr-pause'&&d.live){d.live.acc=vuTrElapsed(d.live);d.live.run=false;vuTrSave(d);try{window.speechSynthesis?.cancel();}catch(e){}void vuPlanAlertSync();return render();}
+  if(a==='tr-pause'&&d.live){d.live.acc=vuTrElapsed(d.live);d.live.run=false;vuTrSave(d);if(!vuNatSpeak(''))try{window.speechSynthesis?.cancel();}catch(e){}void vuPlanAlertSync();return render();}
   if(a==='tr-resume'&&d.live){d.live.t0=Date.now();d.live.run=true;vuTrSave(d);vuTrTickOn();void vuPlanAlertSync();return render();}
-  if(a==='tr-voice'){d.voice=!d.voice;vuTrSave(d);if(!d.voice)try{window.speechSynthesis?.cancel();}catch(e){}return render();}
+  if(a==='tr-voice'){d.voice=!d.voice;vuTrSave(d);if(!d.voice&&!vuNatSpeak(''))try{window.speechSynthesis?.cancel();}catch(e){}return render();}
   if(a==='tr-end'&&d.live){
     const l=d.live,min=Math.min(180,Math.round(vuTrElapsed(l)/60000));
     if(min<VU_TR_MIN){vuTr.msg='Zapis działa od 5 minut ruchu. Zostań jeszcze chwilę albo przerwij bez zapisu.';return top();}
     if(!vuTrFinish(l.kind,min,l.at,l.iso))return top();
     const n=vuTrData();n.live=null;vuTrSave(n);vuTr.done.iso=today;vuTrTicker();void vuPlanAlertSync();return top();
   }
-  if(a==='tr-cancel'&&d.live)return void askConfirm({title:'Przerwać bez zapisu?',text:'Czas tej sesji nie trafi do dziennika.',yes:'Przerwij'}).then(ok=>{if(!ok)return;const n=vuTrData();n.live=null;vuTrSave(n);try{window.speechSynthesis?.cancel();}catch(e){}vuTrTicker();void vuPlanAlertSync();render();});
+  if(a==='tr-cancel'&&d.live)return void askConfirm({title:'Przerwać bez zapisu?',text:'Czas tej sesji nie trafi do dziennika.',yes:'Przerwij'}).then(ok=>{if(!ok)return;const n=vuTrData();n.live=null;vuTrSave(n);if(!vuNatSpeak(''))try{window.speechSynthesis?.cancel();}catch(e){}vuTrTicker();void vuPlanAlertSync();render();});
   if(a==='tr-log'){const x=find();if(!x||x.done)return;vuTrFinish(x.kind,x.min,x.time,x.iso);if(vuTr.done)vuTr.done.iso=today;return top();}
   if(a==='tr-short'){const x=find();if(!x||d.live)return;d.live={kind:x.kind,min:VU_TR_SHORT,iso:today,at:vuLocalTime(),t0:Date.now(),acc:0,run:true};if(!vuTrSave(d))return render();vuTr.said={start:true};vuTr.done=null;vuTrSpeak('Tylko dziesięć minut. '+vuTrCues(d.live)[0][2]);vu.page='train';vuTrTickOn();void vuPlanAlertSync();return top();}
   if(a==='tr-move'){vuTr.move=!vuTr.move;return render();}
@@ -322,7 +336,7 @@ function vuTrClick(a,t){
     const k=t.dataset.k;
     if(k==='voice'){d.voice=!d.voice;if(vuTrSave(d)&&d.voice)vuTrSpeak('Tu Twój trener. Do usłyszenia na treningu.',true);return render();}
     if(!['eve','pre','water','grow'].includes(k))return;
-    const r=vuRem();r[k]=!r[k];vuTr.msg=vuRemSave(r)?'':'Nie udało się zapisać ustawienia.';
+    vuTrFields();const r=vuRem();r[k]=!r[k];vuTr.msg=vuRemSave(r)?'':'Nie udało się zapisać ustawienia.';
     void vuPlanAlertSync(r[k]).then(q=>{if(q?.granted===false){vu.notice=vuTr.msg='Włącz powiadomienia dla VitaUp w ustawieniach telefonu.';render();}});return render();
   }
 }
@@ -331,8 +345,8 @@ function vuTrClick(a,t){
 // Lista na 14 dni do przodu. iOS trzyma najwyżej 64 powiadomienia na aplikację, więc nasze ograniczamy do 50.
 function vuPlanAlerts(now=new Date()){
   const d=vuTrData(),r=vuRem(),today=dayKey(),out=[],nowMin=now.getHours()*60+now.getMinutes();
-  const add=(id,iso,min,title,body,p)=>{if(min<0){iso=vuTrAdd(iso,-1);min+=1440;}if(iso<today||(iso===today&&min<=nowMin))return;
-    const [year,month,dd]=iso.split('-').map(Number);out.push({id,year,month,day:dd,hour:Math.floor(min/60),minute:min%60,title,body,p,s:iso+String(min).padStart(4,'0')});};
+  const add=(id,iso,min,title,body,p,alarm=false)=>{if(min<0){iso=vuTrAdd(iso,-1);min+=1440;}if(iso<today||(iso===today&&min<=nowMin))return;
+    const [year,month,dd]=iso.split('-').map(Number);out.push({id,year,month,day:dd,hour:Math.floor(min/60),minute:min%60,title,body,...(alarm?{alarm:true}:{}),p,s:iso+String(min).padStart(4,'0')});};
   if(d.live?.run){
     const l=d.live;for(const [at,k,text] of vuTrCues(l)){if(!['half','last','end'].includes(k))continue;const w=new Date(l.t0-l.acc+at);if(w<=now)continue;
       out.push({id:'live.'+k,year:w.getFullYear(),month:w.getMonth()+1,day:w.getDate(),hour:w.getHours(),minute:w.getMinutes(),second:w.getSeconds(),title:l.kind,body:text,p:0,s:''+k});}
@@ -342,7 +356,7 @@ function vuPlanAlerts(now=new Date()){
     if(x.done||x.skip)continue;
     const m=vuTrMin(x.time),t=x.time.replace(/^0/,''),live=d.live&&x.iso===today;
     if(r.eve&&m<12*60)add('eve.'+x.key,vuTrAdd(x.iso,-1),20*60+30,`Jutro ${t}: ${x.kind}`,vuTrPick(VU_TR_SAY.eve,x.key),1);
-    if(r.pre&&!live)add('pre.'+x.key,x.iso,m-30,`${t}: ${x.kind}, ${x.min} min`,first&&back?vuTrPick(VU_TR_SAY.back,x.key):vuTrPick(m<12*60?VU_TR_SAY.pre_am:VU_TR_SAY.pre_pm,x.key),1);
+    if(r.pre&&!live)add('pre.'+x.key,x.iso,m-15,`${t}: ${x.kind}, ${x.min} min`,first&&back?vuTrPick(VU_TR_SAY.back,x.key):vuTrPick(m<12*60?VU_TR_SAY.pre_am:VU_TR_SAY.pre_pm,x.key),1,true);
     first=false;
   }
   for(let i=0;i<14;i++){
