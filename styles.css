@@ -2588,3 +2588,5 @@ html[data-theme="blush"] body.vitaup-shell .tabs{background:rgba(250,251,253,.97
 .vitaup-shell .vu-tr .vu-tr-clock{display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:76px;padding:10px 18px;border:0;border-radius:20px;background:var(--own-ac)!important;color:#0F1D24!important;font:inherit;font-size:16px;font-weight:750;}
 .vu-tr-clock strong{font-size:42px;line-height:1;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
 .vu-tr .vu-tr-clock input{width:auto!important;border:0!important;background:#fff!important;color:#0F1D24!important;font-size:24px!important;font-weight:850!important;color-scheme:light;}
+.vu-meal :is(.vu-edit-meal,.vu-propose) svg{display:none;}.vitaup-shell .vu-app .vu-meal :is(.vu-edit-meal,.vu-propose,.vu-row-actions button){margin-right:4px;}
+@media(max-width:374px){.vitaup-shell .vu-tr .vu-tr-clock{padding:10px 14px;font-size:14px;}.vu-tr .vu-tr-clock input{min-width:0;max-width:150px;font-size:18px!important;padding:0 8px!important;}}.vu-tr .vu-tr-clock input{min-width:0;}
