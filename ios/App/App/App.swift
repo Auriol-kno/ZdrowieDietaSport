@@ -8,7 +8,9 @@ struct CapacitorApp: App {
 
     @ViewBuilder private var root: some View {
         #if DEBUG
-        if let preview = DayPreview.screen {
+        if DayPreview.clock {
+            ClockSheet(hour: 6, minute: 20, alarm: true) { _ in }
+        } else if let preview = DayPreview.screen {
             preview
         } else {
             CapacitorView()

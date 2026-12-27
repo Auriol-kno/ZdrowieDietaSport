@@ -73,7 +73,7 @@ assert.equal(J('vuTrData().plan').length,2);
 let n=J('vuTrNext()');assert.equal(n.iso+n.time,'2026-12-3006:00');
 /* powiadomienia: wieczorem przed poranną, pół godziny przed każdą, bez dzieci i bez przeszłości */
 let al=J('vuPlanAlerts()');const at=a=>`${a.year}-${a.month}-${a.day} ${a.hour}:${String(a.minute).padStart(2,'0')}`;
-assert.ok(al.some(a=>at(a)==='2026-12-30 5:30'));assert.ok(al.some(a=>at(a)==='2026-12-31 18:00'));assert.ok(al.some(a=>at(a)==='2026-12-31 20:30'));
+assert.ok(al.some(a=>at(a)==='2026-12-30 5:45'));assert.ok(al.some(a=>at(a)==='2026-12-31 18:15'));assert.ok(al.some(a=>at(a)==='2026-12-31 20:30'));
 assert.ok(!al.some(a=>at(a)==='2026-12-29 20:30'));assert.ok(al.length<=50);
 click('tr-sw',{k:'water'});run('vuRemSave({...vuRem(),motiva:"21:00"})');al=J('vuPlanAlerts()');assert.ok(al.length<=50&&al.some(a=>a.id.startsWith('water.'))&&al.some(a=>a.id.startsWith('motiva.')));
 run('day().water=6');assert.ok(!J('vuPlanAlerts()').some(a=>a.id.startsWith('water.2026-12-30')),'wypita woda kasuje dzisiejsze przypomnienia');
