@@ -14,15 +14,16 @@ function vuMorph(a,b){
   if(a.nodeType!==1){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return;}
   for(const n of a.getAttributeNames())if(!b.hasAttribute(n))a.removeAttribute(n);
   for(const n of b.getAttributeNames()){const v=b.getAttribute(n);if(a.getAttribute(n)!==v)a.setAttribute(n,v);}
-  vuMorphKids(a,b);
   // Pola zachowują się jak po pełnym narysowaniu: wartość zawsze bierzemy z nowego widoku.
-  const tag=a.nodeName;
+  // Odczytujemy ją przed przeniesieniem dzieci, bo treść textarea i wybór w select są w dzieciach.
+  const tag=a.nodeName,value=b.value,pick=b.selectedIndex;
+  if(tag==='TEXTAREA'){a.defaultValue=b.defaultValue;if(a.value!==value)a.value=value;return;}
+  vuMorphKids(a,b);
   if(tag==='INPUT'){
     if(a.type==='file'){if(a.value)a.value='';}
-    else if(a.type==='checkbox'||a.type==='radio')a.checked=b.hasAttribute('checked');
-    else{const v=b.getAttribute('value')||'';if(a.value!==b.value)a.value=b.value;else if(a.value!==v&&b.value===v)a.value=v;}
-  }else if(tag==='TEXTAREA'){if(a.value!==b.value)a.value=b.value;}
-  else if(tag==='SELECT'&&a.selectedIndex!==b.selectedIndex)a.selectedIndex=b.selectedIndex;
+    else if(a.type==='checkbox'||a.type==='radio')a.checked=b.checked;
+    else if(a.value!==value)a.value=value;
+  }else if(tag==='SELECT'&&a.selectedIndex!==pick)a.selectedIndex=pick;
 }
 // Wstawiony lub usunięty element (np. komunikat) nie może przesunąć reszty, bo karty rysowałyby się od nowa.
 function vuMorphKids(a,b){
