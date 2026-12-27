@@ -835,7 +835,7 @@ function vuFood(){
       const photo=photosOf(m)[0];
       const thumb=photo&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(photo.src||'');
       const hasEntry=!!(m.items?.length||photosOf(m).length);
-      return `<article class="vu-meal ${status?'logged':''}${key===nextKey?' next':''}"><div class="vu-meal-thumb">${thumb?`<button type="button" data-action="photo-view" data-meal="${key}" data-i="0" aria-label="${vuT('Powiększ zdjęcie')}"><img src="${esc(photo.src)}" alt="${vuT(name)}"></button>`:vuIcon('food')}</div><div class="vu-meal-info"><h2>${vuT(name)}</h2><p>${esc(label.text)}</p><small><time>${esc(state.mealTimes?.[key]||time)}</time>${key===nextKey?`, <b class="vu-now">${vuT('teraz')}</b>`:!status&&label.planned?`, ${vuT('Plan').toLowerCase()}`:''}</small></div>${vuWritable()?`<button type="button" class="vu-status" data-vu="toggle-meal" data-key="${key}" aria-label="${vuT(status?'Cofnij potwierdzenie':'Potwierdź zjedzenie')}: ${vuT(name)}" aria-pressed="${status}">${status?vuIcon('check'):''}<em aria-hidden="true">${vuT(status?'Zjedzone':'Potwierdź')}</em></button><button type="button" class="vu-edit-meal" data-vu="${hasEntry?'edit-meal':'meal'}" data-key="${key}" aria-label="${vuT(hasEntry?'Edytuj szczegóły':'Dodaj szczegóły')}: ${vuT(name)}">${hasEntry?vuIcon('food'):vuIcon('plus')}<span>${hasEntry?'Edytuj':'Dodaj szczegóły'}</span></button><button type="button" class="vu-propose" data-vu="propose" data-key="${key}" aria-label="${vuT(vuProposes()?'Zaproponuj danie na jutro':'Zaplanuj danie na jutro')}: ${vuT(name)}">${vuIcon('calendar')}<span>${vuT(vuProposes()?'Zaproponuj na jutro':'Zaplanuj na jutro')}</span></button>${hasEntry?`<div class="vu-row-actions"><button type="button" data-vu="remove-meal" data-key="${key}">${vuT('Usuń wpis')}</button>${photosOf(m).map((_,i)=>`<button type="button" data-vu="remove-photo" data-key="${key}" data-index="${i}">${vuT('Usuń zdjęcie')} ${i+1}</button>`).join('')}</div>`:''}`:`<span class="vu-status" aria-label="${status?vuT('Zjedzone'):vuT('Niepotwierdzone')}">${status?vuIcon('check'):''}</span>`}</article>`;
+      return `<article class="vu-meal ${status?'logged':''}${key===nextKey?' next':''}"><div class="vu-meal-thumb">${thumb?`<button type="button" data-action="photo-view" data-meal="${key}" data-i="0" aria-label="${vuT('Powiększ zdjęcie')}"><img src="${esc(photo.src)}" alt="${vuT(name)}"></button>`:vuWritable()?`<button type="button" class="vu-meal-tap${hasEntry?' has':''}" data-vu="${hasEntry?'edit-meal':'meal'}" data-key="${key}" aria-label="${vuT(hasEntry?'Edytuj':'Dodaj danie')}: ${vuT(name)}">${vuIcon(hasEntry?'food':'plus')}</button>`:vuIcon('food')}</div><div class="vu-meal-info"${vuWritable()?` data-vu="${hasEntry?'edit-meal':'meal'}" data-key="${key}"`:''}><h2>${vuT(name)}</h2><p>${esc(label.text)}</p><small><time>${esc(state.mealTimes?.[key]||time)}</time>${key===nextKey?`, <b class="vu-now">${vuT('teraz')}</b>`:!status&&label.planned?`, ${vuT('Plan').toLowerCase()}`:''}</small></div>${vuWritable()?`<button type="button" class="vu-status" data-vu="toggle-meal" data-key="${key}" aria-label="${vuT(status?'Cofnij potwierdzenie':'Potwierdź zjedzenie')}: ${vuT(name)}" aria-pressed="${status}">${status?vuIcon('check'):''}<em aria-hidden="true">${vuT(status?'Zjedzone':'Potwierdź')}</em></button><button type="button" class="vu-edit-meal" data-vu="${hasEntry?'edit-meal':'meal'}" data-key="${key}" aria-label="${vuT(hasEntry?'Edytuj':'Dodaj danie')}: ${vuT(name)}">${hasEntry?vuIcon('food'):vuIcon('plus')}<span>${vuT(hasEntry?'Edytuj':'Dodaj danie')}</span></button><button type="button" class="vu-propose" data-vu="propose" data-key="${key}" aria-label="${vuT(vuProposes()?'Zaproponuj danie na jutro':'Zaplanuj danie na jutro')}: ${vuT(name)}">${vuIcon('calendar')}<span>${vuT(vuProposes()?'Zaproponuj na jutro':'Zaplanuj na jutro')}</span></button>${hasEntry?`<div class="vu-row-actions"><button type="button" data-vu="remove-meal" data-key="${key}">${vuT('Usuń wpis')}</button>${photosOf(m).map((_,i)=>`<button type="button" data-vu="remove-photo" data-key="${key}" data-index="${i}">${vuT('Usuń zdjęcie')} ${i+1}</button>`).join('')}</div>`:''}`:`<span class="vu-status" aria-label="${status?vuT('Zjedzone'):vuT('Niepotwierdzone')}">${status?vuIcon('check'):''}</span>`}</article>`;
     }).join('')}</section>`+
     (vuWritable()?'':`<p class="vu-footnote">${vuT('Nowe wpisy wprowadź na koncie rodziny. Tutaj odświeżysz i obejrzysz dziennik.')}</p>`)+
     `<button type="button" class="vu-secondary" data-tab="przepisy">${vuIcon('recipe')}${vuT('Dania dla mnie')}</button>`;
@@ -951,7 +951,7 @@ function vuMealForm(){
   if(!vuWritable())return vuFood();
   const options=MEALS.map(([k,n])=>`<option value="${k}"${k===vu.meal?' selected':''}>${vuT(n)}</option>`).join('');
   return vuHeader('Zapisz posiłek','Co było na Twoim talerzu?')+
-    `<form class="vu-form" data-vu-form="meal"><label>${vuT('Posiłek')}<select name="meal">${options}</select></label><fieldset class="vu-fieldset"><legend>${vuT('Co jadłeś?')}</legend>${vuDishRows()}</fieldset><label>${vuT('Rzeczywista godzina')}<input type="time" name="time" value="${esc(vu.edit?.kind==='meal'?vu.edit.row.sportTime||vuLocalTime():vuLocalTime())}" required></label><label class="vu-photo-label">${vuIcon('camera')} ${vuT('Zdjęcie (opcjonalnie)')}<input type="file" name="photo" accept="image/*" class="vu-file"><span class="vu-file-btn" data-empty="${vuT('Dodaj zdjęcie')}">${vuT('Dodaj zdjęcie')}</span></label><p class="vu-footnote">${vuT('Wpisz nazwę lub dodaj zdjęcie. Zmiany rodzinne zsynchronizują się po połączeniu.')}</p><p class="vu-form-error" role="alert"></p><button type="submit" class="vu-primary">${vuIcon('check')}${vuT('Zapisz posiłek')}</button><button type="button" class="vu-secondary" data-vu="page" data-page="food">${vuT('Anuluj')}</button></form>`;
+    `<form class="vu-form" data-vu-form="meal"><label>${vuT('Posiłek')}<select name="meal">${options}</select></label><fieldset class="vu-fieldset"><legend>${vuT('Co jadłeś?')}</legend>${vuDishRows()}</fieldset><label>${vuT('Rzeczywista godzina')}<input type="time" name="time" value="${esc(vu.edit?.kind==='meal'?vu.edit.row.sportTime||vuLocalTime():vuLocalTime())}" required></label><label class="vu-photo-label">${vuIcon('camera')} ${vuT('Zdjęcie (opcjonalnie)')}<input type="file" name="photo" accept="image/*" class="vu-file"><span class="vu-file-btn" data-empty="${vuT('Dodaj zdjęcie')}">${vuT('Dodaj zdjęcie')}</span></label>${vuTogether()}<p class="vu-footnote">${vuT('Wpisz nazwę lub dodaj zdjęcie. Zmiany rodzinne zsynchronizują się po połączeniu.')}</p><p class="vu-form-error" role="alert"></p><button type="submit" class="vu-primary">${vuIcon('check')}${vuT('Zapisz posiłek')}</button><button type="button" class="vu-secondary" data-vu="page" data-page="food">${vuT('Anuluj')}</button></form>`;
 }
 
 function vuMove(){
@@ -1073,6 +1073,7 @@ function vuGo(page,keepEdit=false){
   if(!['home','food','move','water','plan','progress','club','more','quick','add-meal','sleep','timer','sleep-facts','calm','motiva','train','lazy','grow','grow-set','grow-read','grow-eve','grow-week'].includes(page))return;
   if(page.startsWith('grow'))Object.assign(vuKi,{set:null,i:0,pick:null,eve:null,week:null,edit:false,msg:'',drafts:{}});
   if(!keepEdit||page!=='move')vuActReset();
+  vu.withKids=[];
   if(typeof vuMotUi!=='undefined')vuMotUi.focus=false;
   vu.notice='';vu.formToken++;vu.page=page;tab='dzis';addOpen=null;editOpen=null;
   render();window.scrollTo(0,0);
@@ -1095,7 +1096,7 @@ function vitaupSportClick(t){
   if(parent&&!vuOwnDay()&&!parentOk.includes(action)){
     if(action==='page'&&!['home','food','water','move','add-meal'].includes(t.dataset.page))return;
     if(!['page','date','accent'].includes(action)&&(!vuParentJournal()||tab!=='dzis'||
-      !['resolve','filter','sport','act-pick','act-own','act-min','meal','toggle-meal','dish-add','dish-del','water','clear-water','remove-meal','remove-photo','edit-meal','edit-activity','edit-drink','remove-activity','remove-drink','propose'].includes(action)))return;
+      !['resolve','filter','sport','act-pick','act-own','act-min','act-del','meal','toggle-meal','dish-add','dish-del','water','clear-water','remove-meal','remove-photo','edit-meal','edit-activity','edit-drink','remove-activity','remove-drink','propose'].includes(action)))return;
 
   }
   if(action==='accent'&&cur().id===state.meId&&cur().role!=='dziecko'){
@@ -1302,7 +1303,7 @@ async function vitaupSportSubmit(form){
   }
   if(!vuValidTime(time))return fail('Podaj poprawną godzinę.');
   if(button?.disabled)return;
-  const before=JSON.parse(JSON.stringify(state));let saved=null;
+  const before=JSON.parse(JSON.stringify(state));let saved=null;const shared=[];
   const originalState=state, originalDate=journalKey(), profile=cur().id, token=++vu.formToken;
   if(button)button.disabled=true;
   try{
@@ -1326,6 +1327,12 @@ async function vitaupSportSubmit(form){
       }else for(const dish of dishes)(m.items||=[]).push({name:dish,kid:true,sportTime:time});
       if(photo){m.photos=photosOf(m).concat(photo);delete m.photo;}
       m.done=true;m.sportTime=time;d.u=Date.now();vu.dishes=null;
+      for(const id of vuTogetherIds(data)){
+        const kd=day(originalDate,id),km=meal(kd,key),have=new Set((km.items||[]).map(x=>x.name));
+        for(const dish of dishes)if(!have.has(dish))(km.items||=[]).push({name:dish,kid:true,sportTime:time});
+        if(photo){km.photos=photosOf(km).concat(photo);delete km.photo;}
+        km.done=true;km.sportTime=time;kd.u=Date.now();shared.push(id);
+      }
       if(form.dataset.vuStay==='1'){vu.bubbleOpen=false;vu.bubbleOff=vuMealSlot(key);}else vu.page='food';
     }else if(kind==='activity'){
       const min=Number(form.querySelector('#vu-duration-number')?.value||data.get('minutes'));
@@ -1333,7 +1340,10 @@ async function vitaupSportSubmit(form){
       const d=day(originalDate,profile);const entry={name,min,sportTime:time};if(vu.edit?.kind==='activity'){
         if(d.activities?.[vu.edit.index]!==vu.edit.row)return fail('Wpis zmienił się. Otwórz go ponownie.');
         d.activities[vu.edit.index]={...vu.edit.row,...entry};
-      }else (d.activities||=[]).push(entry);d.u=Date.now();vu.page='move';saved={name,min};
+      }else{
+        (d.activities||=[]).push(entry);
+        for(const id of vuTogetherIds(data)){const kd=day(originalDate,id);(kd.activities||=[]).push({...entry});kd.u=Date.now();shared.push(id);}
+      }d.u=Date.now();vu.page='move';saved={name,min};
     }else if(kind==='drink'){
       const ml=Number(data.get('ml'));
       if(!name||name.length>100||!Number.isInteger(ml)||ml<1||ml>3000)return fail('Podaj napój i poprawną ilość.');
@@ -1342,9 +1352,9 @@ async function vitaupSportSubmit(form){
         d.drinks[vu.edit.index]={...vu.edit.row,...entry};
       }else (d.drinks||=[]).push(entry);d.u=Date.now();vu.page='water';
     }else return;
-    if(!vuPersist(before)){state=before;return fail('Brak miejsca lub nierozwiązany konflikt. Wpis nie został zapisany.');}
+    if(!vuPersist(before,[cur().id,...shared])){state=before;return fail('Brak miejsca lub nierozwiązany konflikt. Wpis nie został zapisany.');}
     if(saved){if(vu.ownAct)vuActRemember(saved.name,saved.min);const kept=vuActList().find(x=>x[0]===saved.name||tr(x[0])===saved.name);if(kept){vu.sport=kept[0];vu.duration=saved.min;}vuActReset();}
-    vu.edit=null;vu.notice=tr(vitaup.local?'Zapisano na urządzeniu.':vitaup.demo?'Zapisano w demo.':'Wpis czeka na synchronizację.');render();
+    vu.edit=null;vu.withKids=[];vu.notice=shared.length?tr('Zapisane razem:')+' '+shared.map(id=>pName(state.profiles.find(p=>p.id===id))).join(', '):tr(vitaup.local?'Zapisano na urządzeniu.':vitaup.demo?'Zapisano w demo.':'Wpis czeka na synchronizację.');render();
   }catch(e){fail(e.message||'Nie udało się zapisać wpisu.');}
   finally{if(button)button.disabled=false;}
 }
@@ -1505,13 +1515,16 @@ async function vuResolveConflict(choice){
   try{localStorage.setItem(vuQueueKey(),JSON.stringify(queue));}catch(e){vu.notice='Nie udało się zapisać decyzji.';return render();}
   vu.notice='';render();if(choice==='mine')void vuFlushPending();
 }
-function vuPersist(before){
+// members: czyje dni się zmieniły. Wspólny wpis zapisuje się u wszystkich albo u nikogo.
+function vuPersist(before,members=[cur().id]){
   if(vuFamilyWritable()){
-    const key=journalKey()+'|'+cur().id, prior=before?.days?.[key], queue=vuQueue();
-    if(queue[key]?.conflict){vu.notice='Rozwiąż konflikt przed kolejną zmianą.';return false;}
-    const base=prior?vuCore(prior):{meals:{},water:0,drinks:[],activities:[]};
-    queue[key]||={expected:before?.dayVersions?.[key]||null,base};
-    queue[key].data=vuCore(state.days[key]);
+    const queue=vuQueue(),keys=members.map(id=>journalKey()+'|'+id);
+    if(keys.some(k=>queue[k]?.conflict)){vu.notice='Rozwiąż konflikt przed kolejną zmianą.';return false;}
+    for(const key of keys){
+      const prior=before?.days?.[key],base=prior?vuCore(prior):{meals:{},water:0,drinks:[],activities:[]};
+      queue[key]||={expected:before?.dayVersions?.[key]||null,base};
+      queue[key].data=vuCore(state.days[key]);
+    }
     try{localStorage.setItem(vuQueueKey(),JSON.stringify(queue));void vuFlushPending();return true;}catch(e){return false;}
   }
   if(!vitaup.local)return true;

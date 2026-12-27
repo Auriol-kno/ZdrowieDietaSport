@@ -4,6 +4,13 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+### 28.12.2026 · TestFlight 1232
+- Posiłki (dziecko i rodzic, także Swift): kolorowy plus dodaje danie, widelec i nóż otwierają edycję.
+- Wpis razem z dzieckiem: przełącznik „Razem: imię” w posiłku i ruchu rodzica. Wpis dopisuje się do dnia dziecka (bez nadpisywania i bez podwójnych dań), oba dni idą do kolejki synchronizacji. `vuPersist(before, members)`.
+- „Usuń z koła” usuwa własną aktywność z wybieraka; zapisane wpisy zostają.
+- Swift: logo w nagłówku, powiększanie torów i przycisków jak w Docku, obracanie wskazówek zegara treningu palcem.
+- Długie nazwy w kole zmniejszają czcionkę (`vuFit`).
+
 - 2026-12-27 · Claude · VitaUp 1.5, wydanie TestFlight 1231, cache `zds-v132`. Poprawki po teście na iPhonie. (1) Koło aktywności nie blokuje już przewijania: dzieliło nazwę stylu `.vu-dial` z tarczą snu, która ma `touch-action:none`; teraz `.vu-act-dial`, a palec na liczbie minut też przewija. (2) Zapis w „Ruch” i „Zapisz posiłek” jest przyklejony nad dolnym paskiem, ekrany są zwarte, pole godziny nie wychodzi poza kartę. (3) W Swift wejście do dziennika dziecka jest małe, w prawym górnym rogu i w limonkowym kolorze; „Zwykła wersja” zostaje tylko w „Więcej”. (4) `tools/vitaup-plynnosc-preview.cjs` sprawdza przewijanie palcem i widoczność zapisu na dwóch rozmiarach. Właściciel potwierdził na iPhonie, że dźwięki działają.
 
 - 2026-12-27 · Claude · VitaUp 1.5, wydanie TestFlight 1230, cache `zds-v131`. Po teście właściciela na iPhonie (Swift działa wyraźnie lepiej): (1) „Mój dzień” i „Posiłki” w Swift są domyślne w osobistym profilu rodzica, wyłącznik w „Więcej” (`vitaup.swift.v1`), otwieranie i zamykanie pilnuje `vuNatSync`. (2) W dniu bez treningu nie ma dużej karty z odległym terminem; pod kręgami jest zdanie „Dziś dzień bez treningu” i następny termin (`vuTrRest`). (3) Godzina treningu: zegar z wybierakiem w Swift (`pickTime`), w przeglądarce pole godziny; bez gotowych przycisków. (4) Budzik 15 minut przed treningiem i budzik poranny przez AlarmKit (iOS 26+, dzwoni w trybie cichym), na starszych iOS zwykłe powiadomienie. (5) Dźwięki i głos trenera gra część natywna (`Speaker`), bo WebAudio milkło w trybie cichym i po przerwaniu; sygnał pory posiłku nadal szanuje tryb cichy. Powiadomienia pokazują się też przy otwartej aplikacji. (6) Nowy układ zakładki Posiłki także w wersji zwykłej i u dziecka. Bez zmian w bazie. Do sprawdzenia na iPhonie: budzik, dźwięki, powiadomienia.

@@ -2603,3 +2603,20 @@ html[data-theme="blush"] body.vitaup-shell .tabs{background:rgba(250,251,253,.97
 .vu-form .vu-photo-label{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;}.vu-form .vu-photo-label .vu-file-btn{margin:0;background:var(--bg);}
 /* Palec na liczbie minut przewija ekran; dotknięcie nadal otwiera klawiaturę przez etykietę. */
 .vu-dial-mid input{pointer-events:none;}
+
+/* 28.12 · posiłek otwiera się z ikony, wpis razem z dzieckiem, usuwanie własnej aktywności, powiększanie jak w Docku */
+.vitaup-shell .vu-app .vu-meal .vu-meal-tap{width:58px;height:58px;padding:0;border:0;border-radius:16px;display:grid;place-items:center;background:var(--vu-c-food);color:#0F1D24;box-shadow:none;}
+.vitaup-shell .vu-app .vu-meal .vu-meal-tap.has{background:color-mix(in srgb,var(--vu-c-food) 42%,var(--vu-surface));color:var(--vu-ink);}
+.vu-meal .vu-meal-tap svg{width:27px;height:27px;}.vu-meal-info[data-vu]{cursor:pointer;}
+.vu-together{display:flex;flex-wrap:wrap;gap:8px;}
+.vitaup-shell .vu-app .vu-together label{display:block;position:relative;flex:1 1 auto;}
+.vitaup-shell .vu-app .vu-together input{position:absolute;opacity:0;width:100%;height:100%;margin:0;inset:0;}
+.vu-together span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:16px;border:1.5px solid var(--vu-muted);box-sizing:border-box;font-size:15px;font-weight:750;color:var(--vu-ink);}
+.vu-together svg{width:18px;height:18px;opacity:.25;}.vu-together input:checked+span{background:#C8F04F;border-color:#C8F04F;color:#0F1D24;}.vu-together input:checked+span svg{opacity:1;}.vu-together input:focus-visible+span{outline:2px solid var(--vu-ink);outline-offset:2px;}
+.vitaup-shell .vu-app .vu-act-del{justify-self:center;min-height:44px;padding:0 16px;border:0;background:none;box-shadow:none;color:var(--vu-ink);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;}
+.vu-dial-mid b{max-width:92px;max-height:2.4em;overflow:hidden;}.vu-dial-i span{max-width:100%;overflow-wrap:anywhere;}
+.vu-arc-fill,.vu-arc-track{transition:stroke-dasharray .55s cubic-bezier(.2,.8,.2,1),stroke-width .22s cubic-bezier(.3,1.5,.5,1),opacity .2s;}
+.vu-arc:active :is(.vu-arc-fill,.vu-arc-track){stroke-width:32px;}
+.vitaup-shell :is(.vu-dial-i,.vu-plus-i,.vu-week button,.vu-meal-tap,.vu-status,.tabs button):active:not(:disabled){scale:1.1;}
+.vitaup-shell :is(.vu-dial-i,.vu-plus-i,.vu-week button,.vu-meal-tap,.vu-status,.tabs button){transition:scale .24s cubic-bezier(.3,1.6,.5,1);}
+@media(prefers-reduced-motion:reduce){.vu-arc:active :is(.vu-arc-fill,.vu-arc-track){stroke-width:revert-layer;}}
