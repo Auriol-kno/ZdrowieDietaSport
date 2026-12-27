@@ -5,10 +5,13 @@ on:
   push:
     branches:
       - feature/vitaup-plynnosc-*
+    paths:
+      - 'ios/**'
+      - '.github/workflows/vitaup-natywny-podglad.yml'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: vitaup-podglad-${{ github.ref }}
@@ -20,8 +23,6 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
@@ -58,3 +59,11 @@ jobs:
           name: podglad-swift
           path: ${{ runner.temp }}/out
           retention-days: 3
+      - name: Zapisz zrzuty na gałęzi
+        run: |
+          mkdir -p docs/vitaup-preview
+          for f in "$RUNNER_TEMP"/out/*.png; do sips --resampleWidth 620 "$f" --out "docs/vitaup-preview/swift-$(basename "$f")"; done
+          git add docs/vitaup-preview/swift-*.png
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Aktualizuj podgląd ekranu Swift'
+          git checkout -q -- . && git pull -q --rebase && git push
