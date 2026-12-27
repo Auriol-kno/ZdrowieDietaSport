@@ -182,5 +182,5 @@ function SHA(){return '056de8526a8b5f1406da5dee6539a701ca4f104d01cedb7b74ba70e23
   const n=kid().activities.length;await sandbox.vitaupSportSubmit(form('activity',{name:'Bieg',minutes:'20',time:'11:00'}));assert.equal(kid().activities.length,n,'bez zaznaczenia nic nie trafia do dziecka');
   run('state.current="kid"');assert.equal(run('vuTogether()'),'');run('state.current="tata"');
   run('vuActRemember("Orbitrk",30);vu.sport="Orbitrk";vu.ownAct=false;vu.edit=null');assert.match(run('vuMove()'),/data-vu="act-del"/);
-  run('vuActClick("act-del",{dataset:{}})');assert.ok(!J('vuActList()').some(x=>x[0]==='Orbitrk'));assert.doesNotMatch(run('vuMove()'),/data-vu="act-del"/);
+  run('vuActClick("act-del",{dataset:{}})');assert.ok(!J('vuActList()').some(x=>x[0]==='Orbitrk'));run("vu.notice=\"\"");assert.doesNotMatch(run("vuMove()"),/Orbitrk/);
 })().catch(e=>{console.error(e);process.exit(1);});

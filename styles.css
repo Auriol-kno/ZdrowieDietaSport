@@ -2606,7 +2606,7 @@ html[data-theme="blush"] body.vitaup-shell .tabs{background:rgba(250,251,253,.97
 
 /* 28.12 · posiłek otwiera się z ikony, wpis razem z dzieckiem, usuwanie własnej aktywności, powiększanie jak w Docku */
 .vitaup-shell .vu-app .vu-meal .vu-meal-tap{width:58px;height:58px;padding:0;border:0;border-radius:16px;display:grid;place-items:center;background:var(--vu-c-food);color:#0F1D24;box-shadow:none;}
-.vitaup-shell .vu-app .vu-meal .vu-meal-tap.has{background:color-mix(in srgb,var(--vu-c-food) 24%,var(--vu-surface));color:var(--vu-ink);}
+.vitaup-shell .vu-app .vu-meal .vu-meal-tap.has{background:color-mix(in srgb,var(--vu-c-food) 42%,var(--vu-surface));color:var(--vu-ink);}
 .vu-meal .vu-meal-tap svg{width:27px;height:27px;}.vu-meal-info[data-vu]{cursor:pointer;}
 .vu-together{display:flex;flex-wrap:wrap;gap:8px;}
 .vitaup-shell .vu-app .vu-together label{display:block;position:relative;flex:1 1 auto;}
