@@ -74,16 +74,20 @@ function vuActList(){
   return [...vuActOwn().map(x=>[x.n,'star','own',x.m||30]),...order.map(n=>VU_ACTS.find(a=>a[0]===n)),...rest];
 }
 const vuActDash=m=>{const c=2*Math.PI*84;return `${(c*Math.min(1,m/120)).toFixed(1)} ${c.toFixed(1)}`;};
+// Długa nazwa dostaje mniejszą czcionkę, żeby zmieścić się w kole.
+const vuFit=(t,size,max)=>Math.max(10,Math.round(size*Math.min(1,max/Math.max(1,...String(t).split(' ').map(w=>w.length),String(t).length*.62))*10)/10);
 function vuActDial(){
   const all=vuActList(),dial=all.slice(0,7),more=all.slice(7),e=vu.edit?.kind==='activity'?vu.edit.row:null;
   if(e&&!vu.actTouched){vu.sport=e.name;vu.ownAct=!all.some(a=>a[0]===e.name);if(vu.ownAct)vu.ownName=e.name;}
   if(!vu.ownAct&&!all.some(a=>a[0]===vu.sport)){vu.sport=dial[0][0];vu.duration=dial[0][3];}
   const pts=[...dial,['Własna','pen','own',30]];
+  const mid=vu.ownAct?vuT('Własna'):vuT(vu.sport==='Ćwiczenia w domu'?'W domu':vu.sport==='W-F w szkole'?'W-F':vu.sport),del=!vu.ownAct&&!e&&vuActOwn().some(x=>x.n===vu.sport);
   const btn=(a,i)=>{const ang=(-90+360*i/pts.length)*Math.PI/180,own=i===pts.length-1,on=own?vu.ownAct:!vu.ownAct&&a[0]===vu.sport;
-    return `<button type="button" class="vu-dial-i" style="left:${(50+38.3*Math.cos(ang)).toFixed(2)}%;top:${(47.4+38.3*Math.sin(ang)).toFixed(2)}%" data-vu="${own?'act-own':'act-pick'}" data-name="${esc(a[0])}" aria-pressed="${on}"><i>${vuIcon(a[1])}</i><span>${vuT(a[0]==='W-F w szkole'?'W-F':a[0]==='Ćwiczenia w domu'?'W domu':a[0])}</span></button>`;};
-  return `<form class="vu-dial-form" data-vu-form="activity"><div class="vu-act-dial">${pts.map(btn).join('')}<svg viewBox="0 0 190 190" aria-hidden="true"><circle cx="95" cy="95" r="84"/><circle id="vu-act-ring" cx="95" cy="95" r="84" stroke-dasharray="${vuActDash(vu.duration)}" transform="rotate(-90 95 95)"/></svg><label class="vu-dial-mid"><b>${vu.ownAct?vuT('Własna'):vuT(vu.sport)}</b><input id="vu-duration-number" type="number" min="5" max="180" step="1" inputmode="numeric" value="${vu.duration}" aria-label="${vuT('Czas aktywności')}"><small>${vuT('minut')}</small></label></div>
+    return `<button type="button" class="vu-dial-i" style="left:${(50+38.3*Math.cos(ang)).toFixed(2)}%;top:${(47.4+38.3*Math.sin(ang)).toFixed(2)}%" data-vu="${own?'act-own':'act-pick'}" data-name="${esc(a[0])}" aria-pressed="${on}"><i>${vuIcon(a[1])}</i><span style="font-size:${vuFit(a[0]==='Ćwiczenia w domu'||a[0]==='W-F w szkole'?'':a[0],13,11)}px">${vuT(a[0]==='W-F w szkole'?'W-F':a[0]==='Ćwiczenia w domu'?'W domu':a[0])}</span></button>`;};
+  return `<form class="vu-dial-form" data-vu-form="activity"><div class="vu-act-dial">${pts.map(btn).join('')}<svg viewBox="0 0 190 190" aria-hidden="true"><circle cx="95" cy="95" r="84"/><circle id="vu-act-ring" cx="95" cy="95" r="84" stroke-dasharray="${vuActDash(vu.duration)}" transform="rotate(-90 95 95)"/></svg><label class="vu-dial-mid"><b style="font-size:${vuFit(mid,14,9)}px">${mid}</b><input id="vu-duration-number" type="number" min="5" max="180" step="1" inputmode="numeric" value="${vu.duration}" aria-label="${vuT('Czas aktywności')}"><small>${vuT('minut')}</small></label></div>
     <div class="vu-dial-row"><button type="button" data-vu="act-min" data-d="-5" aria-label="${vuT('Krócej o 5 minut')}">−</button><label>${vuT('Godzina')}<input type="time" name="time" value="${esc(vu.actTime||e?.sportTime||vuLocalTime())}" required></label><button type="button" data-vu="act-min" data-d="5" aria-label="${vuT('Dłużej o 5 minut')}">+</button></div>
     ${vu.ownAct?`<label class="vu-dial-own">${vuT('Nazwa Twojej aktywności')}<input type="text" name="name" id="vu-act-name" maxlength="40" value="${esc(vu.ownName||'')}" placeholder="${vuT(vuActAdult()?'np. squash':'np. hulajnoga')}" required></label>`:`<input type="hidden" name="name" value="${vuT(vu.sport)}">`}
+    ${del?`<button type="button" class="vu-act-del" data-vu="act-del">${vuT('Usuń z koła:')} ${esc(vu.sport)}</button>`:''}${vuTogether()}
     <p class="vu-form-error" role="alert"></p><button type="submit" class="vu-primary">${vuIcon('check')}${vuT(e?'Zapisz zmianę':'Zapisz ruch')}</button>
     ${more.length?`<div class="vu-dial-more" role="group" aria-label="${vuT('Inne aktywności')}">${more.map(a=>`<button type="button" data-vu="act-pick" data-name="${esc(a[0])}" aria-pressed="${!vu.ownAct&&a[0]===vu.sport}">${vuT(a[0])}</button>`).join('')}</div>`:''}</form>`;
 }
@@ -97,10 +101,24 @@ function vuActClick(a,t){
   vuActFields();vu.actTouched=true;vu.notice='';
   if(a==='act-pick'){const x=vuActList().find(y=>y[0]===t.dataset.name);if(!x)return;vu.sport=x[0];vu.ownAct=false;if(!vu.edit)vu.duration=x[3];}
   if(a==='act-own'){vu.ownAct=true;}
+  if(a==='act-del'){
+    // Znika tylko skrót na kole. Zapisane wpisy w dzienniku zostają.
+    const n=vu.sport,left=vuActOwn().filter(x=>x.n!==n);if(left.length===vuActOwn().length)return;
+    try{localStorage.setItem(VU_ACT_KEY+cur().id,JSON.stringify(left));}catch(e){}
+    const x=vuActList()[0];vu.sport=x[0];vu.duration=x[3];vu.notice=tr('Usunięte z koła:')+' '+n;return render();
+  }
   if(a==='act-min'){const d=Number(t.dataset.d);if(![-5,5].includes(d))return;vu.duration=Math.max(5,Math.min(180,vu.duration+d));}
   render();
   if(a==='act-own'&&typeof document!=='undefined')try{document.getElementById('vu-act-name')?.focus();}catch(e){}
 }
+// „Razem”: rodzic zapisuje swój posiłek lub ruch i ten sam wpis trafia do dziennika dziecka.
+function vuTogetherKids(){return vuOwn()&&vuWritable()&&!vitaup.deviceKey&&state.fam?.role==='rodzic'&&!vu.edit?state.profiles.filter(p=>p.role==='dziecko'):[];}
+function vuTogether(){
+  const kids=vuTogetherKids();if(!kids.length)return '';
+  return `<div class="vu-together" role="group" aria-label="${vuT('Razem z dzieckiem')}">${kids.map(p=>`<label><input type="checkbox" name="with" value="${esc(p.id)}"${(vu.withKids||[]).includes(p.id)?' checked':''}><span>${vuIcon('check')}${vuT('Razem:')} ${esc(pName(p))}</span></label>`).join('')}</div>`;
+}
+function vuTogetherIds(data){const ok=vuTogetherKids().map(p=>p.id);return data.getAll('with').map(String).filter((x,i,a)=>ok.includes(x)&&a.indexOf(x)===i);}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('change',e=>{if(e.target?.name==='with')vu.withKids=[...document.querySelectorAll('input[name=with]:checked')].map(x=>x.value);});
 function vuActReset(){Object.assign(vu,{ownAct:false,ownName:'',actTime:'',actTouched:false});}
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('input',e=>{
   if(e.target?.id==='vu-duration-number'){const v=Number(e.target.value);if(v>=5&&v<=180){vu.duration=Math.round(v);document.getElementById('vu-act-ring')?.setAttribute('stroke-dasharray',vuActDash(v));}}

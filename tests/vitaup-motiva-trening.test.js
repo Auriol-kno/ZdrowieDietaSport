@@ -159,3 +159,28 @@ assert.match(run('vuTrPage()'),/w serii/);for(const k of ['today','library','stu
 assert.ok(!Object.keys(sandbox.state.days).some(k=>k.endsWith('|kid')));
 console.log('vitaup-motiva-trening: ok');
 function SHA(){return '056de8526a8b5f1406da5dee6539a701ca4f104d01cedb7b74ba70e23b983a8f';}
+
+/* ---- 28.12: wpis razem z dzieckiem, usuwanie własnej aktywności ---- */
+(async()=>{
+  const form=(kind,data)=>{sandbox.FormData=class{get(k){const v=data[k];return Array.isArray(v)?v[0]??null:v??null;}getAll(k){return [].concat(data[k]??[]);}};
+    return {dataset:{vuForm:kind},querySelector:q=>/alert/.test(q)?{set textContent(v){if(v)throw new Error(v);}}:null,querySelectorAll:()=>[]};};
+  const today=run('dayKey()'),kid=()=>sandbox.state.days[today+'|kid'],own=()=>sandbox.state.days[today+'|tata'];
+  run('state.current="tata";tab="dzis";parent=true;vu.edit=null;vitaup.demo=false;vitaup.local=false;vitaup.deviceKey=null');
+  sandbox.state.days[today+'|kid']={meals:{obiad:{items:[{name:'Zupa',kid:true}],done:false}},water:3,activities:[{name:'Rower',min:20}]};
+  assert.match(run('vuTogether()'),/name="with" value="kid"/);
+  run('vu.dishes=null;vu.meal="obiad"');
+  sandbox.meal=(d,k)=>d.meals[k]||=({items:[]});
+  sandbox.MEALS.push(['obiad','Obiad','13:00']);
+  const q0=()=>J('vuQueue()');
+  run('vu.sport="Spacer";vu.duration=30');
+  await sandbox.vitaupSportSubmit(form('activity',{name:'Spacer',minutes:'30',time:'10:00',with:['kid','obcy']}));
+  assert.equal(kid().activities.length,2,'ruch dopisany dziecku, poprzedni wpis został');assert.equal(kid().activities[1].name,'Spacer');assert.equal(kid().water,3);
+  assert.ok(q0()[today+'|kid']&&q0()[today+'|tata'],'oba dni czekają na synchronizację');assert.equal(q0()[today+'|kid'].base.activities.length,1);
+  assert.ok(!sandbox.state.days[today+'|obcy'],'tylko dzieci z rodziny');
+  await sandbox.vitaupSportSubmit(form('meal',{meal:'obiad',dish:['Zupa','Ryba'],time:'13:10',with:['kid']}));
+  assert.equal(kid().meals.obiad.items.filter(x=>x.name==='Zupa').length,1,'bez podwójnych dań');assert.ok(kid().meals.obiad.done);assert.ok(own().meals.obiad.done);
+  const n=kid().activities.length;await sandbox.vitaupSportSubmit(form('activity',{name:'Bieg',minutes:'20',time:'11:00'}));assert.equal(kid().activities.length,n,'bez zaznaczenia nic nie trafia do dziecka');
+  run('state.current="kid"');assert.equal(run('vuTogether()'),'');run('state.current="tata"');
+  run('vuActRemember("Orbitrk",30);vu.sport="Orbitrk";vu.ownAct=false;vu.edit=null');assert.match(run('vuMove()'),/data-vu="act-del"/);
+  run('vuActClick("act-del",{dataset:{}})');assert.ok(!J('vuActList()').some(x=>x[0]==='Orbitrk'));assert.doesNotMatch(run('vuMove()'),/data-vu="act-del"/);
+})().catch(e=>{console.error(e);process.exit(1);});

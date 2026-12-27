@@ -46,7 +46,7 @@ assert.equal(sandbox.day().meals.obiad.done,false,'kółko cofa potwierdzenie');
 run('day().meals.obiad.items.push({name:"Zupa",kid:true});vitaupSportClick({dataset:{vu:"toggle-meal",key:"obiad"}});vitaupSportClick({dataset:{vu:"toggle-meal",key:"obiad"}})');
 assert.equal(sandbox.day().meals.obiad.items[0].name,'Zupa','cofnięcie potwierdzenia nie usuwa szczegółów');
 assert.match(run('vuFood()'),/data-vu="toggle-meal"/);
-assert.match(run('vuFood()'),/Edytuj szczegóły/);
+assert.match(run('vuFood()'),/Edytuj/);
 assert.match(run('vuHome()'),/POSIŁKI[\s\S]*RUCH[\s\S]*WODA[\s\S]*SEN/,'pierścienie od zewnątrz: posiłki, ruch, woda, sen');
 assert.match(run('vuMove()'),/vu-duration-number/,'czas można podać dokładnie');
 assert.match(run('vuHome()'),/Twój dzień/);
