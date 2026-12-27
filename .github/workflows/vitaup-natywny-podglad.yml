@@ -1,0 +1,60 @@
+# Podgląd ekranu Swift na fikcyjnych danych. Bez sekretów, podpisu i wydania.
+name: VitaUp podgląd Swift
+
+on:
+  push:
+    branches:
+      - feature/vitaup-plynnosc-*
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vitaup-podglad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  podglad:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npm test && npm run ios:sync
+      - name: Kompilacja
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme VitaUp -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO build | grep -E "error:|warning: .*VitaUpNative|BUILD" || exit 1
+          test -d "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+      - name: Zrzuty z symulatora
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          device=$(xcrun simctl list devices available --json | jq -er '[.devices | to_entries[] | select(.key | contains(".iOS-")) | .value[] | select(.name | startswith("iPhone")) | .udid][0]')
+          xcrun simctl boot "$device" || true
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          mkdir -p "$RUNNER_TEMP/out"
+          xcrun simctl launch "$device" pl.knoflow.vitaup
+          sleep 25
+          xcrun simctl io "$device" screenshot "$RUNNER_TEMP/out/0-start.png"
+          for v in jasny ciemny plus; do
+            xcrun simctl terminate "$device" pl.knoflow.vitaup || true
+            xcrun simctl launch "$device" pl.knoflow.vitaup -VitaUpDayPreview "$v"
+            sleep 12
+            xcrun simctl io "$device" screenshot "$RUNNER_TEMP/out/$v.png"
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: podglad-swift
+          path: ${{ runner.temp }}/out
+          retention-days: 3

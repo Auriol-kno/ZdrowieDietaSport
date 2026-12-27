@@ -603,6 +603,10 @@ function applyTheme() {
 if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', () => applyTheme());
 
 function render() {
+  if (!VITAUP) return renderNow();
+  vuFramed(renderNow); vuNatSync();
+}
+function renderNow() {
   applyTheme();
   const labels = { dzis: 'Dziś', plan: 'Plan', przepisy: 'Przepisy', sprawdz: 'Sprawdź' };
   const nav = document.querySelector('.tabs');
@@ -643,9 +647,10 @@ function render() {
     ? `<div class="demo-settings-tools">${gearBtn()}${languageSwitch()}</div>`
     : `<div class="topgear">${gearBtn()}</div>`;
   const view = $("#view");
-  view.innerHTML = (VITAUP ? vitaupContext(tab) : '') + controls + (showPreview ? previewBar() : '') + (views[tab] || viewToday)();
-  if (VITAUP) {
-    vitaupLimit(view); vitaupSportNav(nav);
+  const html = (VITAUP ? vitaupContext(tab) : '') + controls + (showPreview ? previewBar() : '') + (views[tab] || viewToday)();
+  if (!VITAUP) view.innerHTML = html;
+  else {
+    vuPaint(view, html); vitaupSportNav(nav);
     // Osobisty profil dorosłego ma własne kolory, żeby nie mylił się z widokiem dziecka.
     const own = tab === 'dzis' && typeof vuOwn === 'function' && vuOwn();
     document.body.classList.toggle('vu-own', own);

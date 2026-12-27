@@ -1,0 +1,112 @@
+'use strict';
+/* PŁYNNOŚĆ (27.12): podmiana tylko tego, co się zmieniło, wibracja na iPhonie, krótkie przejścia
+   oraz próbny ekran „Mój dzień” w Swift (ios/App/App/VitaUpNative.swift). Dane i reguły zostają w JS. */
+
+/* ---------- jedna klatka: wyniki liczone raz na odświeżenie ---------- */
+let vuFrame=null;
+function vuFramed(fn){const prev=vuFrame;vuFrame={};try{return fn();}finally{vuFrame=prev;}}
+function vuOnce(key,fn){if(!vuFrame)return fn();return key in vuFrame?vuFrame[key]:vuFrame[key]=fn();}
+
+/* ---------- rysowanie ---------- */
+const vuSameNode=(a,b)=>a.nodeType===b.nodeType&&a.nodeName===b.nodeName&&(a.nodeType!==1||
+  !/^(video|canvas|iframe|audio)$/i.test(a.nodeName)&&a.id===b.id&&(a.getAttribute('class')||'').split(' ')[0]===(b.getAttribute('class')||'').split(' ')[0]&&a.getAttribute('type')===b.getAttribute('type'));
+function vuMorph(a,b){
+  if(a.nodeType!==1){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return;}
+  for(const n of a.getAttributeNames())if(!b.hasAttribute(n))a.removeAttribute(n);
+  for(const n of b.getAttributeNames()){const v=b.getAttribute(n);if(a.getAttribute(n)!==v)a.setAttribute(n,v);}
+  vuMorphKids(a,b);
+  // Pola zachowują się jak po pełnym narysowaniu: wartość zawsze bierzemy z nowego widoku.
+  const tag=a.nodeName;
+  if(tag==='INPUT'){
+    if(a.type==='file'){if(a.value)a.value='';}
+    else if(a.type==='checkbox'||a.type==='radio')a.checked=b.hasAttribute('checked');
+    else{const v=b.getAttribute('value')||'';if(a.value!==b.value)a.value=b.value;else if(a.value!==v&&b.value===v)a.value=v;}
+  }else if(tag==='TEXTAREA'){if(a.value!==b.value)a.value=b.value;}
+  else if(tag==='SELECT'&&a.selectedIndex!==b.selectedIndex)a.selectedIndex=b.selectedIndex;
+}
+// Wstawiony lub usunięty element (np. komunikat) nie może przesunąć reszty, bo karty rysowałyby się od nowa.
+function vuMorphKids(a,b){
+  const now=[...b.childNodes];let o=a.firstChild;
+  now.forEach((n,i)=>{
+    if(!o){a.appendChild(n);return;}
+    if(!vuSameNode(o,n)){
+      let k=o.nextSibling;while(k&&!vuSameNode(k,n))k=k.nextSibling;
+      const later=now.slice(i+1).some(x=>vuSameNode(o,x));
+      if(later||!k){if(later)a.insertBefore(n,o);else{const next=o.nextSibling;a.replaceChild(n,o);o=next;}return;}
+      while(o!==k){const next=o.nextSibling;a.removeChild(o);o=next;}
+    }
+    const next=o.nextSibling;vuMorph(o,n);o=next;
+  });
+  while(o){const next=o.nextSibling;a.removeChild(o);o=next;}
+}
+const vuCalm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return true;}};
+function vuPaint(view,html){
+  const box=document.createElement('div'),key=[tab,!!parent,state.current,tab==='dzis'?vu.page:''].join('|'),same=vuPaint.key===key&&tab==='dzis';
+  box.innerHTML=html;vitaupLimit(box);
+  if(same)vuMorphKids(view,box);
+  else{
+    view.replaceChildren(...box.childNodes);
+    if(vuPaint.key&&view.animate&&!vuCalm())view.animate([{opacity:.2},{opacity:1}],{duration:150,easing:'ease-out'});
+  }
+  vuPaint.key=key;
+}
+
+/* ---------- dotyk ---------- */
+function vuNat(){try{return window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins?.VitaUpNative||null;}catch(e){return null;}}
+// kind: tap (lekko), ok (zapisane), alert (koniec czasu). iPhone nie zna navigator.vibrate.
+function vuBuzz(kind='tap'){
+  const p=vuNat();
+  if(p){try{Promise.resolve(p.buzz({kind})).catch(()=>{});}catch(e){}return;}
+  if(kind==='alert')try{navigator.vibrate?.([220,120,220]);}catch(e){}
+}
+const VU_BUZZ_OK=['water','toggle-meal','ki-close','ki-take','ki-start','ki-week','ki-letter','tr-end','word-keep'];
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+  // Bez tego nasłuchu iOS nie pokazuje stanu wciśnięcia przycisku.
+  document.addEventListener('touchstart',()=>{},{passive:true});
+  document.addEventListener('click',e=>{
+    const t=e.target?.closest?.('button,summary,[data-vu-arc],[data-action],a[href]');if(!t||t.disabled)return;
+    vuBuzz(t.type==='submit'&&t.form||VU_BUZZ_OK.includes(t.dataset?.vu)?'ok':'tap');
+  },true);
+}
+
+/* ---------- próbny „Mój dzień” w Swift ---------- */
+const vuNatState={open:false,acts:[],last:''};
+function vuNatColor(v){
+  const s=String(v||'').trim(),m=/^rgba?\((\d+)[, ]+(\d+)[, ]+(\d+)/.exec(s);
+  if(m)return '#'+m.slice(1,4).map(x=>Number(x).toString(16).padStart(2,'0')).join('');
+  return /^#[0-9a-f]{6}$/i.test(s)?s:/^#[0-9a-f]{3}$/i.test(s)?'#'+[...s.slice(1)].map(x=>x+x).join(''):'';
+}
+// Swift dostaje gotowy opis ekranu. Zamiast akcji dostaje numer, a wykonuje ją zawsze kod aplikacji.
+function vuNatDay(){
+  const acts=[],reg=el=>acts.push({...el.dataset})-1,box=html=>{const d=document.createElement('div');d.innerHTML=html;return d;},txt=el=>el?el.textContent.trim():'';
+  const card=(key,html)=>{const r=box(html).firstElementChild;if(!r)return null;
+    const b=[...r.querySelectorAll('button[data-vu]')],link=x=>!!x.closest('.vu-ki-links'),f=x=>({label:txt(x),act:reg(x)});
+    return {key,small:txt(r.querySelector('small')),title:txt(r.querySelector('strong,h2,h3')),text:[...r.querySelectorAll('p')].map(txt).filter(Boolean).join('\n'),buttons:b.filter(x=>!link(x)).map(f),links:b.filter(link).map(f)};};
+  const d=day(journalKey()),R=vuRingVals(d),css=getComputedStyle(document.body),v=n=>vuNatColor(css.getPropertyValue(n));
+  const ring={food:'--vu-c-food',move:'--vu-c-move',water:'--vu-c-water',sleep:'--vu-c-sleep',grow:'--own-gr'},fall={food:'#45b39d',move:'#ff8a45',water:'#4ba9de',sleep:'#9a8cf0',grow:'#f2a0bf'};
+  const go=page=>acts.push({vu:'page',page})-1;
+  const week=[...box(vuWeek()).querySelectorAll('button')].map(b=>({wd:txt(b.querySelector('small')),num:txt(b.querySelector('strong')),on:b.getAttribute('aria-pressed')==='true',off:b.disabled,ok:!!b.querySelector('.vu-day-ok'),act:reg(b)}));
+  const plus=[...box(vuPlusWheel(false)).querySelectorAll('button[data-vu]')].map(b=>({label:txt(b),key:/vu-plus-(?!i\b)(\w+)/.exec(b.className)?.[1]||'food',act:reg(b)}));
+  const day0={name:cur().name||'',date:vuFormatDate(journalKey()),dark:document.documentElement.dataset.theme==='sport',score:R.h.score,level:vuLv().lv,levelAct:go('club'),lazyAct:go('lazy'),
+    water:vuWater(d),goal:WATER_GOAL,waterAct:acts.push({vu:'water',delta:'1'})-1,
+    colors:{bg:v('--own-bg'),card:v('--own-card'),ink:v('--own-ink'),mu:v('--own-mu'),line:v('--own-line'),accent:v('--own-ac'),deep:v('--own-dp'),head:v('--own-hd'),head2:v('--own-hd2'),grow:v('--own-gr')},
+    week,rings:R.vals.map((x,i)=>({key:x.key,label:tr(x.label),value:String(x.value),more:String(R.legend[i][2]),f:Math.max(0,Math.min(1,Number(x.f)||0)),color:v(ring[x.key])||fall[x.key],act:go(x.page)})),plus,
+    cards:[card('train',vuTrEntry()),card('grow',vuKiHome()),card('word',vuWordCard())].filter(x=>x&&x.title),
+    tabs:[['home','Dziś'],['food','Posiłki'],['quick','Dodaj'],['club','Poziom'],['more','Więcej']].map(([k,l])=>({key:k,label:l,act:go(k)}))};
+  vuNatState.acts=acts;return JSON.stringify(day0);
+}
+function vuNatCan(){return !!vuNat()&&vuOwnPl();}
+async function vuNatOpen(){
+  if(!vuNatCan())return;vuGo('home');
+  try{const json=vuNatDay();vuNatState.open=true;vuNatState.last=json;await vuNat().openDay({json});}
+  catch(e){vuNatState.open=false;vu.notice='Nie udało się otworzyć ekranu próbnego.';render();}
+}
+// Po każdym odświeżeniu aplikacji ekran Swift dostaje nowy stan albo zamyka się, gdy akcja prowadzi gdzie indziej.
+function vuNatSync(){
+  if(!vuNatState.open)return;const p=vuNat();
+  if(!p||!vuOwnPl()||tab!=='dzis'||vu.page!=='home'){vuNatState.open=false;if(p)Promise.resolve(p.closeDay()).catch(()=>{});return;}
+  const json=vuNatDay();if(json===vuNatState.last)return;vuNatState.last=json;Promise.resolve(p.updateDay({json})).catch(()=>{});
+}
+// Wywoływane przez Swift.
+function vuNatAct(i){const d=vuNatState.acts[i];if(!vuNatState.open||!d)return;vitaupSportClick({dataset:{...d}});vuNatSync();}
+function vuNatClosed(){vuNatState.open=false;}

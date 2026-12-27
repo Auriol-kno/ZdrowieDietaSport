@@ -6,10 +6,22 @@ struct CapacitorApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
+    @ViewBuilder private var root: some View {
+        #if DEBUG
+        if let preview = DayPreview.screen {
+            preview
+        } else {
+            CapacitorView()
+        }
+        #else
+        CapacitorView()
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             ZStack {
-                CapacitorView()
+                root
                 if scenePhase != .active {
                     Color(.systemBackground).ignoresSafeArea()
                     Text("VitaUp").font(.title2.bold())

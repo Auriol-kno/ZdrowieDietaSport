@@ -58,7 +58,7 @@ function vuTrSave(d){try{localStorage.setItem(VU_TR_KEY+state.meId,JSON.stringif
 function vuRem(){let o={};try{o=JSON.parse(localStorage.getItem(VU_REM_KEY+state.meId)||'{}')||{};}catch(e){}return {eve:o.eve!==false,pre:o.pre!==false,water:o.water===true,motiva:vuValidTime(o.motiva)?o.motiva:null,grow:o.grow===true};}
 function vuRemSave(r){try{localStorage.setItem(VU_REM_KEY+state.meId,JSON.stringify(r));return true;}catch(e){return false;}}
 const vuTrAdd=(iso,n)=>ZdsRecipes.dayAfter(iso,n);
-const vuTrWd=iso=>(new Date(iso+'T12:00:00').getDay()+6)%7;
+const vuTrWd=iso=>(new Date(iso+'T12:00:00Z').getUTCDay()+6)%7;
 const vuTrMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m;};
 const vuTrNow=()=>{const d=new Date();return d.getHours()*60+d.getMinutes();};
 const vuTrPl=(n,a,b,c)=>n===1?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c;

@@ -165,7 +165,8 @@ function vuLvRun(weeks,l){
   for(const x of weeks){if(vuLvMet(x,l)){n++;miss=0;best=Math.max(best,n);}else if(x.w!==now){miss++;if(miss>=2)n=0;}}
   return {n,best,miss};
 }
-function vuLv(){
+function vuLv(){return vuOnce('lv',vuLvCalc);}
+function vuLvCalc(){
   const weeks=vuLvWeeks();let lv=0;
   for(let i=0;i<VU_LV.length;i++){if(vuLvRun(weeks,VU_LV[i]).best>=VU_LV[i][1])lv=i+1;else break;}
   const next=VU_LV[lv]||null,run=next?vuLvRun(weeks,next):null,now=weeks.at(-1)&&weeks.at(-1).w===vuMonday(dayKey())?weeks.at(-1):{days:0,min:0};
