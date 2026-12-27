@@ -5,9 +5,8 @@ on:
   push:
     branches:
       - feature/vitaup-swift-*
-    paths:
-      - 'ios/**'
-      - '.github/workflows/vitaup-natywny-podglad.yml'
+    paths-ignore:
+      - 'docs/vitaup-preview/*.png'
   workflow_dispatch:
 
 permissions:
