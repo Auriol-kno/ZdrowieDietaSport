@@ -5,7 +5,7 @@ Prawdziwy interfejs aplikacji z fikcyjnym profilem „Alex” (bez danych rodzin
 Uruchomienie: python3 tools/appstore-screenshots.py  (Python Playwright + Chrome/Chromium).
 Zapis: fastlane/screenshots/pl i fastlane/screenshots/en-US.
 """
-import base64, os, shutil, socket, subprocess, sys, time
+import base64, datetime, os, re, shutil, socket, subprocess, sys, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -42,24 +42,32 @@ SEED = r"""() => {
 }"""
 
 # (plik, ekran, motyw, PL nagłówek, PL podtytuł, EN nagłówek, EN podtytuł)
+# Ekrany „own-…” to osobisty profil dorosłego (tools/sklep-dane.js). „own-home” to ekran Swift z symulatora (docs/sklep/rodzic-*.png).
 SHOTS = [
-  ('1_6.9_dzis', 'home', 'blush', 'Zdrowe nawyki\ndzień po dniu', 'Posiłki, ruch, woda i sen w czterech pierścieniach',
-   'Healthy habits,\nday after day', 'Meals, movement, water and sleep in four rings'),
-  ('2_6.9_moneta', 'home-coin', 'blush', 'Zdobywaj monetę\nkażdego dnia', 'Seria dni i skarbonka widoczne od razu',
-   'Earn a coin\nevery day', 'Your streak and piggy bank, always in sight'),
-  ('3_6.9_licznik', 'timer', 'blush', 'Licznik\ntreningowy', 'Stoper, timer, interwały i powtórzenia',
-   'Training\ntimer', 'Stopwatch, timer, intervals and reps'),
-  ('4_6.9_sen', 'sleep', 'blush', 'Ustaw swój\nrytm snu', 'Zasypiam i wstaję – sen liczy się do Twojego dnia',
-   'Set your\nsleep rhythm', 'Bedtime and wake-up count towards your day'),
-  ('5_6.9_klub', 'club', 'blush', 'Skarbonka\ni odznaki', 'Motywacja bez wagi i liczenia kalorii',
-   'Piggy bank\nand badges', 'Motivation without weighing or counting calories'),
-  ('6_6.9_posilki', 'food', 'blush', 'Pięć posiłków\nw stałym rytmie', 'Plan dnia i potwierdzanie jednym dotknięciem',
-   'Five meals,\nsteady rhythm', 'Daily plan, confirmed with one tap'),
-  ('7_6.9_plan', 'plan', 'blush', 'Zaplanuj posiłki\nna dwa dni', 'Dania z bazy, propozycje dziecka, zgoda rodzica',
-   'Plan meals\ntwo days ahead', 'Pick dishes, kids suggest, parents approve'),
-  ('8_6.9_ciemny', 'home', 'sport', 'Jasny albo ciemny –\nTy wybierasz', 'Czytelnie w dzień i wieczorem',
-   'Light or dark –\nyour choice', 'Easy to read day and night'),
+  ('01_6.9_dzis', 'home', 'blush', 'Zdrowe nawyki\ndzień po dniu', 'Posiłki, ruch, woda i sen na jednym ekranie',
+   'Healthy habits,\nday after day', 'All your daily habits on one screen'),
+  ('02_6.9_rodzic', 'own-home', 'blush', 'Rodzic też ma\nswój dzień', 'Osobisty profil dorosłego w rodzinie',
+   'Parents get\ntheir own day', 'A personal profile for every adult'),
+  ('03_6.9_rozwoj', 'own-grow', 'blush', 'Jeden krok\ndopasowany do dnia', 'Powiedz, jak się czujesz, a resztę podpowiemy',
+   'One step that\nfits your day', 'Say how you feel and get one small idea'),
+  ('04_6.9_trening', 'own-train', 'blush', 'Plan treningów\ni głos trenera', 'Dotknij dnia, aby dodać aktywność',
+   'Workout plan\nand voice coach', 'Tap a day to add an activity'),
+  ('05_6.9_moneta', 'home-coin', 'blush', 'Zdobywaj monetę\nkażdego dnia', 'Seria dni i skarbonka motywują dziecko',
+   'Earn a coin\nevery day', 'Streaks and a piggy bank keep kids going'),
+  ('06_6.9_ruch', 'move', 'blush', 'Wybierz ruch\nna kole', 'Dodaj też własne aktywności',
+   'Pick a sport\non the dial', 'Add your own activities too'),
+  ('07_6.9_posilki', 'food', 'blush', 'Pięć posiłków\nw stałym rytmie', 'Dotknij plusa, aby dodać danie lub zdjęcie',
+   'Five meals,\nsteady rhythm', 'Tap the plus to add a dish or a photo'),
+  ('08_6.9_sen', 'sleep', 'blush', 'Ustaw swój\nrytm snu', 'Do tego ciekawostki i ćwiczenia na wieczór',
+   'Set your\nsleep rhythm', 'With sleep facts and evening exercises'),
+  ('09_6.9_poziomy', 'own-club', 'blush', '10 poziomów\nna dwa lata ruchu', 'Zdobytego poziomu nie tracisz',
+   '10 levels for\ntwo active years', 'You never lose a level you have earned'),
+  ('10_6.9_ciemny', 'home', 'sport', 'Jasny albo ciemny –\nTy wybierasz', 'Kolory pierścieni też są Twoje',
+   'Light or dark –\nyour choice', 'Ring colours are yours to pick too'),
 ]
+
+# Stała godzina na zrzutach (dzień zostaje dzisiejszy).
+NOW = datetime.datetime.now().replace(hour=17, minute=30, second=0, microsecond=0)
 
 FRAME = """<!doctype html><html><head><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0}html,body{width:%dpx;height:%dpx;overflow:hidden}
@@ -83,11 +91,12 @@ def main():
     srv = subprocess.Popen(['node', 'tools/demo-server.js'], cwd=ROOT, env={**os.environ, 'PORT': str(port)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         time.sleep(1.5)
-        exe = shutil.which('google-chrome') or shutil.which('chromium')
+        exe = os.environ.get('CHROMIUM') or shutil.which('google-chrome') or shutil.which('chromium')
         with sync_playwright() as p:
-            b = p.chromium.launch(executable_path=exe, args=['--no-sandbox']) if exe else p.chromium.launch()
+            b = p.chromium.launch(executable_path=exe, args=['--no-sandbox', '--lang=en-GB'], env={**os.environ, 'LANGUAGE': 'en_GB', 'LANG': 'en_GB.UTF-8'}) if exe else p.chromium.launch()
             def capture(lang):
                 app = b.new_page(viewport={'width': APP_W, 'height': APP_H}, device_scale_factor=SCALE, locale='pl-PL' if lang == 'pl' else 'en-GB', timezone_id='Europe/Warsaw')
+                app.clock.set_fixed_time(NOW)
                 app.add_init_script(f"try{{localStorage.setItem('zds.language','{lang}')}}catch(e){{}}")
                 app.goto(f'http://127.0.0.1:{port}/', wait_until='networkidle')
                 app.locator('#vitaup-intro button[type=submit]:not([disabled])').wait_for()
@@ -99,6 +108,7 @@ def main():
                 app.locator('.vu-rings').wait_for()
                 app.evaluate(SEED)
                 for name, target, theme, *_ in SHOTS:
+                    if target.startswith('own-'): continue
                     app.evaluate("t=>{state.theme=t;vuPersist();}", theme)
                     if target == 'home-coin':
                         app.evaluate("vuGo('home')"); app.evaluate("window.scrollTo(0, document.querySelector('.vu-hero-coin').getBoundingClientRect().top + scrollY - 250)")
@@ -113,6 +123,21 @@ def main():
                     app.wait_for_timeout(250)
                     raw[name] = app.screenshot(animations='disabled')
                 app.close()
+                # Osobisty profil dorosłego: osobna strona, ta sama wersja językowa.
+                own = b.new_page(viewport={'width': APP_W, 'height': APP_H}, device_scale_factor=SCALE, locale='pl-PL' if lang == 'pl' else 'en-GB', timezone_id='Europe/Warsaw')
+                own.clock.set_fixed_time(NOW)
+                own.add_init_script(f"try{{localStorage.setItem('zds.language','{lang}')}}catch(e){{}}")
+                own.goto(f'http://127.0.0.1:{port}/', wait_until='networkidle')
+                own.wait_for_function('vitaup.ready')
+                own.evaluate('(' + re.sub(r'^//.*\n', '', (ROOT / 'tools' / 'sklep-dane.js').read_text(encoding='utf-8')) + ')()')
+                for name, target, *_ in SHOTS:
+                    if not target.startswith('own-'): continue
+                    if target == 'own-home':
+                        raw[name] = (ROOT / 'docs' / 'sklep' / f'rodzic-{lang}.png').read_bytes(); continue
+                    if target == 'own-grow': own.evaluate("const d=vuKiData();delete d.days[dayKey()];vuKiSave(d)")
+                    own.evaluate("t=>vuGo(t)", target[4:]); own.wait_for_timeout(300)
+                    raw[name] = own.screenshot(animations='disabled')
+                own.close()
                 return raw
             raws = {'pl': capture('pl'), 'en-US': capture('en')}
             frame = b.new_page(viewport={'width': W, 'height': H}, device_scale_factor=SCALE)
@@ -126,6 +151,7 @@ def main():
                     head = title.split('\n'); head[-1] = f'<span>{head[-1]}</span>'
                     html = FRAME % (W, H, '#14181D' if dark else '#E8ECF2', '#EEF2F6' if dark else '#1F2A37', '#A3AEBB' if dark else '#5F6B7A',
                                     APP_W, '\n'.join(head), shot[idx + 1], base64.b64encode(raws[loc][name]).decode())
+                    if dark: html = html.replace('#C4EC3A 62%', '#5B8A00 62%')
                     frame.set_content(html); frame.wait_for_timeout(100)
                     frame.screenshot(path=str(d / f'{name}.png'))
             b.close()

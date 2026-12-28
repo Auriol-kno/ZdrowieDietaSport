@@ -1,1 +1,10 @@
-In 1.5: faster sign-in on the first screen, a new activity dial, your own activities, and gentle help for the moments when you don’t feel like it. In Polish, the parent’s own profile also gets a training plan with a voice coach, 10 levels that follow two years of movement, and a 9-week growth path with three thoughts and one small step a day.
+Version 1.5 is the biggest update since launch.
+
+• A personal profile for adults: a workout plan with a voice coach, an event goal, 10 levels for two active years and MOTIVA with 1000 short thoughts.
+• Growth: say how you feel today and get one small step. After a week you see what works for you.
+• Add an activity to any day with one tap in your training plan.
+• Log a meal or an activity together with your child.
+• Pick a sport on the dial, add your own activities, and get help for moments when you don’t feel like it.
+• Your own ring colours and a quick way back to earlier weeks.
+• A smoother home screen, haptics and clearer meals.
+• The whole app now works in English and Polish.

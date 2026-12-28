@@ -1,1 +1,10 @@
-W wersji 1.5: szybsze logowanie na pierwszym ekranie, wybór aktywności na kole i pomoc na chwile, gdy nic się nie chce. Osobisty profil rodzica ma plan treningów z głosem trenera, 10 poziomów na dwa lata ruchu oraz Rozwój: jeden kierunek na 9 tygodni, trzy myśli rano, jeden mały krok i krótka odpowiedź wieczorem.
+Wersja 1.5 to największa zmiana od premiery.
+
+• Osobisty profil dorosłego: plan treningów z głosem trenera, cel startowy, 10 poziomów na dwa lata ruchu i MOTIVA, czyli 1000 krótkich myśli.
+• Rozwój: powiedz, jak się dziś czujesz, a dostaniesz jeden mały krok na dziś. Po tygodniu zobaczysz, co Ci służy.
+• Aktywność na wybrany dzień dodasz jednym dotknięciem w planie treningów.
+• Posiłek lub ruch zapiszesz razem z dzieckiem.
+• Wybór aktywności na kole, własne aktywności i pomoc na chwile, gdy nic się nie chce.
+• Własne kolory pierścieni i szybki powrót do poprzednich tygodni.
+• Płynniejszy ekran główny, wibracje i czytelniejsze posiłki.
+• Cała aplikacja po polsku i po angielsku.
