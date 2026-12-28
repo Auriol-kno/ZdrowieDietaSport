@@ -4,6 +4,12 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+### 28.12.2026 · TestFlight 1233
+- Swift: przewijanie działa, gdy palec leży na ślimaku. Gest SwiftUI (przytrzymanie z przeciąganiem) zastąpiły rozpoznawacze UIKit (`RingTouch`); powiększanie torów po przytrzymaniu 0,35 s.
+- „Kolory ślimaka” (Więcej i Ustawienia): kolor każdej części z palety albo własny, osobno dla profilu, tylko na tym telefonie (`vitaup.rings.v1.<profil>`), także w Swift.
+- Koło „+” i koło aktywności: środki ikon na jednym okręgu, środek w środku.
+- Pasek dni: strzałki i przesunięcie palcem do poprzedniego tygodnia, w przód najdalej do bieżącego.
+
 ### 28.12.2026 · TestFlight 1232
 - Posiłki (dziecko i rodzic, także Swift): kolorowy plus dodaje danie, widelec i nóż otwierają edycję.
 - Wpis razem z dzieckiem: przełącznik „Razem: imię” w posiłku i ruchu rodzica. Wpis dopisuje się do dnia dziecka (bez nadpisywania i bez podwójnych dań), oba dni idą do kolejki synchronizacji. `vuPersist(before, members)`.

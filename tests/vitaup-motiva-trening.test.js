@@ -184,3 +184,12 @@ function SHA(){return '056de8526a8b5f1406da5dee6539a701ca4f104d01cedb7b74ba70e23
   run('vuActRemember("Orbitrk",30);vu.sport="Orbitrk";vu.ownAct=false;vu.edit=null');assert.match(run('vuMove()'),/data-vu="act-del"/);
   run('vuActClick("act-del",{dataset:{}})');assert.ok(!J('vuActList()').some(x=>x[0]==='Orbitrk'));run("vu.notice=\"\"");assert.doesNotMatch(run("vuMove()"),/Orbitrk/);
 })().catch(e=>{console.error(e);process.exit(1);});
+
+/* ---- 28.12 (2): kolory ślimaka i tygodnie ---- */
+run('state.current="tata";vu.edit=null');
+assert.match(run('vuWeek()'),/vu-week-go"[^>]*data-date="\d{4}-/);assert.match(run('vuWeek()'),/vu-week-go next" disabled/,'nie wchodzimy w przyszły tydzień');
+run('vu.page="colors";vu.ring="food";vuRingClick("ring-color",{dataset:{color:"#F0605D"}})');assert.equal(J('vuRingColors()').food,'#F0605D');
+run('state.current="kid"');assert.deepEqual(J('vuRingColors()'),{},'kolory osobno dla profilu');run('state.current="tata"');
+run('vuRingClick("ring-color",{dataset:{color:"red;}"}})');assert.equal(J('vuRingColors()').food,'#F0605D');
+run('vuRingClick("ring-default",{dataset:{}})');assert.deepEqual(J('vuRingColors()'),{});
+assert.equal(run('vuRingInk("#112233")'),'#FFFFFF');assert.equal(run('vuRingInk("#C8F04F")'),'#0F1D24');
