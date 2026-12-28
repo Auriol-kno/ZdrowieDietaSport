@@ -542,6 +542,7 @@ struct DayState: Decodable, Equatable {
     let dark: Bool
     let score, level, levelAct, lazyAct, water, goal, waterAct: Int
     let colors: Colors
+    let prev, next: Int
     let week: [WeekDay]
     let rings: [Ring]
     let plus: [Plus]
@@ -579,6 +580,16 @@ extension Color {
         )
     }
     static let night = Color(css: "", 0x0F1D24)
+
+    /// Ciemny napis na jasnym kolorze, biały na ciemnym.
+    static func ink(on css: String) -> Color {
+        guard css.hasPrefix("#"), css.count == 7, let value = UInt32(css.dropFirst(), radix: 16) else { return .night }
+        func part(_ shift: UInt32) -> Double {
+            let c = Double((value >> shift) & 255) / 255
+            return c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * part(16) + 0.7152 * part(8) + 0.0722 * part(0) > 0.2 ? .night : .white
+    }
 }
 
 struct Palette {
@@ -668,19 +679,13 @@ private struct RingsView: View {
                     let size = sizes[min(i, sizes.count - 1)]
                     ringView(ring, radius: size.radius, width: size.width, grow: size.width / layout.width, k: k, index: i)
                 }
-                // Dotknięcie otwiera sekcję. Przytrzymanie i przesuwanie palca powiększa kolejne tory.
-                Color.clear
-                    .contentShape(Rectangle())
-                    .gesture(SpatialTapGesture().onEnded { tap(at: $0.location, k: k, layout: layout) })
-                    .simultaneousGesture(
-                        LongPressGesture(minimumDuration: 0.16, maximumDistance: 12)
-                            .sequenced(before: DragGesture(minimumDistance: 0))
-                            .onChanged { value in
-                                if case .second(true, let drag) = value, let drag = drag { slide(to: drag.location, k: k, layout: layout) }
-                            }
-                            .onEnded { _ in finish() }
-                    )
-                    .accessibilityHidden(true)
+                // Dotknięcie otwiera sekcję, przytrzymanie powiększa tory. Zwykłe przesunięcie palca przewija ekran.
+                RingTouch(
+                    tap: { tap(at: $0, k: k, layout: layout) },
+                    hold: { slide(to: $0, k: k, layout: layout) },
+                    end: { finish(open: $0) }
+                )
+                .accessibilityHidden(true)
                 PlusWheel(model: model, p: p, k: k)
             }
         }
@@ -711,8 +716,8 @@ private struct RingsView: View {
         withAnimation(.interactiveSpring(response: 0.22, dampingFraction: 0.78)) { focus = value }
     }
 
-    private func finish() {
-        let index = last
+    private func finish(open: Bool) {
+        let index = open ? last : -1
         last = -1
         withAnimation(Self.bounce) { focus = nil }
         if model.state.rings.indices.contains(index) { model.act(model.state.rings[index].act) }
@@ -721,8 +726,9 @@ private struct RingsView: View {
     private func ringView(_ ring: DayState.Ring, radius: CGFloat, width: CGFloat, grow: CGFloat, k: CGFloat, index: Int) -> some View {
         let line = StrokeStyle(lineWidth: width * k, lineCap: .round)
         let part = shown ? ring.f : 0
-        // Napis na wypełnionym torze zawsze jest ciemny, na pustym w kolorze tekstu.
-        let covered = ring.f > 0.24
+        // Napis na wypełnionym torze ma kolor czytelny na tle toru, na pustym w kolorze tekstu.
+        let length = ring.f * (192 + 1.5 * Double.pi * Double(radius))
+        let ink = Color.ink(on: ring.color)
         return ZStack {
             RingPath(radius: radius).stroke(p.line, style: line)
             RingPath(radius: radius)
@@ -731,13 +737,12 @@ private struct RingsView: View {
                 .opacity(ring.f > 0 ? 1 : 0)
                 .animation(.spring(response: 0.8, dampingFraction: 0.85).delay(Double(index) * 0.05), value: part)
             HStack(spacing: 0) {
-                Text(ring.label.uppercased()).font(.system(size: 13 * k, weight: .heavy))
+                Text(ring.label.uppercased()).font(.system(size: 13 * k, weight: .heavy)).foregroundColor(length >= 100 ? ink : p.ink)
                 Spacer(minLength: 0)
-                Text(ring.value).font(.system(size: 14 * k, weight: .heavy)).monospacedDigit()
+                Text(ring.value).font(.system(size: 14 * k, weight: .heavy)).monospacedDigit().foregroundColor(length >= 186 ? ink : p.ink)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            .foregroundColor(covered ? .night : p.ink)
             .frame(width: 168 * k)
             .scaleEffect(min(1.25, max(0.82, grow)), anchor: .center)
             .position(x: 120 * k, y: (186 - radius) * k)
@@ -746,6 +751,85 @@ private struct RingsView: View {
         .accessibilityLabel("\(ring.label), \(ring.more)")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { model.act(ring.act) }
+    }
+}
+
+// Gesty z UIKit: przytrzymanie przegrywa z przewijaniem, gdy palec rusza się od razu.
+// Gest SwiftUI (przytrzymanie z przeciąganiem) zatrzymywał tu przewijanie ekranu.
+private struct RingTouch: UIViewRepresentable {
+    let tap: (CGPoint) -> Void
+    let hold: (CGPoint) -> Void
+    let end: (Bool) -> Void
+
+    final class Coordinator: NSObject {
+        var parent: RingTouch
+        init(_ parent: RingTouch) { self.parent = parent }
+
+        @objc func tapped(_ g: UITapGestureRecognizer) { parent.tap(g.location(in: g.view)) }
+
+        @objc func held(_ g: UILongPressGestureRecognizer) {
+            switch g.state {
+            case .began, .changed: parent.hold(g.location(in: g.view))
+            case .ended: parent.end(true)
+            case .cancelled, .failed: parent.end(false)
+            default: break
+            }
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .clear
+        view.addGestureRecognizer(UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped(_:))))
+        let press = UILongPressGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.held(_:)))
+        press.minimumPressDuration = 0.35
+        press.allowableMovement = 8
+        view.addGestureRecognizer(press)
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) { context.coordinator.parent = self }
+}
+
+// Przesunięcie w bok po pasku dni. Nasłuch wisi na przewijanym ekranie, więc nie blokuje ani dni, ani przewijania.
+private struct SideSwipe: UIViewRepresentable {
+    let left: () -> Void
+    let right: () -> Void
+
+    final class Pad: UIView, UIGestureRecognizerDelegate {
+        var left: () -> Void = {}
+        var right: () -> Void = {}
+        private var added: [UISwipeGestureRecognizer] = []
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            added.forEach { $0.view?.removeGestureRecognizer($0) }
+            added = []
+            guard window != nil else { return }
+            var host = superview
+            while let view = host, !(view is UIScrollView) { host = view.superview }
+            for direction in [UISwipeGestureRecognizer.Direction.left, .right] {
+                let swipe = UISwipeGestureRecognizer(target: self, action: #selector(swiped(_:)))
+                swipe.direction = direction
+                swipe.delegate = self
+                host?.addGestureRecognizer(swipe)
+                added.append(swipe)
+            }
+        }
+
+        @objc private func swiped(_ g: UISwipeGestureRecognizer) { g.direction == .left ? left() : right() }
+
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool { bounds.contains(touch.location(in: self)) }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+    }
+
+    func makeUIView(context: Context) -> Pad { Pad() }
+
+    func updateUIView(_ view: Pad, context: Context) {
+        view.left = left
+        view.right = right
     }
 }
 
@@ -767,6 +851,8 @@ private struct PlusWheel: View {
     }
 
     private func tone(_ key: String) -> (Color, Color) {
+        // Ten sam kolor co tor w ślimaku, także wybrany przez użytkownika.
+        if let ring = model.state.rings.first(where: { $0.key == key }) { return (Color(css: ring.color, 0x45B39D), Color.ink(on: ring.color)) }
         switch key {
         case "food": return (Color(css: "", 0x45B39D), .night)
         case "move": return (Color(css: "", 0xFF9A5A), .night)
@@ -802,7 +888,7 @@ private struct PlusWheel: View {
                     }
                 }
                 .buttonStyle(Press(grow: 1.14))
-                .offset(x: open ? CGFloat(cos(angle)) * 128 * k : 0, y: open ? CGFloat(sin(angle)) * 124 * k + 8 * k : 0)
+                .offset(x: open ? CGFloat(cos(angle)) * 124 * k : 0, y: open ? CGFloat(sin(angle)) * 124 * k + 8 * k : 0)
                 .scaleEffect(open ? 1 : 0.3)
                 .opacity(open ? 1 : 0)
                 .allowsHitTesting(open)
@@ -858,6 +944,8 @@ private struct MealRow: View {
         return image
     }
 
+    private var tone: String { model.state.rings.first { $0.key == "food" }?.color ?? "" }
+
     private func edit() { if let first = meal.buttons.first { model.act(first.act) } }
 
     var body: some View {
@@ -872,11 +960,11 @@ private struct MealRow: View {
                             } else {
                                 Image(systemName: meal.has ? "fork.knife" : "plus")
                                     .font(.system(size: 24, weight: .bold))
-                                    .foregroundColor(meal.has ? p.ink : .night)
+                                    .foregroundColor(meal.has ? p.ink : Color.ink(on: tone))
                             }
                         }
                         .frame(width: 60, height: 60)
-                        .background(Color(css: "", 0x45B39D).opacity(meal.has ? 0.24 : 1))
+                        .background(Color(css: tone, 0x45B39D).opacity(meal.has ? 0.24 : 1))
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         VStack(alignment: .leading, spacing: 3) {
                             Text(meal.name).font(.system(size: 18, weight: .heavy)).foregroundColor(p.ink)
@@ -894,7 +982,7 @@ private struct MealRow: View {
                         .font(.system(size: 20, weight: .heavy))
                         .foregroundColor(meal.done ? .night : p.line)
                         .frame(width: 50, height: 50)
-                        .background(Circle().fill(meal.done ? Color(css: "", 0x45B39D) : .clear))
+                        .background(Circle().fill(meal.done ? Color(css: tone, 0x45B39D) : .clear))
                         .overlay(Circle().stroke(meal.done ? Color.clear : p.line, lineWidth: 2.5))
                 }
                 .buttonStyle(Press())
@@ -1088,6 +1176,7 @@ struct DayScreen: View {
 
     private func week(_ s: DayState, _ p: Palette) -> some View {
         HStack(spacing: 6) {
+            turn("chevron.left", s.prev, "Poprzedni tydzień", p)
             ForEach(Array(s.week.enumerated()), id: \.offset) { _, d in
                 Button { model.act(d.act) } label: {
                     VStack(spacing: 3) {
@@ -1103,7 +1192,26 @@ struct DayScreen: View {
                 .buttonStyle(Press(grow: 1.12))
                 .disabled(d.off)
             }
+            turn("chevron.right", s.next, "Następny tydzień", p)
         }
+        .padding(.horizontal, -13)
+        .background(SideSwipe(left: { if s.next >= 0 { model.act(s.next) } }, right: { if s.prev >= 0 { model.act(s.prev) } }))
+    }
+
+    // Delikatna strzałka przy krawędzi. Pole dotyku jest większe niż sam znak.
+    private func turn(_ icon: String, _ act: Int, _ label: String, _ p: Palette) -> some View {
+        Button { model.act(act) } label: {
+            Image(systemName: icon)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundColor(p.mu)
+                .frame(width: 18, height: 62)
+                .contentShape(Rectangle().inset(by: -4))
+        }
+        .buttonStyle(Press(grow: 1.2))
+        .opacity(act < 0 ? 0 : 1)
+        .disabled(act < 0)
+        .accessibilityHidden(act < 0)
+        .accessibilityLabel(label)
     }
 
     private func rings(_ s: DayState, _ p: Palette) -> some View {
@@ -1250,7 +1358,7 @@ enum DayPreview {
     }
 
     private static let sample = #"""
-{"page": "home", "notice": "", "kid": {"label": "Dziennik: dziecko", "act": 0}, "gear": {"label": "", "act": 0}, "add": 0, "dishes": 0, "meals": [{"key": "śn", "name": "Śniadanie", "time": "7:00", "text": "Owsianka z borówkami i orzechami", "done": true, "now": false, "photo": "", "has": true, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "d2", "name": "II śniadanie", "time": "10:00", "text": "Jogurt naturalny", "done": true, "now": false, "photo": "", "has": true, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "ob", "name": "Obiad", "time": "13:00", "text": "Zupa pomidorowa, makaron pełnoziarnisty", "done": false, "now": true, "photo": "", "has": true, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "prz", "name": "Przekąska", "time": "16:00", "text": "Brak wpisu", "done": false, "now": false, "photo": "", "has": false, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "kol", "name": "Kolacja", "time": "19:00", "text": "Brak wpisu", "done": false, "now": false, "photo": "", "has": false, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}], "name": "Tomek", "date": "niedziela, 27 grudnia", "dark": false, "score": 57, "level": 3, "levelAct": 13, "lazyAct": 14, "water": 5, "goal": 8, "waterAct": 15, "colors": {"bg": "#EBF0F2", "card": "#FFFFFF", "ink": "#0F1D24", "mu": "#4C5E67", "line": "#DDE5E9", "accent": "#FF9A5A", "deep": "#16697A", "head": "#0F1D24", "head2": "#22353F", "grow": "#F2A0BF"}, "week": [{"wd": "pon", "num": "21", "on": false, "off": false, "ok": true, "act": 0}, {"wd": "wt", "num": "22", "on": false, "off": false, "ok": false, "act": 1}, {"wd": "śr", "num": "23", "on": false, "off": false, "ok": true, "act": 2}, {"wd": "czw", "num": "24", "on": false, "off": false, "ok": true, "act": 3}, {"wd": "pt", "num": "25", "on": false, "off": false, "ok": false, "act": 4}, {"wd": "sob", "num": "26", "on": false, "off": false, "ok": true, "act": 5}, {"wd": "niedz", "num": "27", "on": true, "off": false, "ok": false, "act": 6}], "rings": [{"key": "food", "label": "Posiłki", "value": "3/5", "more": "0 / 5", "f": 0.6, "color": "#45B5A0", "act": 16}, {"key": "move", "label": "Ruch", "value": "35 min", "more": "0 / 30 min", "f": 1, "color": "#F2702E", "act": 17}, {"key": "water", "label": "Woda", "value": "5/8", "more": "1 / 8 szkl.", "f": 0.62, "color": "#2F9BD6", "act": 18}, {"key": "sleep", "label": "Sen", "value": "7 h 10", "more": "Zapisz sen", "f": 0.92, "color": "#7563E8", "act": 19}, {"key": "grow", "label": "Rozwój", "value": "2/3", "more": "0 / 3", "f": 0.67, "color": "#F2A0BF", "act": 20}], "plus": [{"label": "Posiłek", "key": "food", "act": 7}, {"label": "Ruch", "key": "move", "act": 8}, {"label": "Woda, +1", "key": "water", "act": 9}, {"label": "Oddech", "key": "calm", "act": 10}, {"label": "Sen", "key": "sleep", "act": 11}, {"label": "Trening", "key": "train", "act": 12}], "cards": [{"key": "train", "small": "Trening", "title": "Wybierz dni i godzinę. O resztę zadba przypomnienie.", "text": "", "buttons": [{"label": "Zaplanuj ruch", "act": 21}], "links": []}, {"key": "grow", "small": "Krok na dziś", "title": "Jeśli wrócę z pracy, to od razu zakładam buty.", "text": "Mogę wrócić do celu po przerwie.", "buttons": [{"label": "Jak poszło?", "act": 22}], "links": [{"label": "Konsekwencja: tydzień 5 z 9", "act": 22}]}, {"key": "word", "small": "Dobre słowo", "title": "Pierwszy krok zrobiony. Następny będzie lżejszy.", "text": "Za: 1 szklanka wody", "buttons": [{"label": "Zachowaj", "act": 23}], "links": []}], "tabs": [{"key": "home", "label": "Dziś", "act": 24}, {"key": "food", "label": "Posiłki", "act": 25}, {"key": "quick", "label": "Dodaj", "act": 26}, {"key": "club", "label": "Poziom", "act": 27}, {"key": "more", "label": "Więcej", "act": 28}]}
+{"page": "home", "notice": "", "kid": {"label": "Dziennik: dziecko", "act": 0}, "gear": {"label": "", "act": 0}, "add": 0, "dishes": 0, "meals": [{"key": "śn", "name": "Śniadanie", "time": "7:00", "text": "Owsianka z borówkami i orzechami", "done": true, "now": false, "photo": "", "has": true, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "d2", "name": "II śniadanie", "time": "10:00", "text": "Jogurt naturalny", "done": true, "now": false, "photo": "", "has": true, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "ob", "name": "Obiad", "time": "13:00", "text": "Zupa pomidorowa, makaron pełnoziarnisty", "done": false, "now": true, "photo": "", "has": true, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "prz", "name": "Przekąska", "time": "16:00", "text": "Brak wpisu", "done": false, "now": false, "photo": "", "has": false, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "kol", "name": "Kolacja", "time": "19:00", "text": "Brak wpisu", "done": false, "now": false, "photo": "", "has": false, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}], "name": "Tomek", "date": "niedziela, 27 grudnia", "dark": false, "score": 57, "level": 3, "levelAct": 13, "lazyAct": 14, "water": 5, "goal": 8, "waterAct": 15, "colors": {"bg": "#EBF0F2", "card": "#FFFFFF", "ink": "#0F1D24", "mu": "#4C5E67", "line": "#DDE5E9", "accent": "#FF9A5A", "deep": "#16697A", "head": "#0F1D24", "head2": "#22353F", "grow": "#F2A0BF"}, "prev": 0, "next": -1, "week": [{"wd": "pon", "num": "21", "on": false, "off": false, "ok": true, "act": 0}, {"wd": "wt", "num": "22", "on": false, "off": false, "ok": false, "act": 1}, {"wd": "śr", "num": "23", "on": false, "off": false, "ok": true, "act": 2}, {"wd": "czw", "num": "24", "on": false, "off": false, "ok": true, "act": 3}, {"wd": "pt", "num": "25", "on": false, "off": false, "ok": false, "act": 4}, {"wd": "sob", "num": "26", "on": false, "off": false, "ok": true, "act": 5}, {"wd": "niedz", "num": "27", "on": true, "off": false, "ok": false, "act": 6}], "rings": [{"key": "food", "label": "Posiłki", "value": "3/5", "more": "0 / 5", "f": 0.6, "color": "#45B5A0", "act": 16}, {"key": "move", "label": "Ruch", "value": "35 min", "more": "0 / 30 min", "f": 1, "color": "#F2702E", "act": 17}, {"key": "water", "label": "Woda", "value": "5/8", "more": "1 / 8 szkl.", "f": 0.62, "color": "#2F9BD6", "act": 18}, {"key": "sleep", "label": "Sen", "value": "7 h 10", "more": "Zapisz sen", "f": 0.92, "color": "#7563E8", "act": 19}, {"key": "grow", "label": "Rozwój", "value": "2/3", "more": "0 / 3", "f": 0.67, "color": "#F2A0BF", "act": 20}], "plus": [{"label": "Posiłek", "key": "food", "act": 7}, {"label": "Ruch", "key": "move", "act": 8}, {"label": "Woda, +1", "key": "water", "act": 9}, {"label": "Oddech", "key": "calm", "act": 10}, {"label": "Sen", "key": "sleep", "act": 11}, {"label": "Trening", "key": "train", "act": 12}], "cards": [{"key": "train", "small": "Trening", "title": "Wybierz dni i godzinę. O resztę zadba przypomnienie.", "text": "", "buttons": [{"label": "Zaplanuj ruch", "act": 21}], "links": []}, {"key": "grow", "small": "Krok na dziś", "title": "Jeśli wrócę z pracy, to od razu zakładam buty.", "text": "Mogę wrócić do celu po przerwie.", "buttons": [{"label": "Jak poszło?", "act": 22}], "links": [{"label": "Konsekwencja: tydzień 5 z 9", "act": 22}]}, {"key": "word", "small": "Dobre słowo", "title": "Pierwszy krok zrobiony. Następny będzie lżejszy.", "text": "Za: 1 szklanka wody", "buttons": [{"label": "Zachowaj", "act": 23}], "links": []}], "tabs": [{"key": "home", "label": "Dziś", "act": 24}, {"key": "food", "label": "Posiłki", "act": 25}, {"key": "quick", "label": "Dodaj", "act": 26}, {"key": "club", "label": "Poziom", "act": 27}, {"key": "more", "label": "Więcej", "act": 28}]}
 """#
 }
 #endif

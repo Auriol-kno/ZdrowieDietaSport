@@ -11,7 +11,7 @@ function vuPlusItems(){
     ['Woda, +1','water','water','data-vu="water" data-delta="1"'],
     ['Oddech','breath','calm','data-vu="sen-calm" data-id="oddech"'],
     ['Sen','moon','sleep','data-vu="page" data-page="sleep"'],
-    own&&vuOwnPl()?['Trening','dumbbell','train','data-vu="page" data-page="train"']:['Sprawdź produkt','search','check','data-tab="sprawdz"']
+    own&&vuOwnPl()?['Trening','dumbbell','train','data-vu="page" data-page="train"']:['Sprawdź','search','check','data-tab="sprawdz"']
   ];
 }
 function vuPlusWheel(due){
@@ -83,7 +83,7 @@ function vuActDial(){
   const pts=[...dial,['Własna','pen','own',30]];
   const mid=vu.ownAct?vuT('Własna'):vuT(vu.sport==='Ćwiczenia w domu'?'W domu':vu.sport==='W-F w szkole'?'W-F':vu.sport),del=!vu.ownAct&&!e&&vuActOwn().some(x=>x.n===vu.sport);
   const btn=(a,i)=>{const ang=(-90+360*i/pts.length)*Math.PI/180,own=i===pts.length-1,on=own?vu.ownAct:!vu.ownAct&&a[0]===vu.sport;
-    return `<button type="button" class="vu-dial-i" style="left:${(50+38.3*Math.cos(ang)).toFixed(2)}%;top:${(47.4+38.3*Math.sin(ang)).toFixed(2)}%" data-vu="${own?'act-own':'act-pick'}" data-name="${esc(a[0])}" aria-pressed="${on}"><i>${vuIcon(a[1])}</i><span style="font-size:${vuFit(a[0]==='Ćwiczenia w domu'||a[0]==='W-F w szkole'?'':a[0],13,11)}px">${vuT(a[0]==='W-F w szkole'?'W-F':a[0]==='Ćwiczenia w domu'?'W domu':a[0])}</span></button>`;};
+    return `<button type="button" class="vu-dial-i" style="left:${(50+38.3*Math.cos(ang)).toFixed(2)}%;top:${(47.4+37.45*Math.sin(ang)).toFixed(2)}%" data-vu="${own?'act-own':'act-pick'}" data-name="${esc(a[0])}" aria-pressed="${on}"><i>${vuIcon(a[1])}</i><span style="font-size:${vuFit(a[0]==='Ćwiczenia w domu'||a[0]==='W-F w szkole'?'':a[0],13,9)}px">${vuT(a[0]==='W-F w szkole'?'W-F':a[0]==='Ćwiczenia w domu'?'W domu':a[0])}</span></button>`;};
   return `<form class="vu-dial-form" data-vu-form="activity"><div class="vu-act-dial">${pts.map(btn).join('')}<svg viewBox="0 0 190 190" aria-hidden="true"><circle cx="95" cy="95" r="84"/><circle id="vu-act-ring" cx="95" cy="95" r="84" stroke-dasharray="${vuActDash(vu.duration)}" transform="rotate(-90 95 95)"/></svg><label class="vu-dial-mid"><b style="font-size:${vuFit(mid,14,9)}px">${mid}</b><input id="vu-duration-number" type="number" min="5" max="180" step="1" inputmode="numeric" value="${vu.duration}" aria-label="${vuT('Czas aktywności')}"><small>${vuT('minut')}</small></label></div>
     <div class="vu-dial-row"><button type="button" data-vu="act-min" data-d="-5" aria-label="${vuT('Krócej o 5 minut')}">−</button><label>${vuT('Godzina')}<input type="time" name="time" value="${esc(vu.actTime||e?.sportTime||vuLocalTime())}" required></label><button type="button" data-vu="act-min" data-d="5" aria-label="${vuT('Dłużej o 5 minut')}">+</button></div>
     ${vu.ownAct?`<label class="vu-dial-own">${vuT('Nazwa Twojej aktywności')}<input type="text" name="name" id="vu-act-name" maxlength="40" value="${esc(vu.ownName||'')}" placeholder="${vuT(vuActAdult()?'np. squash':'np. hulajnoga')}" required></label>`:`<input type="hidden" name="name" value="${vuT(vu.sport)}">`}
@@ -110,6 +110,56 @@ function vuActClick(a,t){
   if(a==='act-min'){const d=Number(t.dataset.d);if(![-5,5].includes(d))return;vu.duration=Math.max(5,Math.min(180,vu.duration+d));}
   render();
   if(a==='act-own'&&typeof document!=='undefined')try{document.getElementById('vu-act-name')?.focus();}catch(e){}
+}
+/* ---------- kolory ślimaka: osobno dla każdego profilu na tym telefonie ---------- */
+const VU_RING_KEY='vitaup.rings.v1.',VU_RING_KEYS=['food','move','water','sleep','grow'];
+const VU_RING_PALETTE=['#45B39D','#8CC21F','#C8F04F','#F2C14E','#FF8A45','#F0605D','#F2A0BF','#9A8CF0','#4BA9DE','#5FD3D8','#C9A27C'];
+function vuRingColors(){
+  try{const o=JSON.parse(localStorage.getItem(VU_RING_KEY+cur().id)||'{}');return Object.fromEntries(VU_RING_KEYS.filter(k=>/^#[0-9a-f]{6}$/i.test(o?.[k]||'')).map(k=>[k,o[k]]));}catch(e){return {};}
+}
+// Napis na kolorze: ciemny na jasnym, biały na ciemnym.
+function vuRingInk(hex){
+  const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);
+  return .2126*r+.7152*g+.0722*b>.2?'#0F1D24':'#FFFFFF';
+}
+function vuRingPaint(){
+  const st=typeof document!=='undefined'&&document.body?.style;if(!st?.setProperty)return;
+  const c=vuRingColors();
+  for(const k of VU_RING_KEYS){
+    if(c[k]){st.setProperty('--rc-'+k,c[k]);st.setProperty('--ri-'+k,vuRingInk(c[k]));}
+    else{st.removeProperty('--rc-'+k);st.removeProperty('--ri-'+k);}
+  }
+}
+function vuRingSave(k,v){
+  const c=vuRingColors();if(v)c[k]=v;else delete c[k];
+  try{localStorage.setItem(VU_RING_KEY+cur().id,JSON.stringify(c));vu.notice='';}catch(e){vu.notice='Nie udało się zapisać koloru.';}
+  render();
+}
+function vuRingClick(a,t){
+  if(a==='ring-pick'&&VU_RING_KEYS.includes(t.dataset.key)){vu.ring=t.dataset.key;return render();}
+  if(a==='ring-color'&&VU_RING_PALETTE.includes(t.dataset.color))return vuRingSave(vu.ring||'food',t.dataset.color);
+  if(a==='ring-default')return vuRingSave(vu.ring||'food',null);
+}
+const vuRingEntry=()=>`<section class="card"><h2>${vuT('Kolory ślimaka')}</h2><p>${vuT('Każda część koła „Twój dzień” może mieć własny kolor.')}</p><div class="chips"><button type="button" data-vu="ring-open">${vuT('Wybierz kolory')}</button></div></section>`;
+function vuColorsPage(){
+  const {vals}=vuRingVals(day(journalKey())),keys=vals.map(v=>v.key),on=keys.includes(vu.ring)?vu.ring:'food',c=vuRingColors(),now=c[on]||'';vu.ring=on;
+  const own=now&&!VU_RING_PALETTE.includes(now),name=vuT(vals.find(v=>v.key===on).label);
+  // W podglądzie wszystkie tory są wypełnione, żeby było widać kolory.
+  return vuHeader('Kolory ślimaka','Dotknij części i wybierz jej kolor.')+`<section class="vu-colors">${vuArcs(vals.map((v,i)=>({...v,f:.9-i*.08})),0)}
+    <div class="vu-colors-keys" role="group" aria-label="${vuT('Część ślimaka')}">${vals.map(v=>`<button type="button" class="vu-ck vu-ck-${v.key}" data-vu="ring-pick" data-key="${v.key}" aria-pressed="${v.key===on}"><i aria-hidden="true"></i>${vuT(v.label)}</button>`).join('')}</div>
+    <div class="vu-colors-pal" role="group" aria-label="${vuT('Kolor')}: ${name}">${VU_RING_PALETTE.map((x,i)=>`<button type="button" style="--c:${x};--i:${vuRingInk(x)}" data-vu="ring-color" data-color="${x}" aria-label="${vuT('Kolor')} ${i+1}" aria-pressed="${x===now}">${x===now?vuIcon('check'):''}</button>`).join('')}<label class="vu-colors-own${own?' on':''}" style="--c:${own?now:'transparent'};--i:${own?vuRingInk(now):'var(--vu-ink)'}">${vuIcon(own?'check':'plus')}<input type="color" id="vu-ring-own" value="${now||'#45b39d'}" aria-label="${vuT('Własny kolor')}"></label></div>
+    <button type="button" class="vu-act-del" data-vu="ring-default"${now?'':' disabled'}>${vuT('Przywróć domyślny kolor')}</button></section><p class="vu-footnote">${vuT('Kolory zapisują się dla tego profilu na tym telefonie.')}</p>`;
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+  document.addEventListener('change',e=>{if(e.target?.id==='vu-ring-own'&&/^#[0-9a-f]{6}$/i.test(e.target.value))vuRingSave(vu.ring||'food',e.target.value.toUpperCase());});
+  // Przesunięcie palcem w bok po dniach zmienia tydzień.
+  let from=null;
+  document.addEventListener('touchstart',e=>{const w=e.target?.closest?.('.vu-week'),p=e.touches[0];from=w&&e.touches.length===1?{x:p.clientX,y:p.clientY}:null;},{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(!from)return;const p=e.changedTouches[0],dx=p.clientX-from.x,dy=p.clientY-from.y;from=null;
+    if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*2)return;
+    const b=document.querySelector(dx>0?'.vu-week-go:not(.next)':'.vu-week-go.next');if(b&&!b.disabled){vuBuzz('tap');vitaupSportClick(b);}
+  },{passive:true});
 }
 // „Razem”: rodzic zapisuje swój posiłek lub ruch i ten sam wpis trafia do dziennika dziecka.
 function vuTogetherKids(){return vuOwn()&&vuWritable()&&!vitaup.deviceKey&&state.fam?.role==='rodzic'&&!vu.edit?state.profiles.filter(p=>p.role==='dziecko'):[];}
