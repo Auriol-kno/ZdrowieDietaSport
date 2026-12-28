@@ -773,7 +773,7 @@ function growthPanel(list) {
   if (!parent || cur().role !== 'dziecko') return '';
   let profile = {};
   try { profile = JSON.parse(localStorage.getItem(growthProfileKey())) || {}; } catch {}
-  const form = `<form class="growth-profile"><label class="field">Data urodzenia<input type="date" name="dob" max="${dayKey()}" required value="${esc(profile.dob||'')}"></label><label class="field">Siatka dla<select required name="sex"><option value="">Wybierz</option><option value="m" ${profile.sex==='m'?'selected':''}>Chłopca</option><option value="f" ${profile.sex==='f'?'selected':''}>Dziewczynki</option></select></label><button>Zapisz na tym urządzeniu</button></form>`;
+  const form = iHtml`<form class="growth-profile"><label class="field">Data urodzenia<input type="date" name="dob" max="${dayKey()}" required value="${esc(profile.dob||'')}"></label><label class="field">Siatka dla<select required name="sex"><option value="">Wybierz</option><option value="m" ${profile.sex==='m'?'selected':''}>Chłopca</option><option value="f" ${profile.sex==='f'?'selected':''}>Dziewczynki</option></select></label><button>Zapisz na tym urządzeniu</button></form>`;
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(profile.dob) && ['m','f'].includes(profile.sex);
   const rows=list.slice().reverse().map(m=>{
     const height=Number(m.height), weight=Number(m.weight);
@@ -785,7 +785,7 @@ function growthPanel(list) {
     const band=(key,v)=>growthBand(v,growthTables[key+profile.sex]?.[index]);
     return `<tr><th scope="row">${esc(docDate(m.day))}</th><td>${valid&&months>=0?Math.floor(months/12)+' l. '+months%12+' mies.':'—'}</td><td>${weight>0?docNum(weight,'kg'):'—'}</td><td>${height>0?docNum(height,'cm'):'—'}<br>${band('h',height)}</td><td>${Number.isFinite(bmi)?docNum(+bmi.toFixed(1),''):'—'}<br>${band('b',bmi)}</td></tr>`;
   }).join('');
-  return `<section class="card"><h2>Wyniki i centyle</h2><details ${valid?'':'open'}><summary>Dane do siatek centylowych</summary>${form}</details>${rows?`<div style="overflow:auto"><table><caption>Historia pomiarów</caption><thead><tr><th>Data</th><th>Wiek</th><th>Masa</th><th>Wzrost</th><th>BMI (kg/m²)</th></tr></thead><tbody>${rows}</tbody></table></div>`:''}<p class="small muted">WHO 2007 · 61–228 miesięcy. Przedziały według P3, P15, P50, P85 i P97. Kreska oznacza brak danych lub wiek poza zakresem tabeli.</p></section>`;
+  return iHtml`<section class="card"><h2>Wyniki i centyle</h2><details ${valid?'':'open'}><summary>Dane do siatek centylowych</summary>${form}</details>${rows?`<div style="overflow:auto"><table><caption>Historia pomiarów</caption><thead><tr><th>Data</th><th>Wiek</th><th>Masa</th><th>Wzrost</th><th>BMI (kg/m²)</th></tr></thead><tbody>${rows}</tbody></table></div>`:''}<p class="small muted">WHO 2007 · 61–228 miesięcy. Przedziały według P3, P15, P50, P85 i P97. Kreska oznacza brak danych lub wiek poza zakresem tabeli.</p></section>`;
 }
 if (typeof document !== 'undefined') document.addEventListener('submit', event=>{
   if (!event.target.matches?.('.growth-profile')) return;
