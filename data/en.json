@@ -3712,5 +3712,10 @@
   "WHO 2007 · 61–228 miesięcy. Przedziały według P3, P15, P50, P85 i P97. Kreska oznacza brak danych lub wiek poza zakresem tabeli.": "WHO 2007 · 61–228 months. Ranges by P3, P15, P50, P85 and P97. A dash means no data or an age outside the table.",
   "Kwota za dzień ustalona z rodzicem (zł, opcjonalnie)": "Amount per day agreed with a parent (PLN, optional)",
   "Moje dane": "My data",
-  "Kapsel": "Capsule"
+  "Kapsel": "Capsule",
+  "Limonka": "Lime",
+  "Grafit": "Graphite",
+  "Kolor aplikacji": "App colour",
+  "Zmienia tło, przyciski i nagłówek. Kolory ślimaka ustawisz osobno.": "Changes the background, buttons and header. Ring colours are set separately.",
+  "Zmienia tło, przyciski i nagłówek w „Mój dzień”. Kolory ślimaka ustawisz osobno.": "Changes the background, buttons and header in “My day”. Ring colours are set separately."
 }

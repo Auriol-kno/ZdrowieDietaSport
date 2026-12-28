@@ -2617,11 +2617,9 @@ html[data-theme="blush"] body.vitaup-shell .tabs{background:rgba(250,251,253,.97
 .vu-together svg{width:18px;height:18px;opacity:.25;}.vu-together input:checked+span{background:#C8F04F;border-color:#C8F04F;color:#0F1D24;}.vu-together input:checked+span svg{opacity:1;}.vu-together input:focus-visible+span{outline:2px solid var(--vu-ink);outline-offset:2px;}
 .vitaup-shell .vu-app .vu-act-del{justify-self:center;min-height:44px;padding:0 16px;border:0;background:none;box-shadow:none;color:var(--vu-ink);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;}
 .vu-dial-mid b{max-width:92px;max-height:2.4em;overflow:hidden;}.vu-dial-i span{max-width:100%;overflow-wrap:anywhere;}
-.vu-arc-fill,.vu-arc-track{transition:stroke-dasharray .55s cubic-bezier(.2,.8,.2,1),stroke-width .22s cubic-bezier(.3,1.5,.5,1),opacity .2s;}
-.vu-arc:active :is(.vu-arc-fill,.vu-arc-track){stroke-width:32px;}
+.vu-arc-fill,.vu-arc-track{transition:stroke-dasharray .55s cubic-bezier(.2,.8,.2,1),stroke .2s,opacity .2s;}
 .vitaup-shell :is(.vu-dial-i,.vu-plus-i,.vu-week button,.vu-meal-tap,.vu-status,.tabs button):active:not(:disabled){scale:1.1;}
 .vitaup-shell :is(.vu-dial-i,.vu-plus-i,.vu-week button,.vu-meal-tap,.vu-status,.tabs button){transition:scale .24s cubic-bezier(.3,1.6,.5,1);}
-@media(prefers-reduced-motion:reduce){.vu-arc:active :is(.vu-arc-fill,.vu-arc-track){stroke-width:revert-layer;}}
 
 /* 28.12 (2) · kolory ślimaka, strzałki tygodnia */
 .vu-arc-food .vu-arc-fill{stroke:var(--rc-food,var(--vu-c-food));}.vu-arc-food :is(.vu-arc-label,.vu-arc-value).on{fill:var(--ri-food,#17230A);}.vu-rings-legend .vu-rl-food>i,.vu-ck-food i{background:var(--rc-food,var(--vu-c-food))!important;}
@@ -2652,7 +2650,7 @@ html[data-theme] body.vitaup-shell .vu-app .vu-week button.vu-week-go{padding:0;
 @media(max-width:350px){.vu-colors-pal{grid-template-columns:repeat(6,38px)}.vitaup-shell .vu-app .vu-colors-pal :is(button,label){width:38px;height:38px;}}
 
 /* 28.12 (3) · wybrany tor i przycisk „Otwórz” */
-.vu-arc.on :is(.vu-arc-fill,.vu-arc-track){stroke-width:32px;}.vu-arcs:has(.vu-arc.on) .vu-arc:not(.on){opacity:.45;}.vu-arc{transition:opacity .2s;}
+.vu-arcs:has(.vu-arc.on) .vu-arc:not(.on){opacity:.55;}.vu-arc{transition:opacity .2s;}
 .vitaup-shell .vu-app .vu-arc-open{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0;padding:4px 12px 4px 14px;border:0;border-radius:18px;background:var(--bg);color:var(--vu-ink);box-shadow:none;font:inherit;font-size:17px;text-align:left;}
 .vu-arc-open>i{display:grid;}.vu-arc-open>i>i{width:14px;height:14px;border-radius:50%;}.vu-arc-open strong{font-weight:850;}.vu-arc-open span{flex:1;color:var(--vu-muted);font-weight:700;}.vu-arc-open b{font-size:15px;font-weight:800;}.vu-arc-open svg{width:18px;height:18px;flex:none;}
 .vu-rings-head{min-height:48px;box-sizing:border-box;}
@@ -2674,3 +2672,15 @@ html[data-theme] body.vitaup-shell .vu-app .vu-week button.vu-week-go{padding:0;
 .vitaup-shell .vu-mot .vu-tr-days button[aria-pressed="true"]{background:var(--m-line);}.vu-tr-days button[aria-pressed="true"] small{color:var(--m-ink);}
 .vu-tr-days .rest i::after{content:none;}.vu-tr-days .rest i svg{width:16px;height:16px;opacity:.55;}.vu-tr-days .rest i:empty::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--m-line);}
 .vu-tr-day{display:grid;gap:12px;border-top:1px solid var(--m-line);padding-top:14px;}.vu-tr-day h3{margin:0;}.vu-tr-day h3::first-letter{text-transform:uppercase;}.vu-tr-day .vu-tr-form{display:grid;gap:10px;}.vu-tr-day .vu-tr-slot>div{flex:1;display:grid;gap:2px;padding:10px 0;}
+
+/* 29.12 · ślimak pod palcem w każdym profilu, kolor aplikacji */
+.vu-wheel .vu-arcs{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:visible;}
+.vu-arc-food{--arc:var(--rc-food,var(--vu-c-food));}.vu-arc-move{--arc:var(--rc-move,var(--vu-c-move));}.vu-arc-water{--arc:var(--rc-water,var(--vu-c-water));}.vu-arc-sleep{--arc:var(--rc-sleep,var(--vu-c-sleep));}.vu-arc-grow{--arc:var(--rc-grow,var(--own-gr));}
+/* Wybrany tor ma odcień swojego koloru także wtedy, gdy nie ma jeszcze wpisów. */
+.vu-arc.on .vu-arc-track{stroke:color-mix(in srgb,var(--arc) 42%,var(--track));}html[data-theme="sport"] .vu-arc.on .vu-arc-track{stroke:color-mix(in srgb,var(--arc) 28%,var(--track));}
+.vu-tints{display:flex;flex-wrap:wrap;gap:8px;}
+.vitaup-shell .vu-tints .chip{display:inline-flex;align-items:center;gap:8px;}
+.vu-tints i{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff;}
+.vu-tint-lime{background:linear-gradient(90deg,#0F1D24 50%,#C4EC3A 50%);}.vu-tint-graf{background:linear-gradient(90deg,#0F1D24 50%,#FF9A5A 50%);}.vu-tint-blue{background:linear-gradient(90deg,#1C2B52 50%,#8FC4F2 50%);}.vu-tint-rose{background:linear-gradient(90deg,#43233F 50%,#F0A3B5 50%);}
+html[data-theme] body.vitaup-shell .vu-tints .chip[aria-pressed="true"]{background:var(--vu-accent)!important;border-color:var(--vu-accent)!important;color:var(--vu-accent-ink)!important;}
+.vitaup-shell .vu-personal.lime .vu-personal-chip{background:#C4EC3A!important;color:#18200A!important;}

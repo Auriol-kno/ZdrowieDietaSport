@@ -1,0 +1,21 @@
+# Test dotyku na symulatorze. Osobny projekt, więc nie zmienia projektu aplikacji ani wydania.
+name: Dotyk
+options:
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  DotykUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [DotykUITests.swift]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: pl.knoflow.vitaup.dotyk
+      CODE_SIGNING_ALLOWED: NO
+schemes:
+  Dotyk:
+    build:
+      targets:
+        DotykUITests: [test]
+    test:
+      targets: [DotykUITests]

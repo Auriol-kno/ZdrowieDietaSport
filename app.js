@@ -652,9 +652,10 @@ function renderNow() {
   else {
     vuPaint(view, html); vitaupSportNav(nav);
     // Osobisty profil dorosłego ma własne kolory, żeby nie mylił się z widokiem dziecka.
-    const own = tab === 'dzis' && typeof vuOwn === 'function' && vuOwn();
-    document.body.classList.toggle('vu-own', own);
-    if (own) document.body.dataset.own = vuAccent(); else delete document.body.dataset.own;
+    // W trybie bez konta paletę wybiera się samemu, a limonka to zwykły wygląd.
+    const tint = vuTintNow();
+    document.body.classList.toggle('vu-own', !!tint);
+    if (tint) document.body.dataset.own = tint; else delete document.body.dataset.own;
   }
 }
 
