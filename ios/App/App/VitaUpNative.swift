@@ -1430,6 +1430,11 @@ enum DayPreview {
     static var screen: DayScreen? {
         guard let kind = UserDefaults.standard.string(forKey: "VitaUpDayPreview"),
               var text = String(data: Data(sample.utf8), encoding: .utf8) else { return nil }
+        // Zrzuty do sklepu: fikcyjny dzień z docs/sklep, podany przy uruchomieniu.
+        if let raw = UserDefaults.standard.string(forKey: "VitaUpDayJSON"), let data = Data(base64Encoded: raw), let given = String(data: data, encoding: .utf8) {
+            text = given
+            Lang.en = text.contains("\"en\":true")
+        }
         if kind == "ciemny" {
             text = text.replacingOccurrences(of: "\"dark\": false", with: "\"dark\": true")
             for (a, b) in [("#EBF0F2", "#10171C"), ("#FFFFFF", "#1C262C"), ("\"ink\": \"#0F1D24\"", "\"ink\": \"#EEF3F5\""), ("#4C5E67", "#B4C0C6"), ("#DDE5E9", "#2F3B42")] {
