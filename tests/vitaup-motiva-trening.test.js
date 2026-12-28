@@ -193,3 +193,8 @@ run('state.current="kid"');assert.deepEqual(J('vuRingColors()'),{},'kolory osobn
 run('vuRingClick("ring-color",{dataset:{color:"red;}"}})');assert.equal(J('vuRingColors()').food,'#F0605D');
 run('vuRingClick("ring-default",{dataset:{}})');assert.deepEqual(J('vuRingColors()'),{});
 assert.equal(run('vuRingInk("#112233")'),'#FFFFFF');assert.equal(run('vuRingInk("#C8F04F")'),'#0F1D24');
+
+/* ---- 28.12 (3): dotknięcie ślimaka tylko wybiera, otwiera przycisk ---- */
+run('state.current="tata";vu.arc=null');assert.doesNotMatch(run('vuHome()'),/vu-arc-open/);
+run('vu.arc="water"');assert.match(run('vuHome()'),/vu-arc-open" data-vu="page" data-page="water"/);run('vu.arc=null');
+assert.match(run('vuSoundSettings()'),/data-section="sounds"[\s\S]*data-section="ringcolors"/);

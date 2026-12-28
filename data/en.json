@@ -2546,7 +2546,6 @@
   "Mistrz nawyków": "Habit master",
   "Legenda VitaUp": "VitaUp legend",
   "TWÓJ DZIEŃ": "YOUR DAY",
-  "Twój dzień: posiłki 35% · ruch 25% · woda 20% · sen 20%. Dotknij pierścienia, aby przejść do sekcji.": "Your day: meals 35% · movement 25% · water 20% · sleep 20%. Tap a ring to open its section.",
   "Sen liczy się do wyniku Twojego dnia (20%). Dane snu zostają na tym telefonie.": "Sleep counts towards your day (20%). Sleep data stays on this phone.",
   "Brak wpisu": "No entry",
   "Do potwierdzenia": "Awaiting confirmation",
@@ -2869,5 +2868,7 @@
   "Kolor": "Colour",
   "Własny kolor": "Custom colour",
   "Przywróć domyślny kolor": "Restore the default colour",
-  "Kolory zapisują się dla tego profilu na tym telefonie.": "Colours are saved for this profile on this phone."
+  "Kolory zapisują się dla tego profilu na tym telefonie.": "Colours are saved for this profile on this phone.",
+  "Twój dzień: posiłki 35% · ruch 25% · woda 20% · sen 20%. Dotknij pierścienia, aby zobaczyć wynik i otworzyć sekcję.": "Your day: meals 35% · activity 25% · water 20% · sleep 20%. Tap a ring to see your result and open the section.",
+  "Otwórz": "Open"
 }

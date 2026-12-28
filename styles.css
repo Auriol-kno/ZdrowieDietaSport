@@ -2650,3 +2650,9 @@ html[data-theme] body.vitaup-shell .vu-app .vu-week button.vu-week-go{padding:0;
 .vitaup-shell .vu-app .vu-colors-pal input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;padding:0;}
 .vitaup-shell .vu-app .vu-act-del:disabled{opacity:.4;}
 @media(max-width:350px){.vu-colors-pal{grid-template-columns:repeat(6,38px)}.vitaup-shell .vu-app .vu-colors-pal :is(button,label){width:38px;height:38px;}}
+
+/* 28.12 (3) · wybrany tor i przycisk „Otwórz” */
+.vu-arc.on :is(.vu-arc-fill,.vu-arc-track){stroke-width:32px;}.vu-arcs:has(.vu-arc.on) .vu-arc:not(.on){opacity:.45;}.vu-arc{transition:opacity .2s;}
+.vitaup-shell .vu-app .vu-arc-open{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0;padding:4px 12px 4px 14px;border:0;border-radius:18px;background:var(--bg);color:var(--vu-ink);box-shadow:none;font:inherit;font-size:17px;text-align:left;}
+.vu-arc-open>i{display:grid;}.vu-arc-open>i>i{width:14px;height:14px;border-radius:50%;}.vu-arc-open strong{font-weight:850;}.vu-arc-open span{flex:1;color:var(--vu-muted);font-weight:700;}.vu-arc-open b{font-size:15px;font-weight:800;}.vu-arc-open svg{width:18px;height:18px;flex:none;}
+.vu-rings-head{min-height:48px;box-sizing:border-box;}
