@@ -12,7 +12,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{ser
       if(own)await p.evaluate(()=>{setParent(true);vitaupSportReset();state.current=state.meId;vuGo('home');});
       const bad=await p.evaluate(()=>{
         const view=document.querySelector('#view'),snap=()=>view.innerHTML+'|'+JSON.stringify([...view.querySelectorAll('input,textarea,select')].map(e=>e.type==='checkbox'||e.type==='radio'?e.checked:e.value)),out=[];
-        for(const g of ['home','food','add-meal','move','water','plan','sleep','timer','club','progress','more','quick','lazy','calm','sleep-facts','motiva','train','grow','grow-set','grow-read']){
+        for(const g of ['home','food','add-meal','move','water','plan','sleep','timer','club','progress','more','quick','lazy','calm','sleep-facts','motiva','train','grow','grow-set','grow-road']){
           vuGo(g);const clean=(vuPaint.key='',render(),snap());
           // Ktoś coś wpisał i przyszło odświeżenie: wynik jak po pełnym rysowaniu.
           view.querySelectorAll('input:not([type=file]):not([type=checkbox]):not([type=radio]),textarea').forEach(e=>{try{e.value=e.type==='time'?'01:23':e.type==='date'?'2020-01-02':e.type==='number'||e.type==='range'?'7':'zmiana';}catch(x){}});

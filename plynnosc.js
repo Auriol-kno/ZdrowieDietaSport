@@ -79,7 +79,7 @@ function vuNatColor(v){
 }
 // Swift dostaje gotowy opis ekranu. Zamiast akcji dostaje numer, a wykonuje ją zawsze kod aplikacji.
 function vuNatDay(){
-  const food=vu.page==='food',acts=[],reg=el=>acts.push({...el.dataset})-1,live=q=>{const el=document.querySelector('#view .vu-head '+q);return el?{label:el.textContent.trim(),act:acts.push({live:el})-1}:null;},box=html=>{const d=document.createElement('div');d.innerHTML=html;return d;},txt=el=>el?el.textContent.trim():'';
+  const food=vu.page==='food',acts=[],reg=el=>acts.push({...el.dataset})-1,live=q=>{const el=document.querySelector('#view .vu-head '+q);return el?{label:el.textContent.trim(),act:acts.push({live:el})-1}:null;},box=html=>{const d=document.createElement('div');d.innerHTML=vuEn()?ZdsI18n.fragment(html):html;return d;},txt=el=>el?el.textContent.trim():'';
   const card=(key,html)=>{const r=box(html).firstElementChild;if(!r)return null;
     const b=[...r.querySelectorAll('button[data-vu]')],link=x=>!!x.closest('.vu-ki-links'),f=x=>({label:txt(x),act:reg(x)});
     return {key,small:txt(r.querySelector('small')),title:txt(r.querySelector('strong,h2,h3')),text:[...r.querySelectorAll('p')].map(txt).filter(Boolean).join('\n'),buttons:b.filter(x=>!link(x)).map(f),links:b.filter(link).map(f)};};
@@ -91,12 +91,12 @@ function vuNatDay(){
   // Posiłki: czynności bierzemy z tych samych przycisków co zwykły ekran.
   const meals=!food?[]:[...box(vuFood()).querySelectorAll('.vu-meal')].map((el,i)=>{const [key,name,time]=MEALS[i],m=d.meals?.[key]||{},ph=photosOf(m)[0]?.src||'',b=[...el.querySelectorAll('button[data-vu]:not(.vu-meal-tap)')],tog=b.find(x=>x.dataset.vu==='toggle-meal');
     return {key,name:tr(name),time:state.mealTimes?.[key]||time,text:vuMealLabel(m,key).text,photo:/^data:image\/(?:jpeg|png|webp);base64,/i.test(ph)?ph:'',done:!!m.done,now:el.classList.contains('next'),has:!!(m.items?.length||photosOf(m).length),toggle:tog?reg(tog):-1,buttons:b.filter(x=>x!==tog).map(x=>({label:txt(x),act:reg(x)}))};});
-  const day0={page:vu.page,notice:vu.notice?tr(vu.notice):'',kid:live('.vu-personal-kid'),gear:live('[data-action="open-settings"]'),add:go('add-meal'),dishes:acts.push({live:document.querySelector('#view [data-tab="przepisy"]')})-1,meals,name:cur().nick||cur().name||'',date:vuFormatDate(journalKey()),dark:document.documentElement.dataset.theme==='sport',score:R.h.score,level:vuLv().lv,levelAct:go('club'),lazyAct:go('lazy'),
+  const day0={en:vuEn(),page:vu.page,notice:vu.notice?tr(vu.notice):'',kid:live('.vu-personal-kid'),gear:live('[data-action="open-settings"]'),add:go('add-meal'),dishes:acts.push({live:document.querySelector('#view [data-tab="przepisy"]')})-1,meals,name:cur().nick||cur().name||'',date:vuFormatDate(journalKey()),dark:document.documentElement.dataset.theme==='sport',score:R.h.score,level:vuLv().lv,levelAct:go('club'),lazyAct:go('lazy'),
     water:vuWater(d),goal:WATER_GOAL,waterAct:acts.push({vu:'water',delta:'1'})-1,
     colors:{bg:v('--own-bg'),card:v('--own-card'),ink:v('--own-ink'),mu:v('--own-mu'),line:v('--own-line'),accent:v('--own-ac'),deep:v('--own-dp'),head:v('--own-hd'),head2:v('--own-hd2'),grow:v('--own-gr')},
     prev:turn('.vu-week-go:not(.next)'),next:turn('.vu-week-go.next'),week,rings:R.vals.map((x,i)=>({key:x.key,label:tr(x.label),value:String(x.value),more:String(R.legend[i][2]),f:Math.max(0,Math.min(1,Number(x.f)||0)),color:v('--rc-'+x.key)||v(ring[x.key])||fall[x.key],act:go(x.page)})),plus,
     cards:food?[]:[card('train',vuTrEntry()),card('rest',vuTrRest()),card('grow',vuKiHome()),card('word',vuWordCard())].filter(x=>x&&x.title),
-    tabs:[['home','Dziś'],['food','Posiłki'],['quick','Dodaj'],['club','Poziom'],['more','Więcej']].map(([k,l])=>({key:k,label:l,act:go(k)}))};
+    tabs:[['home','Dziś'],['food','Posiłki'],['quick','Dodaj'],['club','Poziom'],['more','Więcej']].map(([k,l])=>({key:k,label:tr(l),act:go(k)}))};
   vuNatState.acts=acts;return JSON.stringify(day0);
 }
 function vuNatCan(){return !!vuNat()&&vuOwnPl();}
@@ -125,4 +125,4 @@ function vuNatAct(i){
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(vuNatSync,50);});
 /* ---------- dźwięk i głos na iPhonie ---------- */
 function vuNatSound(kind,n,strong,loud){const p=vuNat();if(!p)return false;Promise.resolve(p.sound({kind,n,strong,loud})).catch(()=>{});return true;}
-function vuNatSpeak(text){const p=vuNat();if(!p)return false;Promise.resolve(text?p.speak({text}):p.hush()).catch(()=>{});return true;}
+function vuNatSpeak(text){const p=vuNat();if(!p)return false;Promise.resolve(text?p.speak({text,en:vuEn()}):p.hush()).catch(()=>{});return true;}

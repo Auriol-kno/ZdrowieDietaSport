@@ -4,6 +4,13 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+### 28.12.2026 · TestFlight 1235
+- Ślimak (web i Swift): pierwsze dotknięcie powiększa część, drugie dotknięcie tej samej części otwiera jej dział. Przycisk „Otwórz” zostaje.
+- Trening: dotknięcie dnia w planie dodaje jednorazową aktywność (rodzaj, godzina, minuty), także do 4 tygodni naprzód; opuszczona jednorazowa nie przerywa serii.
+- Rozwój od nowa w jednym oknie: samopoczucie, potrzeba, jeden krok, wieczorem „Jak poszło?”. „Moja droga” pokazuje, co służy. Kierunek jest nieobowiązkowy. Dane tylko na telefonie.
+- Angielski w całej aplikacji: moduły dorosłego, 1000 kart MOTIVA (`data/motiva.en.json`), Swift i prośby o uprawnienia. Stały audyt: `tools/vitaup-en-audit.cjs`. Dorośli z angielskim interfejsem mają teraz poziomy zamiast monet i Klubu.
+- Karta App Store 1.5: nowe opisy, nowości, uwagi dla recenzenta, polityka prywatności i 10 zrzutów PL/EN. Ekran rodzica pochodzi z symulatora (`docs/sklep`), dane są fikcyjne (`tools/sklep-dane.js`). Nic nie wysłano do App Store Connect. Cache `zds-v136`.
+
 ### 28.12.2026 · TestFlight 1234
 - Ślimak (web i Swift): dotknięcie lub przytrzymanie tylko wybiera i powiększa część, sekcję otwiera przycisk „Otwórz” w nagłówku nad ślimakiem. Puszczenie palca niczego nie uruchamia.
 - „Kolory ślimaka” tylko w Ustawieniach, zaraz pod „Dźwięki i przypomnienia”.

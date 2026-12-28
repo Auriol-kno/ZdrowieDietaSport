@@ -121,7 +121,7 @@ function vitaupPlanTab() {
   if (!parent) return vuPlanBody();
   const kid = (state.profiles.find((p) => p.id === state.current) || {}).name || '';
   return iHtml`<div class="vu-parent"><header class="demo-settings-head"><h1>Plan posiłków</h1>
-    <p>${esc(kid)} · dziś i dowolny dzień z kalendarza</p></header>` + vuPlanBody() + '</div>';
+    <p>${esc(kid)} · ${tr('dziś i dowolny dzień z kalendarza')}</p></header>` + vuPlanBody() + '</div>';
 }
 
 function vitaupParentPanel() {
@@ -1029,12 +1029,13 @@ function vuAlerts(){
 function vuMore(){
   return vuHeader('Więcej','Wszystkie Twoje funkcje w jednym miejscu.')+(typeof vuStartCard==='function'?vuStartCard():'')+
     (vuNatCan()?`<section class="vu-mot-box vu-tr vu-own-box"><button type="button" class="vu-tr-sw" role="switch" aria-checked="${vuNatPref()}" data-vu="nat-open"><span><strong>Ekrany w Swift</strong><small>Mój dzień i Posiłki w szybszej wersji na iPhone’a</small></span><i aria-hidden="true"></i></button></section>`:'')+
-    `<div class="vu-stack">${typeof vuOwnPl==='function'&&vuOwnPl()?vuPage('train','Trening','dumbbell','Plan, seria i przypomnienia')+vuPage('grow','Rozwój','star','Jeden kierunek na 9 tygodni')+vuPage('motiva','MOTIVA','bolt','Myśl na dziś, ćwiczenia i programy'):''}${vuPage('sleep','Mój sen','clock',(()=>{const z=vuSleepData();return z.bed+'–'+z.wake;})())}${vuPage('timer','Licznik treningowy','bolt')}${vuPage('progress','Twój tydzień','star')}${vuPage('move','Ruch','move')}${vuPage('water','Woda','water')}${vuPage('plan','Plan dnia','calendar')}${vuPage('club',vuOwnPl()?'Twój poziom':'Klub','club')}<button type="button" class="vu-link" data-tab="przepisy">${vuIcon('recipe')}<span><strong>${vuT('Dania dla mnie')}</strong><small>${vuT('Przepisy i pomysły')}</small></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-tab="sprawdz">${vuIcon('search')}<span><strong>${vuT('Sprawdź produkt')}</strong><small>${vuT('Zalecenia specjalisty')}</small></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-action="cal-peek">${vuIcon('calendar')}<span><strong>${vuT('Kalendarz')}</strong></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-action="open-settings">${vuIcon('family')}<span><strong>${vuT('Rodzina i ustawienia')}</strong><small>${vuT('Przypomnienia, prywatność, konto i dane')}</small></span>${vuIcon('chevron','vu-arrow')}</button></div><section class="vu-appearance"><h2>${vuT('Wygląd')}</h2><div role="group" aria-label="${vuT('Wygląd')}">${vitaupThemes.map(([id,n])=>`<button type="button" data-action="theme" data-v="${id}" aria-pressed="${state.theme===id}">${vuT(n)}</button>`).join('')}</div></section>`;
+    `<div class="vu-stack">${typeof vuOwnPl==='function'&&vuOwnPl()?vuPage('train','Trening','dumbbell','Plan, seria i przypomnienia')+vuPage('grow','Rozwój','star','Samopoczucie i jeden krok dziennie')+vuPage('motiva','MOTIVA','bolt','Myśl na dziś, ćwiczenia i programy'):''}${vuPage('sleep','Mój sen','clock',(()=>{const z=vuSleepData();return z.bed+'–'+z.wake;})())}${vuPage('timer','Licznik treningowy','bolt')}${vuPage('progress','Twój tydzień','star')}${vuPage('move','Ruch','move')}${vuPage('water','Woda','water')}${vuPage('plan','Plan dnia','calendar')}${vuPage('club',vuOwnPl()?'Twój poziom':'Klub','club')}<button type="button" class="vu-link" data-tab="przepisy">${vuIcon('recipe')}<span><strong>${vuT('Dania dla mnie')}</strong><small>${vuT('Przepisy i pomysły')}</small></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-tab="sprawdz">${vuIcon('search')}<span><strong>${vuT('Sprawdź produkt')}</strong><small>${vuT('Zalecenia specjalisty')}</small></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-action="cal-peek">${vuIcon('calendar')}<span><strong>${vuT('Kalendarz')}</strong></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-action="open-settings">${vuIcon('family')}<span><strong>${vuT('Rodzina i ustawienia')}</strong><small>${vuT('Przypomnienia, prywatność, konto i dane')}</small></span>${vuIcon('chevron','vu-arrow')}</button></div><section class="vu-appearance"><h2>${vuT('Wygląd')}</h2><div role="group" aria-label="${vuT('Wygląd')}">${vitaupThemes.map(([id,n])=>`<button type="button" data-action="theme" data-v="${id}" aria-pressed="${state.theme===id}">${vuT(n)}</button>`).join('')}</div></section>`;
 }
 
 function vuQuick(){return vuQuickWheel();}
 
 function vitaupSportRender(){
+  if(typeof vuMotLang==='function')vuMotLang();
   vuRingPaint();
   void vuWakeSync();
   if(vitaup.connected&&(!parent||vuOwnDay())){
@@ -1044,7 +1045,7 @@ function vitaupSportRender(){
     if(vuMealAlertSync.sig!==sig){vuMealAlertSync.sig=sig;void vuMealAlertSync();}
     if(typeof vuPlanWatch==='function')vuPlanWatch();
   }
-  const pages={home:vuHome,food:vuFood,move:vuMove,water:vuHydro,plan:vuPlan,progress:vuProgress,club:vuClub,more:vuMore,quick:vuQuick,'add-meal':vuMealForm,sleep:vuSleepPage,timer:vuTimerPage,'sleep-facts':vuSenFactsPage,calm:vuSenCalmPage,motiva:vuMotPage,train:vuTrPage,lazy:vuLazyPage,grow:vuKiRoadPage,'grow-set':vuKiSetPage,'grow-read':vuKiReadPage,'grow-eve':vuKiEvePage,'grow-week':vuKiWeekPage,colors:vuColorsPage};
+  const pages={home:vuHome,food:vuFood,move:vuMove,water:vuHydro,plan:vuPlan,progress:vuProgress,club:vuClub,more:vuMore,quick:vuQuick,'add-meal':vuMealForm,sleep:vuSleepPage,timer:vuTimerPage,'sleep-facts':vuSenFactsPage,calm:vuSenCalmPage,motiva:vuMotPage,train:vuTrPage,lazy:vuLazyPage,grow:vuKiDayPage,'grow-road':vuKiRoadPage,'grow-set':vuKiSetPage,'grow-week':vuKiWeekPage,colors:vuColorsPage};
   const back=parent&&!vuOwnDay()&&vu.page!=='home'?`<button type="button" class="vu-link" data-vu="page" data-page="home">‹ ${vuT('Dziennik')} · ${esc(pName(cur()))}</button>`:'';
   const html=`<div class="vu-app${parent&&!vuOwnDay()?' vu-journal':''}${vu.page==='move'?' vu-short vu-act':vu.page==='add-meal'?' vu-short':''}">${back}${(pages[vu.page]||vuHome)()}</div>`;
   return typeof ZdsI18n!=='undefined'&&ZdsI18n.lang()==='en'?ZdsI18n.fragment(html):html;
@@ -1074,9 +1075,9 @@ function vitaupSportNav(nav){
 function vuGo(page,keepEdit=false){
   vu.dishes=null;
   if(!keepEdit)vu.edit=null;
-  if(!['home','food','move','water','plan','progress','club','more','quick','add-meal','sleep','timer','sleep-facts','calm','motiva','train','lazy','grow','grow-set','grow-read','grow-eve','grow-week','colors'].includes(page))return;
+  if(!['home','food','move','water','plan','progress','club','more','quick','add-meal','sleep','timer','sleep-facts','calm','motiva','train','lazy','grow','grow-road','grow-set','grow-week','colors'].includes(page))return;
   vu.arc=null;
-  if(page.startsWith('grow'))Object.assign(vuKi,{set:null,i:0,pick:null,eve:null,week:null,edit:false,msg:'',drafts:{}});
+  if(page.startsWith('grow'))Object.assign(vuKi,{set:null,k:0,eve:null,week:null,edit:false,msg:'',drafts:{}});
   if(!keepEdit||page!=='move')vuActReset();
   vu.withKids=[];
   if(typeof vuMotUi!=='undefined')vuMotUi.focus=false;
@@ -1829,7 +1830,7 @@ function vuArcs(vals,score){
   });
   return `<svg class="vu-arcs" viewBox="0 0 390 372" aria-hidden="true">${s}</svg>`;
 }
-// Dotknięcie toru tylko go wybiera. Sekcję otwiera dopiero przycisk w nagłówku nad ślimakiem, więc nic nie włącza się przypadkiem.
+// Pierwsze dotknięcie toru tylko go powiększa. Sekcję otwiera drugie dotknięcie powiększonego toru albo przycisk w nagłówku.
 function vuArcOpen(vals){
   const v=vals.find(x=>x.key===vu.arc);if(!v)return '';
   return `<button type="button" class="vu-arc-open" data-vu="page" data-page="${v.page}"><i class="vu-ck-${v.key}" aria-hidden="true"><i></i></i><strong>${vuT(v.label)}</strong><span>${esc(v.value)}</span><b>${vuT('Otwórz')}</b>${vuIcon('chevron')}</button>`;
@@ -1859,7 +1860,7 @@ function vuDayRings(d){
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click',e=>{
   const g=e.target?.closest?.('[data-vu-arc]');
   if(g&&vu.page==='colors'){vu.ring=[...g.classList].map(x=>x.slice(7)).find(k=>VU_RING_KEYS.includes(k))||vu.ring;return render();}
-  if(g&&typeof VITAUP!=='undefined'&&VITAUP&&vitaup.connected&&(!parent||vuOwnDay())){const k=[...g.classList].map(x=>x.slice(7)).find(x=>VU_RING_KEYS.includes(x));vu.arc=vu.arc===k?null:k;render();}
+  if(g&&typeof VITAUP!=='undefined'&&VITAUP&&vitaup.connected&&(!parent||vuOwnDay())){const k=[...g.classList].map(x=>x.slice(7)).find(x=>VU_RING_KEYS.includes(x));if(vu.arc===k)return vuGo(g.dataset.vuArc);vu.arc=k;render();}
 });
 
 /* Mój sen: tarcza 24 h, godziny ustawia użytkownik, zapis tylko na urządzeniu. */
@@ -2263,19 +2264,19 @@ function vuSenNightCard(){
 function vuSenFactsPage(){
   const W=vuSen(),q=vu.senQ||'',topic=vu.senTopic||'',open=vu.senOpen||(vu.senOpen=new Set()),more=vu.senMore||(vu.senMore=new Set());
   const rows=W.FACTS.map(f=>{
-    const hay=vuSenFold([f.q,f.short,f.more,vuSenTopicName(f.t)].join(' ')),show=(!topic||f.t===topic)&&(!q||hay.includes(vuSenQuery(q))),o=open.has(f.id),m=more.has(f.id);
+    const hay=vuSenFold([f.q,f.short,f.more,vuSenTopicName(f.t)].map(tr).join(' ')),show=(!topic||f.t===topic)&&(!q||hay.includes(vuSenQuery(q))),o=open.has(f.id),m=more.has(f.id);
     return `<li class="vu-sen-item" data-t="${f.t}" data-hay="${esc(hay)}"${show?'':' hidden'}><h3><button type="button" class="vu-sen-q" data-vu="sen-open" data-id="${f.id}" aria-expanded="${o}" aria-controls="vu-sen-a-${f.id}"><span><small>${esc(vuSenTopicName(f.t))}</small>${esc(f.q)}</span>${vuIcon('chevron','vu-arrow')}</button></h3>`+
       `<div class="vu-sen-a" id="vu-sen-a-${f.id}"${o?'':' hidden'}><h4>${vuT('W skrócie')}</h4><p>${esc(f.short)}</p><button type="button" class="vu-sen-more-btn" data-vu="sen-more" data-id="${f.id}" aria-expanded="${m}" aria-controls="vu-sen-m-${f.id}">${vuT(m?'Zwiń szczegóły':'Chcę wiedzieć więcej')}</button>`+
-      `<div class="vu-sen-more" id="vu-sen-m-${f.id}"${m?'':' hidden'}><p>${esc(f.more)}</p><p class="vu-sen-who">${vuT('Kogo dotyczą badania')}: ${esc(f.who)}</p><h4>${vuT('Źródła')}</h4><ul class="vu-sen-src">${f.src.map(s=>`<li>${esc(s.n)}${s.u?`<br><span class="vu-sen-url">${esc(s.u)}</span>`:''}</li>`).join('')}</ul></div></div></li>`;
+      `<div class="vu-sen-more" id="vu-sen-m-${f.id}"${m?'':' hidden'}><p>${esc(f.more)}</p><p class="vu-sen-who">${vuT('Kogo dotyczą badania')}: ${vuT(f.who)}</p><h4>${vuT('Źródła')}</h4><ul class="vu-sen-src">${f.src.map(s=>`<li>${esc(s.n)}${s.u?`<br><span class="vu-sen-url">${esc(s.u)}</span>`:''}</li>`).join('')}</ul></div></div></li>`;
   }).join('');
-  const count=W.FACTS.filter(f=>(!topic||f.t===topic)&&(!q||vuSenFold([f.q,f.short,f.more,vuSenTopicName(f.t)].join(' ')).includes(vuSenQuery(q)))).length;
+  const count=W.FACTS.filter(f=>(!topic||f.t===topic)&&(!q||vuSenFold([f.q,f.short,f.more,vuSenTopicName(f.t)].map(tr).join(' ')).includes(vuSenQuery(q)))).length;
   return vuHeader('Ciekawostki o śnie','Pytania i odpowiedzi ze źródłami. Dotknij pytania, aby je rozwinąć.')+
     `<button type="button" class="vu-sen-back" data-vu="sen-back">${vuIcon('chevron','vu-back-ic')}${vuT('Mój sen')}</button>`+
     `<section class="vu-sen-lib"><label class="vu-sen-search">${vuIcon('search')}<span class="sr-only">${vuT('Szukaj w ciekawostkach')}</span><input id="vu-sen-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${vuT('Szukaj, np. REM, melatonina, koszmar')}" value="${esc(q)}"></label>`+
     `<div class="chips vu-sen-topics" role="group" aria-label="${vuT('Tematy')}"><button type="button" class="chip" data-vu="sen-topic" data-t="" aria-pressed="${!topic}">${vuT('Wszystkie')}</button>${W.TOPICS.map(([k,l])=>`<button type="button" class="chip" data-vu="sen-topic" data-t="${k}" aria-pressed="${topic===k}">${vuT(l)}</button>`).join('')}</div>`+
     `<p class="vu-sen-count" id="vu-sen-count" role="status">${vuSenCountText(count)}</p><ul class="vu-sen-list">${rows}</ul><p class="vu-footnote">${vuT('Treść opiera się na materiałach NIH, AASM, AAP i badaniach recenzowanych. Nie zastępuje porady lekarza.')}</p></section>`;
 }
-function vuSenCountText(n){return n?`${n} ${n===1?'pytanie':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'pytania':'pytań'}`:tr('Brak pytań dla tego wyszukiwania. Spróbuj innego słowa.');}
+function vuSenCountText(n){return n?vuEn()?`${n} ${n===1?'question':'questions'}`:`${n} ${n===1?'pytanie':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'pytania':'pytań'}`:tr('Brak pytań dla tego wyszukiwania. Spróbuj innego słowa.');}
 function vuSenFilterDom(){
   if(typeof document==='undefined')return;
   const q=vuSenQuery(vu.senQ||''),topic=vu.senTopic||'';let n=0;
@@ -2296,7 +2297,7 @@ function vuSenToggle(t,kind){
 /* Wycisz się: cztery ćwiczenia, Zacznij / Pauza / Zakończ, dźwięk domyślnie wyłączony, bez punktów. */
 function vuSenCalmTotal(ex){return ex.steps.reduce((a,[s])=>a+s,0)*1000;}
 function vuSenCalmState(){const c=vu.calm;if(!c)return null;const ex=vuSen().CALM.find(x=>x.id===c.id);if(!ex)return null;const el=c.elapsed+(c.running?Date.now()-c.since:0);return {c,ex,el:Math.min(el,vuSenCalmTotal(ex)),done:el>=vuSenCalmTotal(ex)};}
-function vuSenCalmStep(ex,el){let t=0;for(const [s,txt] of ex.steps){t+=s*1000;if(el<t)return txt;}return tr('Koniec ćwiczenia. Możesz zostać w ciszy tak długo, jak chcesz.');}
+function vuSenCalmStep(ex,el){let t=0;for(const [s,txt] of ex.steps){t+=s*1000;if(el<t)return tr(txt);}return tr('Koniec ćwiczenia. Możesz zostać w ciszy tak długo, jak chcesz.');}
 function vuSenFmt(ms){const s=Math.ceil(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}
 function vuSenSoundOn(){try{return localStorage.getItem('vitaup.sen.sound')==='on';}catch(e){return false;}}
 function vuSenCalmPage(){

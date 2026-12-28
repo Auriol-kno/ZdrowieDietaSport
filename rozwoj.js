@@ -241,7 +241,7 @@ function vuLvCalc(){
   const sum=(a,b)=>weeks.slice(a,b).reduce((s,x)=>s+x.min,0);
   return {weeks,lv,next,run,now,total:weeks.reduce((s,x)=>s+x.min,0),days:weeks.reduce((s,x)=>s+x.days,0),last4:sum(-4),prev4:weeks.length>=8?sum(-8,-4):null};
 }
-function vuLvPill(){const l=vuLv();return `<button type="button" class="vu-wallet vu-lvpill" data-vu="page" data-page="club" aria-label="Twój poziom: ${l.lv||0}"><i aria-hidden="true">${l.lv||0}</i><strong>Poziom</strong></button>`;}
+function vuLvPill(){const l=vuLv();return `<button type="button" class="vu-wallet vu-lvpill" data-vu="page" data-page="club" aria-label="${esc(tr(`Twój poziom: ${l.lv||0}`))}"><i aria-hidden="true">${l.lv||0}</i><strong>${vuT('Poziom')}</strong></button>`;}
 function vuLvSeen(){try{return Number(localStorage.getItem(VU_LV_SEEN+state.meId));}catch(e){return NaN;}}
 function vuLvSetSeen(n){try{localStorage.setItem(VU_LV_SEEN+state.meId,String(n));}catch(e){}}
 function vuLvUpCard(){
@@ -257,7 +257,7 @@ function vuLevelPage(){
     const [nm,W,D,M]=n,done=Math.min(W,L.run.n),left=W-done,dl=Math.max(0,D-L.now.days),ml=Math.max(0,M-L.now.min),met=!dl&&!ml;
     const eta=vuTrAdd(vuMonday(dayKey()),7*Math.max(1,left)-1);
     const say=met?'Ten tydzień już się liczy. Reszta to bonus dla Ciebie.':`Żeby ten tydzień się liczył: ${[dl?`jeszcze ${dl} ${vuTrPl(dl,'dzień','dni','dni')} ruchu`:'',ml?`${ml} min`:''].filter(Boolean).join(' i ')}.`;
-    nextCard=`<section class="vu-mot-box"><h3>Do poziomu ${esc(nm)}</h3>${bar('Tygodnie w rytmie',`${done} z ${W}`,100*done/W)}${bar('Dni ruchu w tym tygodniu',`${L.now.days} z ${D}`,100*L.now.days/D)}${M?bar('Minuty w tym tygodniu',`${L.now.min} z ${M}`,100*L.now.min/M):''}<p><b>${say}</b></p>${L.lv||L.run.n?`<p class="vu-mot-sub">W tym rytmie poziom ${esc(nm)} będzie Twój około ${esc(new Date(eta+'T12:00:00').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'}))}.</p>`:''}${L.run.miss===1&&L.run.n?'<p class="vu-mot-sub">Jeden słabszy tydzień niczego nie kasuje. Wróć w tym.</p>':''}</section>`;
+    nextCard=`<section class="vu-mot-box"><h3>Do poziomu ${esc(nm)}</h3>${bar('Tygodnie w rytmie',`${done} z ${W}`,100*done/W)}${bar('Dni ruchu w tym tygodniu',`${L.now.days} z ${D}`,100*L.now.days/D)}${M?bar('Minuty w tym tygodniu',`${L.now.min} z ${M}`,100*L.now.min/M):''}<p><b>${say}</b></p>${L.lv||L.run.n?`<p class="vu-mot-sub">W tym rytmie poziom ${esc(nm)} będzie Twój około ${esc(new Date(eta+'T12:00:00').toLocaleDateString(appLocale(),{day:'numeric',month:'long',year:'numeric'}))}.</p>`:''}${L.run.miss===1&&L.run.n?'<p class="vu-mot-sub">Jeden słabszy tydzień niczego nie kasuje. Wróć w tym.</p>':''}</section>`;
   }else nextCard='<section class="vu-mot-box"><h3>Dwa lata w rytmie</h3><p>Najwyższy poziom jest Twój. Teraz to po prostu Twój sposób na życie.</p></section>';
   // Mapa 104 tygodni: każda kratka to tydzień, rząd to kwartał.
   const shown=L.weeks.slice(-104),std=VU_LV[Math.min(VU_LV.length-1,Math.max(2,L.lv))],cells=Array.from({length:104},(_,i)=>{const x=shown[i];return !x?'':x.days===0?'z':vuLvMet(x,std)?'f':x.days>=2?'m':'l';});

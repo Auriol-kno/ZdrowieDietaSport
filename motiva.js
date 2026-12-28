@@ -20,15 +20,22 @@ function vuMotReset(){
 vuMotReset();
 
 /* ---------- treść ---------- */
+// Angielska wersja (motiva.en.json) podmienia same teksty: identyfikatory, oceny i postępy są wspólne dla obu języków.
+function vuMotEn(d,e){
+  return {...d,en:true,softPrefix:e.softPrefix,strings:e.strings,categories:d.categories.map((x,i)=>({...x,name:e.categories[i]})),modes:d.modes.map((x,i)=>({...x,name:e.modes[i][0],hint:e.modes[i][1]})),programs:d.programs.map((x,i)=>({...x,name:e.programs[i],pl:x.name})),
+    exercises:d.exercises.map((x,i)=>({...x,name:e.exercises[i][0],text:e.exercises[i][1],prompt:e.exercises[i][2],alternative:e.exercises[i][3]})),cards:d.cards.map((c,i)=>[c[0],e.cards[i][0],e.cards[i][1],c[3],c[4],c[5],c[1]])};
+}
+function vuMotLang(){if(vuMotDb&&!!vuMotDb.en!==vuEn())vuMotDb=null;}
 function vuMotBuild(d){
-  const cards=d.cards.map(([id,text,soft,m,a,level])=>({id,categoryId:'cat-'+id.slice(7,9),position:Number(id.slice(10,12)),text,soft:soft===0?d.softPrefix+text:soft,meaning:d.strings[m],action:d.strings[a],level}));
-  return {...d,cards,byId:new Map(cards.map(c=>[c.id,c])),byText:new Map(cards.map(c=>[c.text,c])),byCat:new Map(d.categories.map(c=>[c.id,cards.filter(x=>x.categoryId===c.id)]))};
+  const cards=d.cards.map(([id,text,soft,m,a,level,pl=text])=>({id,categoryId:'cat-'+id.slice(7,9),position:Number(id.slice(10,12)),variant:/^(Świadomie wybieram, by|Nie muszę robić wszystkiego naraz;|Daję sobie przestrzeń, aby)/.test(pl),text,pl,soft:soft===0?d.softPrefix+text:soft,meaning:d.strings[m],action:d.strings[a],level}));
+  return {...d,cards,byId:new Map(cards.map(c=>[c.id,c])),byText:new Map(cards.flatMap(c=>[[c.pl,c],[c.text,c]])),byCat:new Map(d.categories.map(c=>[c.id,cards.filter(x=>x.categoryId===c.id)]))};
 }
 function vuMotLoad(){
   if(vuMotDb||vuMotLoading)return;
   vuMotFail=false;
-  vuMotLoading=fetch('data/motiva.json').then(r=>{if(!r.ok)throw new Error('motiva '+r.status);return r.json();}).then(d=>{vuMotDb=vuMotBuild(d);})
-    .catch(()=>{vuMotFail=true;}).finally(()=>{vuMotLoading=null;if(vu.page==='motiva'||vu.page==='home'||vu.page==='grow-read')render();});
+  const en=vuEn(),get=f=>fetch(f).then(r=>{if(!r.ok)throw new Error('motiva '+r.status);return r.json();});
+  vuMotLoading=Promise.all([get('data/motiva.json'),en?get('data/motiva.en.json'):null]).then(([d,e])=>{vuMotDb=vuMotBuild(e?vuMotEn(d,e):d);})
+    .catch(()=>{vuMotFail=true;}).finally(()=>{vuMotLoading=null;if(vu.page==='motiva'||vu.page==='home'||vu.page==='grow')render();});
 }
 const vuMotCat=id=>vuMotDb.categories.find(c=>c.id===id);
 
@@ -111,7 +118,7 @@ function vuMotStudio(){
     <h2 class="vu-mot-ask">Programy</h2><p class="vu-mot-sub">Kolejne praktyki w Twoim tempie. Przerwa niczego nie zeruje.</p>
     <div class="vu-mot-progs">${D.programs.map(p=>{const n=Math.min(p.steps,d.plans[p.id]||0);return `<button type="button" data-vu="mot-prog" data-id="${p.id}"${n>=p.steps?' disabled':''}><span><strong>${esc(p.name)}</strong><small>${n>=p.steps?'Ukończony':`${n} z ${p.steps} praktyk`}</small></span><i aria-hidden="true"><b style="width:${Math.round(100*n/p.steps)}%"></b></i></button>`;}).join('')}</div>`;
 }
-function vuMotDate(h){return h.at?new Date(h.at).toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'}):String(h.date||'');}
+function vuMotDate(h){return h.at?new Date(h.at).toLocaleDateString(appLocale(),{day:'numeric',month:'long',year:'numeric'}):String(h.date||'');}
 function vuMotMine(){
   const d=vuMotData(),rem=vuRem().motiva;
   return `<h2 class="vu-mot-ask">Ulubione i własne myśli</h2><div class="vu-mot-list">${d.favs.map((r,i)=>`<div class="vu-mot-item">${vuMotDb.byId.has(r)?`<button type="button" data-vu="mot-open" data-id="${esc(r)}">${esc(vuMotText(r))}</button>`:`<span>${esc(r)}</span>`}<button type="button" class="vu-mot-x" data-vu="mot-unfav" data-i="${i}" aria-label="Usuń z listy">${vuIcon('close')}</button></div>`).join('')||'<p class="vu-mot-sub">Dotknij serca przy myśli, żeby ją tu zapisać.</p>'}</div>
@@ -187,7 +194,7 @@ function vuMotExportData(){
   const d=vuMotData(),D=vuMotDb,ratings={...(d.otherRatings||{})},plans={...(d.otherPlans||{})};
   for(const [k,v] of Object.entries(d.ratings))ratings[vuMotText(k)]=v;
   for(const [k,v] of Object.entries(d.plans))plans[D.programs.find(p=>p.id===k)?.name||k]=v;
-  return {version:1,favs:d.favs.map(vuMotText),hist:d.hist.map(h=>({q:h.q,note:h.note||'',date:h.at?new Date(h.at).toLocaleDateString('pl-PL'):h.date||'',...(h.at?{at:h.at}:{})})),ratings,plans,theme:d.theme==='vitaup'?'nature':d.theme,vitaupTheme:d.theme};
+  return {version:1,favs:d.favs.map(vuMotText),hist:d.hist.map(h=>({q:h.q,note:h.note||'',date:h.at?new Date(h.at).toLocaleDateString(appLocale()):h.date||'',...(h.at?{at:h.at}:{})})),ratings,plans,theme:d.theme==='vitaup'?'nature':d.theme,vitaupTheme:d.theme};
 }
 async function vuMotExport(){
   const file=new File([JSON.stringify(vuMotExportData(),null,2)],'motiva-kopia.json',{type:'application/json'});
@@ -200,7 +207,7 @@ function vuMotMerge(d,x){
   if(!x||typeof x!=='object'||x.version!==1||!Array.isArray(x.favs)||!Array.isArray(x.hist))throw new Error('format');
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};let favs=0,hist=0;
   for(const q of x.favs)if(typeof q==='string'&&q.trim()){const r=vuMotRef(q);if(!d.favs.includes(r)){d.favs.push(r);favs++;}}
-  const day=h=>h.at?new Date(h.at).toLocaleDateString('pl-PL'):h.date||'',key=h=>JSON.stringify([h.q,h.note||'',h.at||day(h)]);
+  const day=h=>h.at?new Date(h.at).toLocaleDateString(appLocale()):h.date||'',key=h=>JSON.stringify([h.q,h.note||'',h.at||day(h)]);
   const have=new Map();d.hist.forEach(h=>have.set(key(h),(have.get(key(h))||0)+1));
   for(const h of x.hist){if(!h||typeof h.q!=='string')continue;
     const e={q:h.q,note:String(h.note||''),...(h.at&&!isNaN(Date.parse(h.at))?{at:h.at}:{date:String(h.date||'')})},k=key(e);
@@ -222,7 +229,7 @@ async function vuMotImport(file){
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
   document.addEventListener('input',e=>{
     const t=e.target;if(t?.dataset?.motDraft){vuMotUi.drafts[t.dataset.motDraft]=String(t.value||'').slice(0,2000);return;}
-    if(t?.id==='vu-mot-q'){vuMotUi.q=String(t.value||'').slice(0,80);const box=document.getElementById('vu-mot-results');if(box)box.innerHTML=vuMotResults();}
+    if(t?.id==='vu-mot-q'){vuMotUi.q=String(t.value||'').slice(0,80);const box=document.getElementById('vu-mot-results');if(box)box.innerHTML=vuEn()?ZdsI18n.fragment(vuMotResults()):vuMotResults();}
   });
   document.addEventListener('change',e=>{if(e.target?.id==='vu-mot-import'){vuMotDraft();void vuMotImport(e.target.files?.[0]);}});
   let sx=0,sy=0,on=false;

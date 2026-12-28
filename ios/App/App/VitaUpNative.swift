@@ -44,7 +44,9 @@ public final class VitaUpNative: CAPPlugin, CAPBridgedPlugin {
 
     @objc public func speak(_ call: CAPPluginCall) {
         let text = call.getString("text") ?? ""
+        let en = call.getBool("en") ?? false
         DispatchQueue.main.async {
+            Lang.en = en
             Speaker.shared.say(text)
             call.resolve()
         }
@@ -63,7 +65,9 @@ public final class VitaUpNative: CAPPlugin, CAPBridgedPlugin {
         let minute = parts.count == 2 ? min(59, max(0, parts[1])) : 0
         let alarm = call.getBool("alarm") ?? false
         let dark = call.getBool("dark") ?? false
+        let en = call.getBool("en") ?? false
         DispatchQueue.main.async { [weak self] in
+            Lang.en = en
             guard let root = self?.bridge?.viewController, root.presentedViewController == nil else {
                 call.reject("Clock unavailable")
                 return
@@ -101,7 +105,10 @@ public final class VitaUpNative: CAPPlugin, CAPBridgedPlugin {
             call.reject("Invalid day")
             return
         }
-        DispatchQueue.main.async { [weak self] in self?.present(state, call, tries: 4) }
+        DispatchQueue.main.async { [weak self] in
+            Lang.en = state.en
+            self?.present(state, call, tries: 4)
+        }
     }
 
     private func present(_ state: DayState, _ call: CAPPluginCall, tries: Int) {
@@ -136,6 +143,7 @@ public final class VitaUpNative: CAPPlugin, CAPBridgedPlugin {
             return
         }
         DispatchQueue.main.async { [weak self] in
+            Lang.en = state.en
             self?.model?.apply(state)
             call.resolve()
         }
@@ -217,7 +225,7 @@ final class Speaker: NSObject, AVAudioPlayerDelegate, AVSpeechSynthesizerDelegat
         session(loud: true)
         voice.stopSpeaking(at: .immediate)
         let speech = AVSpeechUtterance(string: text)
-        speech.voice = AVSpeechSynthesisVoice(language: "pl-PL")
+        speech.voice = AVSpeechSynthesisVoice(language: Lang.en ? "en-GB" : "pl-PL")
         speech.rate = AVSpeechUtteranceDefaultSpeechRate * 0.98
         voice.speak(speech)
     }
@@ -340,7 +348,7 @@ enum WakeUp {
 
     @available(iOS 26.0, *)
     private static func configuration(_ title: String, _ schedule: Alarm.Schedule) -> AlarmManager.AlarmConfiguration<WakeMeta> {
-        let stop = AlarmButton(text: "Wyłącz", textColor: .white, systemImageName: "checkmark")
+        let stop = AlarmButton(text: Lang.en ? "Turn off" : "Wyłącz", textColor: .white, systemImageName: "checkmark")
         let alert = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: title), stopButton: stop)
         let attributes = AlarmAttributes<WakeMeta>(presentation: AlarmPresentation(alert: alert), tintColor: Color(css: "", 0xFF9A5A))
         return .alarm(schedule: schedule, attributes: attributes)
@@ -420,11 +428,11 @@ struct ClockSheet: View {
         let accent = Color(css: "", 0xFF9A5A)
         VStack(spacing: 18) {
             HStack {
-                Button { done(nil) } label: { Text("Anuluj").font(.system(size: 17, weight: .bold)).frame(minHeight: 44) }
+                Button { done(nil) } label: { Text(L("Anuluj")).font(.system(size: 17, weight: .bold)).frame(minHeight: 44) }
                     .buttonStyle(Press())
                 Spacer()
             }
-            Text("O której trening?").font(.system(size: 24, weight: .heavy))
+            Text(L("O której trening?")).font(.system(size: 24, weight: .heavy))
             face(ink, accent, dark)
                 .frame(maxWidth: 270, maxHeight: 270)
             Text(text(hour * 60 + minute)).font(.system(size: 58, weight: .heavy, design: .rounded)).monospacedDigit()
@@ -440,7 +448,7 @@ struct ClockSheet: View {
             .pickerStyle(.wheel)
             .frame(maxHeight: 150)
             if alarm {
-                Label("Budzik zadzwoni o \(text(hour * 60 + minute - 15))", systemImage: "alarm.fill")
+                Label("\(L("Budzik zadzwoni o")) \(text(hour * 60 + minute - 15))", systemImage: "alarm.fill")
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(dark ? accent : Color(css: "", 0x16697A))
             }
@@ -449,7 +457,7 @@ struct ClockSheet: View {
                 Buzz.play("ok")
                 done(String(format: "%02d:%02d", hour, minute))
             } label: {
-                Text("Ustaw godzinę")
+                Text(L("Ustaw godzinę"))
                     .font(.system(size: 18, weight: .heavy))
                     .foregroundColor(.night)
                     .frame(maxWidth: .infinity, minHeight: 56)
@@ -496,7 +504,44 @@ struct ClockSheet: View {
 
 // MARK: - Dane ekranu
 
+// Napisy samej części natywnej. Reszta tekstów przychodzi już przetłumaczona z aplikacji.
+enum Lang {
+    static var en = false
+    static let words: [String: String] = [
+        "Wyłącz": "Turn off",
+        "Anuluj": "Cancel",
+        "O której trening?": "What time is your workout?",
+        "Ustaw godzinę": "Set the time",
+        "Zamknij": "Close",
+        "Dodaj": "Add",
+        "teraz": "now",
+        "Edytuj": "Edit",
+        "Dodaj danie": "Add a dish",
+        "Zjedzone, cofnij": "Eaten, undo",
+        "Potwierdź zjedzenie": "Mark as eaten",
+        "Więcej czynności": "More actions",
+        "Zapisz posiłek": "Log a meal",
+        "Dania dla mnie": "Dishes for me",
+        "Poziom": "Level",
+        "Ustawienia": "Settings",
+        "Posiłki": "Meals",
+        "Hej": "Hi",
+        "Poprzedni tydzień": "Previous week",
+        "Następny tydzień": "Next week",
+        "Otwórz": "Open",
+        "Twój dzień": "Your day",
+        "Nie chce mi się": "I don’t feel like it",
+        "Woda": "Water",
+        "z": "of",
+        "Dodaj szklankę wody": "Add a glass of water",
+        "Budzik zadzwoni o": "The alarm will ring at"
+    ]
+}
+
+func L(_ text: String) -> String { Lang.en ? Lang.words[text] ?? text : text }
+
 struct DayState: Decodable, Equatable {
+    let en: Bool
     struct Colors: Decodable, Equatable {
         let bg, card, ink, mu, line, accent, deep, head, head2, grow: String
     }
@@ -635,6 +680,12 @@ private struct RingLayout {
         }
     }
 
+    /// Czy punkt leży na torze o podanym promieniu i szerokości.
+    func hit(_ point: CGPoint, _ ring: (radius: CGFloat, width: CGFloat)) -> Bool {
+        let distance = point.x < 214 && point.y < 186 ? 186 - point.y : hypot(point.x - 214, point.y - 186)
+        return abs(distance - ring.radius) <= ring.width / 2 + 2
+    }
+
     /// Numer toru pod palcem; współrzędne w układzie 390 × 372.
     func index(at point: CGPoint) -> Double? {
         let distance = point.x < 214 && point.y < 186 ? 186 - point.y : hypot(point.x - 214, point.y - 186)
@@ -699,14 +750,17 @@ private struct RingsView: View {
 
     private static let bounce = Animation.spring(response: 0.3, dampingFraction: 0.68)
 
-    // Dotknięcie wybiera tor, drugie dotknięcie tego samego go odznacza.
-    // Sekcję otwiera dopiero przycisk nad ślimakiem, więc nic nie włącza się przypadkiem.
+    // Pierwsze dotknięcie powiększa tor, dotknięcie powiększonego otwiera jego dział.
     private func tap(at point: CGPoint, k: CGFloat, layout: RingLayout) {
-        let value = layout.index(at: CGPoint(x: point.x / k, y: point.y / k))
-        let index = value.map { Int($0.rounded()) } ?? -1
-        let key = model.state.rings.indices.contains(index) ? model.state.rings[index].key : nil
+        let place = CGPoint(x: point.x / k, y: point.y / k)
+        let picked = model.state.rings.firstIndex { $0.key == model.ring }
+        if let picked = picked, layout.hit(place, layout.magnified(Double(picked))[min(picked, layout.radii.count - 1)]) {
+            model.act(model.state.rings[picked].act)
+            return
+        }
+        let index = layout.index(at: place).map { Int($0.rounded()) } ?? -1
         Buzz.play("tap")
-        pick(key == model.ring ? nil : key)
+        pick(model.state.rings.indices.contains(index) ? model.state.rings[index].key : nil)
     }
 
     private func slide(to point: CGPoint, k: CGFloat, layout: RingLayout) {
@@ -916,7 +970,7 @@ private struct PlusWheel: View {
                     .background(Circle().fill(p.accent))
             }
             .buttonStyle(Press(grow: 1.14))
-            .accessibilityLabel(open ? "Zamknij" : "Dodaj")
+            .accessibilityLabel(open ? L("Zamknij") : L("Dodaj"))
             .position(x: open ? 195 * k : 214 * k, y: 186 * k)
         }
     }
@@ -978,14 +1032,14 @@ private struct MealRow: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(meal.name).font(.system(size: 18, weight: .heavy)).foregroundColor(p.ink)
                             Text(meal.text).font(.system(size: 15)).foregroundColor(p.mu).lineLimit(2).multilineTextAlignment(.leading)
-                            Text(meal.now ? "\(meal.time), teraz" : meal.time)
+                            Text(meal.now ? "\(meal.time), \(L("teraz"))" : meal.time)
                                 .font(.system(size: 13, weight: .bold)).monospacedDigit().foregroundColor(meal.now ? p.deep : p.mu)
                         }
                         Spacer(minLength: 0)
                     }
                 }
                 .buttonStyle(Press())
-                .accessibilityHint(meal.has ? "Edytuj" : "Dodaj danie")
+                .accessibilityHint(L(meal.has ? "Edytuj" : "Dodaj danie"))
                 Button { model.act(meal.toggle, "ok") } label: {
                     Image(systemName: "checkmark")
                         .font(.system(size: 20, weight: .heavy))
@@ -995,7 +1049,7 @@ private struct MealRow: View {
                         .overlay(Circle().stroke(meal.done ? Color.clear : p.line, lineWidth: 2.5))
                 }
                 .buttonStyle(Press())
-                .accessibilityLabel(meal.done ? "Zjedzone, cofnij" : "Potwierdź zjedzenie")
+                .accessibilityLabel(L(meal.done ? "Zjedzone, cofnij" : "Potwierdź zjedzenie"))
             }
             .padding(.horizontal, 14)
             .padding(.top, 14)
@@ -1017,7 +1071,7 @@ private struct MealRow: View {
                     } label: {
                         Image(systemName: "ellipsis").font(.system(size: 18, weight: .bold)).foregroundColor(p.ink).frame(width: 44, height: 44)
                     }
-                    .accessibilityLabel("Więcej czynności")
+                    .accessibilityLabel(L("Więcej czynności"))
                 }
             }
             .padding(.leading, 16)
@@ -1091,7 +1145,7 @@ struct DayScreen: View {
     private func food(_ s: DayState, _ p: Palette) -> some View {
         VStack(spacing: 12) {
             Button { model.act(s.add) } label: {
-                Label("Zapisz posiłek", systemImage: "plus")
+                Label(L("Zapisz posiłek"), systemImage: "plus")
                     .font(.system(size: 18, weight: .heavy))
                     .foregroundColor(.night)
                     .frame(maxWidth: .infinity, minHeight: 56)
@@ -1101,7 +1155,7 @@ struct DayScreen: View {
             ForEach(s.meals, id: \.key) { MealRow(meal: $0, p: p, model: model) }
             Button { model.act(s.dishes) } label: {
                 HStack {
-                    Label("Dania dla mnie", systemImage: "book.fill").font(.system(size: 17, weight: .heavy))
+                    Label(L("Dania dla mnie"), systemImage: "book.fill").font(.system(size: 17, weight: .heavy))
                     Spacer()
                     Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold))
                 }
@@ -1134,7 +1188,7 @@ struct DayScreen: View {
                             .foregroundColor(.night)
                             .frame(width: 28, height: 28)
                             .background(Circle().fill(p.accent))
-                        Text("Poziom").font(.system(size: 15, weight: .bold))
+                        Text(L("Poziom")).font(.system(size: 15, weight: .bold))
                     }
                     .frame(minHeight: 44)
                 }
@@ -1144,14 +1198,14 @@ struct DayScreen: View {
                         Image(systemName: "gearshape.fill").font(.system(size: 20, weight: .semibold)).frame(width: 44, height: 44)
                     }
                     .buttonStyle(Press(grow: 1.14))
-                    .accessibilityLabel("Ustawienia")
+                    .accessibilityLabel(L("Ustawienia"))
                 }
             }
             .foregroundColor(p.ink)
             .padding(.leading, 4)
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(s.page == "food" ? "Posiłki" : "Hej, \(s.name)!").font(.system(size: 29, weight: .heavy)).tracking(-0.6)
+                    Text(s.page == "food" ? L("Posiłki") : "\(L("Hej")), \(s.name)!").font(.system(size: 29, weight: .heavy)).tracking(-0.6)
                         .lineLimit(1).minimumScaleFactor(0.6)
                     Text(s.date).font(.system(size: 15)).foregroundColor(.white.opacity(0.8))
                 }
@@ -1161,7 +1215,7 @@ struct DayScreen: View {
                     Button { model.act(kid.act) } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "person.fill").font(.system(size: 13, weight: .bold))
-                            Text(kid.label.replacingOccurrences(of: "Dziennik: ", with: "")).font(.system(size: 15, weight: .heavy)).lineLimit(1)
+                            Text(kid.label.replacingOccurrences(of: "Dziennik: ", with: "").replacingOccurrences(of: "Journal: ", with: "")).font(.system(size: 15, weight: .heavy)).lineLimit(1)
                             Image(systemName: "chevron.right").font(.system(size: 11, weight: .heavy))
                         }
                         .foregroundColor(.night)
@@ -1185,7 +1239,7 @@ struct DayScreen: View {
 
     private func week(_ s: DayState, _ p: Palette) -> some View {
         HStack(spacing: 6) {
-            turn("chevron.left", s.prev, "Poprzedni tydzień", p)
+            turn("chevron.left", s.prev, L("Poprzedni tydzień"), p)
             ForEach(Array(s.week.enumerated()), id: \.offset) { _, d in
                 Button { model.act(d.act) } label: {
                     VStack(spacing: 3) {
@@ -1201,7 +1255,7 @@ struct DayScreen: View {
                 .buttonStyle(Press(grow: 1.12))
                 .disabled(d.off)
             }
-            turn("chevron.right", s.next, "Następny tydzień", p)
+            turn("chevron.right", s.next, L("Następny tydzień"), p)
         }
         .padding(.horizontal, -13)
         .background(SideSwipe(left: { if s.next >= 0 { model.act(s.next) } }, right: { if s.prev >= 0 { model.act(s.prev) } }))
@@ -1234,7 +1288,7 @@ struct DayScreen: View {
                             Text(ring.label).font(.system(size: 16, weight: .heavy))
                             Text(ring.value).font(.system(size: 15, weight: .bold)).monospacedDigit().foregroundColor(p.mu)
                             Spacer()
-                            Text("Otwórz").font(.system(size: 15, weight: .heavy))
+                            Text(L("Otwórz")).font(.system(size: 15, weight: .heavy))
                             Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold))
                         }
                         .foregroundColor(p.ink)
@@ -1243,10 +1297,10 @@ struct DayScreen: View {
                         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(p.bg))
                     }
                     .buttonStyle(Press())
-                    .accessibilityLabel("Otwórz: \(ring.label), \(ring.value)")
+                    .accessibilityLabel("\(L("Otwórz")): \(ring.label), \(ring.value)")
                 } else {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("Twój dzień").font(.system(size: 18, weight: .heavy))
+                        Text(L("Twój dzień")).font(.system(size: 18, weight: .heavy))
                         Spacer()
                         Text("\(s.score)").font(.system(size: 22, weight: .heavy)).monospacedDigit()
                         Text("/100").font(.system(size: 14, weight: .semibold)).foregroundColor(p.mu)
@@ -1257,7 +1311,7 @@ struct DayScreen: View {
             RingsView(model: model, p: p)
             Button { model.act(s.lazyAct) } label: {
                 HStack {
-                    Text("Nie chce mi się").font(.system(size: 16, weight: .heavy))
+                    Text(L("Nie chce mi się")).font(.system(size: 16, weight: .heavy))
                     Spacer()
                     Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold))
                 }
@@ -1276,7 +1330,7 @@ struct DayScreen: View {
     private func water(_ s: DayState, _ p: Palette) -> some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Woda: \(s.water) z \(s.goal)").font(.system(size: 18, weight: .heavy)).monospacedDigit()
+                Text("\(L("Woda")): \(s.water) \(L("z")) \(s.goal)").font(.system(size: 18, weight: .heavy)).monospacedDigit()
                 HStack(spacing: 5) {
                     ForEach(0..<max(1, s.goal), id: \.self) { i in
                         Capsule().fill(i < s.water ? Color(css: "", 0x4BA9DE) : p.line).frame(height: 10)
@@ -1291,7 +1345,7 @@ struct DayScreen: View {
                     .background(Circle().fill(Color(css: "", 0x7CC4EC)))
             }
             .buttonStyle(Press())
-            .accessibilityLabel("Dodaj szklankę wody")
+            .accessibilityLabel(L("Dodaj szklankę wody"))
         }
         .foregroundColor(p.ink)
         .padding(16)
@@ -1376,11 +1430,20 @@ enum DayPreview {
     static var screen: DayScreen? {
         guard let kind = UserDefaults.standard.string(forKey: "VitaUpDayPreview"),
               var text = String(data: Data(sample.utf8), encoding: .utf8) else { return nil }
+        // Zrzuty do sklepu: fikcyjny dzień z docs/sklep, podany przy uruchomieniu.
+        if let raw = UserDefaults.standard.string(forKey: "VitaUpDayJSON"), let data = Data(base64Encoded: raw), let given = String(data: data, encoding: .utf8) {
+            text = given
+            Lang.en = text.contains("\"en\":true")
+        }
         if kind == "ciemny" {
             text = text.replacingOccurrences(of: "\"dark\": false", with: "\"dark\": true")
             for (a, b) in [("#EBF0F2", "#10171C"), ("#FFFFFF", "#1C262C"), ("\"ink\": \"#0F1D24\"", "\"ink\": \"#EEF3F5\""), ("#4C5E67", "#B4C0C6"), ("#DDE5E9", "#2F3B42")] {
                 text = text.replacingOccurrences(of: a, with: b)
             }
+        }
+        if kind == "angielski" {
+            Lang.en = true
+            text = text.replacingOccurrences(of: "\"en\": false", with: "\"en\": true")
         }
         if kind == "posilki" { text = text.replacingOccurrences(of: "\"page\": \"home\"", with: "\"page\": \"food\"") }
         guard let state = try? JSONDecoder().decode(DayState.self, from: Data(text.utf8)) else { return nil }
@@ -1391,7 +1454,7 @@ enum DayPreview {
     }
 
     private static let sample = #"""
-{"page": "home", "notice": "", "kid": {"label": "Dziennik: dziecko", "act": 0}, "gear": {"label": "", "act": 0}, "add": 0, "dishes": 0, "meals": [{"key": "śn", "name": "Śniadanie", "time": "7:00", "text": "Owsianka z borówkami i orzechami", "done": true, "now": false, "photo": "", "has": true, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "d2", "name": "II śniadanie", "time": "10:00", "text": "Jogurt naturalny", "done": true, "now": false, "photo": "", "has": true, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "ob", "name": "Obiad", "time": "13:00", "text": "Zupa pomidorowa, makaron pełnoziarnisty", "done": false, "now": true, "photo": "", "has": true, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "prz", "name": "Przekąska", "time": "16:00", "text": "Brak wpisu", "done": false, "now": false, "photo": "", "has": false, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "kol", "name": "Kolacja", "time": "19:00", "text": "Brak wpisu", "done": false, "now": false, "photo": "", "has": false, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}], "name": "Tomek", "date": "niedziela, 27 grudnia", "dark": false, "score": 57, "level": 3, "levelAct": 13, "lazyAct": 14, "water": 5, "goal": 8, "waterAct": 15, "colors": {"bg": "#EBF0F2", "card": "#FFFFFF", "ink": "#0F1D24", "mu": "#4C5E67", "line": "#DDE5E9", "accent": "#FF9A5A", "deep": "#16697A", "head": "#0F1D24", "head2": "#22353F", "grow": "#F2A0BF"}, "prev": 0, "next": -1, "week": [{"wd": "pon", "num": "21", "on": false, "off": false, "ok": true, "act": 0}, {"wd": "wt", "num": "22", "on": false, "off": false, "ok": false, "act": 1}, {"wd": "śr", "num": "23", "on": false, "off": false, "ok": true, "act": 2}, {"wd": "czw", "num": "24", "on": false, "off": false, "ok": true, "act": 3}, {"wd": "pt", "num": "25", "on": false, "off": false, "ok": false, "act": 4}, {"wd": "sob", "num": "26", "on": false, "off": false, "ok": true, "act": 5}, {"wd": "niedz", "num": "27", "on": true, "off": false, "ok": false, "act": 6}], "rings": [{"key": "food", "label": "Posiłki", "value": "3/5", "more": "0 / 5", "f": 0.6, "color": "#45B5A0", "act": 16}, {"key": "move", "label": "Ruch", "value": "35 min", "more": "0 / 30 min", "f": 1, "color": "#F2702E", "act": 17}, {"key": "water", "label": "Woda", "value": "5/8", "more": "1 / 8 szkl.", "f": 0.62, "color": "#2F9BD6", "act": 18}, {"key": "sleep", "label": "Sen", "value": "7 h 10", "more": "Zapisz sen", "f": 0.92, "color": "#7563E8", "act": 19}, {"key": "grow", "label": "Rozwój", "value": "2/3", "more": "0 / 3", "f": 0.67, "color": "#F2A0BF", "act": 20}], "plus": [{"label": "Posiłek", "key": "food", "act": 7}, {"label": "Ruch", "key": "move", "act": 8}, {"label": "Woda, +1", "key": "water", "act": 9}, {"label": "Oddech", "key": "calm", "act": 10}, {"label": "Sen", "key": "sleep", "act": 11}, {"label": "Trening", "key": "train", "act": 12}], "cards": [{"key": "train", "small": "Trening", "title": "Wybierz dni i godzinę. O resztę zadba przypomnienie.", "text": "", "buttons": [{"label": "Zaplanuj ruch", "act": 21}], "links": []}, {"key": "grow", "small": "Krok na dziś", "title": "Jeśli wrócę z pracy, to od razu zakładam buty.", "text": "Mogę wrócić do celu po przerwie.", "buttons": [{"label": "Jak poszło?", "act": 22}], "links": [{"label": "Konsekwencja: tydzień 5 z 9", "act": 22}]}, {"key": "word", "small": "Dobre słowo", "title": "Pierwszy krok zrobiony. Następny będzie lżejszy.", "text": "Za: 1 szklanka wody", "buttons": [{"label": "Zachowaj", "act": 23}], "links": []}], "tabs": [{"key": "home", "label": "Dziś", "act": 24}, {"key": "food", "label": "Posiłki", "act": 25}, {"key": "quick", "label": "Dodaj", "act": 26}, {"key": "club", "label": "Poziom", "act": 27}, {"key": "more", "label": "Więcej", "act": 28}]}
+{"en": false, "page": "home", "notice": "", "kid": {"label": "Dziennik: dziecko", "act": 0}, "gear": {"label": "", "act": 0}, "add": 0, "dishes": 0, "meals": [{"key": "śn", "name": "Śniadanie", "time": "7:00", "text": "Owsianka z borówkami i orzechami", "done": true, "now": false, "photo": "", "has": true, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "d2", "name": "II śniadanie", "time": "10:00", "text": "Jogurt naturalny", "done": true, "now": false, "photo": "", "has": true, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "ob", "name": "Obiad", "time": "13:00", "text": "Zupa pomidorowa, makaron pełnoziarnisty", "done": false, "now": true, "photo": "", "has": true, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "prz", "name": "Przekąska", "time": "16:00", "text": "Brak wpisu", "done": false, "now": false, "photo": "", "has": false, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}, {"key": "kol", "name": "Kolacja", "time": "19:00", "text": "Brak wpisu", "done": false, "now": false, "photo": "", "has": false, "toggle": 0, "buttons": [{"label": "Edytuj", "act": 0}, {"label": "Zaplanuj na jutro", "act": 0}]}], "name": "Tomek", "date": "niedziela, 27 grudnia", "dark": false, "score": 57, "level": 3, "levelAct": 13, "lazyAct": 14, "water": 5, "goal": 8, "waterAct": 15, "colors": {"bg": "#EBF0F2", "card": "#FFFFFF", "ink": "#0F1D24", "mu": "#4C5E67", "line": "#DDE5E9", "accent": "#FF9A5A", "deep": "#16697A", "head": "#0F1D24", "head2": "#22353F", "grow": "#F2A0BF"}, "prev": 0, "next": -1, "week": [{"wd": "pon", "num": "21", "on": false, "off": false, "ok": true, "act": 0}, {"wd": "wt", "num": "22", "on": false, "off": false, "ok": false, "act": 1}, {"wd": "śr", "num": "23", "on": false, "off": false, "ok": true, "act": 2}, {"wd": "czw", "num": "24", "on": false, "off": false, "ok": true, "act": 3}, {"wd": "pt", "num": "25", "on": false, "off": false, "ok": false, "act": 4}, {"wd": "sob", "num": "26", "on": false, "off": false, "ok": true, "act": 5}, {"wd": "niedz", "num": "27", "on": true, "off": false, "ok": false, "act": 6}], "rings": [{"key": "food", "label": "Posiłki", "value": "3/5", "more": "0 / 5", "f": 0.6, "color": "#45B5A0", "act": 16}, {"key": "move", "label": "Ruch", "value": "35 min", "more": "0 / 30 min", "f": 1, "color": "#F2702E", "act": 17}, {"key": "water", "label": "Woda", "value": "5/8", "more": "1 / 8 szkl.", "f": 0.62, "color": "#2F9BD6", "act": 18}, {"key": "sleep", "label": "Sen", "value": "7 h 10", "more": "Zapisz sen", "f": 0.92, "color": "#7563E8", "act": 19}, {"key": "grow", "label": "Rozwój", "value": "2/3", "more": "0 / 3", "f": 0.67, "color": "#F2A0BF", "act": 20}], "plus": [{"label": "Posiłek", "key": "food", "act": 7}, {"label": "Ruch", "key": "move", "act": 8}, {"label": "Woda, +1", "key": "water", "act": 9}, {"label": "Oddech", "key": "calm", "act": 10}, {"label": "Sen", "key": "sleep", "act": 11}, {"label": "Trening", "key": "train", "act": 12}], "cards": [{"key": "train", "small": "Trening", "title": "Wybierz dni i godzinę. O resztę zadba przypomnienie.", "text": "", "buttons": [{"label": "Zaplanuj ruch", "act": 21}], "links": []}, {"key": "grow", "small": "Krok na dziś", "title": "Jeśli wrócę z pracy, to od razu zakładam buty.", "text": "Mogę wrócić do celu po przerwie.", "buttons": [{"label": "Jak poszło?", "act": 22}], "links": [{"label": "Konsekwencja: tydzień 5 z 9", "act": 22}]}, {"key": "word", "small": "Dobre słowo", "title": "Pierwszy krok zrobiony. Następny będzie lżejszy.", "text": "Za: 1 szklanka wody", "buttons": [{"label": "Zachowaj", "act": 23}], "links": []}], "tabs": [{"key": "home", "label": "Dziś", "act": 24}, {"key": "food", "label": "Posiłki", "act": 25}, {"key": "quick", "label": "Dodaj", "act": 26}, {"key": "club", "label": "Poziom", "act": 27}, {"key": "more", "label": "Więcej", "act": 28}]}
 """#
 }
 #endif

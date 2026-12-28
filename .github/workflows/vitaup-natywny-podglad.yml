@@ -7,6 +7,7 @@ on:
       - feature/vitaup-swift-*
     paths-ignore:
       - 'docs/vitaup-preview/*.png'
+      - 'docs/sklep/*.png'
   workflow_dispatch:
 
 permissions:
@@ -55,6 +56,15 @@ jobs:
             xcrun simctl io "$device" screenshot "$RUNNER_TEMP/out/$v.png"
             xcrun simctl spawn "$device" launchctl list | grep -i vitaup || echo "AWARIA: $v nie działa"
           done
+          # Ekran rodzica do karty App Store, w pełnej rozdzielczości.
+          xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          mkdir -p "$RUNNER_TEMP/sklep"
+          for v in pl en; do
+            xcrun simctl terminate "$device" pl.knoflow.vitaup || true
+            xcrun simctl launch "$device" pl.knoflow.vitaup -VitaUpDayPreview jasny -VitaUpDayJSON "$(base64 < docs/sklep/dzien-$v.json | tr -d '\n')"
+            sleep 30
+            xcrun simctl io "$device" screenshot "$RUNNER_TEMP/sklep/rodzic-$v.png"
+          done
           for f in $(ls -t ~/Library/Logs/DiagnosticReports/App* 2>/dev/null | head -2); do head -c 6000 "$f"; done
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
@@ -66,7 +76,8 @@ jobs:
         run: |
           mkdir -p docs/vitaup-preview
           for f in "$RUNNER_TEMP"/out/*.png; do sips --resampleWidth 620 "$f" --out "docs/vitaup-preview/swift-$(basename "$f")"; done
-          git add docs/vitaup-preview/swift-*.png
+          cp "$RUNNER_TEMP"/sklep/*.png docs/sklep/ 2>/dev/null || true
+          git add docs/vitaup-preview/swift-*.png docs/sklep
           git diff --cached --quiet && exit 0
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Aktualizuj podgląd ekranu Swift'
           git checkout -q -- . && git pull -q --rebase && git push

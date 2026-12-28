@@ -1,6 +1,6 @@
 # Polityka prywatności VitaUp
 
-**Obowiązuje od: 12 grudnia 2026 r.**
+**Obowiązuje od: 28 grudnia 2026 r.** (dopisane moduły osobistego profilu dorosłego)
 
 VitaUp pomaga budować nawyki związane z regularnym jedzeniem, piciem wody, aktywnością i snem. Poniżej wyjaśniamy, co dzieje się z danymi w trybie lokalnym oraz po dobrowolnym połączeniu z rodziną w usłudze ZdrowieDietaSport (ZDS).
 
@@ -10,7 +10,7 @@ Za dane konta i rodzinnej synchronizacji odpowiada **Tomasz Kmiecik**. W sprawac
 
 ## Korzystanie bez konta
 
-Podstawowe funkcje działają bez rejestracji. Imię, wybrany profil, wpisy posiłków i zdjęcia, woda, napoje, aktywności, plan dnia, postępy, umowne monetki i ustawienia zapisują się na urządzeniu. Godziny snu (plan i zapisane noce) oraz stan licznika treningowego zostają wyłącznie na urządzeniu, także po połączeniu z rodziną – nie wysyłamy ich do ZDS. Samo wpisanie imienia nie tworzy konta w ZDS ani nie wysyła dziennika do naszej bazy. Nie używamy tych lokalnych wpisów do reklam ani do śledzenia użytkownika między aplikacjami.
+Podstawowe funkcje działają bez rejestracji. Imię, wybrany profil, wpisy posiłków i zdjęcia, woda, napoje, aktywności, plan dnia, postępy, umowne monetki i ustawienia zapisują się na urządzeniu. Godziny snu (plan i zapisane noce) oraz stan licznika treningowego zostają wyłącznie na urządzeniu, także po połączeniu z rodziną – nie wysyłamy ich do ZDS. Tak samo tylko na urządzeniu zostają dane osobistego profilu dorosłego: plan treningów, cel, przypomnienia, odpowiedzi o samopoczuciu, kroki, list i notatki z modułu Rozwój oraz ulubione myśli i refleksje z modułu MOTIVA. Nie widzą ich inni członkowie rodziny. Wykonana aktywność z planu trafia do dziennika tak jak każda inna aktywność. Samo wpisanie imienia nie tworzy konta w ZDS ani nie wysyła dziennika do naszej bazy. Nie używamy tych lokalnych wpisów do reklam ani do śledzenia użytkownika między aplikacjami.
 
 Wersja iOS zachowuje dziennik również w lokalnym pliku aplikacji wyłączonym z kopii iCloud. Aplikacja używa ponadto pamięci swojej przeglądarki systemowej. Kopie systemowe iCloud mogą obejmować część danych aplikacji zgodnie z ustawieniami Apple na urządzeniu; VitaUp nie steruje tymi kopiami. Użytkownik może usunąć lokalne dane w ustawieniach aplikacji. Usunięcie aplikacji usuwa jej lokalną pamięć zgodnie z działaniem iOS.
 
