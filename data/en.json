@@ -2761,7 +2761,7 @@
   "Usunięto z planu.": "Removed from plan.",
   "Propozycja zapisana. Rodzic ją zobaczy.": "Suggestion saved for your parent to review.",
   "Propozycja zatwierdzona.": "Suggestion approved.",
-  "Nie udało się zapisać koloru.": "Could not save the colour.",
+  "Nie udało się zapisać koloru.": "The colour could not be saved.",
   "Brak miejsca na urządzeniu. Sen nie został zapisany.": "Storage full. Sleep was not saved.",
   "Godzina budzika zapamiętana.": "Alarm time saved.",
   "Budzik ustawiony.": "Alarm set.",
@@ -2860,5 +2860,14 @@
   "Razem:": "Together:",
   "Zapisane razem:": "Saved together:",
   "Usuń z koła:": "Remove from the dial:",
-  "Usunięte z koła:": "Removed from the dial:"
+  "Usunięte z koła:": "Removed from the dial:",
+  "Kolory ślimaka": "Ring colours",
+  "Każda część koła „Twój dzień” może mieć własny kolor.": "Each part of the “Your day” ring can have its own colour.",
+  "Wybierz kolory": "Choose colours",
+  "Dotknij części i wybierz jej kolor.": "Tap a part and choose its colour.",
+  "Część ślimaka": "Ring part",
+  "Kolor": "Colour",
+  "Własny kolor": "Custom colour",
+  "Przywróć domyślny kolor": "Restore the default colour",
+  "Kolory zapisują się dla tego profilu na tym telefonie.": "Colours are saved for this profile on this phone."
 }

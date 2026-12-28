@@ -86,7 +86,7 @@ function vuNatDay(){
   const d=day(journalKey()),R=vuRingVals(d),css=getComputedStyle(document.body),v=n=>vuNatColor(css.getPropertyValue(n));
   const ring={food:'--vu-c-food',move:'--vu-c-move',water:'--vu-c-water',sleep:'--vu-c-sleep',grow:'--own-gr'},fall={food:'#45b39d',move:'#ff8a45',water:'#4ba9de',sleep:'#9a8cf0',grow:'#f2a0bf'};
   const go=page=>acts.push({vu:'page',page})-1;
-  const week=[...box(vuWeek()).querySelectorAll('button')].map(b=>({wd:txt(b.querySelector('small')),num:txt(b.querySelector('strong')),on:b.getAttribute('aria-pressed')==='true',off:b.disabled,ok:!!b.querySelector('.vu-day-ok'),act:reg(b)}));
+  const wk=box(vuWeek()),turn=q=>{const b=wk.querySelector(q);return b&&!b.disabled?reg(b):-1;},week=[...wk.querySelectorAll('button:not(.vu-week-go)')].map(b=>({wd:txt(b.querySelector('small')),num:txt(b.querySelector('strong')),on:b.getAttribute('aria-pressed')==='true',off:b.disabled,ok:!!b.querySelector('.vu-day-ok'),act:reg(b)}));
   const plus=[...box(vuPlusWheel(false)).querySelectorAll('button[data-vu]')].map(b=>({label:txt(b),key:/vu-plus-(?!i\b)(\w+)/.exec(b.className)?.[1]||'food',act:reg(b)}));
   // Posiłki: czynności bierzemy z tych samych przycisków co zwykły ekran.
   const meals=!food?[]:[...box(vuFood()).querySelectorAll('.vu-meal')].map((el,i)=>{const [key,name,time]=MEALS[i],m=d.meals?.[key]||{},ph=photosOf(m)[0]?.src||'',b=[...el.querySelectorAll('button[data-vu]:not(.vu-meal-tap)')],tog=b.find(x=>x.dataset.vu==='toggle-meal');
@@ -94,7 +94,7 @@ function vuNatDay(){
   const day0={page:vu.page,notice:vu.notice?tr(vu.notice):'',kid:live('.vu-personal-kid'),gear:live('[data-action="open-settings"]'),add:go('add-meal'),dishes:acts.push({live:document.querySelector('#view [data-tab="przepisy"]')})-1,meals,name:cur().nick||cur().name||'',date:vuFormatDate(journalKey()),dark:document.documentElement.dataset.theme==='sport',score:R.h.score,level:vuLv().lv,levelAct:go('club'),lazyAct:go('lazy'),
     water:vuWater(d),goal:WATER_GOAL,waterAct:acts.push({vu:'water',delta:'1'})-1,
     colors:{bg:v('--own-bg'),card:v('--own-card'),ink:v('--own-ink'),mu:v('--own-mu'),line:v('--own-line'),accent:v('--own-ac'),deep:v('--own-dp'),head:v('--own-hd'),head2:v('--own-hd2'),grow:v('--own-gr')},
-    week,rings:R.vals.map((x,i)=>({key:x.key,label:tr(x.label),value:String(x.value),more:String(R.legend[i][2]),f:Math.max(0,Math.min(1,Number(x.f)||0)),color:v(ring[x.key])||fall[x.key],act:go(x.page)})),plus,
+    prev:turn('.vu-week-go:not(.next)'),next:turn('.vu-week-go.next'),week,rings:R.vals.map((x,i)=>({key:x.key,label:tr(x.label),value:String(x.value),more:String(R.legend[i][2]),f:Math.max(0,Math.min(1,Number(x.f)||0)),color:v('--rc-'+x.key)||v(ring[x.key])||fall[x.key],act:go(x.page)})),plus,
     cards:food?[]:[card('train',vuTrEntry()),card('rest',vuTrRest()),card('grow',vuKiHome()),card('word',vuWordCard())].filter(x=>x&&x.title),
     tabs:[['home','Dziś'],['food','Posiłki'],['quick','Dodaj'],['club','Poziom'],['more','Więcej']].map(([k,l])=>({key:k,label:l,act:go(k)}))};
   vuNatState.acts=acts;return JSON.stringify(day0);
