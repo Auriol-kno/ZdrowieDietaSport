@@ -35,6 +35,28 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO build | grep -E "error:|warning: .*VitaUpNative|BUILD" || exit 1
           test -d "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+      - name: Test dotyku na symulatorze
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available --json | jq -er '[.devices | to_entries[] | select(.key | contains(".iOS-")) | .value[] | select(.name | startswith("iPhone")) | .udid][0]')
+          xcrun simctl boot "$device" || true
+          xcrun simctl bootstatus "$device" -b
+          mkdir -p "$RUNNER_TEMP/out"
+          app="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl uninstall "$device" pl.knoflow.vitaup || true
+          xcrun simctl install "$device" "$app"
+          gem list -i '^xcodeproj$' || sudo gem install xcodeproj -N
+          cd tools/ios-dotyk && ruby projekt.rb
+          wynik=0
+          xcodebuild test -project Dotyk.xcodeproj -scheme Dotyk -destination "id=$device" -derivedDataPath "$RUNNER_TEMP/dotyk" \
+            -resultBundlePath "$RUNNER_TEMP/dotyk.xcresult" > "$RUNNER_TEMP/dotyk.log" 2>&1 || wynik=$?
+          grep -E "error:|Test Case|TEST (SUCC|FAIL)|BUILD" "$RUNNER_TEMP/dotyk.log" | tail -40 || true
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/dotyk.xcresult" --output-path "$RUNNER_TEMP/zal" || true
+          jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' "$RUNNER_TEMP/zal/manifest.json" | while IFS=$'\t' read -r f n; do
+            case "$n" in [0-9]-*) cp "$RUNNER_TEMP/zal/$f" "$RUNNER_TEMP/out/dotyk-${n%%_*}.png";; esac
+          done || true
+          [ $wynik -eq 0 ] || echo "::error::Test dotyku nie przeszedł"
+          echo "DOTYK=$wynik" >> "$GITHUB_ENV"
       - name: Zrzuty z symulatora
         run: |
           set -euo pipefail
@@ -66,25 +88,6 @@ jobs:
             xcrun simctl io "$device" screenshot "$RUNNER_TEMP/sklep/rodzic-$v.png"
           done
           for f in $(ls -t ~/Library/Logs/DiagnosticReports/App* 2>/dev/null | head -2); do head -c 6000 "$f"; done
-      - name: Test dotyku na symulatorze
-        run: |
-          set -euo pipefail
-          device=$(xcrun simctl list devices booted --json | jq -er '[.devices[][] | .udid][0]')
-          app="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
-          xcrun simctl uninstall "$device" pl.knoflow.vitaup || true
-          xcrun simctl install "$device" "$app"
-          which xcodegen || brew install xcodegen
-          cd tools/ios-dotyk && xcodegen generate
-          wynik=0
-          xcodebuild test -project Dotyk.xcodeproj -scheme Dotyk -destination "id=$device" -derivedDataPath "$RUNNER_TEMP/dotyk" \
-            -resultBundlePath "$RUNNER_TEMP/dotyk.xcresult" > "$RUNNER_TEMP/dotyk.log" 2>&1 || wynik=$?
-          grep -E "error:|Test Case|TEST (SUCC|FAIL)|BUILD" "$RUNNER_TEMP/dotyk.log" | tail -40 || true
-          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/dotyk.xcresult" --output-path "$RUNNER_TEMP/zal" || true
-          jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' "$RUNNER_TEMP/zal/manifest.json" | while IFS=$'\t' read -r f n; do
-            case "$n" in [0-9]-*) cp "$RUNNER_TEMP/zal/$f" "$RUNNER_TEMP/out/dotyk-${n%%_*}.png";; esac
-          done || true
-          [ $wynik -eq 0 ] || echo "::error::Test dotyku nie przeszedł"
-          echo "DOTYK=$wynik" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:

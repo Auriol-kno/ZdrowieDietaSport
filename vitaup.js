@@ -423,7 +423,7 @@ async function vitaupInit() {
   document.addEventListener('visibilitychange', refresh);
   window.addEventListener('online', () => { ZdsSync.resumeAuth?.(true); retryLoad(); if (vitaup.connected && !vitaup.local && !vitaup.demo) void vuFlushPending(); });
   setInterval(refresh, 60_000);
-  setInterval(()=>{if(!vitaup.connected||!vitaup.local||tab!=='dzis'||vu.page!=='home'||journalKey()!==dayKey())return;const el=document.querySelector('.vu-next');if(el)el.innerHTML=nextMealCard(day());},30000);
+  setInterval(vuNextTick,30000);
   if(vitaup.local)return;
   try {
     if (ZdsSync.enabled()) vitaup.deviceKey = await ZdsSync.vitaUpChildSession();
@@ -672,6 +672,25 @@ function vuStreakChip(n){
   return `<span class="vu-streak${n?' on':''}">${vuIcon('flame')}${n?(vuEn()?`${n}-day streak`:`${n} ${n===1?'dzień':'dni'} z rzędu`):vuT('Zacznij serię')}</span>`;
 }
 
+/* Pasek „za ile następny posiłek”: nad ślimakiem na każdym koncie, odświeżany co 30 s. Ten sam opis dostaje ekran Swift. */
+function vuNextInfo(d){
+  if(journalKey()!==dayKey())return null;
+  const x=nextMealInfo(d),hm=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`,name=tr(x.next.n);
+  if(x.end)return {title:tr(x.all?'Na dziś wszystko zjedzone':'Posiłki na dziś za nami'),time:`${tr('jutro')} ${hm(x.next.at)}`,f:1,state:'end'};
+  if(x.due)return {title:`${tr('Czas na:')} ${name.toLowerCase()}`,time:`${tr('od')} ${hm(x.next.at)}`,f:1,state:'due'};
+  return {title:`${name} ${tr('za')} ${fmtLeft(x.left)}`,time:hm(x.next.at),f:Math.max(0,Math.min(1,x.pct/100)),state:''};
+}
+function vuNextBar(d){
+  const x=vuNextInfo(d);if(!x)return '';
+  return `<button type="button" class="vu-next${x.state?' '+x.state:''}" data-vu="page" data-page="food">${vuIcon('food')}<span><strong>${esc(x.title)}</strong><i class="vu-next-bar" aria-hidden="true"><i style="width:${(x.f*100).toFixed(1)}%"></i></i></span><b>${esc(x.time)}</b></button>`;
+}
+function vuNextTick(){
+  if(!vitaup.connected||tab!=='dzis'||vu.page!=='home'||(parent&&!vuOwnDay())||journalKey()!==dayKey())return;
+  const el=document.querySelector('.vu-next');if(!el)return;
+  const box=document.createElement('div');box.innerHTML=vuNextBar(day());if(box.firstElementChild)vuMorph(el,box.firstElementChild);
+  vuNatSync();
+}
+
 function vuHome(){
   const d=day(), count=vuCount(d),water=vuWater(d),minutes=vuMinutes(d), moveGoal=vuMoveGoal();
   const recent=d.activities?.at(-1)?.name;
@@ -685,12 +704,11 @@ function vuHome(){
   const writable=vuWritable();
   const hero=progress?`<button type="button" class="vu-hero-coin${progress.good?' earned':''}" data-vu="page" data-page="club"><span class="vu-hero-top"><small>${progress.good?'MONETA ZDOBYTA':'MONETA DNIA'}</small>${vuStreakChip(streak)}</span><span class="vu-hero-main"><i class="vu-coin vu-coin-big ${progress.good?'earned':''}" aria-hidden="true">${!vuOwnDay()&&Number(rw().perDay)>0?`${esc(String(rw().perDay))}<small>★</small>`:'★'}</i><span><strong>${progress.good?'Brawo! Dzień zaliczony':remaining.length===1?'Jeszcze 1 krok do monety':remaining.length&&vuEn()?`${remaining.length} steps left to the coin`:remaining.length?`Jeszcze ${remaining.length} ${remaining.length<5?'kroki':'kroków'} do monety`:'Zdobądź monetę za ten dzień'}</strong><em>${progress.good?'Moneta jest w Twojej kolekcji · zobacz Klub':remaining.slice(0,2).map(s=>esc(s.miss)).join(' · ')}</em></span></span><span class="vu-steps">${progress.steps.map(s=>`<i class="${s.ok?'ok':''}">${s.ok?vuIcon('check'):''}${esc(s.label)}</i>`).join('')}</span></button>`:'';
   const quick=writable?`<section class="vu-quick" aria-label="${vuT('Szybkie dodawanie')}"><button type="button" data-vu="page" data-page="add-meal"><i class="vu-q-food">${vuIcon('plus')}</i>${vuT('Posiłek')}</button><button type="button" data-vu="water" data-delta="1"><i class="vu-q-water">+1</i>${vuT('Woda')}</button><button type="button" data-vu="page" data-page="move"><i class="vu-q-move">${vuIcon('plus')}</i>${vuT('Ruch')}</button><button type="button" data-vu="page" data-page="sleep"><i class="vu-q-sleep">☾</i>${vuT('Sen')}</button></section>`:'';
-  return vuHeader(`${tr('Hej')}, ${name}!`,progress?.good?'Twój dzień zaliczony. Tak trzymaj!':'Twój dzień. Twój rytm.')+(vu.bubbleOpen?vuMealBubble():'')+vuTrEntry()+vuDayRings(d)+vuTrRest()+(vuOwnPl()?vuKiHome()+vuLvUpCard()+vuWordCard():'')+(vuOwnPl()&&vuKiData().cur?'':vuMotEntry())+hero+
+  return vuHeader(`${tr('Hej')}, ${name}!`,progress?.good?'Twój dzień zaliczony. Tak trzymaj!':'Twój dzień. Twój rytm.')+(vu.bubbleOpen?vuMealBubble():'')+vuNextBar(d)+vuTrEntry()+vuDayRings(d)+vuTrRest()+(vuOwnPl()?vuKiHome()+vuLvUpCard()+vuWordCard():'')+(vuOwnPl()&&vuKiData().cur?'':vuMotEntry())+hero+
     quick+
     `<button type="button" class="vu-challenge${ch.done?' done':''}" data-vu="page" data-page="${vuOwnPl()?'water':'club'}"><span><small>WYZWANIE TYGODNIA</small><strong>${vuT(ch.title)}</strong></span><b>${ch.n}/${ch.goal}</b></button>`+
     (vuOwnPl()?`<button type="button" class="vu-week-card" data-vu="page" data-page="progress">${vuIcon('calendar')}<span><strong>Twój tydzień</strong><small>Dobre dni: ${vuWeekDays().filter(k=>k<=dayKey()&&vuGoodDay(k)).length} z 7</small></span>${vuIcon('chevron','vu-arrow')}</button>`:'')+
     (vuRewardsOn()?`<button type="button" class="vu-week-card" data-vu="page" data-page="progress">${vuIcon('bolt')}<span><strong>Twój tydzień</strong><small>${vuEn()?`${week} ${week===1?'day':'days'} with a coin · see the recap`:`${week} ${week===1?'dzień':'dni'} z monetą · zobacz podsumowanie`}</small></span>${vuIcon('chevron','vu-arrow')}</button>`:'')+
-    (journalKey()===dayKey()?`<section class="vu-next">${nextMealCard(d)}</section>`:'')+
     `<div class="vu-stack">${vuPage('timer','Licznik treningowy','clock',tr('Stoper · timer · interwały'))}${vuPage('move','Ruch','move',minutes?`${recent||tr('Aktywność')} · ${minutes} min`:tr('Co dzisiaj robiłeś?'))}${vuPage('plan','Plan dnia','calendar')}</div>`;
 }
 

@@ -1,5 +1,12 @@
 # STATE – stan projektu
 
+## 29.12.2026 · TestFlight 1236
+- Ślimak w wersji web (profil bez konta, dziecko): tor pod palcem liczony z miejsca dotknięcia, a nie z kliknięcia linii SVG. Powiększanie jak w Swift: dotknięcie wybiera, drugie otwiera dział, przytrzymanie 0,3 s i przesuwanie powiększa kolejne tory, zwykłe przesunięcie przewija ekran. Pusty wybrany tor dostaje odcień swojego koloru (`vuArcSizes`, `vuArcBind`).
+- „Kolor aplikacji” działa w profilu bez konta: Limonka (domyślna), Grafit, Błękit, Popielaty róż zmieniają tło, nagłówek i przyciski. Wybór także w Ustawieniach. Wcześniej paleta włączała się tylko w profilu dorosłego z kontem rodziny (`vuTintNow`).
+- Pasek „za ile następny posiłek” na każdym koncie nad ślimakiem (web i Swift), dotknięcie otwiera Posiłki, odświeżanie co 30 s także na kontach rodziny (`vuNextBar`, `vuNextTick`).
+- `tools/ios-dotyk`: test dotyku w prawdziwej aplikacji na symulatorze (XCUITest), uruchamiany z podglądem Swift.
+- Cache `zds-v137`.
+
 ## 28.12.2026 · TestFlight 1235
 - Ślimak (web i Swift): pierwsze dotknięcie powiększa część, drugie dotknięcie tej samej części otwiera jej dział. Przycisk „Otwórz” zostaje.
 - Trening: dotknięcie dnia w planie dodaje jednorazową aktywność (rodzaj, godzina, minuty), także do 4 tygodni naprzód; opuszczona jednorazowa nie przerywa serii.

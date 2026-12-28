@@ -18,7 +18,7 @@ const sandbox={console,Date,Set,Map,Math,Number,Array,Object,String,Intl,FormDat
   cur:()=>sandbox.state.profiles[0],
   day:(date='2026-12-09',profile='demo-child')=>sandbox.state.days[date+'|'+profile]??={meals:{},water:0},
   meal:(d,k)=>d.meals[k]??={done:false,items:[]},
-  render(){},openJournalDate(){},setInterval:()=>0,clearInterval:()=>{},gearBtn:()=>'',syncBtn:()=>'',nextMealCard:()=>'',photosOf:m=>m.photos||[],
+  render(){},openJournalDate(){},setInterval:()=>0,clearInterval:()=>{},gearBtn:()=>'',syncBtn:()=>'',nextMealInfo:()=>({next:{k:'x',n:'Obiad',at:810},left:80,pct:50}),fmtLeft:m=>m+' min',nextMealCard:()=>'',photosOf:m=>m.photos||[],
   iHtml:(parts,...vals)=>parts.reduce((acc,part,i)=>acc+part+(i<vals.length?vals[i]:''),''),
 };
 vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','reward.js'),'utf8'),sandbox);vm.runInContext(src,sandbox);
