@@ -1,5 +1,9 @@
 # STATE – stan projektu
 
+## 28.12.2026 · TestFlight 1234
+- Ślimak (web i Swift): dotknięcie lub przytrzymanie tylko wybiera i powiększa część, sekcję otwiera przycisk „Otwórz” pod ślimakiem. Puszczenie palca niczego nie uruchamia.
+- „Kolory ślimaka” tylko w Ustawieniach, zaraz pod „Dźwięki i przypomnienia”.
+
 ## 28.12.2026 · TestFlight 1233
 - Swift: przewijanie działa, gdy palec leży na ślimaku. Gest SwiftUI (przytrzymanie z przeciąganiem) zastąpiły rozpoznawacze UIKit (`RingTouch`); powiększanie torów po przytrzymaniu 0,35 s.
 - „Kolory ślimaka” (Więcej i Ustawienia): kolor każdej części z palety albo własny, osobno dla profilu, tylko na tym telefonie (`vitaup.rings.v1.<profil>`), także w Swift.

@@ -553,6 +553,8 @@ struct DayState: Decodable, Equatable {
 final class DayModel: ObservableObject {
     @Published private(set) var state: DayState
     @Published var plusOpen = false
+    /// Tor wybrany w ślimaku, pokazany pod nim z przyciskiem „Otwórz”.
+    @Published var ring: String?
     var send: (Int) -> Void = { _ in }
 
     init(state: DayState) { self.state = state }
@@ -563,6 +565,7 @@ final class DayModel: ObservableObject {
 
     func act(_ id: Int, _ kind: String = "tap") {
         Buzz.play(kind)
+        ring = nil
         send(id)
     }
 }
@@ -671,7 +674,8 @@ private struct RingsView: View {
     var body: some View {
         let rings = model.state.rings
         let layout = RingLayout(rings.count)
-        let sizes = layout.magnified(focus)
+        let picked = rings.firstIndex { $0.key == model.ring }
+        let sizes = layout.magnified(focus ?? picked.map(Double.init))
         GeometryReader { geo in
             let k = geo.size.width / 390
             ZStack {
@@ -679,7 +683,7 @@ private struct RingsView: View {
                     let size = sizes[min(i, sizes.count - 1)]
                     ringView(ring, radius: size.radius, width: size.width, grow: size.width / layout.width, k: k, index: i)
                 }
-                // Dotknięcie otwiera sekcję, przytrzymanie powiększa tory. Zwykłe przesunięcie palca przewija ekran.
+                // Dotknięcie wybiera tor, przytrzymanie powiększa kolejne. Zwykłe przesunięcie palca przewija ekran.
                 RingTouch(
                     tap: { tap(at: $0, k: k, layout: layout) },
                     hold: { slide(to: $0, k: k, layout: layout) },
@@ -695,15 +699,14 @@ private struct RingsView: View {
 
     private static let bounce = Animation.spring(response: 0.3, dampingFraction: 0.68)
 
+    // Dotknięcie wybiera tor, drugie dotknięcie tego samego go odznacza.
+    // Sekcję otwiera dopiero przycisk pod ślimakiem, więc nic nie włącza się przypadkiem.
     private func tap(at point: CGPoint, k: CGFloat, layout: RingLayout) {
-        guard let value = layout.index(at: CGPoint(x: point.x / k, y: point.y / k)) else { return }
-        let index = Int(value.rounded())
-        guard model.state.rings.indices.contains(index) else { return }
-        withAnimation(Self.bounce) { focus = Double(index) }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
-            withAnimation(Self.bounce) { focus = nil }
-            if model.state.rings.indices.contains(index) { model.act(model.state.rings[index].act) }
-        }
+        let value = layout.index(at: CGPoint(x: point.x / k, y: point.y / k))
+        let index = value.map { Int($0.rounded()) } ?? -1
+        let key = model.state.rings.indices.contains(index) ? model.state.rings[index].key : nil
+        Buzz.play("tap")
+        pick(key == model.ring ? nil : key)
     }
 
     private func slide(to point: CGPoint, k: CGFloat, layout: RingLayout) {
@@ -719,8 +722,14 @@ private struct RingsView: View {
     private func finish(open: Bool) {
         let index = open ? last : -1
         last = -1
-        withAnimation(Self.bounce) { focus = nil }
-        if model.state.rings.indices.contains(index) { model.act(model.state.rings[index].act) }
+        pick(model.state.rings.indices.contains(index) ? model.state.rings[index].key : nil)
+    }
+
+    private func pick(_ key: String?) {
+        withAnimation(Self.bounce) {
+            focus = nil
+            model.ring = key
+        }
     }
 
     private func ringView(_ ring: DayState.Ring, radius: CGFloat, width: CGFloat, grow: CGFloat, k: CGFloat, index: Int) -> some View {
@@ -1223,18 +1232,37 @@ struct DayScreen: View {
                 Text("/100").font(.system(size: 14, weight: .semibold)).foregroundColor(p.mu)
             }
             RingsView(model: model, p: p)
-            Button { model.act(s.lazyAct) } label: {
-                HStack {
-                    Text("Nie chce mi się").font(.system(size: 16, weight: .heavy))
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold))
+            if let ring = s.rings.first(where: { $0.key == model.ring }), !model.plusOpen {
+                Button { model.act(ring.act) } label: {
+                    HStack(spacing: 10) {
+                        Circle().fill(Color(css: ring.color, 0x45B39D)).frame(width: 14, height: 14)
+                        Text(ring.label).font(.system(size: 16, weight: .heavy))
+                        Text(ring.value).font(.system(size: 15, weight: .bold)).monospacedDigit().foregroundColor(p.mu)
+                        Spacer()
+                        Text("Otwórz").font(.system(size: 15, weight: .heavy))
+                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold))
+                    }
+                    .foregroundColor(p.ink)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 50)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(p.bg))
                 }
-                .foregroundColor(p.ink)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 50)
-                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(p.bg))
+                .buttonStyle(Press())
+                .accessibilityLabel("Otwórz: \(ring.label), \(ring.value)")
+            } else {
+                Button { model.act(s.lazyAct) } label: {
+                    HStack {
+                        Text("Nie chce mi się").font(.system(size: 16, weight: .heavy))
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold))
+                    }
+                    .foregroundColor(p.ink)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 50)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(p.bg))
+                }
+                .buttonStyle(Press())
             }
-            .buttonStyle(Press())
         }
         .foregroundColor(p.ink)
         .padding(16)
@@ -1354,6 +1382,7 @@ enum DayPreview {
         guard let state = try? JSONDecoder().decode(DayState.self, from: Data(text.utf8)) else { return nil }
         let model = DayModel(state: state)
         model.plusOpen = kind == "plus"
+        if kind == "wybor" { model.ring = "water" }
         return DayScreen(model: model)
     }
 

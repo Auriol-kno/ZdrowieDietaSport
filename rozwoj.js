@@ -140,7 +140,7 @@ function vuRingClick(a,t){
   if(a==='ring-color'&&VU_RING_PALETTE.includes(t.dataset.color))return vuRingSave(vu.ring||'food',t.dataset.color);
   if(a==='ring-default')return vuRingSave(vu.ring||'food',null);
 }
-const vuRingEntry=()=>`<section class="card"><h2>${vuT('Kolory ślimaka')}</h2><p>${vuT('Każda część koła „Twój dzień” może mieć własny kolor.')}</p><div class="chips"><button type="button" data-vu="ring-open">${vuT('Wybierz kolory')}</button></div></section>`;
+const vuRingEntry=()=>vuSection('ringcolors','Kolory ślimaka',`<section class="card"><p>${vuT('Każda część koła „Twój dzień” może mieć własny kolor.')}</p><div class="chips"><button type="button" data-vu="ring-open">${vuT('Wybierz kolory')}</button></div></section>`);
 function vuColorsPage(){
   const {vals}=vuRingVals(day(journalKey())),keys=vals.map(v=>v.key),on=keys.includes(vu.ring)?vu.ring:'food',c=vuRingColors(),now=c[on]||'';vu.ring=on;
   const own=now&&!VU_RING_PALETTE.includes(now),name=vuT(vals.find(v=>v.key===on).label);
