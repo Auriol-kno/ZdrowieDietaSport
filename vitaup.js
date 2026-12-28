@@ -1829,7 +1829,7 @@ function vuArcs(vals,score){
   });
   return `<svg class="vu-arcs" viewBox="0 0 390 372" aria-hidden="true">${s}</svg>`;
 }
-// Dotknięcie toru tylko go wybiera. Sekcję otwiera dopiero przycisk pod ślimakiem, więc nic nie włącza się przypadkiem.
+// Dotknięcie toru tylko go wybiera. Sekcję otwiera dopiero przycisk w nagłówku nad ślimakiem, więc nic nie włącza się przypadkiem.
 function vuArcOpen(vals){
   const v=vals.find(x=>x.key===vu.arc);if(!v)return '';
   return `<button type="button" class="vu-arc-open" data-vu="page" data-page="${v.page}"><i class="vu-ck-${v.key}" aria-hidden="true"><i></i></i><strong>${vuT(v.label)}</strong><span>${esc(v.value)}</span><b>${vuT('Otwórz')}</b>${vuIcon('chevron')}</button>`;
@@ -1839,7 +1839,7 @@ function vuHabitWheel(vals,score){
   return `<div class="vu-wheel">${vuArcs(vals,score)}<details class="vu-wheel-menu">
     <summary class="${due?'vu-wheel-due':''}" aria-label="${vuT('Co teraz?')}">${vuIcon('plus')}</summary>
     <div class="vu-wheel-options vu-plus-wheel">${vuPlusWheel(due)}</div>
-  </details></div>${vuArcOpen(vals)}${vuLazyBar()}`;
+  </details></div>${vuLazyBar()}`;
 }
 function vuRingVals(d){
   const h=vuHygiene(d,journalKey()),moveGoal=vuMoveGoal();
@@ -1854,7 +1854,7 @@ function vuRingVals(d){
 }
 function vuDayRings(d){
   const {h,g,vals,legend}=vuRingVals(d);
-  return `<section class="vu-rings" aria-label="${vuT('Twój dzień')}: ${h.score}/100"><div class="vu-rings-head"><h2>${vuT('Twój dzień')}</h2><span><b>${h.score}</b>/100</span></div>${vuHabitWheel(vals,h.score)}<div class="vu-rings-legend">${legend.map(([k,l,v])=>`<button type="button" class="vu-rl vu-rl-${k}" data-vu="page" data-page="${k==='food'?'food':k}"><i aria-hidden="true"></i><span><small>${vuT(l)}</small><strong>${esc(v)}</strong></span>${vuIcon('chevron','vu-arrow')}</button>`).join('')}</div><p class="vu-rings-note">${g?.on?'Twój dzień: posiłki 30% · ruch 20% · woda 15% · sen 20% · rozwój 15%. Dotknij pierścienia, aby zobaczyć wynik i otworzyć sekcję.':vuT('Twój dzień: posiłki 35% · ruch 25% · woda 20% · sen 20%. Dotknij pierścienia, aby zobaczyć wynik i otworzyć sekcję.')}</p></section>`;
+  return `<section class="vu-rings" aria-label="${vuT('Twój dzień')}: ${h.score}/100">${vuArcOpen(vals)||`<div class="vu-rings-head"><h2>${vuT('Twój dzień')}</h2><span><b>${h.score}</b>/100</span></div>`}${vuHabitWheel(vals,h.score)}<div class="vu-rings-legend">${legend.map(([k,l,v])=>`<button type="button" class="vu-rl vu-rl-${k}" data-vu="page" data-page="${k==='food'?'food':k}"><i aria-hidden="true"></i><span><small>${vuT(l)}</small><strong>${esc(v)}</strong></span>${vuIcon('chevron','vu-arrow')}</button>`).join('')}</div><p class="vu-rings-note">${g?.on?'Twój dzień: posiłki 30% · ruch 20% · woda 15% · sen 20% · rozwój 15%. Dotknij pierścienia, aby zobaczyć wynik i otworzyć sekcję.':vuT('Twój dzień: posiłki 35% · ruch 25% · woda 20% · sen 20%. Dotknij pierścienia, aby zobaczyć wynik i otworzyć sekcję.')}</p></section>`;
 }
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click',e=>{
   const g=e.target?.closest?.('[data-vu-arc]');

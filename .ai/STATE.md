@@ -1,7 +1,7 @@
 # STATE – stan projektu
 
 ## 28.12.2026 · TestFlight 1234
-- Ślimak (web i Swift): dotknięcie lub przytrzymanie tylko wybiera i powiększa część, sekcję otwiera przycisk „Otwórz” pod ślimakiem. Puszczenie palca niczego nie uruchamia.
+- Ślimak (web i Swift): dotknięcie lub przytrzymanie tylko wybiera i powiększa część, sekcję otwiera przycisk „Otwórz” w nagłówku nad ślimakiem. Puszczenie palca niczego nie uruchamia.
 - „Kolory ślimaka” tylko w Ustawieniach, zaraz pod „Dźwięki i przypomnienia”.
 
 ## 28.12.2026 · TestFlight 1233

@@ -553,7 +553,7 @@ struct DayState: Decodable, Equatable {
 final class DayModel: ObservableObject {
     @Published private(set) var state: DayState
     @Published var plusOpen = false
-    /// Tor wybrany w ślimaku, pokazany pod nim z przyciskiem „Otwórz”.
+    /// Tor wybrany w ślimaku, pokazany nad nim z przyciskiem „Otwórz”.
     @Published var ring: String?
     var send: (Int) -> Void = { _ in }
 
@@ -700,7 +700,7 @@ private struct RingsView: View {
     private static let bounce = Animation.spring(response: 0.3, dampingFraction: 0.68)
 
     // Dotknięcie wybiera tor, drugie dotknięcie tego samego go odznacza.
-    // Sekcję otwiera dopiero przycisk pod ślimakiem, więc nic nie włącza się przypadkiem.
+    // Sekcję otwiera dopiero przycisk nad ślimakiem, więc nic nie włącza się przypadkiem.
     private func tap(at point: CGPoint, k: CGFloat, layout: RingLayout) {
         let value = layout.index(at: CGPoint(x: point.x / k, y: point.y / k))
         let index = value.map { Int($0.rounded()) } ?? -1
@@ -1225,44 +1225,48 @@ struct DayScreen: View {
 
     private func rings(_ s: DayState, _ p: Palette) -> some View {
         VStack(spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Twój dzień").font(.system(size: 18, weight: .heavy))
-                Spacer()
-                Text("\(s.score)").font(.system(size: 22, weight: .heavy)).monospacedDigit()
-                Text("/100").font(.system(size: 14, weight: .semibold)).foregroundColor(p.mu)
+            // Po wybraniu toru nagłówek zamienia się w przycisk, tuż nad ślimakiem i bez przesuwania ekranu.
+            Group {
+                if let ring = s.rings.first(where: { $0.key == model.ring }), !model.plusOpen {
+                    Button { model.act(ring.act) } label: {
+                        HStack(spacing: 10) {
+                            Circle().fill(Color(css: ring.color, 0x45B39D)).frame(width: 14, height: 14)
+                            Text(ring.label).font(.system(size: 16, weight: .heavy))
+                            Text(ring.value).font(.system(size: 15, weight: .bold)).monospacedDigit().foregroundColor(p.mu)
+                            Spacer()
+                            Text("Otwórz").font(.system(size: 15, weight: .heavy))
+                            Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold))
+                        }
+                        .foregroundColor(p.ink)
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 48)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(p.bg))
+                    }
+                    .buttonStyle(Press())
+                    .accessibilityLabel("Otwórz: \(ring.label), \(ring.value)")
+                } else {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Twój dzień").font(.system(size: 18, weight: .heavy))
+                        Spacer()
+                        Text("\(s.score)").font(.system(size: 22, weight: .heavy)).monospacedDigit()
+                        Text("/100").font(.system(size: 14, weight: .semibold)).foregroundColor(p.mu)
+                    }
+                }
             }
+            .frame(minHeight: 48)
             RingsView(model: model, p: p)
-            if let ring = s.rings.first(where: { $0.key == model.ring }), !model.plusOpen {
-                Button { model.act(ring.act) } label: {
-                    HStack(spacing: 10) {
-                        Circle().fill(Color(css: ring.color, 0x45B39D)).frame(width: 14, height: 14)
-                        Text(ring.label).font(.system(size: 16, weight: .heavy))
-                        Text(ring.value).font(.system(size: 15, weight: .bold)).monospacedDigit().foregroundColor(p.mu)
-                        Spacer()
-                        Text("Otwórz").font(.system(size: 15, weight: .heavy))
-                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold))
-                    }
-                    .foregroundColor(p.ink)
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 50)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(p.bg))
+            Button { model.act(s.lazyAct) } label: {
+                HStack {
+                    Text("Nie chce mi się").font(.system(size: 16, weight: .heavy))
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold))
                 }
-                .buttonStyle(Press())
-                .accessibilityLabel("Otwórz: \(ring.label), \(ring.value)")
-            } else {
-                Button { model.act(s.lazyAct) } label: {
-                    HStack {
-                        Text("Nie chce mi się").font(.system(size: 16, weight: .heavy))
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold))
-                    }
-                    .foregroundColor(p.ink)
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 50)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(p.bg))
-                }
-                .buttonStyle(Press())
+                .foregroundColor(p.ink)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 50)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(p.bg))
             }
+            .buttonStyle(Press())
         }
         .foregroundColor(p.ink)
         .padding(16)
