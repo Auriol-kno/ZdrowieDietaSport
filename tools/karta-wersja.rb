@@ -48,7 +48,9 @@ krok('RAPORT uwagi dla recenzenta') do
 end
 
 krok('RAPORT kompilacja') do
-  b = api(:Get, "/v1/builds?filter[app]=#{app['id']}&filter[version]=#{BUILD}&filter[preReleaseVersion.version]=#{WERSJA}")['data'].first or raise "nie ma #{BUILD}"
+  all = api(:Get, "/v1/builds?filter[app]=#{app['id']}&sort=-uploadedDate&limit=6")['data']
+  puts "RAPORT ostatnie kompilacje: #{all.map { |x| "#{x['attributes']['version']} #{x['attributes']['processingState']} #{x['attributes']['uploadedDate']}" }.join(' | ')}"
+  b = all.find { |x| x['attributes']['version'] == BUILD } or raise "nie ma #{BUILD}"
   raise "#{BUILD} w stanie #{b['attributes']['processingState']}" unless b['attributes']['processingState'] == 'VALID'
   api(:Patch, "/v1/appStoreVersions/#{vid}/relationships/build", { data: { type: 'builds', id: b['id'] } })
   "#{BUILD} wybrana, szyfrowanie: #{b['attributes']['usesNonExemptEncryption'].inspect}"
