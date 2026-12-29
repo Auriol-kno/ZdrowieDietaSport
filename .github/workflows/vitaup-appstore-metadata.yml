@@ -131,6 +131,15 @@ jobs:
           fi
           fastlane deliver "${ARGS[@]}"
 
+      - name: Uwagi dla recenzenta, kompilacja i raport
+        if: env.TRYB == 'wyslij'
+        env:
+          ASC_JSON: ${{ runner.temp }}/asc.json
+        run: |
+          git checkout -q -- fastlane/metadata/review_information
+          gem install jwt -N --conservative >/dev/null
+          ruby tools/karta-wersja.rb
+
       - name: Posprzątaj klucz
         if: always()
         run: rm -f "$RUNNER_TEMP/asc.json"
