@@ -5,6 +5,8 @@ Version 1.5 is the biggest update since launch.
 • Add an activity to any day with one tap in your training plan.
 • Log a meal or an activity together with your child.
 • Pick a sport on the dial, add your own activities, and get help for moments when you don’t feel like it.
-• Your own ring colours and a quick way back to earlier weeks.
-• A smoother home screen, haptics and clearer meals.
+• Plan meals for tomorrow and later days right from the day bar, and see how long until your next meal.
+• App colours, your own ring colours and a quick way back to earlier weeks.
+• A smoother full-screen home view, haptics and clearer meals.
+• Password reset with an email code, several profiles without an account and data backup in one place.
 • The whole app now works in English and Polish.

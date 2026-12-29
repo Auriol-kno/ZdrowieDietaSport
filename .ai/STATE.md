@@ -1,5 +1,10 @@
 # STATE – stan projektu
 
+## 29.12.2026 · TestFlight 1243, karta App Store 1.5
+
+- Opisy, nowości i uwagi dla recenzenta uzupełnione o plan na jutro, kolory, odzyskiwanie hasła i kopię danych. Zrzut profilu rodzica z nowym wyglądem, składany z trzech uruchomień symulatora (bez smug).
+- Kropka przy „Kolor” ma kolor Limonki w profilu bez konta. Cache `zds-v144`.
+
 ## 29.12.2026 · TestFlight 1242
 
 - Link do profilu dorosłego: „Mój profil” w kolorze akcentu (widok dziecka, panel rodzica, dolny pasek panelu). W drugą stronę „Profil: imię”, także w Swift.

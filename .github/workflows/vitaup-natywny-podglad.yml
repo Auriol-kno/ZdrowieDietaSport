@@ -83,11 +83,23 @@ jobs:
           xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
           mkdir -p "$RUNNER_TEMP/sklep"
           for v in pl en; do
-            xcrun simctl terminate "$device" pl.knoflow.vitaup || true
-            xcrun simctl launch "$device" pl.knoflow.vitaup -VitaUpDayPreview jasny -VitaUpDayJSON "$(base64 < docs/sklep/dzien-$v.json | tr -d '\n')"
-            sleep 30
-            xcrun simctl io "$device" screenshot "$RUNNER_TEMP/sklep/rodzic-$v.png"
+            # Symulator bywa, że psuje fragment napisu. Mediana z trzech osobnych uruchomień usuwa takie smugi.
+            for n in 1 2 3; do
+              xcrun simctl terminate "$device" pl.knoflow.vitaup || true
+              xcrun simctl launch "$device" pl.knoflow.vitaup -VitaUpDayPreview jasny -VitaUpDayJSON "$(base64 < docs/sklep/dzien-$v.json | tr -d '\n')"
+              sleep 25
+              xcrun simctl io "$device" screenshot "$RUNNER_TEMP/proba-$v-$n.png"
+            done
           done
+          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" -q install pillow
+          "$RUNNER_TEMP/py/bin/python" - <<'PY'
+          import os
+          from PIL import Image, ImageChops as C
+          t = os.environ['RUNNER_TEMP']
+          for v in ('pl', 'en'):
+              x, y, z = (Image.open(f'{t}/proba-{v}-{n}.png').convert('RGB') for n in (1, 2, 3))
+              C.lighter(C.darker(x, y), C.darker(C.lighter(x, y), z)).save(f'{t}/sklep/rodzic-{v}.png')
+          PY
           for f in $(ls -t ~/Library/Logs/DiagnosticReports/App* 2>/dev/null | head -2); do head -c 6000 "$f"; done
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()

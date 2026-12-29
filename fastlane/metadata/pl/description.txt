@@ -6,7 +6,8 @@ CAŁY DZIEŃ W PIERŚCIENIACH
 • Posiłki, ruch, woda i sen w jednym kole z wynikiem dnia.
 • Dotknij pierścienia, aby zobaczyć wynik i otworzyć sekcję.
 • Posiłek, szklankę wody albo aktywność dodajesz jednym lub dwoma dotknięciami.
-• Kolory pierścieni ustawiasz po swojemu, a zapomniany dzień uzupełnisz wstecz.
+• Dotknij jutra w pasku dni i zaplanuj posiłki z wyprzedzeniem.
+• Kolory aplikacji i pierścieni ustawiasz po swojemu, a zapomniany dzień uzupełnisz wstecz.
 
 OSOBISTY PROFIL DOROSŁEGO (z kontem rodziny)
 • Trening: plan tygodnia, dodatkowe aktywności na wybrany dzień, głos trenera i cel z datą, na przykład półmaraton.
@@ -33,7 +34,7 @@ NAGRODY USTALAJĄ RODZICE, NIE APLIKACJA
 Monety to wyłącznie licznik postępów. O tym, czy jest za nie nagroda, jaka i w jakiej wysokości, decydują rodzice lub opiekunowie. Oni też ją zapewniają i finansują. Autorzy aplikacji nie przyznają, nie gwarantują, nie przechowują ani nie wypłacają żadnych pieniędzy ani nagród. Aplikacja nie ma płatności, zakupów ani przelewów. Odznaki nie oceniają wagi ani kalorii.
 
 DZIAŁA BEZ KONTA
-Wystarczy imię. Posiłki, wodę, ruch i sen zapisujesz bez rejestracji, a dziennik zostaje na telefonie.
+Wystarczy imię. Posiłki, wodę, ruch i sen zapisujesz bez rejestracji, a dziennik zostaje na telefonie. Kopię zapiszesz do pliku.
 
 DLA RODZINY, GDY TEGO CHCESZ
 • Konto rodzinne łączy telefon rodzica i dziecka jednorazowym kodem QR.

@@ -1,6 +1,6 @@
 # VitaUp — zgłoszenie do App Store, komplet materiałów
 
-Stan: 28 grudnia 2026, aktualizacja 1.5 (sekcja „Aktualizacja 1.5” poniżej jest aktualna; dalsze sekcje opisują pierwsze zgłoszenie 1.0 i zostają jako źródło odpowiedzi do ankiet).
+Stan: 29 grudnia 2026, aktualizacja 1.5 (sekcja „Aktualizacja 1.5” poniżej jest aktualna; dalsze sekcje opisują pierwsze zgłoszenie 1.0 i zostają jako źródło odpowiedzi do ankiet).
 
 Materiały: teksty w `fastlane/metadata`, zrzuty w `fastlane/screenshots`, polityka w [VITAUP_PRIVACY.md](VITAUP_PRIVACY.md), wsparcie w [WSPARCIE.md](WSPARCIE.md).
 
@@ -10,7 +10,7 @@ Materiały: teksty w `fastlane/metadata`, zrzuty w `fastlane/screenshots`, polit
 2. Teksty PL i EN są w `fastlane/metadata`, a 10 zrzutów na język w `fastlane/screenshots` (`npm run appstore:zrzuty`).
 3. Gałąź `karta-sklepu-sprawdz` tylko sprawdza kartę, `karta-sklepu-wyslij` zapisuje ją w App Store Connect, `karta-sklepu-zglos` zgłasza do recenzji. Dwie ostatnie uruchamia się po zgodzie właściciela.
 4. Deklaracja prywatności bez zmian: plan treningów, samopoczucie, Rozwój, MOTIVA i sen nie opuszczają telefonu. Przy ankiecie wiekowej sprawdź pytanie o tematy zdrowia i dobrego samopoczucia, bo Rozwój pyta o nastrój.
-5. Rodzina konta testowego musi mieć profil dorosłego przypisany do tego konta, bo bez niego recenzent nie zobaczy części „Mój dzień”.
+5. Rodzina konta testowego musi mieć profil dorosłego przypisany do tego konta, bo bez niego recenzent nie zobaczy części „Mój profil”.
 
 ## 1. Gotowe w repozytorium
 
