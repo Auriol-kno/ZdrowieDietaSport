@@ -21,6 +21,7 @@ const sandbox={console,Date,Set,Map,Math,Number,Array,Object,String,Intl,FormDat
   render(){},openJournalDate(){},setInterval:()=>0,clearInterval:()=>{},gearBtn:()=>'',syncBtn:()=>'',nextMealInfo:()=>({next:{k:'x',n:'Obiad',at:810},left:80,pct:50}),fmtLeft:m=>m+' min',nextMealCard:()=>'',photosOf:m=>m.photos||[],
   iHtml:(parts,...vals)=>parts.reduce((acc,part,i)=>acc+part+(i<vals.length?vals[i]:''),''),
 };
+sandbox.ZdsRecipes={dayAfter:(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}};
 vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','reward.js'),'utf8'),sandbox);vm.runInContext(src,sandbox);
 const run=x=>vm.runInContext(x,sandbox);
 assert.equal(run('vitaupEmpty().theme'),'blush','jasny motyw jest domyślny');
@@ -80,7 +81,6 @@ assert.equal(JSON.parse(deviceStore.get('vitaup.pending.demo-child'))['2026-12-0
 run('state.plan={"2026-12-09|obiad":[{name:"Zupa"}]};vuPersistFamily("plan",{familyVersions:{},familyBase:{plan:{}}})');
 assert.equal(JSON.parse(deviceStore.get('vitaup.family.pending.demo-child')).plan.data['2026-12-09|obiad'][0].name,'Zupa');
 // Motywacja: seria, wyzwanie i poziom liczone z dziennika, bez zapisu w stanie.
-sandbox.ZdsRecipes={dayAfter:(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}};
 sandbox.dayCheck=(pid,iso)=>{const d=sandbox.state.days[iso+'|'+pid]||{water:0};const ok=(d.water||0)>=8;return {good:ok,steps:[{ok,label:'2 l wody',miss:'1 l wody'}]};};
 const RW={perDay:1,bonus:5,paid:0,start:'2026-12-07',manual:{}};sandbox.rw=()=>RW;
 run('window.ZDS_CONFIG.VITAUP_FAMILY_WRITE=false;vitaup.local=true;state.days={"2026-12-07|demo-child":{meals:{},water:8},"2026-12-08|demo-child":{meals:{},water:8},"2026-12-09|demo-child":{meals:{},water:3}}');
@@ -284,3 +284,18 @@ console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i
   assert.match(run('vuPayoutCard()'),/data-vu-form="payout"[\s\S]*name="amount"/,'karta rozliczenia ma pole kwoty');
   console.log('VitaUp: rozliczenie częściowe nagrody — OK');
 })().catch(e=>{console.error(e);process.exit(1);});
+
+/* ---- 29.12: planowanie jutra z paska dni ---- */
+{
+  const w=sandbox.window.ZDS_CONFIG;sandbox.dayKey=()=>'2026-12-09';sandbox.journalKey=()=>'2026-12-09';
+  run('vitaup.local=true;parent=false;tab="dzis";state.plan={};vu.page="food";vu.planIso=null');
+  assert.match(run('vuWeek()'),/data-vu="plan-open" data-iso="2026-12-10"/,'jutro można dotknąć');
+  assert.match(run('vuPlanHint()'),/Dotknij jutra/);
+  run('vitaupSportClick({dataset:{vu:"plan-open",iso:"2026-12-10"}})');
+  assert.equal(run('vu.page+" "+vuPlanIso()'),'plan 2026-12-10');
+  assert.match(run('vuPlanBody()'),/Zaplanuj następny dzień/);
+  run('state.plan["2026-12-10|obiad"]=[{name:"Zupa"}];vu.page="food"');
+  assert.match(run('vuPlanHint()'),/1 \/ 2/);assert.match(run('vuWeek()'),/vu-day-plan/);
+  run('vu.page="home";vitaupSportClick({dataset:{vu:"plan-open",iso:"2026-12-01"}})');assert.equal(run('vu.page'),'home','minionego dnia nie planujemy');
+  sandbox.window.ZDS_CONFIG=w;
+}
