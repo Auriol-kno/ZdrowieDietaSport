@@ -133,6 +133,14 @@ const ZdsSync = (() => {
     return async () => { if (old && !await storage.getItem(storageKey)) { await storage.setItem(storageKey, old); restartAuth(); } };
   }
 
+  // Czy serwer kont w ogóle odpowiada z tej sieci. Każda odpowiedź HTTP wystarczy, nic nie wysyłamy o użytkowniku.
+  async function reachable(ms = 8000) {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), ms);
+    try { await fetch(cfg.SUPABASE_URL + '/auth/v1/health', { headers: { apikey: cfg.SUPABASE_ANON_KEY }, signal: stop.signal, cache: 'no-store' }); return true; }
+    catch (_) { return false; }
+    finally { clearTimeout(timer); }
+  }
+
   async function session() { return unwrap(await sb.auth.getSession()).session; }
 
   // „Nie wylogowuj mnie”: domyślnie włączone. Wybór zapada przed utworzeniem klienta.
@@ -571,7 +579,7 @@ const ZdsSync = (() => {
   async function backupDelete(id) { if (cfg.DEMO) return demoRequest('backup-archive', { id }); unwrap(await sb.from('family_backups').delete().eq('id', id)); }
 
   return {
-    enabled, init, restartAuth, otherAccount, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,
+    enabled, init, reachable, restartAuth, otherAccount, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,
     inviteCode, newInviteCode, pushMember, removeMember, syncAll, deleteAccount,
     rememberSession, setRememberSession, resumeAuth,
     vitaUpRead, vitaUpWriteDay, vitaUpWriteFamily, vitaUpWriteChildDay, vitaUpWriteChildPlan,

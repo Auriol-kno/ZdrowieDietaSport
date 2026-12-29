@@ -20,6 +20,29 @@ final class DotykUITests: XCTestCase {
         return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: plus.midX + (x - 214) * k, dy: plus.midY + (y - 186) * k))
     }
 
+    /// Prawdziwy serwer kont i pęk kluczy: błędne hasło musi dać odpowiedź serwera, a nie „brak połączenia”.
+    func testALogowanie() {
+        continueAfterFailure = true
+        app.launchArguments = ["-AppleLanguages", "(pl)", "-AppleLocale", "pl_PL"]
+        app.launch()
+        XCTAssertTrue(element("Mam już konto").waitForExistence(timeout: 60), "ekran startowy")
+        element("Mam już konto").tap()
+        XCTAssertTrue(element("Zaloguj się, a telefon").waitForExistence(timeout: 20), "formularz logowania")
+        let mail = app.webViews.textFields.firstMatch
+        mail.tap()
+        sleep(3)
+        mail.typeText("symulator@example.com")
+        let password = app.webViews.secureTextFields.firstMatch
+        password.tap()
+        sleep(2)
+        password.typeText("zle-haslo-testowe\n")
+        let answer = element("Nieprawidłowy e-mail lub hasło")
+        let ok = answer.waitForExistence(timeout: 40)
+        shot("0a-logowanie")
+        XCTAssertTrue(ok, "serwer odpowiada na logowanie")
+        app.terminate()
+    }
+
     func testSlimakIKolor() {
         continueAfterFailure = true
         app.launchArguments = ["-AppleLanguages", "(pl)", "-AppleLocale", "pl_PL", "-VitaUpTestProfile", "Kasia"]

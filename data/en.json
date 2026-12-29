@@ -3734,5 +3734,6 @@
   "Konto z tym adresem e-mail już istnieje. Wybierz „Zaloguj się” i wpisz swoje hasło.": "An account with this email already exists. Choose “Sign in” and enter your password.",
   "Serwer VitaUp nie może teraz wysłać potwierdzenia na ten adres e-mail. Napisz na psykotyimyszy@gmail.com.": "The VitaUp server can’t send a confirmation to this email address right now. Write to psykotyimyszy@gmail.com.",
   "Dziennik synchronizuje się między telefonami rodziny. Po wylogowaniu możesz utworzyć nowe konto albo zalogować się na inne.": "The journal syncs between your family’s phones. After signing out you can create a new account or sign in to another one.",
-  "Wszystkie wpisy tego profilu zostaną usunięte z telefonu. Inne profile i dane na koncie pozostaną bez zmian. Najpierw zapisz kopię.": "All entries in this profile will be deleted from the phone. Other profiles and account data stay unchanged. Save a copy first."
+  "Wszystkie wpisy tego profilu zostaną usunięte z telefonu. Inne profile i dane na koncie pozostaną bez zmian. Najpierw zapisz kopię.": "All entries in this profile will be deleted from the phone. Other profiles and account data stay unchanged. Save a copy first.",
+  "Telefon jest w sieci, ale nie może połączyć się z serwerem VitaUp. Wyłącz na chwilę Wi-Fi i spróbuj na danych komórkowych.": "Your phone is online but can’t reach the VitaUp server. Turn Wi-Fi off for a moment and try on mobile data."
 }
