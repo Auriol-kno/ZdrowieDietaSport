@@ -28,8 +28,14 @@ final class DotykUITests: XCTestCase {
             shot("0-start")
             element("Dziewczyna").tap()
             let field = app.webViews.textFields.firstMatch
-            field.tap()
-            field.typeText("Kasia\n")
+            // Wolny symulator potrzebuje czasu na klawiaturę.
+            for _ in 0..<4 {
+                field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                if app.keyboards.firstMatch.waitForExistence(timeout: 12) { break }
+            }
+            shot("0-imie")
+            sleep(2)
+            app.typeText("Kasia\n")
             if !element("Zaczynam").waitForExistence(timeout: 6) { element("Dalej").tap() }
             XCTAssertTrue(element("Zaczynam").waitForExistence(timeout: 10), "drugi krok startu")
             element("Zaczynam").tap()
