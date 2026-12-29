@@ -1,4 +1,4 @@
-const CACHE = 'zds-v137';
+const CACHE = 'zds-v138';
 const ASSETS = ['./', 'index.html', 'privacy.html', 'styles.css', 'app.js', 'i18n.js', 'data/en.json', 'demo.js', 'vendor/qrcode-1.4.4.js', 'config.js', 'vitaup-data.js', 'vitaup-pairing.js', 'sen-wiedza.js', 'plynnosc.js', 'trening.js', 'motiva.js', 'rozwoj.js', 'kierunek.js', 'vitaup.js', 'sync.js', 'recipes.js', 'kuchnia.js', 'stats.js', 'report.js', 'reward.js', 'backup.js', 'czat.js', 'lekarz.js', 'pomiary.js', 'ocr.js', 'tanita.js', 'notatki-ocr.js', 'prosby.js', 'vendor/jszip.min.js', 'data/rules.json', 'data/recipes.json', 'data/napoje.json', 'data/motiva.json','data/motiva.en.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/vitaup-onboarding-characters.webp', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

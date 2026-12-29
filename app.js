@@ -621,7 +621,7 @@ function renderNow() {
   document.body.classList.toggle('demo-gate', gate);
   if (gate) {
     document.body.classList.remove('kid', 'previewing', 'vu-own');
-    $("#view").innerHTML = VITAUP ? vitaupWelcome() : demoWelcome();
+    if (VITAUP) vuGatePaint($("#view"), vitaupWelcome()); else $("#view").innerHTML = demoWelcome();
     return;
   }
   applyMealTimes();
@@ -793,7 +793,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (VITAUP) {
-    if (!vitaup.connected) return vitaupGuestAction(a);
+    if (!vitaup.connected) return vitaupGuestAction(a, t.dataset.id);
     if (!vitaupAllowsAction(a)) return;
     if (a.startsWith('vitaup-')) return vitaupAction(a, t.dataset.id);
   }

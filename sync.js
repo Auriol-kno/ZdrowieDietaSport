@@ -5,7 +5,7 @@
 const ZdsSync = (() => {
   const cfg = (typeof window !== 'undefined' && window.ZDS_CONFIG) || {};
   const LIB = cfg.VITAUP ? 'vendor/supabase-umd.js' : 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  let sb = null, vitaUpAuth, childStorage;
+  let sb = null, vitaUpAuth, childStorage, authBase = null, authGen = 0, authLive = null;
   const childStorageKey = 'vitaup.child-device';
 
   const normName = (s) => String(s).trim().toLowerCase();
@@ -95,7 +95,7 @@ const ZdsSync = (() => {
     if (!enabled()) return false;
     if (!sb) {
       await loadLib();
-      if (cfg.VITAUP) vitaUpAuth = VitaUpData.authOptions(window.Capacitor, rememberSession());
+      if (cfg.VITAUP) vitaUpAuth = authClientOptions();
       sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
         auth: cfg.VITAUP ? vitaUpAuth
           : { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
@@ -103,6 +103,34 @@ const ZdsSync = (() => {
       });
     }
     return true;
+  }
+
+  // Każdy nowy klient ma własny numer w kluczu, a w pęku kluczy zostaje jeden wpis. Porzucony klient (np. czekający
+  // na odświeżenie tokenu przy słabym internecie) nie blokuje następnego i nie nadpisuje sesji innego konta.
+  function authClientOptions() {
+    const remember = rememberSession();
+    if (!authBase || authBase.remember !== remember) authBase = { remember, options: VitaUpData.authOptions(window.Capacitor, remember) };
+    const { storage, storageKey } = authBase.options, live = authLive = { on: true }, name = (key) => key.replace(/#\d+/, '');
+    authGen += 1;
+    return { ...authBase.options, storageKey: `${storageKey}#${authGen}`, storage: {
+      getItem: (key) => storage.getItem(name(key)),
+      setItem: (key, value) => (live.on ? storage.setItem(name(key), value) : undefined),
+      removeItem: (key) => (live.on ? storage.removeItem(name(key)) : undefined),
+    } };
+  }
+  function restartAuth() {
+    if (!cfg.VITAUP || !sb) return;
+    try { sb.auth.stopAutoRefresh(); } catch (_) { /* nieistotne */ }
+    sb = null;
+  }
+  // Logowanie na inne konto: odkłada zapamiętaną sesję. Zwrócona funkcja przywraca ją, jeśli nowe logowanie się nie uda.
+  async function otherAccount() {
+    if (!cfg.VITAUP || !authBase) return async () => {};
+    const { storage, storageKey } = authBase.options, old = await storage.getItem(storageKey);
+    if (authLive) authLive.on = false;
+    restartAuth();
+    await storage.removeItem(storageKey);
+    return async () => { if (old && !await storage.getItem(storageKey)) { await storage.setItem(storageKey, old); restartAuth(); } };
   }
 
   async function session() { return unwrap(await sb.auth.getSession()).session; }
@@ -133,6 +161,8 @@ const ZdsSync = (() => {
     // bez tego Supabase użyje Site URL, czyli dotychczasowej strony ZDS).
     request.options = { emailRedirectTo: cfg.VITAUP ? (cfg.VITAUP_CONFIRM_URL || 'https://auriol-kno.github.io/ZdrowieDietaSport/vitaup-potwierdzono.html') : location.origin + location.pathname };
     const r = unwrap(await sb.auth.signUp(request));
+    // Dla istniejącego, potwierdzonego adresu Supabase zwraca sukces bez tożsamości i nie wysyła e-maila.
+    if (cfg.VITAUP && r?.user && !r.session && Array.isArray(r.user.identities) && !r.user.identities.length) throw Object.assign(new Error('User already registered'), { code: 'user_already_exists' });
     return Boolean(r && r.session);
   }
   async function signInPw(email, password) {
@@ -541,7 +571,7 @@ const ZdsSync = (() => {
   async function backupDelete(id) { if (cfg.DEMO) return demoRequest('backup-archive', { id }); unwrap(await sb.from('family_backups').delete().eq('id', id)); }
 
   return {
-    enabled, init, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,
+    enabled, init, restartAuth, otherAccount, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,
     inviteCode, newInviteCode, pushMember, removeMember, syncAll, deleteAccount,
     rememberSession, setRememberSession, resumeAuth,
     vitaUpRead, vitaUpWriteDay, vitaUpWriteFamily, vitaUpWriteChildDay, vitaUpWriteChildPlan,

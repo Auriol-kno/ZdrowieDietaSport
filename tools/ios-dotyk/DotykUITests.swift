@@ -67,4 +67,41 @@ final class DotykUITests: XCTestCase {
         sleep(1)
         shot("7-blekit")
     }
+
+    /// Prawdziwy formularz i klawiatura: nowe imię zakłada nowy profil, a poprzedni zostaje na liście.
+    func testZNowyProfil() {
+        continueAfterFailure = false
+        app.launchArguments = ["-AppleLanguages", "(pl)", "-AppleLocale", "pl_PL"]
+        app.launch()
+        // Po ponownym uruchomieniu profil otwiera się sam. Jeśli system wyczyścił pamięć strony, czeka na liście.
+        let start = Date()
+        while !element("Co teraz?").exists, !element("Na tym telefonie").exists, Date().timeIntervalSince(start) < 90 { sleep(1) }
+        shot("8-restart")
+        if !element("Co teraz?").exists { element("Kasia").tap() }
+        XCTAssertTrue(element("Co teraz?").waitForExistence(timeout: 10), "profil z poprzedniego testu")
+        element("Ustawienia i profile").tap()
+        XCTAssertTrue(element("Zmień lub dodaj profil").waitForExistence(timeout: 10), "karta konta w ustawieniach")
+        shot("8a-ustawienia")
+        element("Zmień lub dodaj profil").tap()
+        XCTAssertTrue(element("Na tym telefonie").waitForExistence(timeout: 10), "lista profili")
+        XCTAssertTrue(element("Utwórz konto").exists, "Utwórz konto na starcie")
+        shot("9-start")
+        app.swipeUp()
+        sleep(1)
+        element("Chłopiec").tap()
+        let field = app.webViews.textFields.firstMatch
+        field.tap()
+        sleep(3)
+        field.typeText("Olek")
+        sleep(1)
+        shot("9a-imie")
+        field.typeText("\n")
+        XCTAssertTrue(element("Zaczynam").waitForExistence(timeout: 10), "krok 2")
+        element("Zaczynam").tap()
+        XCTAssertTrue(element("Co teraz?").waitForExistence(timeout: 15), "ekran Dziś")
+        sleep(1)
+        shot("9b-olek")
+        XCTAssertTrue(element("Olek").exists, "otwiera się nowy profil")
+        XCTAssertFalse(element("Kasia").exists, "nie otwiera się stary profil")
+    }
 }
