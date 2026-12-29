@@ -103,6 +103,6 @@ jobs:
           git add docs/vitaup-preview/swift-*.png docs/sklep
           git diff --cached --quiet && exit 0
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Aktualizuj podgląd ekranu Swift'
-          git checkout -q -- . && git pull -q --rebase && git push
+          git checkout -q -- . && git pull -q --rebase -X theirs && git push
       - name: Wynik testu dotyku
         run: exit "${DOTYK:-0}"
