@@ -1670,6 +1670,7 @@ async function vuStartLocal(){
   vuIntro=null;
   if(!vuPersist()){vitaupClear();vitaup.message='Pamięć urządzenia jest niedostępna.';return render();}
   try{localStorage.setItem(VU_MODE,'local');}catch(e){vitaup.message='Nie udało się zapamiętać trybu.';}
+  if(typeof window!=='undefined')window.scrollTo?.(0,0);
   render();
 }
 /* „Mam już konto”: najpierw próbujemy zapamiętanego konta. Dopiero gdy go nie ma, w tym samym miejscu pokazujemy logowanie. */
