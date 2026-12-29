@@ -26,7 +26,10 @@ const VitaUpData = (() => {
       const auth = {
         '/auth/v1/token': 'POST',
         '/auth/v1/signup': 'POST',
-        '/auth/v1/user': 'GET',
+        '/auth/v1/user': ['GET', 'PUT'],
+        '/auth/v1/recover': 'POST',
+        '/auth/v1/resend': 'POST',
+        '/auth/v1/verify': 'POST',
         '/auth/v1/logout': 'POST',
       };
       const projection = '/rest/v1/rpc/vitaup_legacy_profile';
@@ -38,7 +41,7 @@ const VitaUpData = (() => {
           && (allowDayWrite || !childWrites.has(target.pathname.slice(13))))
         // Konto: założenie własnej rodziny dla nowego konta i usunięcie konta (App Store 5.1.1(v)).
         || (method === 'POST' && accountRpc.has(target.pathname))
-        || auth[target.pathname] === method;
+        || [].concat(auth[target.pathname] || []).includes(method);
       if (target.origin !== origin || !allowed) throw fail('READ_ONLY', 'Ten tryb VitaUp umożliwia wyłącznie odczyt danych.');
       return request(input, { ...init, redirect: 'error' });
     };

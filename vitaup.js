@@ -43,7 +43,7 @@ function vitaupChildView() {
 
 function vitaupError(error) {
   const message = String(error?.message || '');
-  if (/invalid login credentials/i.test(message)) return 'Nieprawidłowy e-mail lub hasło.';
+  if (/invalid login credentials/i.test(message)) return 'Nieprawidłowy e-mail lub hasło. Jeśli nie pamiętasz hasła, ustaw nowe.';
   if (error?.code === 'email_not_confirmed' || /email not confirmed/i.test(message)) return 'Najpierw potwierdź adres e-mail konta VitaUp.';
   if (error?.code === 'NO_PROFILE') return 'Połącz konto z profilem rodziny, a potem zaloguj się w VitaUp. Możesz też wypróbować demo.';
   if (error?.code === 'signup_disabled' || /signups? not allowed/i.test(message)) return 'Rejestracja jest teraz wyłączona. Możesz zalogować się istniejącym kontem lub wybrać demo.';
@@ -54,9 +54,12 @@ function vitaupError(error) {
   // Rejestracja i sieć: konkretna przyczyna zamiast ogólnego komunikatu (kody błędów Supabase Auth).
   const code = String(error?.code || '');
   if (code === 'user_already_exists' || code === 'email_exists' || /already (been )?registered|already exists/i.test(message)) return 'Konto z tym adresem e-mail już istnieje. Wybierz „Zaloguj się” i wpisz swoje hasło.';
+  if (/only request this (after|once)/i.test(message)) return 'Wiadomość została już wysłana. Poczekaj minutę i spróbuj ponownie.';
+  if (code === 'otp_expired' || /token has expired|otp/i.test(message)) return 'Kod jest nieprawidłowy albo wygasł. Sprawdź cyfry lub wyślij nowy kod.';
+  if (code === 'same_password' || /different from the old/i.test(message)) return 'Nowe hasło musi być inne niż poprzednie.';
   if (code === 'over_email_send_rate_limit' || /email rate limit/i.test(message)) return 'Za dużo e-maili z potwierdzeniem w krótkim czasie. Spróbuj ponownie za godzinę.';
   if (code === 'over_request_rate_limit' || /rate limit|too many requests/i.test(message)) return 'Za dużo prób w krótkim czasie. Odczekaj kilka minut i spróbuj ponownie.';
-  if (code === 'email_address_not_authorized') return 'Serwer VitaUp nie może teraz wysłać potwierdzenia na ten adres e-mail. Napisz na psykotyimyszy@gmail.com.';
+  if (code === 'email_address_not_authorized' || /email address.*not authorized/i.test(message)) return 'Serwer VitaUp nie może teraz wysłać potwierdzenia na ten adres e-mail. Napisz na psykotyimyszy@gmail.com.';
   if (code === 'email_address_invalid' || /invalid.*email|email.*invalid/i.test(message)) return 'Ten adres e-mail jest nieprawidłowy albo nie może być użyty.';
   if (code === 'validation_failed' || /password/i.test(message)) return 'Wpisz hasło (co najmniej 6 znaków) i spróbuj ponownie.';
   if (code === 'email_provider_disabled' || /email logins are disabled|provider is disabled/i.test(message)) return 'Logowanie e-mailem jest wyłączone w bazie VitaUp (ustawienia Supabase).';
@@ -67,7 +70,7 @@ function vitaupError(error) {
 }
 
 function vitaupWelcome() {
-  if(['welcome','intro','login','register'].includes(vitaup.screen)){const html=vuLocalWelcome().replace('</footer></div>', vuPrivacyLink()+'</footer></div>');return typeof ZdsI18n!=='undefined'&&ZdsI18n.lang()==='en'?ZdsI18n.fragment(html):html;}
+  if(['welcome','intro','login','register','reset','reset-code','confirm'].includes(vitaup.screen)){const html=vuLocalWelcome().replace('</footer></div>', vuPrivacyLink()+'</footer></div>');return typeof ZdsI18n!=='undefined'&&ZdsI18n.lang()==='en'?ZdsI18n.fragment(html):html;}
   const registering = vitaup.screen === 'register';
   const pairing = vitaup.screen === 'pair';
   const configured = ZdsSync.enabled();
@@ -128,7 +131,7 @@ function vitaupPlanTab() {
 
 function vitaupParentPanel() {
   const sections = [['ust', 'Rodzina'], ['pomiary', 'Pomiary'], ['lekarz', 'Notatki lekarza']];
-  const header = iHtml`<header class="demo-settings-head"><h1>Panel rodzica</h1><p>${esc(state.fam.name || '')}</p></header>
+  const header = iHtml`<header class="demo-settings-head"><h1>Panel rodzica</h1><p>${esc(state.fam.name || '')}</p></header>${setTab==='ust'?vuAccountSet():''}
     ${!vitaup.deviceKey&&state.meId?`<button type="button" class="vu-primary" data-vu="my-day">${vuT('Mój dzień')} · ${esc(pName(meProfile()))}</button>`:''}
     <section class="card" data-section="profiles"><h2>Profil w panelu</h2><div class="chips">
     ${state.profiles.map((p) => iHtml`<button type="button" class="chip" data-action="pick-profile" data-id="${esc(p.id)}" aria-pressed="${state.current === p.id}">${esc(pName(p))}</button>`).join('')}
@@ -185,13 +188,18 @@ function vitaupSettings(){
   }
   return root.outerHTML;
 }
+// Konto i wylogowanie zawsze na górze ustawień, także w panelu rodzica.
+function vuAccountSet(){
+  if(vitaup.demo||vitaup.local||vitaup.deviceKey||!vitaup.connected)return '';
+  return `<section class="vu-account-set"><h2>${vuT('Konto VitaUp')}</h2><p>${vitaup.email?esc(vitaup.email)+'<br>':''}${vuT('Po wylogowaniu utworzysz nowe konto albo zalogujesz się na inne.')}</p><button type="button" class="vu-secondary" data-action="vitaup-logout">${vuT('Wyloguj się')}</button></section>`;
+}
 function vuSettingsContent() {
   if(vitaup.local) return vuLocalSettings()+vuPrivacyCard();
   if (parent && canParent()) return vitaupParentPanel();
   const family = state.fam;
   const roles = { rodzic: 'Rodzic', 'dorosły': 'Dorosły', dziecko: 'Dziecko' };
   let h = iHtml`<header class="demo-settings-head"><h1>Ustawienia i profile</h1>
-    <p>${esc(family.name || '')} · ${tr(roles[family.role])}</p></header>`;
+    <p>${esc(family.name || '')} · ${tr(roles[family.role])}</p></header>` + vuAccountSet();
   if (canParent()) {
     h += iHtml`<button type="button" class="vitaup-settings-entry" data-action="parent-toggle">
       <span class="ps-txt"><strong>Panel rodzica</strong><span>Profile, pomiary i notatki rodziny</span></span>
@@ -203,11 +211,11 @@ function vuSettingsContent() {
     </div></section>`;
 
   if (vitaup.demo) return h + iHtml`<section class="card"><h2>Dane przykładowe</h2><button type="button" class="ghost" data-action="vitaup-logout">Zakończ demo</button></section>` + vuPrivacyCard();
-  return h + vuFamilyImportCard() + iHtml`<section class="card"><h2>${esc(tr(vitaup.deviceKey ? 'Połączony telefon dziecka' : 'Konto VitaUp'))}</h2>
-    <p>Dziennik synchronizuje się między telefonami rodziny. Po wylogowaniu możesz utworzyć nowe konto albo zalogować się na inne.</p>
+  return h + vuFamilyImportCard() + iHtml`<section class="card"><h2>${esc(tr(vitaup.deviceKey ? 'Połączony telefon dziecka' : 'Synchronizacja'))}</h2>
+    <p>Dziennik synchronizuje się między telefonami rodziny.</p>
     ${vitaup.message ? iHtml`<p class="note${vitaup.notice ? '' : ' warn'}" role="status">${esc(tr(vitaup.message))}</p>` : ''}
     <div class="chips"><button type="button" data-action="vitaup-refresh">Odśwież dane</button>
-    <button type="button" class="ghost" data-action="vitaup-logout">${esc(tr(vitaup.deviceKey ? 'Odłącz ten telefon' : 'Wyloguj się'))}</button></div></section>` + vuDeleteAccountCard() + vuPrivacyCard();
+    ${vitaup.deviceKey ? iHtml`<button type="button" class="ghost" data-action="vitaup-logout">Odłącz ten telefon</button>` : ''}</div></section>` + vuDeleteAccountCard() + vuPrivacyCard();
 }
 
 // Usunięcie konta i danych w aplikacji — wymóg App Store 5.1.1(v).
@@ -318,6 +326,7 @@ async function vitaupLoad(parentPanel = parent) {
   const seq = vitaup.seq;
   const previous = vitaup.connected ? state.current : null;
   const snapshot = vitaup.deviceKey ? await ZdsSync.vitaUpReadChild(vitaup.deviceKey) : await ZdsSync.vitaUpRead(parentPanel);
+  if (!vitaup.deviceKey && !vitaup.email) vitaup.email = await ZdsSync.accountEmail?.().catch(() => '') || '';
   if (seq !== vitaup.seq) throw Object.assign(new Error('Łączenie przerwane.'), { code: 'VITAUP_STALE' });
   state = { ...snapshot, theme: state.theme };
   vuOverlayPending();
@@ -369,14 +378,16 @@ function vitaupGuestAction(action, id) {
       finally { vitaup.busy = false; render(); }
     })();
   }
+  if (action === 'vitaup-resend') return vuResend();
   if (action === 'vitaup-connect') return vitaupConnectSaved();
   if (action === 'vitaup-demo') {
     vitaup.message = '';
     return vitaupStartDemo();
   }
-  if (!['vitaup-show-login', 'vitaup-show-register', 'vitaup-show-pair'].includes(action)) return;
+  if (!['vitaup-show-login', 'vitaup-show-register', 'vitaup-show-pair', 'vitaup-show-reset', 'vitaup-show-reset-code'].includes(action)) return;
   vitaup.email = document.querySelector('#vitaup-login input[name="email"]')?.value.trim() || vitaup.email;
   vitaup.screen = action.slice('vitaup-show-'.length);
+  vitaup.resetOk = false;
   vuLoadCancel();
   vitaup.message = '';
   render();
@@ -478,17 +489,31 @@ async function vitaupLogin(form) {
   vuLoadCancel();
   let back = null;
   try {
-    ZdsSync.setRememberSession?.(data.get('remember') !== null);
-    back = await ZdsSync.otherAccount?.();
+    const screen = vitaup.screen, password = String(data.get('password')), code = String(data.get('code') || '').replace(/\s/g, '');
+    if (screen === 'reset') {
+      ZdsSync.restartAuth?.();
+      await ZdsSync.init();
+      await ZdsSync.sendReset(vitaup.email);
+      vitaup.screen = 'reset-code'; vitaup.resetOk = false; vitaup.notice = true;
+      vitaup.message = 'Jeśli to konto istnieje, kod jest w drodze. Sprawdź też folder ze spamem.';
+      return;
+    }
+    if (data.get('email') && !code && !vitaup.resetOk) ZdsSync.setRememberSession?.(data.get('remember') !== null);
+    if (!vitaup.resetOk) back = await ZdsSync.otherAccount?.();
     await ZdsSync.init();
-    const password = String(data.get('password'));
-    if (vitaup.screen === 'register') {
+    if (screen === 'reset-code') {
+      if (!vitaup.resetOk) { await ZdsSync.confirmCode(vitaup.email, code, 'recovery'); vitaup.resetOk = true; }
+      // Kod jest jednorazowy: przy odrzuconym haśle zostajemy zalogowani i prosimy tylko o inne hasło.
+      try { await ZdsSync.setPassword(password); } catch (e) { vitaup.message = vitaupError(e); return; }
+      vitaup.resetOk = false;
+    } else if (screen === 'confirm') await ZdsSync.confirmCode(vitaup.email, code, 'signup');
+    else if (screen === 'register') {
       const signedIn = await ZdsSync.signUpPw(vitaup.email, password);
-      vitaup.screen = 'login';
+      vitaup.screen = signedIn ? 'login' : 'confirm';
       if (!signedIn) {
         vitaup.retry = false;
         vitaup.notice = true;
-        vitaup.message = 'Sprawdź skrzynkę i potwierdź adres e-mail. Potem wróć do VitaUp i zaloguj się.';
+        vitaup.message = 'Konto założone. Wysłaliśmy wiadomość z potwierdzeniem, sprawdź też folder ze spamem.';
         return;
       }
     } else await ZdsSync.signInPw(vitaup.email, password);
@@ -500,6 +525,7 @@ async function vitaupLogin(form) {
   } catch (e) {
     const net = vuOffline(e), blocked = net && navigator.onLine !== false && ZdsSync.reachable && !await ZdsSync.reachable();
     vitaup.message = vitaupError(blocked ? { code: 'VITAUP_BLOCKED' } : e);
+    if (e?.code === 'email_not_confirmed' || /email not confirmed/i.test(String(e?.message))) vitaup.screen = 'confirm';
     if (!net) { try { await ZdsSync.signOut(); } catch (_) { /* klient czyści swój magazyn sesji również przy błędzie */ } }
     await back?.().catch?.(() => {});
   } finally { vitaup.busy = false; render(); }
@@ -514,6 +540,7 @@ async function vitaupAction(action, id) {
     vitaup.message = '';
     return render();
   }
+  if (action === 'vitaup-logout' && !vitaup.demo && !vitaup.deviceKey && typeof askConfirm === 'function' && !await askConfirm({ title: 'Wylogować się?', text: 'Dane zostają na koncie. Do ponownego wejścia potrzebne będą e-mail i hasło.', yes: 'Wyloguj się' })) return;
   vitaup.busy = true;
   vitaup.message = '';
   vitaup.notice = false;
@@ -553,7 +580,7 @@ async function vitaupAction(action, id) {
 
 
 /* VitaUp Sport Energy — nowy interfejs i izolowane operacje demonstracyjne. */
-const VU_ICONS = {"breath":"<circle cx=\"12\" cy=\"12\" r=\"3.5\"/><circle cx=\"12\" cy=\"12\" r=\"9\"/>","moon":"<path d=\"M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z\"/>","pen":"<path d=\"m4 20 1-5L16 4l4 4L9 19z\"/>","trainer":"<circle cx=\"8\" cy=\"15\" r=\"5\"/><path d=\"m8 15 5-8h4M13 7l3 13M4 21h16\"/>","home":"<path d=\"M3 10 12 3l9 7v10H3z\"/><path d=\"M9 20v-6h6v6\"/>","food":"<path d=\"M5 3v8a3 3 0 0 0 6 0V3M8 3v18M17 3v18M17 3c4 2 4 9 0 9\"/>","move":"<circle cx=\"16\" cy=\"4\" r=\"2\"/><path d=\"m8 10 5-4 4 5 4 1M13 7l-3 7 5 3v4M10 14l-6 7\"/>","water":"<path d=\"M12 2C9 7 4 11 4 15a8 8 0 0 0 16 0c0-4-5-8-8-13Z\"/><path d=\"M8 15a4 4 0 0 0 4 4\"/>","plus":"<path d=\"M12 5v14M5 12h14\"/>","more":"<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>","calendar":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M7 3v4M17 3v4M3 10h18\"/>","chevron":"<path d=\"m9 18 6-6-6-6\"/>","check":"<path d=\"m5 12 4 4L19 6\"/>","camera":"<path d=\"M3 8h4l2-3h6l2 3h4v12H3z\"/><circle cx=\"12\" cy=\"14\" r=\"4\"/>","club":"<path d=\"M12 3 15 9l7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z\"/>","family":"<circle cx=\"8\" cy=\"7\" r=\"3\"/><circle cx=\"17\" cy=\"8\" r=\"2\"/><path d=\"M2 21v-3a6 6 0 0 1 12 0v3M15 14a5 5 0 0 1 7 5v2\"/>","bike":"<circle cx=\"5\" cy=\"17\" r=\"4\"/><circle cx=\"19\" cy=\"17\" r=\"4\"/><path d=\"m5 17 5-9 5 9H5m10 0 3-10h-3M8 8h4\"/>","ball":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m12 7 5 4-2 6H9l-2-6 5-4Zm0 0V2m5 9 5-2m-7 8 3 4m-9-4-3 4m1-10L2 9\"/>","walk":"<circle cx=\"13\" cy=\"4\" r=\"2\"/><path d=\"m7 11 4-4 4 4 5 1m-9-5-1 7 4 3 2 5m-6-8-5 8\"/>","swim":"<circle cx=\"18\" cy=\"7\" r=\"2\"/><path d=\"m4 12 6-5 5 4-4 4M2 16q3-3 6 0t6 0t8 0M2 21q3-3 6 0t6 0t8 0\"/>","dumbbell":"<path d=\"M2 10v4m3-8v12m14-12v12m3-8v4M5 12h14\"/>","judo":"<path d=\"M12 3 6 5l-4 7 4 3 3-4v10h6V11l3 4 4-3-4-7-6-2Zm-4 9 8 5m0-5-8 5\"/>","school":"<path d=\"m2 8 10-5 10 5-10 5-10-5Zm4 2v7l6 4 6-4v-7m4-2v8\"/>","basket":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M2 12h20M12 2v20M5 5c8 2 12 7 14 14M19 5C11 7 7 12 5 19\"/>","search":"<circle cx=\"10\" cy=\"10\" r=\"6\"/><path d=\"m15 15 6 6\"/>","recipe":"<path d=\"M4 10h16v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-6Zm-2 0h20M8 6c0-1 2-2 2-4m4 4c0-1 2-2 2-4\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l4 2\"/>","shield":"<path d=\"M12 2 3 6v6c0 5 4 8 9 10 5-2 9-5 9-10V6z\"/><path d=\"m8 12 3 3 5-6\"/>","bolt":"<path d=\"m13 2-9 12h7l-1 8 10-12h-8z\"/>","flame":"<path d=\"M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 2 1.5 3 2.5 3 0-3-1-5 0-8z\"/>","star":"<path d=\"M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3 1.2-6-4.5-4.1 6-.7z\"/>","close":"<path d=\"M6 6l12 12M18 6 6 18\"/>"};
+const VU_ICONS = {"exit":"<path d=\"M10 4H5v16h5M14 8l4 4-4 4M18 12H9\"/>","breath":"<circle cx=\"12\" cy=\"12\" r=\"3.5\"/><circle cx=\"12\" cy=\"12\" r=\"9\"/>","moon":"<path d=\"M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z\"/>","pen":"<path d=\"m4 20 1-5L16 4l4 4L9 19z\"/>","trainer":"<circle cx=\"8\" cy=\"15\" r=\"5\"/><path d=\"m8 15 5-8h4M13 7l3 13M4 21h16\"/>","home":"<path d=\"M3 10 12 3l9 7v10H3z\"/><path d=\"M9 20v-6h6v6\"/>","food":"<path d=\"M5 3v8a3 3 0 0 0 6 0V3M8 3v18M17 3v18M17 3c4 2 4 9 0 9\"/>","move":"<circle cx=\"16\" cy=\"4\" r=\"2\"/><path d=\"m8 10 5-4 4 5 4 1M13 7l-3 7 5 3v4M10 14l-6 7\"/>","water":"<path d=\"M12 2C9 7 4 11 4 15a8 8 0 0 0 16 0c0-4-5-8-8-13Z\"/><path d=\"M8 15a4 4 0 0 0 4 4\"/>","plus":"<path d=\"M12 5v14M5 12h14\"/>","more":"<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>","calendar":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M7 3v4M17 3v4M3 10h18\"/>","chevron":"<path d=\"m9 18 6-6-6-6\"/>","check":"<path d=\"m5 12 4 4L19 6\"/>","camera":"<path d=\"M3 8h4l2-3h6l2 3h4v12H3z\"/><circle cx=\"12\" cy=\"14\" r=\"4\"/>","club":"<path d=\"M12 3 15 9l7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z\"/>","family":"<circle cx=\"8\" cy=\"7\" r=\"3\"/><circle cx=\"17\" cy=\"8\" r=\"2\"/><path d=\"M2 21v-3a6 6 0 0 1 12 0v3M15 14a5 5 0 0 1 7 5v2\"/>","bike":"<circle cx=\"5\" cy=\"17\" r=\"4\"/><circle cx=\"19\" cy=\"17\" r=\"4\"/><path d=\"m5 17 5-9 5 9H5m10 0 3-10h-3M8 8h4\"/>","ball":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m12 7 5 4-2 6H9l-2-6 5-4Zm0 0V2m5 9 5-2m-7 8 3 4m-9-4-3 4m1-10L2 9\"/>","walk":"<circle cx=\"13\" cy=\"4\" r=\"2\"/><path d=\"m7 11 4-4 4 4 5 1m-9-5-1 7 4 3 2 5m-6-8-5 8\"/>","swim":"<circle cx=\"18\" cy=\"7\" r=\"2\"/><path d=\"m4 12 6-5 5 4-4 4M2 16q3-3 6 0t6 0t8 0M2 21q3-3 6 0t6 0t8 0\"/>","dumbbell":"<path d=\"M2 10v4m3-8v12m14-12v12m3-8v4M5 12h14\"/>","judo":"<path d=\"M12 3 6 5l-4 7 4 3 3-4v10h6V11l3 4 4-3-4-7-6-2Zm-4 9 8 5m0-5-8 5\"/>","school":"<path d=\"m2 8 10-5 10 5-10 5-10-5Zm4 2v7l6 4 6-4v-7m4-2v8\"/>","basket":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M2 12h20M12 2v20M5 5c8 2 12 7 14 14M19 5C11 7 7 12 5 19\"/>","search":"<circle cx=\"10\" cy=\"10\" r=\"6\"/><path d=\"m15 15 6 6\"/>","recipe":"<path d=\"M4 10h16v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-6Zm-2 0h20M8 6c0-1 2-2 2-4m4 4c0-1 2-2 2-4\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l4 2\"/>","shield":"<path d=\"M12 2 3 6v6c0 5 4 8 9 10 5-2 9-5 9-10V6z\"/><path d=\"m8 12 3 3 5-6\"/>","bolt":"<path d=\"m13 2-9 12h7l-1 8 10-12h-8z\"/>","flame":"<path d=\"M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 2 1.5 3 2.5 3 0-3-1-5 0-8z\"/>","star":"<path d=\"M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3 1.2-6-4.5-4.1 6-.7z\"/>","close":"<path d=\"M6 6l12 12M18 6 6 18\"/>"};
 const VU_ACTS = [["Rower","bike","outside",45],["Piłka nożna","ball","outside",60],["Spacer","walk","outside",30],["Pływanie","swim","water",45],["Ćwiczenia w domu","home","home",20],["Judo","judo","school",60],["W-F w szkole","school","school",45],["Bieganie","move","outside",30],["Koszykówka","basket","outside",60],["Siłownia","dumbbell","school",60],["Trenażer","trainer","home",45]];
 const vu = {page:'home',filter:'all',sport:'Rower',duration:30,meal:'obiad',notice:'',nav:null,formToken:0};
 function vitaupSportReset(){
@@ -1087,7 +1114,7 @@ function vuAlerts(){
 function vuMore(){
   return vuHeader('Więcej','Wszystkie Twoje funkcje w jednym miejscu.')+(typeof vuStartCard==='function'?vuStartCard():'')+
     (vuNatCan()?`<section class="vu-mot-box vu-tr vu-own-box"><button type="button" class="vu-tr-sw" role="switch" aria-checked="${vuNatPref()}" data-vu="nat-open"><span><strong>Ekrany w Swift</strong><small>Mój dzień i Posiłki w szybszej wersji na iPhone’a</small></span><i aria-hidden="true"></i></button></section>`:'')+
-    `<div class="vu-stack">${typeof vuOwnPl==='function'&&vuOwnPl()?vuPage('train','Trening','dumbbell','Plan, seria i przypomnienia')+vuPage('grow','Rozwój','star','Samopoczucie i jeden krok dziennie')+vuPage('motiva','MOTIVA','bolt','Myśl na dziś, ćwiczenia i programy'):''}${vuPage('sleep','Mój sen','clock',(()=>{const z=vuSleepData();return z.bed+'–'+z.wake;})())}${vuPage('timer','Licznik treningowy','bolt')}${vuPage('progress','Twój tydzień','star')}${vuPage('move','Ruch','move')}${vuPage('water','Woda','water')}${vuPage('plan','Plan dnia','calendar')}${vuPage('club',vuOwnPl()?'Twój poziom':'Klub','club')}<button type="button" class="vu-link" data-tab="przepisy">${vuIcon('recipe')}<span><strong>${vuT('Dania dla mnie')}</strong><small>${vuT('Przepisy i pomysły')}</small></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-tab="sprawdz">${vuIcon('search')}<span><strong>${vuT('Sprawdź produkt')}</strong><small>${vuT('Zalecenia specjalisty')}</small></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-action="cal-peek">${vuIcon('calendar')}<span><strong>${vuT('Kalendarz')}</strong></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-action="open-settings">${vuIcon('family')}<span><strong>${vuT('Rodzina i ustawienia')}</strong><small>${vuT('Przypomnienia, prywatność, konto i dane')}</small></span>${vuIcon('chevron','vu-arrow')}</button></div><section class="vu-appearance"><h2>${vuT('Wygląd')}</h2><div role="group" aria-label="${vuT('Wygląd')}">${vitaupThemes.map(([id,n])=>`<button type="button" data-action="theme" data-v="${id}" aria-pressed="${state.theme===id}">${vuT(n)}</button>`).join('')}</div></section>`;
+    `<div class="vu-stack">${typeof vuOwnPl==='function'&&vuOwnPl()?vuPage('train','Trening','dumbbell','Plan, seria i przypomnienia')+vuPage('grow','Rozwój','star','Samopoczucie i jeden krok dziennie')+vuPage('motiva','MOTIVA','bolt','Myśl na dziś, ćwiczenia i programy'):''}${vuPage('sleep','Mój sen','clock',(()=>{const z=vuSleepData();return z.bed+'–'+z.wake;})())}${vuPage('timer','Licznik treningowy','bolt')}${vuPage('progress','Twój tydzień','star')}${vuPage('move','Ruch','move')}${vuPage('water','Woda','water')}${vuPage('plan','Plan dnia','calendar')}${vuPage('club',vuOwnPl()?'Twój poziom':'Klub','club')}<button type="button" class="vu-link" data-tab="przepisy">${vuIcon('recipe')}<span><strong>${vuT('Dania dla mnie')}</strong><small>${vuT('Przepisy i pomysły')}</small></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-tab="sprawdz">${vuIcon('search')}<span><strong>${vuT('Sprawdź produkt')}</strong><small>${vuT('Zalecenia specjalisty')}</small></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-action="cal-peek">${vuIcon('calendar')}<span><strong>${vuT('Kalendarz')}</strong></span>${vuIcon('chevron','vu-arrow')}</button><button type="button" class="vu-link" data-action="open-settings">${vuIcon('family')}<span><strong>${vuT('Rodzina i ustawienia')}</strong><small>${vuT('Przypomnienia, prywatność, konto i dane')}</small></span>${vuIcon('chevron','vu-arrow')}</button>${vitaup.demo||vitaup.deviceKey?'':`<button type="button" class="vu-link" data-action="vitaup-logout">${vuIcon('exit')}<span><strong>${vuT('Wyloguj się')}</strong><small>${vuT(vitaup.local?'Profil zostanie na tym telefonie':'Zmiana konta lub nowe konto')}</small></span>${vuIcon('chevron','vu-arrow')}</button>`}</div><section class="vu-appearance"><h2>${vuT('Wygląd')}</h2><div role="group" aria-label="${vuT('Wygląd')}">${vitaupThemes.map(([id,n])=>`<button type="button" data-action="theme" data-v="${id}" aria-pressed="${state.theme===id}">${vuT(n)}</button>`).join('')}</div></section>`;
 }
 
 function vuQuick(){return vuQuickWheel();}
@@ -1701,10 +1728,31 @@ async function vitaupConnectSaved(){
     else if(!vitaup.connected){vitaup.retry=true;}
   }finally{vitaup.busy=false;render();}
 }
+// Nowe hasło i potwierdzenie konta kodem z e-maila.
+function vuCodeInline(){
+  const off=vitaup.busy||!vitaup.ready?' disabled':'',x=vitaup.screen,msg=vitaup.message?`<p class="note${vitaup.notice?'':' warn'}" role="status">${esc(tr(vitaup.message))}</p>`:'';
+  const mail=`<label>E-mail<input type="email" name="email" value="${esc(vitaup.email||'')}" required autocomplete="username" autocapitalize="none"></label>`;
+  const code=vitaup.resetOk?'':'<label>Kod z e-maila<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,12}" maxlength="12" required></label>';
+  const pass='<label>Nowe hasło<input type="password" name="password" required minlength="6" autocomplete="new-password"><small>Co najmniej 6 znaków.</small></label>';
+  const T={reset:['Nowe hasło','Podaj e-mail swojego konta. Wyślemy kod, którym ustawisz nowe hasło.',mail,'Wyślij kod'],
+    'reset-code':['Ustaw nowe hasło','Wpisz kod z wiadomości i wymyśl nowe hasło.',mail+code+pass,'Zapisz hasło i zaloguj'],
+    confirm:['Potwierdź konto','Wpisz kod z wiadomości. Jeśli jest w niej tylko link, dotknij go, a potem zaloguj się.',mail+code,'Potwierdź']}[x];
+  return '<div class="vu-onboard vu-onboard-login"><main><img class="vu-onboard-logo" src="icons/icon-512.png" alt="VitaUp"><h1>'+T[0]+'</h1><p>'+T[1]+'</p>'+msg+
+    '<form id="vitaup-login">'+T[2]+`<button type="submit" class="vu-login-first"${off}>${vitaup.busy?'Łączę…':T[3]}</button></form>`+
+    `<div class="vu-login-more">${x==='reset'?`<button type="button" data-action="vitaup-show-reset-code"${off}>Mam już kod</button>`:`<button type="button" data-action="vitaup-resend"${off}>Wyślij nowy kod</button>`}<button type="button" data-action="vitaup-show-login"${off}>Zaloguj się</button><button type="button" data-action="vitaup-welcome">Wróć</button></div></main><footer></footer></div>`;
+}
+async function vuResend(){
+  const email=document.querySelector('#vitaup-login input[name="email"]')?.value.trim()||vitaup.email;
+  if(!email){vitaup.notice=false;vitaup.message='Wpisz adres e-mail.';return render();}
+  vitaup.email=email;vitaup.busy=true;vitaup.message='';vitaup.notice=false;render();
+  try{ZdsSync.restartAuth?.();await ZdsSync.init();await (vitaup.screen==='confirm'?ZdsSync.resendConfirm(email):ZdsSync.sendReset(email));vitaup.notice=true;vitaup.message='Jeśli to konto istnieje, kod jest w drodze. Sprawdź też folder ze spamem.';}
+  catch(e){vitaup.message=vitaupError(e);}
+  finally{vitaup.busy=false;render();}
+}
 function vuLoginInline(){
   const reg=vitaup.screen==='register',off=vitaup.busy||!vitaup.ready?' disabled':'',msg=vitaup.message?`<p class="note${vitaup.notice?'':' warn'}" role="status">${esc(tr(vitaup.message))}</p>`:'';
   const form=!ZdsSync.enabled()?'<p class="note warn" role="status">Ta instalacja nie ma jeszcze konfiguracji połączenia z bazą rodziny.</p>':
-    `<form id="vitaup-login">${reg?`<label>Twoje imię<input name="name" maxlength="60" autocomplete="given-name" value="${esc(vuIntro?.name||'')}" required></label>`:''}<label>E-mail<input type="email" name="email" value="${esc(vitaup.email||'')}" required autocomplete="username" autocapitalize="none"></label><label>Hasło<input type="password" name="password" required${reg?' minlength="6"':''} autocomplete="${reg?'new-password':'current-password'}">${reg?'<small>Co najmniej 6 znaków.</small>':''}</label><label class="vu-check"><input type="checkbox" name="remember" value="1"${ZdsSync.rememberSession&&ZdsSync.rememberSession()===false?'':' checked'}><span>Nie wylogowuj mnie na tym telefonie</span></label><button type="submit" class="vu-login-first"${off}>${vitaup.busy?'Łączę…':reg?'Utwórz konto':'Zaloguj się'}</button></form>`;
+    `<form id="vitaup-login">${reg?`<label>Twoje imię<input name="name" maxlength="60" autocomplete="given-name" value="${esc(vuIntro?.name||'')}" required></label>`:''}<label>E-mail<input type="email" name="email" value="${esc(vitaup.email||'')}" required autocomplete="username" autocapitalize="none"></label><label>Hasło<input type="password" name="password" required${reg?' minlength="6"':''} autocomplete="${reg?'new-password':'current-password'}">${reg?'<small>Co najmniej 6 znaków.</small>':''}</label>${reg?'':`<button type="button" class="vu-forgot" data-action="vitaup-show-reset"${off}>Nie pamiętam hasła</button>`}<label class="vu-check"><input type="checkbox" name="remember" value="1"${ZdsSync.rememberSession&&ZdsSync.rememberSession()===false?'':' checked'}><span>Nie wylogowuj mnie na tym telefonie</span></label><button type="submit" class="vu-login-first"${off}>${vitaup.busy?'Łączę…':reg?'Utwórz konto':'Zaloguj się'}</button></form>`;
   const head=reg?'<h1>Utwórz konto</h1><p>Jedno konto dla rodziny. Zostaniesz jej rodzicem, a telefon dziecka połączysz później kodem QR.</p>':'<h1>Witaj <em>ponownie</em></h1><p>Zaloguj się, a telefon zapamięta Twoje konto.</p>';
   return '<div class="vu-onboard vu-onboard-login"><main><img class="vu-onboard-logo" src="icons/icon-512.png" alt="VitaUp">'+head+msg+form+
     `<div class="vu-login-other"><span>${reg?'Masz już konto?':'Nie masz konta?'}</span><button type="button" class="vu-login-second" data-action="${reg?'vitaup-show-login':'vitaup-show-register'}"${off}>${reg?'Zaloguj się':'Utwórz konto'}</button></div>`+
@@ -1727,6 +1775,7 @@ function vuGatePaint(view,html){
   if(focus&&!vitaup.busy)[...next.elements].find(x=>x.name===focus)?.focus?.();
 }
 function vuLocalWelcome(){
+  if(['reset','reset-code','confirm'].includes(vitaup.screen))return vuCodeInline();
   if(['login','register'].includes(vitaup.screen))return vuLoginInline();
   if (vitaup.screen === 'intro' && vuIntro) return '<div class="vu-onboard vu-onboard-plan"><button type="button" class="vu-skip" data-action="vitaup-intro-back">← Wróć do profilu</button><main><h1>'+(vuEn()?'Hi, ':'Cześć, ')+esc(vuIntro.name)+'! 👋</h1><h2>Twój codzienny plan<br>na <em>energię i formę</em></h2><div class="vu-intro-cards">'+[['food','Posiłki','Jedz regularnie i zdrowo'],['water','Woda','Nawadniaj organizm'],['move','Ruch','Bądź aktywny każdego dnia'],['club','Motywacja','Realizuj cele i buduj nawyki']].map(([icon,title,sub])=>'<div class="vu-intro-card">'+vuIcon(icon)+'<span><strong>'+title+'</strong><small>'+sub+'</small></span></div>').join('')+'</div></main><footer><p class="vu-intro-step">Krok 2 z 2 · Twój plan</p><button type="button" class="vu-primary" data-action="vitaup-intro-start">Zaczynam →</button></footer></div>';
   return '<div class="vu-onboard"><main><img class="vu-onboard-logo" src="icons/icon-512.png" alt="VitaUp"><h1>Witaj w <em>VitaUp</em></h1><p>Zdrowe nawyki · Energia · Motywacja</p>'+vuLoginFirst()+'<img class="vu-onboard-people" src="icons/vitaup-onboarding-characters.webp" alt="Rysunkowe postacie dziewczyny i chłopca">'+vuLocalPick()+'<h2>Wybierz profil i wpisz swoje imię</h2><p>aby dopasować aplikację do Ciebie.</p><form id="vitaup-intro"><fieldset><legend>Wybierz profil</legend><label><input type="radio" name="gender" value="Dziewczyna" required><span><b aria-hidden="true">♀</b><small>Dziewczyna</small></span></label><label><input type="radio" name="gender" value="Chłopiec" required><span><b aria-hidden="true">♂</b><small>Chłopiec</small></span></label></fieldset><label class="vu-intro-name">Jak masz na imię?<input name="name" maxlength="60" autocomplete="given-name" required placeholder="Twoje imię"></label><small>Dane zostaną tylko na tym urządzeniu. Kopię JSON zapiszesz w Plikach.</small><p role="alert"></p><button type="submit" class="vu-primary"'+(!vitaup.ready?' disabled':'')+'>Dalej →</button></form>'+vuAccountLinks()+'</main><footer><p class="vu-intro-step">Krok 1 z 2 · Wybierz profil</p></footer></div>';
@@ -1734,7 +1783,7 @@ function vuLocalWelcome(){
 function vuLocalSettings(){const html=vuLocalSettingsRaw();return typeof ZdsI18n!=='undefined'&&ZdsI18n.lang()==='en'?ZdsI18n.fragment(html):html;}
 function vuLocalSettingsRaw(){
   const p=cur();
-  return '<header class="demo-settings-head"><h1>Mój profil</h1><p>Tryb samodzielny · bez synchronizacji</p></header><section class="vu-account-set"><h2>Konto i inne profile</h2><p>Konto łączy telefony rodziny i zapisuje dziennik na koncie. Ten profil zostanie na telefonie i wrócisz do niego z ekranu startowego.</p><button type="button" class="vu-primary" data-action="vitaup-logout" data-id="register">Utwórz konto</button><button type="button" class="vu-secondary" data-action="vitaup-logout" data-id="login">Zaloguj się na konto</button><button type="button" class="vu-secondary" data-action="vitaup-logout">Zmień lub dodaj profil</button></section>'+vuSoundSettings()+'<form class="vu-form vu-local-sections" data-vu-form="settings"><details class="vu-section" data-section="name"><summary>Nazwa profilu</summary><div class="vu-section-body"><label>Nazwa profilu<input name="name" maxlength="60" required value="'+esc(p.name)+'"></label></div></details><details class="vu-section" data-section="motivation"><summary>Moja motywacja</summary><div class="vu-section-body"><label>Kwota za dzień ustalona z rodzicem (zł, opcjonalnie)<input type="number" name="reward" min="0" max="100" step="0.01" value="'+esc(String(state.reward?.perDay??0))+'" required></label><p>Kwotę ustal razem z rodzicem. To umowna wartość monety: nagrodę i jej finansowanie zapewniają rodzice, nie aplikacja.</p></div></details><details class="vu-section" data-section="times"><summary>Godziny posiłków</summary><div class="vu-section-body">'+MEALS.map(([k,n,t])=>'<label>'+vuT(n)+'<input type="time" name="time-'+k+'" value="'+esc(state.mealTimes?.[k]||t.padStart(5,'0'))+'" required></label>').join('')+'</div></details><p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz ustawienia</button></form><section class="card"><h2>Wygląd</h2><div class="chips">'+vitaupThemes.map(([id,n])=>'<button type="button" class="chip" data-action="theme" data-v="'+id+'" aria-pressed="'+(state.theme===id)+'">'+vuT(n)+'</button>').join('')+'</div></section><section class="card"><h2>Moje dane</h2><p>Dane lokalne nie są kopiowane do rodziny. Kopię możesz zapisać w Plikach.</p><button type="button" class="vu-secondary" data-vu="local-backup">Eksportuj kopię JSON</button><button type="button" class="vu-secondary" data-vu="local-import">Wczytaj kopię VitaUp / ZDS</button>'+vuBackupCard()+'<button type="button" class="vu-secondary" data-vu="local-reset">Usuń lokalne dane</button></section>'+(vu.notice?'<p role="status">'+esc(vu.notice)+'</p>':'');
+  return '<header class="demo-settings-head"><h1>Mój profil</h1><p>Tryb samodzielny · bez synchronizacji</p></header><section class="vu-account-set"><h2>Konto i inne profile</h2><p>Konto łączy telefony rodziny i zapisuje dziennik na koncie. Ten profil zostanie na telefonie i wrócisz do niego z ekranu startowego.</p><button type="button" class="vu-primary" data-action="vitaup-logout" data-id="register">Utwórz konto</button><button type="button" class="vu-secondary" data-action="vitaup-logout" data-id="login">Zaloguj się na konto</button><button type="button" class="vu-secondary" data-action="vitaup-logout">Wyloguj się lub zmień profil</button></section>'+vuSoundSettings()+'<form class="vu-form vu-local-sections" data-vu-form="settings"><details class="vu-section" data-section="name"><summary>Nazwa profilu</summary><div class="vu-section-body"><label>Nazwa profilu<input name="name" maxlength="60" required value="'+esc(p.name)+'"></label></div></details><details class="vu-section" data-section="motivation"><summary>Moja motywacja</summary><div class="vu-section-body"><label>Kwota za dzień ustalona z rodzicem (zł, opcjonalnie)<input type="number" name="reward" min="0" max="100" step="0.01" value="'+esc(String(state.reward?.perDay??0))+'" required></label><p>Kwotę ustal razem z rodzicem. To umowna wartość monety: nagrodę i jej finansowanie zapewniają rodzice, nie aplikacja.</p></div></details><details class="vu-section" data-section="times"><summary>Godziny posiłków</summary><div class="vu-section-body">'+MEALS.map(([k,n,t])=>'<label>'+vuT(n)+'<input type="time" name="time-'+k+'" value="'+esc(state.mealTimes?.[k]||t.padStart(5,'0'))+'" required></label>').join('')+'</div></details><p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz ustawienia</button></form><section class="card"><h2>Wygląd</h2><div class="chips">'+vitaupThemes.map(([id,n])=>'<button type="button" class="chip" data-action="theme" data-v="'+id+'" aria-pressed="'+(state.theme===id)+'">'+vuT(n)+'</button>').join('')+'</div></section><section class="card"><h2>Moje dane</h2><p>Dane lokalne nie są kopiowane do rodziny. Kopię możesz zapisać w Plikach.</p><button type="button" class="vu-secondary" data-vu="local-backup">Eksportuj kopię JSON</button><button type="button" class="vu-secondary" data-vu="local-import">Wczytaj kopię VitaUp / ZDS</button>'+vuBackupCard()+'<button type="button" class="vu-secondary" data-vu="local-reset">Usuń lokalne dane</button></section>'+(vu.notice?'<p role="status">'+esc(vu.notice)+'</p>':'');
 }
 function vuSaveSettings(data,fail){
   if(!vitaup.local)return;
