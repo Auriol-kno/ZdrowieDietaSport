@@ -2742,3 +2742,11 @@ html[data-theme] body.vitaup-shell .vu-parent .tabsseg button{min-height:44px!im
 html[data-theme] body.vitaup-shell .vu-parent .tabsseg button.on{background:var(--vu-accent);color:var(--vu-accent-ink);}
 html[data-theme] body.vitaup-shell:not(.demo-gate):not(#x)::before{display:none;}
 html[data-theme] body.vitaup-shell:not(.demo-gate){background:var(--bg)!important;}
+/* Ekran startowy też do krawędzi, a pas pod zegarem w kolorze jego tła. */
+.vitaup-shell.demo-gate #view:has(>.vu-onboard,>*>.vu-onboard){width:100%;max-width:none;padding:0;}
+.vitaup-shell.demo-gate .vu-onboard{padding-top:calc(26px + env(safe-area-inset-top));padding-left:max(24px,calc(50% - 240px));padding-right:max(24px,calc(50% - 240px));}
+.vitaup-shell.demo-gate #view:has(.vu-onboard)::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:linear-gradient(#0d1821 75%,transparent);z-index:7;pointer-events:none;}
+html[data-theme="blush"] .vitaup-shell.demo-gate #view:has(.vu-onboard)::before{background:linear-gradient(#E7EBF1 75%,transparent);}
+@media(max-height:740px){.vitaup-shell.demo-gate .vu-onboard{padding-top:calc(12px + env(safe-area-inset-top))!important;}}
+.vitaup-shell .photoview{padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));}
+.vitaup-shell .sheet{max-height:min(92vh,calc(100vh - 16px - env(safe-area-inset-top)));}
