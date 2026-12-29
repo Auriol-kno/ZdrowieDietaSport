@@ -1,5 +1,10 @@
 # STATE – stan projektu
 
+## 29.12.2026 · TestFlight 1240
+
+- „Więcej” działa, WebView na cały ekran, dolny pasek przy krawędzi (WWW: koniec `styles.css`, Swift: `tabs`), „Kopia danych” w jednym miejscu. Cache `zds-v141`.
+- Pasek i odstępy zmieniaj w obu miejscach naraz.
+
 ## 29.12.2026 · TestFlight 1239
 - „Nie pamiętam hasła”: e-mail → kod z wiadomości → nowe hasło i od razu zalogowanie. Potwierdzenie nowego konta także kodem, z przyciskiem „Wyślij nowy kod”. Wymaga własnego SMTP i `{{ .Token }}` w szablonach Supabase (krok właściciela).
 - „Wyloguj się” na górze ustawień i panelu rodzica (tam wcześniej go nie było) oraz na końcu „Więcej”, z pytaniem o potwierdzenie. W profilu bez konta „Wyloguj się lub zmień profil”.

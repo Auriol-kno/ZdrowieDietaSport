@@ -145,8 +145,7 @@ function vitaupParentPanel() {
   const overview=header+vuSoundSettings()+vitaupSportFamilyOverview()+vuSenParentCard();
   const status = vitaup.message ? iHtml`<p class="note${vitaup.notice ? '' : ' warn'}" role="status">${esc(tr(vitaup.message))}</p>` : '';
   if (vitaup.demo) return wrap(overview + status + statsCard() + vuPrivacyCard());
-  return wrap(overview + status + vitaupPairingCard() + statsCard() + (window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true?iHtml`<section class="card"><h2>Zasady nagrody</h2>${vuRewardAckCard()}<p>Kwotę, warunki i samą nagrodę ustala i finansuje rodzic – nie aplikacja ani jej autorzy. Zmiany zapiszą się na koncie rodziny.</p><form class="vu-form" data-vu-form="family-reward"><label>Kwota za dzień (zł)<input type="number" name="amount" min="0" max="100" step="0.01" required value="${esc(String(state.reward?.perDay??2))}"></label><p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz zasadę</button></form>${vuPayoutCard()}${vuFamilyQueue().reward?.conflict?`<p role="alert">Zasady zmieniły się też na innym telefonie.</p><button type="button" data-vu="resolve-family" data-kind="reward" data-choice="server">Weź tamtą wersję</button><button type="button" data-vu="resolve-family" data-kind="reward" data-choice="mine">Zachowaj moje</button>`:''}</section>`:'')+iHtml`<section class="card"><h2>Kopia zapasowa</h2>
-    <button type="button" class="ghost" data-action="bk-download">Pobierz kopię do pliku</button></section>`+vuPrivacyCard());
+  return wrap(overview + status + vitaupPairingCard() + statsCard() + (window.ZDS_CONFIG?.VITAUP_FAMILY_WRITE===true?iHtml`<section class="card"><h2>Zasady nagrody</h2>${vuRewardAckCard()}<p>Kwotę, warunki i samą nagrodę ustala i finansuje rodzic – nie aplikacja ani jej autorzy. Zmiany zapiszą się na koncie rodziny.</p><form class="vu-form" data-vu-form="family-reward"><label>Kwota za dzień (zł)<input type="number" name="amount" min="0" max="100" step="0.01" required value="${esc(String(state.reward?.perDay??2))}"></label><p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz zasadę</button></form>${vuPayoutCard()}${vuFamilyQueue().reward?.conflict?`<p role="alert">Zasady zmieniły się też na innym telefonie.</p><button type="button" data-vu="resolve-family" data-kind="reward" data-choice="server">Weź tamtą wersję</button><button type="button" data-vu="resolve-family" data-kind="reward" data-choice="mine">Zachowaj moje</button>`:''}</section>`:'')+vuBackupSet()+vuPrivacyCard());
 }
 
 // Rozwinięcie sekcji należy do bieżącego ekranu, nie do danych rodziny.
@@ -202,7 +201,7 @@ function vuSettingsContent() {
     <p>${esc(family.name || '')} · ${tr(roles[family.role])}</p></header>` + vuAccountSet();
   if (canParent()) {
     h += iHtml`<button type="button" class="vitaup-settings-entry" data-action="parent-toggle">
-      <span class="ps-txt"><strong>Panel rodzica</strong><span>Profile, pomiary i notatki rodziny</span></span>
+      <span class="ps-txt"><strong>Panel rodzica</strong><span>Profile, pomiary, notatki i kopia danych</span></span>
       <span aria-hidden="true">›</span>
     </button>`;
   }
@@ -211,7 +210,7 @@ function vuSettingsContent() {
     </div></section>`;
 
   if (vitaup.demo) return h + iHtml`<section class="card"><h2>Dane przykładowe</h2><button type="button" class="ghost" data-action="vitaup-logout">Zakończ demo</button></section>` + vuPrivacyCard();
-  return h + vuFamilyImportCard() + iHtml`<section class="card"><h2>${esc(tr(vitaup.deviceKey ? 'Połączony telefon dziecka' : 'Synchronizacja'))}</h2>
+  return h + vuBackupSet() + iHtml`<section class="card"><h2>${esc(tr(vitaup.deviceKey ? 'Połączony telefon dziecka' : 'Synchronizacja'))}</h2>
     <p>Dziennik synchronizuje się między telefonami rodziny.</p>
     ${vitaup.message ? iHtml`<p class="note${vitaup.notice ? '' : ' warn'}" role="status">${esc(tr(vitaup.message))}</p>` : ''}
     <div class="chips"><button type="button" data-action="vitaup-refresh">Odśwież dane</button>
@@ -1145,7 +1144,7 @@ function vuParentNav(nav){
   if(!nav||!vitaup.connected||!vuCanMyDay())return;
   vu.nav=nav.innerHTML;nav.dataset.vuNav='1';
   const tabs=[['my-day','Mój dzień','home'],['dzis','Dziennik','food'],['plan','Plan','calendar'],['przepisy','Przepisy','recipe'],['sprawdz','Sprawdź','search']];
-  nav.innerHTML=tabs.map(([id,l,ic])=>`<button type="button" ${id==='my-day'?'data-vu="my-day"':`data-tab="${id}"`}${tab===id?' aria-current="page"':''}>${vuIcon(ic)}<span>${vuT(l)}</span></button>`).join('');
+  nav.innerHTML=tabs.map(([id,l,ic])=>`<button type="button" ${id==='my-day'?'data-vu="my-day"':`data-tab="${id}"`}${tab===id?' aria-current="page"':''}><i>${vuIcon(ic)}</i><span>${vuT(l)}</span></button>`).join('');
 }
 function vitaupSportNav(nav){
   if(parent&&!vuOwnDay())return vuParentNav(nav);
@@ -1154,7 +1153,7 @@ function vitaupSportNav(nav){
   const page=tab==='dzis'?vu.page:'more';
   const active=page==='add-meal'?'food':['water','move','plan','progress','sleep','timer','sleep-facts','calm','colors'].includes(page)?'more':(page.startsWith('grow')||['motiva','train'].includes(page))?'home':page==='lazy'?'quick':page;
   const tabs=[['home','Dziś','home'],['food','Posiłki','food'],['quick','Dodaj','plus'],['club',vuOwnPl()?'Poziom':'Klub','club'],['more','Więcej','more']];
-  nav.innerHTML=tabs.map(([id,label,ic])=>`<button type="button" class="${id==='quick'?'vu-nav-plus':''}" data-vu="page" data-page="${id}"${active===id?' aria-current="page"':''}>${vuIcon(ic)}<span>${vuT(label)}</span></button>`).join('');
+  nav.innerHTML=tabs.map(([id,label,ic])=>`<button type="button" class="${id==='quick'?'vu-nav-plus':''}" data-vu="page" data-page="${id}"${active===id?' aria-current="page"':''}><i>${vuIcon(ic)}</i><span>${vuT(label)}</span></button>`).join('');
 }
 
 function vuGo(page,keepEdit=false){
@@ -1172,7 +1171,7 @@ function vuGo(page,keepEdit=false){
 
 function vitaupSportClick(t){
   // Rodzic planuje posiłki i prowadzi bazę potraw, więc te akcje działają także w panelu rodzica.
-  const parentOk=['resolve-family','pay-out','reward-ack','plan-day','plan-pick','plan-cancel','plan-add','plan-del','plan-accept','dish-base-del','sugg-pick'];
+  const parentOk=['resolve-family','copy-save','family-import','family-import-confirm','family-import-cancel','pay-out','reward-ack','plan-day','plan-pick','plan-cancel','plan-add','plan-del','plan-accept','dish-base-del','sugg-pick'];
   if(!vitaup.connected)return;
   const action=t.dataset.vu;
   if(['sound','meal-alert','meal-sound','meal-sound-test','sound-test'].includes(action)){
@@ -1236,6 +1235,7 @@ function vitaupSportClick(t){
   if(a==='lv-seen'){vuLvSetSeen(vuLv().lv);return vuGo('club');}
   if(a==='resolve')return vuResolveConflict(t.dataset.choice);
   if(a==='resolve-family')return vuResolveFamily(t.dataset.kind,t.dataset.choice);
+  if(a==='copy-save')return vuCopySave();
   if(a==='family-import')return vuPickFamilyImport();
   if(a==='family-import-confirm')return vuConfirmFamilyImport();
   if(a==='family-import-cancel'){vuFamilyImportPreview=null;return render();}
@@ -1632,7 +1632,7 @@ function vuLocalCheck(data){
   if(data.format!==1||!data.state||!Array.isArray(data.state.profiles)||data.state.profiles.length!==1||data.state.profiles[0].id!=='local-user'||!data.state.days||data.state.fam)throw Error('Nieprawidłowy lokalny dziennik');
   vuValidateBackup({app:'VitaUp',format:1,state:data.state});return data;
 }
-function vuMore(){try{const x=JSON.parse(localStorage.getItem(VU_MORE)||'[]');return Array.isArray(x)?x.filter(p=>p?.data?.state?.profiles?.length===1):[];}catch(e){return [];}}
+function vuLocalMore(){try{const x=JSON.parse(localStorage.getItem(VU_MORE)||'[]');return Array.isArray(x)?x.filter(p=>p?.data?.state?.profiles?.length===1):[];}catch(e){return [];}}
 async function vuLocalRead(){
   const raw=localStorage.getItem(VU_LOCAL);let data=raw?JSON.parse(raw):null;
   await vuLocalFileQueue.catch(()=>{});
@@ -1653,7 +1653,7 @@ function vuLocalExtrasSet(x){
 // Odkłada otwarty profil i wstawia inny (albo pusty). Przy braku miejsca wszystko zostaje tak, jak było.
 async function vuLocalSwap(next){
   const now=await vuLocalRead(),extras=vuLocalExtras(),before=localStorage.getItem(VU_MORE),raw=localStorage.getItem(VU_LOCAL);
-  const list=vuMore().filter(p=>p.key!==next?.key);
+  const list=vuLocalMore().filter(p=>p.key!==next?.key);
   if(now)list.unshift({key:'p'+Date.now().toString(36),data:now,extras});
   if(list.length>VU_MORE_MAX)throw Error('Na tym telefonie jest już 6 profili. Otwórz jeden z nich i usuń go w ustawieniach.');
   try{
@@ -1672,11 +1672,11 @@ async function vuLocalRescue(){
 const vuLocalName=x=>String(x?.state?.profiles?.[0]?.name||'').trim();
 function vuLocalList(){
   let now=null;try{now=JSON.parse(localStorage.getItem(VU_LOCAL)||'null');}catch(e){}
-  return [...(vuLocalName(now)?[{key:'',name:vuLocalName(now)}]:[]),...vuMore().map(p=>({key:p.key,name:vuLocalName(p.data)||tr('Mój profil')}))];
+  return [...(vuLocalName(now)?[{key:'',name:vuLocalName(now)}]:[]),...vuLocalMore().map(p=>({key:p.key,name:vuLocalName(p.data)||tr('Mój profil')}))];
 }
 async function vuLocalOpen(key){
   if(vitaup.busy)return;vitaup.message='';
-  try{if(key){const p=vuMore().find(x=>x.key===key);if(!p)return render();vuLocalCheck(p.data);await vuLocalSwap(p);}}
+  try{if(key){const p=vuLocalMore().find(x=>x.key===key);if(!p)return render();vuLocalCheck(p.data);await vuLocalSwap(p);}}
   catch(e){vitaup.message=e.message;return render();}
   vuIntro=null;return vuStartLocal();
 }
@@ -1688,7 +1688,7 @@ async function vuStartLocal(){
     if(data&&vuIntro){
       const same=x=>x.toLocaleLowerCase('pl')===vuIntro.name.toLocaleLowerCase('pl');
       if(same(vuLocalName(data)))stored=data.state;
-      else{const old=vuMore().find(p=>same(vuLocalName(p.data)));try{await vuLocalSwap(old||null);}catch(e){vitaup.message=e.message;vitaup.screen='welcome';return render();}if(old)stored=old.data.state;}
+      else{const old=vuLocalMore().find(p=>same(vuLocalName(p.data)));try{await vuLocalSwap(old||null);}catch(e){vitaup.message=e.message;vitaup.screen='welcome';return render();}if(old)stored=old.data.state;}
     }else if(data)stored=data.state;
   }
   catch(e){vitaup.message='Nie można odczytać lokalnego dziennika. Dane nie zostały nadpisane.';return render();}
@@ -1783,7 +1783,7 @@ function vuLocalWelcome(){
 function vuLocalSettings(){const html=vuLocalSettingsRaw();return typeof ZdsI18n!=='undefined'&&ZdsI18n.lang()==='en'?ZdsI18n.fragment(html):html;}
 function vuLocalSettingsRaw(){
   const p=cur();
-  return '<header class="demo-settings-head"><h1>Mój profil</h1><p>Tryb samodzielny · bez synchronizacji</p></header><section class="vu-account-set"><h2>Konto i inne profile</h2><p>Konto łączy telefony rodziny i zapisuje dziennik na koncie. Ten profil zostanie na telefonie i wrócisz do niego z ekranu startowego.</p><button type="button" class="vu-primary" data-action="vitaup-logout" data-id="register">Utwórz konto</button><button type="button" class="vu-secondary" data-action="vitaup-logout" data-id="login">Zaloguj się na konto</button><button type="button" class="vu-secondary" data-action="vitaup-logout">Wyloguj się lub zmień profil</button></section>'+vuSoundSettings()+'<form class="vu-form vu-local-sections" data-vu-form="settings"><details class="vu-section" data-section="name"><summary>Nazwa profilu</summary><div class="vu-section-body"><label>Nazwa profilu<input name="name" maxlength="60" required value="'+esc(p.name)+'"></label></div></details><details class="vu-section" data-section="motivation"><summary>Moja motywacja</summary><div class="vu-section-body"><label>Kwota za dzień ustalona z rodzicem (zł, opcjonalnie)<input type="number" name="reward" min="0" max="100" step="0.01" value="'+esc(String(state.reward?.perDay??0))+'" required></label><p>Kwotę ustal razem z rodzicem. To umowna wartość monety: nagrodę i jej finansowanie zapewniają rodzice, nie aplikacja.</p></div></details><details class="vu-section" data-section="times"><summary>Godziny posiłków</summary><div class="vu-section-body">'+MEALS.map(([k,n,t])=>'<label>'+vuT(n)+'<input type="time" name="time-'+k+'" value="'+esc(state.mealTimes?.[k]||t.padStart(5,'0'))+'" required></label>').join('')+'</div></details><p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz ustawienia</button></form><section class="card"><h2>Wygląd</h2><div class="chips">'+vitaupThemes.map(([id,n])=>'<button type="button" class="chip" data-action="theme" data-v="'+id+'" aria-pressed="'+(state.theme===id)+'">'+vuT(n)+'</button>').join('')+'</div></section><section class="card"><h2>Moje dane</h2><p>Dane lokalne nie są kopiowane do rodziny. Kopię możesz zapisać w Plikach.</p><button type="button" class="vu-secondary" data-vu="local-backup">Eksportuj kopię JSON</button><button type="button" class="vu-secondary" data-vu="local-import">Wczytaj kopię VitaUp / ZDS</button>'+vuBackupCard()+'<button type="button" class="vu-secondary" data-vu="local-reset">Usuń lokalne dane</button></section>'+(vu.notice?'<p role="status">'+esc(vu.notice)+'</p>':'');
+  return '<header class="demo-settings-head"><h1>Mój profil</h1><p>Tryb samodzielny · bez synchronizacji</p></header><section class="vu-account-set"><h2>Konto i inne profile</h2><p>Konto łączy telefony rodziny i zapisuje dziennik na koncie. Ten profil zostanie na telefonie i wrócisz do niego z ekranu startowego.</p><button type="button" class="vu-primary" data-action="vitaup-logout" data-id="register">Utwórz konto</button><button type="button" class="vu-secondary" data-action="vitaup-logout" data-id="login">Zaloguj się na konto</button><button type="button" class="vu-secondary" data-action="vitaup-logout">Wyloguj się lub zmień profil</button></section>'+vuSoundSettings()+'<form class="vu-form vu-local-sections" data-vu-form="settings"><details class="vu-section" data-section="name"><summary>Nazwa profilu</summary><div class="vu-section-body"><label>Nazwa profilu<input name="name" maxlength="60" required value="'+esc(p.name)+'"></label></div></details><details class="vu-section" data-section="motivation"><summary>Moja motywacja</summary><div class="vu-section-body"><label>Kwota za dzień ustalona z rodzicem (zł, opcjonalnie)<input type="number" name="reward" min="0" max="100" step="0.01" value="'+esc(String(state.reward?.perDay??0))+'" required></label><p>Kwotę ustal razem z rodzicem. To umowna wartość monety: nagrodę i jej finansowanie zapewniają rodzice, nie aplikacja.</p></div></details><details class="vu-section" data-section="times"><summary>Godziny posiłków</summary><div class="vu-section-body">'+MEALS.map(([k,n,t])=>'<label>'+vuT(n)+'<input type="time" name="time-'+k+'" value="'+esc(state.mealTimes?.[k]||t.padStart(5,'0'))+'" required></label>').join('')+'</div></details><p class="vu-form-error" role="alert"></p><button class="vu-primary" type="submit">Zapisz ustawienia</button></form><section class="card"><h2>Wygląd</h2><div class="chips">'+vitaupThemes.map(([id,n])=>'<button type="button" class="chip" data-action="theme" data-v="'+id+'" aria-pressed="'+(state.theme===id)+'">'+vuT(n)+'</button>').join('')+'</div></section><section class="card"><h2>Kopia danych</h2><p>Ten profil jest tylko na tym telefonie, więc zapisz kopię przed zmianą telefonu. Kopię wczytasz tutaj albo na koncie rodziny.</p><button type="button" class="vu-secondary" data-vu="local-backup">Zapisz kopię do pliku</button><button type="button" class="vu-secondary" data-vu="local-import">Wczytaj kopię z pliku</button>'+vuBackupCard()+'<button type="button" class="vu-secondary" data-vu="local-reset">Usuń lokalne dane</button></section>'+(vu.notice?'<p role="status">'+esc(tr(vu.notice))+'</p>':'');
 }
 function vuSaveSettings(data,fail){
   if(!vitaup.local)return;
@@ -1848,61 +1848,79 @@ function vuImportState(o,id){
   return next;
 }
 let vuFamilyImportPreview=null;
-function vuFamilyImportRows(source,target){
+function vuFamilyImportRows(source,target,from='local-user'){
   const rows=[];let skipped=0;
   for(const [key,value] of Object.entries(source.days)){
-    if(!/^\d{4}-\d{2}-\d{2}\|local-user$/.test(key))continue;
-    const dst=key.slice(0,10)+'|'+target;
+    const [iso,owner]=key.split('|');if(owner!==from||!/^\d{4}-\d{2}-\d{2}$/.test(iso))continue;
+    const dst=iso+'|'+target;
     // A recorded day or a server version is never replaced by an imported day.
     if(state.days[dst]||state.dayVersions?.[dst]||vuQueue()[dst]){skipped++;continue;}
     rows.push([dst,vuCore(value)]);
   }
   return {rows,skipped};
 }
-function vuFamilyImportCard(){
-  if(parent||!vuFamilyWritable()||vitaup.deviceKey)return '';
-  let html=iHtml`<section class="card"><h2>Wgraj lokalny dziennik</h2><p>Po założeniu konta wyeksportuj kopię JSON na poprzednim urządzeniu i wybierz ją tutaj. Wpisy z zajętych dni pozostają bez zmian.</p><button type="button" class="vu-secondary" data-vu="family-import">Wybierz plik VitaUp JSON</button>`;
-  if(vuFamilyImportPreview){
-    const allowed=state.fam?.role==='rodzic'?state.profiles:state.profiles.filter(p=>p.id===state.meId);
-    const target=document.getElementById('vu-family-target')?.value||allowed[0]?.id;
-    const stats=target?vuFamilyImportRows(vuFamilyImportPreview.data.state,target):{rows:[],skipped:0};
-    html+='<div class="vu-form"><p>Plik: '+esc(vuFamilyImportPreview.name)+'. Wybierz profil docelowy. Nowe dni: '+stats.rows.length+', pominięte zajęte dni: '+stats.skipped+'. Kwoty i zasady rodziny pozostają bez zmian.</p><label>Profil<select id="vu-family-target">'+allowed.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===target?' selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label><button type="button" class="vu-primary" data-vu="family-import-confirm"'+(!stats.rows.length?' disabled':'')+'>Wgraj '+stats.rows.length+' dni</button><button type="button" class="ghost" data-vu="family-import-cancel">Anuluj</button></div>';
+/* Kopia danych: zapis i wczytanie w jednym miejscu. Rodzic ma ją w panelu, dorosły bez panelu w ustawieniach.
+   Wczytanie tylko uzupełnia puste dni, więc niczego nie nadpisze. */
+const vuCopyOn=()=>vitaup.connected&&!vitaup.local&&!vitaup.demo&&!vitaup.deviceKey&&(state.fam?.role==='rodzic'?vuParentWrite():state.fam?.role==='dorosły'&&vuFamilyWritable());
+// Serwer przyjmuje wpisy własne i dzieci.
+const vuCopyTargets=()=>state.profiles.filter(p=>p.id===state.meId||state.fam?.role==='rodzic'&&p.role==='dziecko');
+function vuCopyMap(data){
+  const to=vuCopyTargets(),same=(a,b)=>String(a).trim().toLocaleLowerCase('pl')===String(b).trim().toLocaleLowerCase('pl'),src=data.state.profiles;
+  return Object.fromEntries(src.map(p=>[p.id,(to.find(t=>t.id===p.id)||to.find(t=>same(t.name,p.name))||(src.length===1&&to.find(t=>t.id===state.meId))||{id:''}).id]));
+}
+function vuCopyRows(x){
+  const rows=new Map();let skipped=0;
+  for(const [from,to] of Object.entries(x.map)){if(!to||!vuCopyTargets().some(p=>p.id===to))continue;const part=vuFamilyImportRows(x.data.state,to,from);skipped+=part.skipped;for(const [k,v] of part.rows)if(rows.has(k))skipped++;else rows.set(k,v);}
+  return {rows:[...rows],skipped};
+}
+function vuBackupSet(){
+  if(!vuCopyOn())return '';
+  const x=vuFamilyImportPreview;
+  let h=`<p>${vuT('Wpisy z konta są w chmurze i same wracają po zalogowaniu. Plik to dodatkowa kopia, na przykład przed zmianą telefonu.')}</p><button type="button" class="vu-primary" data-vu="copy-save">${vuT('Zapisz kopię do pliku')}</button><button type="button" class="vu-secondary" data-vu="family-import">${vuT('Wczytaj kopię z pliku')}</button><p class="vu-copy-note">${vuT('Pasuje plik zapisany tutaj albo w profilu bez konta. Wczytanie uzupełnia tylko puste dni dziennika.')}</p>`;
+  if(x){
+    const stats=vuCopyRows(x),to=vuCopyTargets();
+    h+=`<div class="vu-copy-map"><h3>${vuT('Plik')}: ${esc(x.name)}</h3>${x.data.state.profiles.map(p=>`<label><span>${esc(p.name)} · ${vuT('dni w pliku')}: ${Object.keys(x.data.state.days).filter(k=>k.split('|')[1]===p.id).length}</span><select data-copy-from="${esc(p.id)}"><option value="">${vuT('Nie wczytuj')}</option>${to.map(t=>`<option value="${esc(t.id)}"${x.map[p.id]===t.id?' selected':''}>${esc(vuT('Do profilu:'))} ${esc(pName(t))}</option>`).join('')}</select></label>`).join('')}<p role="status">${vuT('Nowe dni')}: ${stats.rows.length}. ${vuT('Bez zmian, bo mają już wpisy')}: ${stats.skipped}.</p><button type="button" class="vu-primary" data-vu="family-import-confirm"${stats.rows.length?'':' disabled'}>${vuT('Wczytaj')}</button><button type="button" class="vu-secondary" data-vu="family-import-cancel">${vuT('Anuluj')}</button></div>`;
   }
-  return html+'</section>';
+  return vuSection('backup','Kopia danych',(vu.notice?`<p class="note" role="status">${esc(tr(vu.notice))}</p>`:'')+h);
+}
+async function vuCopySave(){
+  if(!vuCopyOn())return;
+  const json=JSON.stringify(backupPayload()),native=vuNativeStore();
+  if(!native)return backupDownload();
+  try{const done=await native.export({json});vu.notice=done?.completed===false?'':'Kopia zapisana. Wczytasz ją w tym samym miejscu.';}
+  catch(e){vu.notice='Nie udało się zapisać kopii: '+e.message;}
+  render();
 }
 function vuPickFamilyImport(){
-  if(parent||!vuFamilyWritable()||vitaup.deviceKey)return;
+  if(!vuCopyOn())return;
   const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;document.body.appendChild(input);
   input.addEventListener('cancel',()=>input.remove(),{once:true});
   input.addEventListener('change',async()=>{
     const file=input.files?.[0];input.remove();if(!file)return;
     try{
       if(file.size>20*1024*1024)throw Error('Plik jest za duży (maks. 20 MB).');
-      const data=vuValidateBackup(JSON.parse(await file.text()));
-      if(data.source!=='VitaUp-local'||data.state.profiles.length!==1||data.state.profiles[0].id!=='local-user'||data.state.fam)throw Error('Wybierz kopię wyeksportowaną z trybu lokalnego VitaUp.');
-      vuFamilyImportPreview={data,name:file.name};vu.notice='';
+      let raw;try{raw=JSON.parse(await file.text());}catch(e){throw Error('To nie jest plik kopii VitaUp.');}
+      const data=vuValidateBackup(raw);
+      vuFamilyImportPreview={data,name:file.name,map:vuCopyMap(data)};vu.notice='';
     }catch(e){vuFamilyImportPreview=null;vu.notice='Nie można wczytać pliku: '+e.message;}
     render();
   },{once:true});input.click();
 }
 async function vuConfirmFamilyImport(){
-  if(parent||!vuFamilyWritable()||vitaup.deviceKey||!vuFamilyImportPreview)return;
-  const preview=vuFamilyImportPreview,target=document.getElementById('vu-family-target')?.value;
-  const allowed=state.fam?.role==='rodzic'?state.profiles:state.profiles.filter(p=>p.id===state.meId);
-  if(!allowed.some(p=>p.id===target))return;
-  const {rows,skipped}=vuFamilyImportRows(preview.data.state,target);
-  if(!rows.length)return;
-  if(!await askConfirm({title:'Wgrać lokalne wpisy?',text:'Dodamy '+rows.length+' nowych dni do profilu '+allowed.find(p=>p.id===target).name+'. Pominiemy '+skipped+' zajętych dni. Lokalny plik pozostanie bez zmian.',yes:'Wgraj dni'}))return;
-  if(parent||!vuFamilyWritable()||vuFamilyImportPreview!==preview)return;
+  const preview=vuFamilyImportPreview;if(!vuCopyOn()||!preview)return;
+  const {rows,skipped}=vuCopyRows(preview);if(!rows.length)return;
+  if(!await askConfirm({title:'Wczytać kopię?',text:'Nowe dni do dodania: '+rows.length+'. Dni bez zmian, bo mają już wpisy: '+skipped+'.',yes:'Wczytaj'}))return;
+  if(!vuCopyOn()||vuFamilyImportPreview!==preview)return;
   // Persist the outbound queue before showing imported entries. The queue's
   // expected null version lets server-side version checks reject races.
-  const fresh=vuFamilyImportRows(preview.data.state,target),queue=vuQueue();
+  const fresh=vuCopyRows(preview),queue=vuQueue();
   for(const [key,data] of fresh.rows)queue[key]={expected:null,base:{meals:{},water:0,drinks:[],activities:[]},data};
   try{localStorage.setItem(vuQueueKey(),JSON.stringify(queue));}
   catch(e){vu.notice='Nie ma miejsca na zapis importu. Nic nie wgrano.';return render();}
   for(const [key,data] of fresh.rows)state.days[key]={...data,u:Date.now()};
-  vuFamilyImportPreview=null;vu.notice='Dodano '+fresh.rows.length+' dni. Synchronizacja rozpocznie się po połączeniu z kontem.';render();void vuFlushPending();
+  vuFamilyImportPreview=null;vu.notice='Dodane dni: '+fresh.rows.length+'. Zapiszą się na koncie po połączeniu z internetem.';render();void vuFlushPending();
 }
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('change',e=>{const el=e.target?.closest?.('[data-copy-from]');if(!el||!vuFamilyImportPreview)return;vuFamilyImportPreview.map[el.dataset.copyFrom]=el.value;render();});
 function vuBackupCard(){
   let safe=false;try{safe=!!localStorage.getItem(VU_SAFE);}catch(e){}
   let h=safe?'<button type="button" class="vu-secondary" data-vu="local-undo">Cofnij ostatnie przywrócenie</button>':'';

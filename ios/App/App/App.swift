@@ -13,10 +13,11 @@ struct CapacitorApp: App {
         } else if let preview = DayPreview.screen {
             preview
         } else {
-            CapacitorView().onAppear { DayPreview.startLocal() }
+            CapacitorView().ignoresSafeArea().onAppear { DayPreview.startLocal() }
         }
         #else
-        CapacitorView()
+        // Cały ekran: odstępy od zegara i dolnej kreski ustawia CSS (safe-area-inset).
+        CapacitorView().ignoresSafeArea()
         #endif
     }
 

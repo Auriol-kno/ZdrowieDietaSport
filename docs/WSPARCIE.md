@@ -17,13 +17,13 @@ Nie. Po wpisaniu imienia dziennik działa od razu, a dane zostają na telefonie.
 To licznik postępów. O tym, czy za monety jest jakakolwiek nagroda, jaka i w jakiej wysokości, decydują wyłącznie rodzice lub opiekunowie – oni też ją zapewniają i finansują. Autorzy aplikacji nie przyznają, nie gwarantują, nie przechowują ani nie wypłacają pieniędzy ani nagród. W aplikacji nie ma płatności ani przelewów; przycisk „Rozliczono” w panelu rodzica tylko zapisuje, że rodzic rozliczył nagrodę poza aplikacją.
 
 **Jak usunąć dane z telefonu?**
-Ustawienia (koło zębate w prawym górnym rogu) → „Moje dane” → „Usuń lokalne dane”. Usunięcie aplikacji również kasuje jej lokalną pamięć.
+Ustawienia (koło zębate w prawym górnym rogu) → „Kopia danych” → „Usuń lokalne dane”. Usunięcie aplikacji również kasuje jej lokalną pamięć.
 
 **Jak usunąć konto rodzinne i jego dane?**
 Zaloguj się, otwórz Ustawienia → „Konto i dane” → „Usuń konto i dane” i potwierdź. Kasujemy Twój profil w rodzinie, dziennik, pomiary i połączone telefony. Jeśli jesteś ostatnią osobą w rodzinie, usuwamy też wspólne dane i kopie tej rodziny. Operacji nie można cofnąć.
 
 **Jak zrobić kopię dziennika?**
-Ustawienia → „Moje dane” → „Eksportuj kopię JSON”. Plik zapiszesz w Plikach i wczytasz później w tym samym miejscu.
+Ustawienia → „Kopia danych” → „Zapisz kopię do pliku”. Plik zapiszesz w Plikach i wczytasz później w tym samym miejscu.
 
 **Jak połączyć telefon dziecka?**
 Rodzic generuje jednorazowy kod QR w panelu rodzica, a dziecko skanuje go w swoim telefonie. Kod traci ważność po użyciu lub po 24 godzinach.

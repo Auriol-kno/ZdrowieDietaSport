@@ -4,6 +4,15 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+### 29.12.2026 · TestFlight 1240
+
+- Naprawiony pusty ekran „Więcej”: druga funkcja `vuMore` (lista profili na telefonie, od 1238) zastępowała pierwszą. Teraz `vuLocalMore`, a `tests/globalne-nazwy.test.js` pilnuje, żeby nazwy globalne się nie powtarzały.
+- Cały ekran: `CapacitorView().ignoresSafeArea()`, odstępy w CSS z `safe-area-inset-*`, bez białych pasów u góry i na dole. Zegar i bateria dopasowane do motywu (`VitaUpNative.theme`, `vuNatTheme`).
+- Dolny pasek przylega do krawędzi, ten sam w WWW i Swift: wysokość 56, pigułka 56×32, te same ikony i podpisy.
+- Panel rodzica i ustawienia: jeden odstęp 12, promień kart 24, przyciski 52, sekcje bez białego wnętrza, nowy przycisk powrotu i PL/EN.
+- „Kopia danych” w jednym miejscu: zapis i wczytanie razem (`vuBackupSet`, `vuCopySave`, `vuCopyRows`). Pliku z „Pobierz kopię” wcześniej nie dało się nigdzie wczytać. Wczytanie dodaje tylko puste dni dziennika, z wyborem profilu. Zapis na iPhonie przez `VitaUpBackup.export`.
+- Cache `zds-v141`.
+
 ### 29.12.2026 · TestFlight 1239
 - „Nie pamiętam hasła”: e-mail → kod z wiadomości → nowe hasło i od razu zalogowanie. Potwierdzenie nowego konta także kodem, z przyciskiem „Wyślij nowy kod”. Wymaga własnego SMTP i `{{ .Token }}` w szablonach Supabase (krok właściciela).
 - „Wyloguj się” na górze ustawień i panelu rodzica (tam wcześniej go nie było) oraz na końcu „Więcej”, z pytaniem o potwierdzenie. W profilu bez konta „Wyloguj się lub zmień profil”.
