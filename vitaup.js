@@ -1649,13 +1649,16 @@ async function vuStartLocal(){
   try{localStorage.setItem(VU_MODE,'local');}catch(e){vitaup.message='Nie udało się zapamiętać trybu.';}
   render();
 }
-/* Konto na pierwszym miejscu: „Utwórz konto” i „Zaloguj się” obok siebie. „Zaloguj się” najpierw próbuje zapamiętanego konta
-   i dopiero gdy go nie ma, pokazuje formularz. */
+/* „Mam już konto”: najpierw próbujemy zapamiętanego konta. Dopiero gdy go nie ma, w tym samym miejscu pokazujemy logowanie. */
 function vuLoginFirst(){
-  const off=vitaup.busy||!vitaup.ready?' disabled':'',msg=vitaup.message?`<p class="note${vitaup.notice?'':' warn'}" role="status">${esc(tr(vitaup.message))}</p>`:'';
-  const both=`<div class="vu-account-two"><button type="button" class="vu-login-first" data-action="vitaup-show-register"${off}>Utwórz konto</button><button type="button" class="vu-login-second" data-action="${vitaup.retry?'vitaup-show-login':'vitaup-connect'}"${off}>${vitaup.busy?'Łączę…':vitaup.retry?'Inne konto':'Zaloguj się'}</button></div>`;
-  return '<section class="vu-account-card"><h2>Konto VitaUp</h2><p>Łączy telefony rodziny i zapisuje dziennik na koncie.</p>'+msg+
-    (vitaup.retry?`<p class="vu-retry-note" role="status">Twoje konto jest zapamiętane, brakuje tylko połączenia.</p><button type="button" class="vu-login-first" data-action="vitaup-connect"${off}>${vitaup.busy?'Łączę z Twoim kontem…':'Spróbuj połączyć ponownie'}</button>`:'')+both+'</section>';
+  const off=vitaup.busy||!vitaup.ready?' disabled':'',label=vitaup.busy?'Łączę z Twoim kontem…':vitaup.retry?'Spróbuj połączyć ponownie':'Mam już konto';
+  return '<button type="button" class="vu-login-first" data-action="vitaup-connect"'+off+'>'+label+'</button>'+(vitaup.retry&&!vitaup.busy?'<p class="vu-retry-note" role="status">Twoje konto jest zapamiętane, brakuje tylko połączenia.</p>':
+    vitaup.message&&!vitaup.busy?`<p class="note${vitaup.notice?'':' warn'}" role="status">${esc(tr(vitaup.message))}</p>`:'');
+}
+// Pod wyborem profilu: nowe konto albo inne konto, widoczne zawsze.
+function vuAccountLinks(){
+  const off=vitaup.busy||!vitaup.ready?' disabled':'';
+  return `<div class="vu-account-links"><button type="button" class="vu-login-second" data-action="vitaup-show-register"${off}>Utwórz konto</button><button type="button" class="vu-retry-other" data-action="vitaup-show-login"${off}>Zaloguj się na inne konto</button></div>`;
 }
 async function vitaupConnectSaved(){
   if(vitaup.busy||!vitaup.ready)return;
@@ -1697,7 +1700,7 @@ function vuGatePaint(view,html){
 function vuLocalWelcome(){
   if(['login','register'].includes(vitaup.screen))return vuLoginInline();
   if (vitaup.screen === 'intro' && vuIntro) return '<div class="vu-onboard vu-onboard-plan"><button type="button" class="vu-skip" data-action="vitaup-intro-back">← Wróć do profilu</button><main><h1>'+(vuEn()?'Hi, ':'Cześć, ')+esc(vuIntro.name)+'! 👋</h1><h2>Twój codzienny plan<br>na <em>energię i formę</em></h2><div class="vu-intro-cards">'+[['food','Posiłki','Jedz regularnie i zdrowo'],['water','Woda','Nawadniaj organizm'],['move','Ruch','Bądź aktywny każdego dnia'],['club','Motywacja','Realizuj cele i buduj nawyki']].map(([icon,title,sub])=>'<div class="vu-intro-card">'+vuIcon(icon)+'<span><strong>'+title+'</strong><small>'+sub+'</small></span></div>').join('')+'</div></main><footer><p class="vu-intro-step">Krok 2 z 2 · Twój plan</p><button type="button" class="vu-primary" data-action="vitaup-intro-start">Zaczynam →</button></footer></div>';
-  return '<div class="vu-onboard"><main><img class="vu-onboard-logo" src="icons/icon-512.png" alt="VitaUp"><h1>Witaj w <em>VitaUp</em></h1><p>Zdrowe nawyki · Energia · Motywacja</p>'+vuLoginFirst()+vuLocalPick()+'<img class="vu-onboard-people" src="icons/vitaup-onboarding-characters.webp" alt="Rysunkowe postacie dziewczyny i chłopca"><h2>'+(vuLocalList().length?'Nowy profil bez konta':'Albo zacznij bez konta')+'</h2><p>Wybierz profil i wpisz imię.</p><form id="vitaup-intro"><fieldset><legend>Wybierz profil</legend><label><input type="radio" name="gender" value="Dziewczyna" required><span><b aria-hidden="true">♀</b><small>Dziewczyna</small></span></label><label><input type="radio" name="gender" value="Chłopiec" required><span><b aria-hidden="true">♂</b><small>Chłopiec</small></span></label></fieldset><label class="vu-intro-name">Jak masz na imię?<input name="name" maxlength="60" autocomplete="given-name" required placeholder="Twoje imię"></label><small>Dane zostaną tylko na tym urządzeniu. Kopię JSON zapiszesz w Plikach.</small><p role="alert"></p><button type="submit" class="vu-primary"'+(!vitaup.ready?' disabled':'')+'>Dalej →</button></form></main><footer><p class="vu-intro-step">Krok 1 z 2 · Wybierz profil</p></footer></div>';
+  return '<div class="vu-onboard"><main><img class="vu-onboard-logo" src="icons/icon-512.png" alt="VitaUp"><h1>Witaj w <em>VitaUp</em></h1><p>Zdrowe nawyki · Energia · Motywacja</p>'+vuLoginFirst()+'<img class="vu-onboard-people" src="icons/vitaup-onboarding-characters.webp" alt="Rysunkowe postacie dziewczyny i chłopca">'+vuLocalPick()+'<h2>Wybierz profil i wpisz swoje imię</h2><p>aby dopasować aplikację do Ciebie.</p><form id="vitaup-intro"><fieldset><legend>Wybierz profil</legend><label><input type="radio" name="gender" value="Dziewczyna" required><span><b aria-hidden="true">♀</b><small>Dziewczyna</small></span></label><label><input type="radio" name="gender" value="Chłopiec" required><span><b aria-hidden="true">♂</b><small>Chłopiec</small></span></label></fieldset><label class="vu-intro-name">Jak masz na imię?<input name="name" maxlength="60" autocomplete="given-name" required placeholder="Twoje imię"></label><small>Dane zostaną tylko na tym urządzeniu. Kopię JSON zapiszesz w Plikach.</small><p role="alert"></p><button type="submit" class="vu-primary"'+(!vitaup.ready?' disabled':'')+'>Dalej →</button></form>'+vuAccountLinks()+'</main><footer><p class="vu-intro-step">Krok 1 z 2 · Wybierz profil</p></footer></div>';
 }
 function vuLocalSettings(){const html=vuLocalSettingsRaw();return typeof ZdsI18n!=='undefined'&&ZdsI18n.lang()==='en'?ZdsI18n.fragment(html):html;}
 function vuLocalSettingsRaw(){

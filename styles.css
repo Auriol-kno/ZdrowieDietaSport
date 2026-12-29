@@ -2688,13 +2688,12 @@ html[data-theme] body.vitaup-shell .vu-tints .chip[aria-pressed="true"]{backgrou
 .vitaup-shell .vu-app button.vu-next.due{background:var(--vu-accent);color:var(--vu-accent-ink);}.vu-next.due>b{color:inherit;}.vu-next.due .vu-next-bar{display:none;}
 
 /* 29.12 · konto i profile na ekranie startowym */
-.vu-account-card,.vu-local-pick{width:min(100%,400px);box-sizing:border-box;margin:16px auto 0;padding:16px;border-radius:22px;background:#F7F9FB;position:relative;text-align:left;}
-.vu-onboard .vu-account-card h2,.vu-onboard .vu-local-pick h2{margin:0 0 4px;font-size:18px;text-align:left;}.vu-onboard .vu-account-card p{margin:0 0 12px;font-size:15px;text-align:left;max-width:none;}
-.vu-account-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;}.vu-onboard .vu-account-card button.vu-login-first{width:100%;margin:0;min-height:52px;padding:8px 10px;}.vu-onboard .vu-account-card p+button.vu-login-first{margin-bottom:10px;}
+.vu-local-pick{width:min(100%,400px);box-sizing:border-box;margin:16px auto 20px;padding:16px;border-radius:22px;background:#F7F9FB;position:relative;text-align:left;}
+.vu-onboard .vu-local-pick h2{margin:0 0 4px;font-size:18px;text-align:left;}
+.vu-account-links{display:grid;gap:4px;width:min(100%,400px);margin:18px auto 0;}.vu-onboard .vu-account-links button.vu-retry-other{margin:0 auto;}
 .vu-onboard button.vu-login-second{width:100%;min-height:52px;margin:0;padding:8px 10px;border:2px solid #1d2b0d;border-radius:16px;background:transparent;box-shadow:none;color:#1F2A37;font:inherit;font-size:16px;font-weight:750;}
 .vu-onboard .vu-local-pick button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin:8px 0 0;padding:8px 14px;border:0;border-radius:16px;background:#fff;box-shadow:none;color:#1F2A37;font:inherit;font-size:16px;text-align:left;}
 .vu-local-pick button i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#C4EC3A;color:#18200A;font-style:normal;font-weight:800;}.vu-local-pick button strong{flex:1;min-width:0;overflow-wrap:anywhere;}.vu-local-pick button span{font-size:15px;font-weight:700;color:#3F7F12;}
 .vu-onboard-login input[name=name]{width:100%;box-sizing:border-box;min-height:52px;border:1px solid #8b97a5;border-radius:16px;padding:0 14px;background:#fff;color:#1F2A37;font:inherit;font-size:16px;font-weight:500;}
 .vu-onboard-login form small{font-size:13px;font-weight:500;}.vu-login-other{display:grid;gap:8px;width:min(100%,400px);margin:22px auto 0;}.vu-login-other span{font-size:15px;}
 .vu-account-set{display:grid;gap:10px;margin:0 0 16px;padding:18px 16px;border-radius:24px;background:var(--vu-surface);color:var(--vu-ink);}.vu-account-set h2{margin:0;font-size:19px;}.vu-account-set p{margin:0 0 4px;font-size:15px;color:var(--vu-muted);}
-.vu-onboard .vu-account-two button{font-size:15px!important;padding:8px 4px!important;white-space:nowrap;}@media(max-width:359px){.vu-account-two{grid-template-columns:1fr;}}

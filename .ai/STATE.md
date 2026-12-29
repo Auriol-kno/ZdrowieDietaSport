@@ -1,7 +1,7 @@
 # STATE – stan projektu
 
 ## 29.12.2026 · TestFlight 1237
-- Ekran startowy: karta „Konto VitaUp” z przyciskami „Utwórz konto” i „Zaloguj się”, niżej osobno profil bez konta. Rejestracja ma ten sam wygląd co logowanie i pole „Twoje imię”. W ustawieniach profilu bez konta na górze: „Utwórz konto”, „Zaloguj się na konto”, „Zmień lub dodaj profil”.
+- Ekran startowy: góra bez zmian, a pod wyborem profilu zawsze „Utwórz konto” i „Zaloguj się na inne konto” (decyzja właściciela). Rejestracja ma ten sam wygląd co logowanie i pole „Twoje imię”. W ustawieniach profilu bez konta na górze: „Utwórz konto”, „Zaloguj się na konto”, „Zmień lub dodaj profil”.
 - Błąd: nowe imię na ekranie startowym otwierało stary profil z telefonu. Teraz zakłada osobny profil, a poprzedni zostaje na liście „Na tym telefonie” ze wszystkimi wpisami, snem i kolorami (`vuLocalSwap`, klucz `vitaup.local.more.v1`, do 6 profili).
 - Odświeżenie ekranu startowego nie kasuje wpisywanego tekstu (`vuGatePaint`). Rejestracja zajętym adresem mówi, że konto już istnieje, zamiast odsyłać do skrzynki.
 - Cache `zds-v138`.
