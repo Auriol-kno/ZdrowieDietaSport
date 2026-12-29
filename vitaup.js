@@ -149,7 +149,7 @@ function vuSection(key,title,body){
   return `<details class="vu-section" data-section="${key}"><summary>${vuT(title)}</summary><div class="vu-section-body">${body}</div></details>`;
 }
 function vuSoundSettings(){
-  return vuSection('sounds','Dźwięki i przypomnienia',vuAlerts())+vuRingEntry();
+  return vuSection('sounds','Dźwięki i przypomnienia',vuAlerts())+vuTintEntry()+vuRingEntry();
 }
 function vitaupSettings(){
   const scope=JSON.stringify([state.meId,cur().id,parent,parent?setTab:'',vitaup.local]);
@@ -423,7 +423,7 @@ async function vitaupInit() {
   document.addEventListener('visibilitychange', refresh);
   window.addEventListener('online', () => { ZdsSync.resumeAuth?.(true); retryLoad(); if (vitaup.connected && !vitaup.local && !vitaup.demo) void vuFlushPending(); });
   setInterval(refresh, 60_000);
-  setInterval(()=>{if(!vitaup.connected||!vitaup.local||tab!=='dzis'||vu.page!=='home'||journalKey()!==dayKey())return;const el=document.querySelector('.vu-next');if(el)el.innerHTML=nextMealCard(day());},30000);
+  setInterval(vuNextTick,30000);
   if(vitaup.local)return;
   try {
     if (ZdsSync.enabled()) vitaup.deviceKey = await ZdsSync.vitaUpChildSession();
@@ -564,17 +564,27 @@ function vuWeek(){
 }
 
 // ZDS nie przekazuje płci. Kolor można wybrać na urządzeniu osobno dla każdego profilu.
-function vuAccentKey(){return 'vitaup.tint.'+cur().id;}
-const VU_TINTS=[['graf','Grafit'],['blue','Błękit'],['rose','Popielaty róż']];
+function vuAccentKey(){return 'vitaup.tint.'+state.meId;}
+const VU_TINTS=[['lime','Limonka'],['graf','Grafit'],['blue','Błękit'],['rose','Popielaty róż']];
+// Limonka to wygląd profilu bez konta. Profil dorosłego w rodzinie zaczyna od grafitu, żeby nie mylił się z dzieckiem.
+const vuTints=()=>vitaup.local?VU_TINTS:VU_TINTS.slice(1);
+const vuTintMe=()=>{const m=!vitaup.deviceKey&&state.meId?state.profiles.find(p=>p.id===state.meId):null;return !!m&&m.role!=='dziecko';};
 function vuAccent(){
-  try{const saved=localStorage.getItem(vuAccentKey());if(VU_TINTS.some(([k])=>k===saved))return saved;}catch{}
-  return 'graf';
+  try{const saved=localStorage.getItem(vuAccentKey());if(vuTints().some(([k])=>k===saved))return saved;}catch{}
+  return vuTints()[0][0];
 }
+// Paleta całego ekranu: '' zostawia zwykły wygląd VitaUp.
+function vuTintNow(){
+  if(tab==='dzis'&&typeof vuOwn==='function'&&vuOwn())return vuAccent();
+  return vitaup.local&&vuTintMe()&&vuAccent()!=='lime'?vuAccent():'';
+}
+function vuTintChips(){const now=vuAccent();return `<div class="chips vu-tints" role="group" aria-label="${vuT('Kolor aplikacji')}">${vuTints().map(([v,l])=>`<button type="button" class="chip" data-vu="accent" data-color="${v}" aria-pressed="${v===now}"><i class="vu-tint-${v}" aria-hidden="true"></i>${vuT(l)}</button>`).join('')}</div>`;}
+const vuTintEntry=()=>vuTintMe()?vuSection('tint','Kolor aplikacji',`<section class="card"><p>${vuT(vitaup.local?'Zmienia tło, przyciski i nagłówek. Kolory ślimaka ustawisz osobno.':'Zmienia tło, przyciski i nagłówek w „Mój dzień”. Kolory ślimaka ustawisz osobno.')}</p>${vuTintChips()}</section>`):'';
 /* Nagłówek osobistego profilu: ciemny, z plakietką „Mój profil”, żeby nie pomylić go z widokiem dziecka. */
 function vuPersonal(){
   const accent=vuAccent(),name=cur().nick||cur().name,kid=parent&&vuOwnDay()&&kidOf();
   return `<section class="vu-personal ${accent}"><div class="vu-personal-top"><button type="button" class="vu-personal-chip" data-vu="accent" aria-expanded="${!!vu.colors}" aria-label="${vuT('Mój profil')}. ${vuT('Zmień kolor')}">${vuT('Mój profil')}</button>${kid?`<button type="button" class="vu-personal-kid" data-action="parent-toggle">${vuT('Dziennik')}: ${esc(pName(kid))}</button>`:''}</div>
-    <strong>${vuT('Hej')}, <b>${esc(name)}!</b></strong><small>${esc(vuFormatDate(journalKey()))}</small></section>${vu.colors?`<div class="chips">${VU_TINTS.map(([v,l])=>`<button type="button" class="chip" data-vu="accent" data-color="${v}" aria-pressed="${v===accent}">${vuT(l)}</button>`).join('')}</div>`:''}`;
+    <strong>${vuT('Hej')}, <b>${esc(name)}!</b></strong><small>${esc(vuFormatDate(journalKey()))}</small></section>${vu.colors?vuTintChips():''}`;
 }
 /* Skrót z widoku dziecka do własnego dnia i wybór ekranu startowego na tym telefonie. */
 const VU_START_KEY='vitaup.start.own';
@@ -662,6 +672,25 @@ function vuStreakChip(n){
   return `<span class="vu-streak${n?' on':''}">${vuIcon('flame')}${n?(vuEn()?`${n}-day streak`:`${n} ${n===1?'dzień':'dni'} z rzędu`):vuT('Zacznij serię')}</span>`;
 }
 
+/* Pasek „za ile następny posiłek”: nad ślimakiem na każdym koncie, odświeżany co 30 s. Ten sam opis dostaje ekran Swift. */
+function vuNextInfo(d){
+  if(journalKey()!==dayKey())return null;
+  const x=nextMealInfo(d),hm=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`,name=tr(x.next.n);
+  if(x.end)return {title:tr(x.all?'Na dziś wszystko zjedzone':'Posiłki na dziś za nami'),time:`${tr('jutro')} ${hm(x.next.at)}`,f:1,state:'end'};
+  if(x.due)return {title:`${tr('Czas na:')} ${name.toLowerCase()}`,time:`${tr('od')} ${hm(x.next.at)}`,f:1,state:'due'};
+  return {title:`${name} ${tr('za')} ${fmtLeft(x.left)}`,time:hm(x.next.at),f:Math.max(0,Math.min(1,x.pct/100)),state:''};
+}
+function vuNextBar(d){
+  const x=vuNextInfo(d);if(!x)return '';
+  return `<button type="button" class="vu-next${x.state?' '+x.state:''}" data-vu="page" data-page="food">${vuIcon('food')}<span><strong>${esc(x.title)}</strong><i class="vu-next-bar" aria-hidden="true"><i style="width:${(x.f*100).toFixed(1)}%"></i></i></span><b>${esc(x.time)}</b></button>`;
+}
+function vuNextTick(){
+  if(!vitaup.connected||tab!=='dzis'||vu.page!=='home'||(parent&&!vuOwnDay())||journalKey()!==dayKey())return;
+  const el=document.querySelector('.vu-next');if(!el)return;
+  const box=document.createElement('div');box.innerHTML=vuNextBar(day());if(box.firstElementChild)vuMorph(el,box.firstElementChild);
+  vuNatSync();
+}
+
 function vuHome(){
   const d=day(), count=vuCount(d),water=vuWater(d),minutes=vuMinutes(d), moveGoal=vuMoveGoal();
   const recent=d.activities?.at(-1)?.name;
@@ -675,12 +704,11 @@ function vuHome(){
   const writable=vuWritable();
   const hero=progress?`<button type="button" class="vu-hero-coin${progress.good?' earned':''}" data-vu="page" data-page="club"><span class="vu-hero-top"><small>${progress.good?'MONETA ZDOBYTA':'MONETA DNIA'}</small>${vuStreakChip(streak)}</span><span class="vu-hero-main"><i class="vu-coin vu-coin-big ${progress.good?'earned':''}" aria-hidden="true">${!vuOwnDay()&&Number(rw().perDay)>0?`${esc(String(rw().perDay))}<small>★</small>`:'★'}</i><span><strong>${progress.good?'Brawo! Dzień zaliczony':remaining.length===1?'Jeszcze 1 krok do monety':remaining.length&&vuEn()?`${remaining.length} steps left to the coin`:remaining.length?`Jeszcze ${remaining.length} ${remaining.length<5?'kroki':'kroków'} do monety`:'Zdobądź monetę za ten dzień'}</strong><em>${progress.good?'Moneta jest w Twojej kolekcji · zobacz Klub':remaining.slice(0,2).map(s=>esc(s.miss)).join(' · ')}</em></span></span><span class="vu-steps">${progress.steps.map(s=>`<i class="${s.ok?'ok':''}">${s.ok?vuIcon('check'):''}${esc(s.label)}</i>`).join('')}</span></button>`:'';
   const quick=writable?`<section class="vu-quick" aria-label="${vuT('Szybkie dodawanie')}"><button type="button" data-vu="page" data-page="add-meal"><i class="vu-q-food">${vuIcon('plus')}</i>${vuT('Posiłek')}</button><button type="button" data-vu="water" data-delta="1"><i class="vu-q-water">+1</i>${vuT('Woda')}</button><button type="button" data-vu="page" data-page="move"><i class="vu-q-move">${vuIcon('plus')}</i>${vuT('Ruch')}</button><button type="button" data-vu="page" data-page="sleep"><i class="vu-q-sleep">☾</i>${vuT('Sen')}</button></section>`:'';
-  return vuHeader(`${tr('Hej')}, ${name}!`,progress?.good?'Twój dzień zaliczony. Tak trzymaj!':'Twój dzień. Twój rytm.')+(vu.bubbleOpen?vuMealBubble():'')+vuTrEntry()+vuDayRings(d)+vuTrRest()+(vuOwnPl()?vuKiHome()+vuLvUpCard()+vuWordCard():'')+(vuOwnPl()&&vuKiData().cur?'':vuMotEntry())+hero+
+  return vuHeader(`${tr('Hej')}, ${name}!`,progress?.good?'Twój dzień zaliczony. Tak trzymaj!':'Twój dzień. Twój rytm.')+(vu.bubbleOpen?vuMealBubble():'')+vuNextBar(d)+vuTrEntry()+vuDayRings(d)+vuTrRest()+(vuOwnPl()?vuKiHome()+vuLvUpCard()+vuWordCard():'')+(vuOwnPl()&&vuKiData().cur?'':vuMotEntry())+hero+
     quick+
     `<button type="button" class="vu-challenge${ch.done?' done':''}" data-vu="page" data-page="${vuOwnPl()?'water':'club'}"><span><small>WYZWANIE TYGODNIA</small><strong>${vuT(ch.title)}</strong></span><b>${ch.n}/${ch.goal}</b></button>`+
     (vuOwnPl()?`<button type="button" class="vu-week-card" data-vu="page" data-page="progress">${vuIcon('calendar')}<span><strong>Twój tydzień</strong><small>Dobre dni: ${vuWeekDays().filter(k=>k<=dayKey()&&vuGoodDay(k)).length} z 7</small></span>${vuIcon('chevron','vu-arrow')}</button>`:'')+
     (vuRewardsOn()?`<button type="button" class="vu-week-card" data-vu="page" data-page="progress">${vuIcon('bolt')}<span><strong>Twój tydzień</strong><small>${vuEn()?`${week} ${week===1?'day':'days'} with a coin · see the recap`:`${week} ${week===1?'dzień':'dni'} z monetą · zobacz podsumowanie`}</small></span>${vuIcon('chevron','vu-arrow')}</button>`:'')+
-    (journalKey()===dayKey()?`<section class="vu-next">${nextMealCard(d)}</section>`:'')+
     `<div class="vu-stack">${vuPage('timer','Licznik treningowy','clock',tr('Stoper · timer · interwały'))}${vuPage('move','Ruch','move',minutes?`${recent||tr('Aktywność')} · ${minutes} min`:tr('Co dzisiaj robiłeś?'))}${vuPage('plan','Plan dnia','calendar')}</div>`;
 }
 
@@ -1110,10 +1138,9 @@ function vitaupSportClick(t){
       !['resolve','filter','sport','act-pick','act-own','act-min','act-del','meal','toggle-meal','dish-add','dish-del','water','clear-water','remove-meal','remove-photo','edit-meal','edit-activity','edit-drink','remove-activity','remove-drink','propose'].includes(action)))return;
 
   }
-  if(action==='accent'&&cur().id===state.meId&&cur().role!=='dziecko'){
-    if(VU_TINTS.some(([k])=>k===t.dataset.color)){
+  if(action==='accent'&&vuTintMe()){
+    if(vuTints().some(([k])=>k===t.dataset.color)){
       try{localStorage.setItem(vuAccentKey(),t.dataset.color);}catch{vu.notice='Nie udało się zapisać koloru.';}
-      vu.colors=false;
     }else vu.colors=!vu.colors;
     return render();
   }
@@ -1819,14 +1846,29 @@ function vuWalletBtn(){
   return `<button type="button" class="vu-wallet" data-vu="page" data-page="club" aria-label="${vuT('Skarbonka')}: ${esc(lbl)}"><i class="vu-coin-mini" aria-hidden="true">★</i><strong>${esc(lbl)}</strong></button>`;
 }
 /* Pierścienie R2: tor zaczyna się poziomo po lewej (etykieta), dalej łuk 270° zgodnie ze wskazówkami zegara. */
+const VU_ARC={x:214,y:186};
+const vuArcD=r=>`M 22 ${(VU_ARC.y-r).toFixed(1)} H ${VU_ARC.x} A ${r.toFixed(1)} ${r.toFixed(1)} 0 1 1 ${(VU_ARC.x-r).toFixed(1)} ${VU_ARC.y}`;
+// Jak w Docku i w Swift (RingLayout): tor pod palcem rośnie, dalsze się zwężają, razem zajmują tyle samo miejsca.
+function vuArcSizes(n,focus=null){
+  const five=n>4,radii=five?[162,135,108,81,54]:[160,126,92,58],width=five?23:28;
+  if(focus===null)return radii.map(r=>({r,w:width}));
+  const step=radii[0]-radii[1],raw=radii.map((_,i)=>.78+.82*Math.exp(-((i-focus)**2)/.9)),unit=step*radii.length/raw.reduce((a,b)=>a+b,0);
+  let edge=radii[0]+step/2;
+  return raw.map(p=>{const slot=p*unit;edge-=slot;return {r:edge+slot/2,w:slot*width/step};});
+}
+const vuArcDist=(x,y)=>x<VU_ARC.x&&y<VU_ARC.y?VU_ARC.y-y:Math.hypot(x-VU_ARC.x,y-VU_ARC.y);
+// Numer toru pod palcem w układzie 390 × 372, także między torami; poza ślimakiem null.
+function vuArcAt(n,x,y){
+  const s=vuArcSizes(n),v=(s[0].r-vuArcDist(x,y))/(s[0].r-s[1].r);
+  return v>-.8&&v<n-.4?Math.min(n-1,Math.max(0,v)):null;
+}
 function vuArcs(vals,score){
-  const five=vals.length>4,cx=214,cy=186,sw=five?23:28,radii=five?[162,135,108,81,54]:[160,126,92,58];
-  const path=r=>`M 22 ${cy-r} H ${cx} A ${r} ${r} 0 1 1 ${(cx-r).toFixed(1)} ${cy}`;
+  const pick=vals.findIndex(v=>v.key===vu.arc),sizes=vuArcSizes(vals.length,pick<0?null:pick),cx=VU_ARC.x,cy=VU_ARC.y;
   let s='';
   vals.forEach((v,i)=>{
-    const r=radii[i],line=cx-22,total=line+1.5*Math.PI*r,f=Math.max(0,Math.min(1,v.f)),done=f*total;
+    const {r,w}=sizes[i],line=cx-22,total=line+1.5*Math.PI*r,f=Math.max(0,Math.min(1,v.f)),done=f*total,d=vuArcD(r),sw=w.toFixed(1),y=(cy-r+5).toFixed(1);
     const lab=done>=104?' on':'',val=done>=line-4?' on':'';
-    s+=`<g class="vu-arc vu-arc-${v.key}${vu.arc===v.key?' on':''}" data-vu-arc="${v.page}"><path d="${path(r)}" class="vu-arc-track" stroke-width="${sw}"/><path d="${path(r)}" class="vu-arc-fill${f>0?'':' zero'}" pathLength="1000" stroke-dasharray="${(f*1000).toFixed(0)} 1000" stroke-width="${sw}"/><text x="36" y="${cy-r+5}" class="vu-arc-label${lab}">${esc(tr(v.label).toUpperCase())}</text><text x="${cx-10}" y="${cy-r+5}" text-anchor="end" class="vu-arc-value${val}">${esc(v.value)}</text></g>`;
+    s+=`<g class="vu-arc vu-arc-${v.key}${pick===i?' on':''}" data-vu-arc="${v.page}"><path d="${d}" class="vu-arc-track" stroke-width="${sw}"/><path d="${d}" class="vu-arc-fill${f>0?'':' zero'}" pathLength="1000" stroke-dasharray="${(f*1000).toFixed(0)} 1000" stroke-width="${sw}"/><text x="36" y="${y}" class="vu-arc-label${lab}">${esc(tr(v.label).toUpperCase())}</text><text x="${cx-10}" y="${y}" text-anchor="end" class="vu-arc-value${val}">${esc(v.value)}</text></g>`;
   });
   return `<svg class="vu-arcs" viewBox="0 0 390 372" aria-hidden="true">${s}</svg>`;
 }
@@ -1860,7 +1902,7 @@ function vuDayRings(d){
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click',e=>{
   const g=e.target?.closest?.('[data-vu-arc]');
   if(g&&vu.page==='colors'){vu.ring=[...g.classList].map(x=>x.slice(7)).find(k=>VU_RING_KEYS.includes(k))||vu.ring;return render();}
-  if(g&&typeof VITAUP!=='undefined'&&VITAUP&&vitaup.connected&&(!parent||vuOwnDay())){const k=[...g.classList].map(x=>x.slice(7)).find(x=>VU_RING_KEYS.includes(x));if(vu.arc===k)return vuGo(g.dataset.vuArc);vu.arc=k;render();}
+  const svg=e.target?.closest?.('.vu-wheel .vu-arcs');if(svg)vuArcTap(svg,e);
 });
 
 /* Mój sen: tarcza 24 h, godziny ustawia użytkownik, zapis tylko na urządzeniu. */

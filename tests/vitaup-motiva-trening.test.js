@@ -18,7 +18,7 @@ const sandbox={console,Date:FakeDate,Set,Map,Math,Number,Array,Object,String,Int
   kidOf:()=>sandbox.state.profiles[0],photosOf:()=>[],
   day:(iso=NOW.slice(0,10),p='tata')=>sandbox.state.days[iso+'|'+p]||=({meals:{},water:0}),
   ZdsRecipes:{dayAfter:(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE');}},
-  render(){},setInterval:()=>0,clearInterval:()=>{},gearBtn:()=>'',syncBtn:()=>'',nextMealCard:()=>'',
+  render(){},setInterval:()=>0,clearInterval:()=>{},gearBtn:()=>'',syncBtn:()=>'',nextMealInfo:()=>({next:{k:'x',n:'Obiad',at:810},left:80,pct:50}),fmtLeft:m=>m+' min',nextMealCard:()=>'',
   iHtml:(p,...v)=>p.reduce((a,x,i)=>a+x+(i<v.length?v[i]:''),''),iMessage:(p,...v)=>p.reduce((a,x,i)=>a+x+(i<v.length?v[i]:''),''),
 };
 sandbox.globalThis=sandbox;vm.createContext(sandbox);
@@ -207,6 +207,17 @@ assert.equal(run('vuRingInk("#112233")'),'#FFFFFF');assert.equal(run('vuRingInk(
 /* ---- 28.12 (3): dotknięcie ślimaka tylko wybiera, otwiera przycisk ---- */
 run('state.current="tata";vu.arc=null');assert.doesNotMatch(run('vuHome()'),/vu-arc-open/);
 run('vu.arc="water"');assert.match(run('vuHome()'),/vu-arc-open" data-vu="page" data-page="water"/);run('vu.arc=null');
+// 29.12: tor pod palcem liczony z miejsca dotknięcia, wybrany rośnie, a całość zajmuje tyle samo miejsca.
+assert.equal(run('Math.round(vuArcAt(4,100,60))'),1);assert.equal(run('Math.round(vuArcAt(5,214,132))'),4);assert.equal(run('vuArcAt(4,214,186)'),null);assert.equal(run('vuArcAt(4,10,370)'),null);
+assert.ok(run('(()=>{const s=vuArcSizes(5,2);return s[2].w>s[1].w&&s[1].w>s[0].w&&s.every((x,i)=>!i||s[i-1].r-s[i-1].w/2>=x.r+x.w/2);})()'),'tory nie nachodzą na siebie');
+// Kolor aplikacji: bez konta zaczyna od limonki i zmienia cały ekran, dziecko w rodzinie go nie ma.
+run('var keepTint=[vitaup.local,state.current,tab];vitaup.local=true;tab="dzis";localStorage.removeItem(vuAccentKey())');
+assert.equal(run('vuAccent()+"|"+vuTintNow()'),'lime|');run('vitaupSportClick({dataset:{vu:"accent",color:"blue"}})');assert.equal(run('vuTintNow()'),'blue');
+run('tab="profile"');assert.equal(run('vuTintNow()'),'blue','także w ustawieniach');run('localStorage.removeItem(vuAccentKey());[vitaup.local,state.current,tab]=keepTint');
+assert.equal(run('vuTints().length'),3);
+// Pasek następnego posiłku: na każdym koncie nad ślimakiem, nie tylko na dole ekranu.
+run('var keepMeal=[parent,state.current]');for(const who of ['kid','tata']){run(`state.current="${who}";parent=${who==="tata"}`);const h=run('vuHome()');assert.ok(h.indexOf('class="vu-next')>0&&h.indexOf('class="vu-next')<h.indexOf('class="vu-rings"'),who+': pasek nad ślimakiem');}
+run('[parent,state.current]=keepMeal');
 assert.match(run('vuSoundSettings()'),/data-section="sounds"[\s\S]*data-section="ringcolors"/);
 
 /* ---- 28.12 (4): jednorazowa aktywność z wybranego dnia ---- */

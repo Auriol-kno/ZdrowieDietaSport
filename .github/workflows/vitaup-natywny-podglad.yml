@@ -20,7 +20,7 @@ concurrency:
 jobs:
   podglad:
     runs-on: macos-26-intel
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -35,6 +35,28 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO build | grep -E "error:|warning: .*VitaUpNative|BUILD" || exit 1
           test -d "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+      - name: Test dotyku na symulatorze
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available --json | jq -er '[.devices | to_entries[] | select(.key | contains(".iOS-")) | .value[] | select(.name | startswith("iPhone")) | .udid][0]')
+          xcrun simctl boot "$device" || true
+          xcrun simctl bootstatus "$device" -b
+          mkdir -p "$RUNNER_TEMP/out"
+          app="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl uninstall "$device" pl.knoflow.vitaup || true
+          xcrun simctl install "$device" "$app"
+          gem list -i '^xcodeproj$' || sudo gem install xcodeproj -N
+          cd tools/ios-dotyk && ruby projekt.rb
+          wynik=0
+          xcodebuild test -project Dotyk.xcodeproj -scheme Dotyk -destination "id=$device" -derivedDataPath "$RUNNER_TEMP/dotyk" \
+            -resultBundlePath "$RUNNER_TEMP/dotyk.xcresult" > "$RUNNER_TEMP/dotyk.log" 2>&1 || wynik=$?
+          grep -E "error:|Test Case|TEST (SUCC|FAIL)|BUILD" "$RUNNER_TEMP/dotyk.log" | tail -40 || true
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/dotyk.xcresult" --output-path "$RUNNER_TEMP/zal" || true
+          jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' "$RUNNER_TEMP/zal/manifest.json" | while IFS=$'\t' read -r f n; do
+            case "$n" in [0-9]-*) cp "$RUNNER_TEMP/zal/$f" "$RUNNER_TEMP/out/dotyk-${n%%_*}.png";; esac
+          done || true
+          [ $wynik -eq 0 ] || echo "::error::Test dotyku nie przeszedł"
+          echo "DOTYK=$wynik" >> "$GITHUB_ENV"
       - name: Zrzuty z symulatora
         run: |
           set -euo pipefail
@@ -81,3 +103,5 @@ jobs:
           git diff --cached --quiet && exit 0
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Aktualizuj podgląd ekranu Swift'
           git checkout -q -- . && git pull -q --rebase && git push
+      - name: Wynik testu dotyku
+        run: exit "${DOTYK:-0}"

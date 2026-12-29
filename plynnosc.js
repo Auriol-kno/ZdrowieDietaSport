@@ -49,7 +49,66 @@ function vuPaint(view,html){
     view.replaceChildren(...box.childNodes);
     if(vuPaint.key&&view.animate&&!vuCalm())view.animate([{opacity:.2},{opacity:1}],{duration:150,easing:'ease-out'});
   }
-  vuPaint.key=key;
+  vuPaint.key=key;vuArcBind(view);
+}
+
+/* ---------- ślimak pod palcem ----------
+   Tak samo jak w Swift: dotknięcie powiększa tor, drugie otwiera dział, przytrzymanie powiększa kolejne tory pod palcem.
+   Numer toru liczymy z miejsca dotknięcia, a nie z klikniętej linii, bo iPhone nie zawsze zgłasza kliknięcie w tor SVG. */
+const vuArcOn=()=>vitaup.connected&&vu.page==='home'&&(!parent||vuOwnDay());
+const vuArcKeys=svg=>[...svg.querySelectorAll('.vu-arc')].map(g=>VU_RING_KEYS.find(k=>g.classList.contains('vu-arc-'+k)));
+function vuArcPoint(svg,p){const b=svg.getBoundingClientRect(),k=390/b.width;return [(p.clientX-b.left)*k,(p.clientY-b.top)*k];}
+function vuArcApply(svg,sizes){
+  svg.querySelectorAll('.vu-arc').forEach((g,i)=>{const {r,w}=sizes[i],d=vuArcD(r);
+    g.querySelectorAll('path').forEach(p=>{p.setAttribute('d',d);p.setAttribute('stroke-width',w.toFixed(1));});
+    g.querySelectorAll('text').forEach(t=>t.setAttribute('y',(VU_ARC.y-r+5).toFixed(1)));});
+}
+// Sprężyna od tego, co widać, do nowego układu.
+function vuArcMove(svg,to,from){
+  const m=svg.vuMove||(svg.vuMove={});m.to=to;if(from||!m.now)m.now=(from||to).map(x=>({...x,vr:0,vw:0}));
+  if(vuCalm()){m.now=null;return vuArcApply(svg,to);}
+  vuArcApply(svg,m.now);if(m.raf)return;
+  let last=0;const step=t=>{
+    if(!svg.isConnected){m.raf=0;m.now=null;return;}
+    const n=Math.max(1,Math.min(4,Math.round((t-(last||t-16))/16)));last=t;let still=true;
+    for(let j=0;j<n;j+=1)m.now.forEach((x,i)=>{x.vr=(x.vr+(m.to[i].r-x.r)*.16)*.7;x.vw=(x.vw+(m.to[i].w-x.w)*.16)*.7;x.r+=x.vr;x.w+=x.vw;});
+    m.now.forEach((x,i)=>{if(Math.abs(m.to[i].r-x.r)+Math.abs(m.to[i].w-x.w)+Math.abs(x.vr)+Math.abs(x.vw)>.06)still=false;});
+    if(still){m.raf=0;m.now=null;return vuArcApply(svg,m.to);}
+    vuArcApply(svg,m.now);m.raf=requestAnimationFrame(step);
+  };
+  m.raf=requestAnimationFrame(step);
+}
+function vuArcPick(svg,key){
+  const keys=vuArcKeys(svg),i=keys.indexOf(key),old=keys.indexOf(vu.arc),from=(svg.vuMove?.now||vuArcSizes(keys.length,old<0?null:old)).map(x=>({r:x.r,w:x.w}));
+  vu.arc=i<0?null:key;render();
+  const now=document.querySelector('.vu-wheel .vu-arcs');if(now)vuArcMove(now,vuArcSizes(keys.length,i<0?null:i),from);
+}
+function vuArcTap(svg,p){
+  if(!vuArcOn())return;
+  const keys=vuArcKeys(svg),[x,y]=vuArcPoint(svg,p),old=keys.indexOf(vu.arc);
+  if(old>=0){const s=vuArcSizes(keys.length,old)[old];if(Math.abs(vuArcDist(x,y)-s.r)<=s.w/2+2)return vuGo(svg.querySelectorAll('.vu-arc')[old].dataset.vuArc);}
+  const v=vuArcAt(keys.length,x,y);vuArcPick(svg,v===null?null:keys[Math.round(v)]);
+}
+function vuArcBind(view){
+  view.querySelectorAll?.('.vu-wheel .vu-arcs').forEach(svg=>{
+    if(svg.vuBound)return;svg.vuBound=true;let s=null;
+    const slide=p=>{const keys=vuArcKeys(svg),v=vuArcAt(keys.length,...vuArcPoint(svg,p)),i=v===null?-1:Math.round(v);
+      if(i!==s.i){s.i=i;if(i>=0)vuBuzz('tap');svg.querySelectorAll('.vu-arc').forEach((g,n)=>g.classList.toggle('on',n===i));}
+      const old=keys.indexOf(vu.arc);vuArcMove(svg,vuArcSizes(keys.length,v),svg.vuMove?.now?null:vuArcSizes(keys.length,old<0?null:old));};
+    const stop=()=>{if(s)clearTimeout(s.t);s=null;};
+    svg.addEventListener('touchstart',e=>{
+      const held=s?.hold;stop();if(held)return vuArcPick(svg,vu.arc);
+      if(e.touches.length!==1||!vuArcOn())return;const p=e.touches[0];
+      s={x:p.clientX,y:p.clientY,p,i:-2,hold:false,t:setTimeout(()=>{if(s){s.hold=true;slide(s.p);}},300)};
+    },{passive:true});
+    // Zwykłe przesunięcie palca przewija ekran. Dopiero po przytrzymaniu palec prowadzi tory.
+    svg.addEventListener('touchmove',e=>{if(!s)return;const p=e.touches[0];s.p=p;
+      if(s.hold){if(e.cancelable)e.preventDefault();slide(p);}else if(Math.hypot(p.clientX-s.x,p.clientY-s.y)>10)stop();},{passive:false});
+    svg.addEventListener('touchend',e=>{if(!s)return;const {hold,i}=s,p=e.changedTouches[0];stop();if(e.cancelable)e.preventDefault();
+      if(hold)return vuArcPick(svg,vuArcKeys(svg)[i]);vuBuzz('tap');vuArcTap(svg,p);},{passive:false});
+    svg.addEventListener('touchcancel',()=>{const hold=s?.hold;stop();if(hold)vuArcPick(svg,vu.arc);});
+    svg.addEventListener('contextmenu',e=>e.preventDefault());
+  });
 }
 
 /* ---------- dotyk ---------- */
@@ -95,6 +154,7 @@ function vuNatDay(){
     water:vuWater(d),goal:WATER_GOAL,waterAct:acts.push({vu:'water',delta:'1'})-1,
     colors:{bg:v('--own-bg'),card:v('--own-card'),ink:v('--own-ink'),mu:v('--own-mu'),line:v('--own-line'),accent:v('--own-ac'),deep:v('--own-dp'),head:v('--own-hd'),head2:v('--own-hd2'),grow:v('--own-gr')},
     prev:turn('.vu-week-go:not(.next)'),next:turn('.vu-week-go.next'),week,rings:R.vals.map((x,i)=>({key:x.key,label:tr(x.label),value:String(x.value),more:String(R.legend[i][2]),f:Math.max(0,Math.min(1,Number(x.f)||0)),color:v('--rc-'+x.key)||v(ring[x.key])||fall[x.key],act:go(x.page)})),plus,
+    meal:food?null:vuNextInfo(d),
     cards:food?[]:[card('train',vuTrEntry()),card('rest',vuTrRest()),card('grow',vuKiHome()),card('word',vuWordCard())].filter(x=>x&&x.title),
     tabs:[['home','Dziś'],['food','Posiłki'],['quick','Dodaj'],['club','Poziom'],['more','Więcej']].map(([k,l])=>({key:k,label:tr(l),act:go(k)}))};
   vuNatState.acts=acts;return JSON.stringify(day0);

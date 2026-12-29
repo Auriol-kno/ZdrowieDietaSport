@@ -3,6 +3,7 @@ import AVFoundation
 import Capacitor
 import SwiftUI
 import UIKit
+import WebKit
 import UserNotifications
 
 // Dźwięk, głos, wibracje, budziki, wybór godziny oraz „Mój dzień” i „Posiłki” w SwiftUI. Ekran dostaje z aplikacji gotowy opis (JSON)
@@ -575,6 +576,10 @@ struct DayState: Decodable, Equatable {
         let toggle: Int
         let buttons: [Link]
     }
+    struct NextMeal: Decodable, Equatable {
+        let title, time, state: String
+        let f: Double
+    }
     struct Tab: Decodable, Equatable {
         let key, label: String
         let act: Int
@@ -591,6 +596,7 @@ struct DayState: Decodable, Equatable {
     let week: [WeekDay]
     let rings: [Ring]
     let plus: [Plus]
+    let meal: NextMeal?
     let cards: [Card]
     let tabs: [Tab]
 }
@@ -1102,6 +1108,7 @@ struct DayScreen: View {
                     if s.page == "food" {
                         food(s, p)
                     } else {
+                        if let meal = s.meal { nextMeal(meal, s, p) }
                         ForEach(s.cards.filter { $0.key == "train" }, id: \.key) { card($0, p) }
                         rings(s, p)
                         water(s, p)
@@ -1277,6 +1284,38 @@ struct DayScreen: View {
         .accessibilityLabel(label)
     }
 
+    // Za ile następny posiłek. Dotknięcie otwiera „Posiłki”.
+    private func nextMeal(_ m: DayState.NextMeal, _ s: DayState, _ p: Palette) -> some View {
+        let due = m.state == "due"
+        let color = Color(css: s.rings.first { $0.key == "food" }?.color ?? "", 0x45B39D)
+        return Button { model.act(s.rings.first { $0.key == "food" }?.act ?? s.add) } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "fork.knife").font(.system(size: 17, weight: .bold))
+                VStack(alignment: .leading, spacing: 7) {
+                    Text(m.title).font(.system(size: 16, weight: .heavy)).multilineTextAlignment(.leading)
+                    if !due {
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(p.line)
+                                Capsule().fill(color).frame(width: max(6, geo.size.width * min(1, max(0, m.f))))
+                            }
+                        }
+                        .frame(height: 6)
+                    }
+                }
+                Spacer(minLength: 0)
+                Text(m.time).font(.system(size: 15, weight: .bold)).monospacedDigit().foregroundColor(due ? .night : p.mu)
+            }
+            .foregroundColor(due ? .night : p.ink)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .frame(minHeight: 58)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(due ? p.accent : p.card))
+        }
+        .buttonStyle(Press())
+        .accessibilityLabel("\(m.title), \(m.time)")
+    }
+
     private func rings(_ s: DayState, _ p: Palette) -> some View {
         VStack(spacing: 10) {
             // Po wybraniu toru nagłówek zamienia się w przycisk, tuż nad ślimakiem i bez przesuwania ekranu.
@@ -1426,6 +1465,24 @@ struct DayScreen: View {
 // Podgląd na fikcyjnych danych, tylko w kompilacji testowej: uruchomienie z -VitaUpDayPreview jasny|ciemny|plus.
 enum DayPreview {
     static var clock: Bool { UserDefaults.standard.string(forKey: "VitaUpDayPreview") == "zegar" }
+
+    /// Test dotyku: -VitaUpTestProfile imię zakłada profil bez konta przez zwykły formularz startowy.
+    static func startLocal() {
+        guard let name = UserDefaults.standard.string(forKey: "VitaUpTestProfile"), name.allSatisfy({ $0.isLetter }) else { return }
+        func web(_ view: UIView) -> WKWebView? {
+            (view as? WKWebView) ?? view.subviews.lazy.compactMap { web($0) }.first
+        }
+        let step = "(()=>{const f=document.querySelector('#vitaup-intro'),b=document.querySelector('[data-action=vitaup-intro-start]');"
+            + "if(b)b.click();else if(f&&vitaup.ready){f.querySelector('[value=Dziewczyna]').checked=true;f.elements['name'].value='\(name)';f.requestSubmit();}})()"
+        Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { timer in
+            let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap { $0.windows }
+            guard let view = windows.lazy.compactMap({ web($0) }).first else { return }
+            view.evaluateJavaScript(step)
+            view.evaluateJavaScript("vitaup.connected===true") { done, _ in
+                if done as? Bool == true { timer.invalidate() }
+            }
+        }
+    }
 
     static var screen: DayScreen? {
         guard let kind = UserDefaults.standard.string(forKey: "VitaUpDayPreview"),
