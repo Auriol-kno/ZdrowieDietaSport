@@ -51,7 +51,7 @@ jobs:
           wynik=0
           xcodebuild test -project Dotyk.xcodeproj -scheme Dotyk -destination "id=$device" -derivedDataPath "$RUNNER_TEMP/dotyk" \
             -resultBundlePath "$RUNNER_TEMP/dotyk.xcresult" > "$RUNNER_TEMP/dotyk.log" 2>&1 || wynik=$?
-          grep -E "error:|Test Case|TEST (SUCC|FAIL)|BUILD" "$RUNNER_TEMP/dotyk.log" | tail -40 || true
+          grep -E "error:|EKRAN:|Test Case|TEST (SUCC|FAIL)|BUILD" "$RUNNER_TEMP/dotyk.log" | tail -40 || true
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/dotyk.xcresult" --output-path "$RUNNER_TEMP/zal" || true
           jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' "$RUNNER_TEMP/zal/manifest.json" | while IFS=$'\t' read -r f n; do
             case "$n" in [0-9]-*|[0-9][a-z]-*) cp "$RUNNER_TEMP/zal/$f" "$RUNNER_TEMP/out/dotyk-${n%%_*}.png";; esac

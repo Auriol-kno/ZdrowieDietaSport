@@ -26,8 +26,15 @@ final class DotykUITests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(pl)", "-AppleLocale", "pl_PL"]
         app.launch()
         XCTAssertTrue(element("Mam już konto").waitForExistence(timeout: 60), "ekran startowy")
-        element("Mam już konto").tap()
-        XCTAssertTrue(element("Zaloguj się, a telefon").waitForExistence(timeout: 20), "formularz logowania")
+        // Przycisk jest aktywny, gdy aplikacja sprawdzi zapisaną sesję.
+        sleep(6)
+        shot("0b-start")
+        app.buttons["Mam już konto"].firstMatch.tap()
+        let form = app.webViews.secureTextFields.firstMatch.waitForExistence(timeout: 25)
+        shot("0c-formularz")
+        if !form { print("EKRAN: " + app.webViews.staticTexts.allElementsBoundByIndex.prefix(25).map { $0.label }.joined(separator: " | ")) }
+        XCTAssertTrue(form, "formularz logowania")
+        guard form else { return }
         let mail = app.webViews.textFields.firstMatch
         mail.tap()
         sleep(3)
