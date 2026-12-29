@@ -427,6 +427,7 @@ async function vitaupInit() {
   setInterval(refresh, 60_000);
   setInterval(vuNextTick,30000);
   if(vitaup.local)return;
+  await vuLocalRescue();
   try {
     if (ZdsSync.enabled()) vitaup.deviceKey = await ZdsSync.vitaUpChildSession();
     if (vitaup.deviceKey) await vitaupLoad(false);
@@ -1610,6 +1611,10 @@ async function vuLocalSwap(next){
     try{before===null?localStorage.removeItem(VU_MORE):localStorage.setItem(VU_MORE,before);vuLocalExtrasSet(extras);if(raw!==null)localStorage.setItem(VU_LOCAL,raw);}catch(_){ /* dane sprzed zmiany są też w pliku aplikacji */ }
     throw Error('Na telefonie brakuje miejsca na kolejny profil. Dotychczasowy profil jest bez zmian.');
   }
+}
+// iOS potrafi wyczyścić pamięć strony, a plik aplikacji zostaje. Wtedy profil wraca na listę „Na tym telefonie”.
+async function vuLocalRescue(){
+  try{if(!vuNativeStore()||localStorage.getItem(VU_LOCAL))return;const data=await vuLocalRead();if(data)localStorage.setItem(VU_LOCAL,JSON.stringify(data));}catch(e){ /* plik nieczytelny: ekran startowy działa dalej */ }
 }
 const vuLocalName=x=>String(x?.state?.profiles?.[0]?.name||'').trim();
 function vuLocalList(){

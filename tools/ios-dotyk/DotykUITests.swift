@@ -73,10 +73,15 @@ final class DotykUITests: XCTestCase {
         continueAfterFailure = false
         app.launchArguments = ["-AppleLanguages", "(pl)", "-AppleLocale", "pl_PL"]
         app.launch()
-        XCTAssertTrue(element("Hej, Kasia").waitForExistence(timeout: 90), "profil z poprzedniego testu")
+        // Po ponownym uruchomieniu profil otwiera się sam. Jeśli system wyczyścił pamięć strony, czeka na liście.
+        let start = Date()
+        while !element("Co teraz?").exists, !element("Na tym telefonie").exists, Date().timeIntervalSince(start) < 90 { sleep(1) }
+        shot("8-restart")
+        if !element("Co teraz?").exists { element("Kasia").tap() }
+        XCTAssertTrue(element("Co teraz?").waitForExistence(timeout: 10), "profil z poprzedniego testu")
         element("Ustawienia i profile").tap()
         XCTAssertTrue(element("Zmień lub dodaj profil").waitForExistence(timeout: 10), "karta konta w ustawieniach")
-        shot("8-ustawienia")
+        shot("8a-ustawienia")
         element("Zmień lub dodaj profil").tap()
         XCTAssertTrue(element("Na tym telefonie").waitForExistence(timeout: 10), "lista profili")
         XCTAssertTrue(element("Utwórz konto").exists, "Utwórz konto na starcie")
