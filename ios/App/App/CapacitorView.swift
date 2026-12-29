@@ -53,7 +53,7 @@ public final class VitaUpKeychain: CAPPlugin, CAPBridgedPlugin {
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)
         if status == errSecItemNotFound {
-            call.resolve()
+            call.resolve(["value": NSNull()])
         } else if status == errSecSuccess, let data = item as? Data, let value = String(data: data, encoding: .utf8) {
             call.resolve(["value": value])
         } else {
