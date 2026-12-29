@@ -2776,3 +2776,5 @@ html[data-theme] body.vitaup-shell .tabs[data-vu-nav="1"] button.vu-nav-me{color
 html[data-theme] body.vitaup-shell .vu-settings .vu-section-body>.card{margin:0!important;padding:0;border:0!important;border-radius:0;box-shadow:none!important;background:none!important;}
 html[data-theme] body.vitaup-shell [data-section="tint"] .card{display:grid;gap:10px;}html[data-theme] body.vitaup-shell [data-section="tint"] .card>*{margin:0;}html[data-theme] body.vitaup-shell [data-section="tint"] .vu-modes+h3{margin-top:8px;}
 @media(max-width:350px){.vu-personal-kid svg:last-child{display:none;}}
+html[data-theme] .vitaup-shell .vu-personal.lime .vu-personal-chip i{background:#C4EC3A;}
+html[data-theme] .vitaup-shell .vu-personal.lime .vu-personal-chip{background:#ffffff1f!important;color:#fff!important;}

@@ -5,6 +5,8 @@ Wersja 1.5 to największa zmiana od premiery.
 • Aktywność na wybrany dzień dodasz jednym dotknięciem w planie treningów.
 • Posiłek lub ruch zapiszesz razem z dzieckiem.
 • Wybór aktywności na kole, własne aktywności i pomoc na chwile, gdy nic się nie chce.
-• Własne kolory pierścieni i szybki powrót do poprzednich tygodni.
-• Płynniejszy ekran główny, wibracje i czytelniejsze posiłki.
+• Plan posiłków na jutro i kolejne dni prosto z paska dni oraz informacja, za ile następny posiłek.
+• Kolor aplikacji, własne kolory pierścieni i szybki powrót do poprzednich tygodni.
+• Płynniejszy ekran główny na cały telefon, wibracje i czytelniejsze posiłki.
+• Odzyskiwanie hasła kodem z e-maila, kilka profili bez konta i kopia danych w jednym miejscu.
 • Cała aplikacja po polsku i po angielsku.
