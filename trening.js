@@ -175,7 +175,7 @@ function vuTrFinish(kind,min,time,iso=dayKey()){
 /* ---------- widoki ---------- */
 const vuTrBtn=(a,l,c='',x='')=>`<button type="button" class="${c}" data-vu="tr-${a}"${x}>${l}</button>`;
 function vuOwnHead(title,sub){
-  return `<header class="vu-mot-head"><button type="button" class="vu-mot-back" data-vu="page" data-page="home">${vuIcon('chevron','vu-back-ic')}Mój dzień</button><h1>${esc(title)}</h1>${sub||''}</header>`;
+  return `<header class="vu-mot-head"><button type="button" class="vu-mot-back" data-vu="page" data-page="home">${vuIcon('chevron','vu-back-ic')}Dziś</button><h1>${esc(title)}</h1>${sub||''}</header>`;
 }
 function vuTrDoneCard(){
   const x=vuTr.done;if(!x||x.iso!==dayKey())return '';

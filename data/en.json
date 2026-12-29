@@ -3687,7 +3687,7 @@
   "średnio": "on average",
   "„pomogło”": "“helped”",
   "Rysunkowe postacie dziewczyny i chłopca": "Cartoon characters of a girl and a boy",
-  "Otwieraj VitaUp na moim dniu": "Open VitaUp on my day",
+  "Otwieraj VitaUp na moim profilu": "Open VitaUp on my profile",
   "Tylko na tym telefonie. Nie włączaj, jeśli korzysta z niego dziecko.": "On this phone only. Don’t turn it on if a child uses this phone.",
   "Jeden kierunek na 9 tygodni": "One direction for 9 weeks",
   "Samopoczucie i jeden krok dziennie": "How you feel and one step a day",
@@ -3717,7 +3717,7 @@
   "Grafit": "Graphite",
   "Kolor aplikacji": "App colour",
   "Zmienia tło, przyciski i nagłówek. Kolory ślimaka ustawisz osobno.": "Changes the background, buttons and header. Ring colours are set separately.",
-  "Zmienia tło, przyciski i nagłówek w „Mój dzień”. Kolory ślimaka ustawisz osobno.": "Changes the background, buttons and header in “My day”. Ring colours are set separately.",
+  "Zmienia tło, przyciski i nagłówek w Twoim profilu. Kolory ślimaka ustawisz osobno.": "Changes the background, buttons and header in your profile. Ring colours are set separately.",
   "za": "in",
   "Na dziś wszystko zjedzone": "All meals done for today",
   "Na tym telefonie": "On this phone",
@@ -3788,5 +3788,7 @@
   "Zaplanuj posiłki na jutro": "Plan meals for tomorrow",
   "Na dziś, jutro albo dowolny dzień.": "For today, tomorrow or any day.",
   "Dotknij daty, na przykład jutra, i wybierz dania na ten dzień.": "Tap a date, such as tomorrow, and choose dishes for that day.",
-  "Zaplanuj następny dzień": "Plan the next day"
+  "Zaplanuj następny dzień": "Plan the next day",
+  "Profil": "Profile",
+  "Tryb": "Mode"
 }

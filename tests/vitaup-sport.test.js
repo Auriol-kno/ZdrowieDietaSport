@@ -299,3 +299,8 @@ console.log('VitaUp Sport Energy: izolacja zapisu, dziennik, aktywności, woda i
   run('vu.page="home";vitaupSportClick({dataset:{vu:"plan-open",iso:"2026-12-01"}})');assert.equal(run('vu.page'),'home','minionego dnia nie planujemy');
   sandbox.window.ZDS_CONFIG=w;
 }
+
+/* ---- 29.12: przejścia między profilami i tryb w „Kolor aplikacji” ---- */
+assert.match(run('vuModeChips()'),/data-v="blush"[\s\S]*data-v="sport"/);
+assert.doesNotMatch(src,/nat-open|vuNatPref/,'wyłącznik Swift usunięty');
+assert.doesNotMatch(src,/vuT\('Mój dzień'\)/,'link do profilu dorosłego nazywa się „Mój profil”');

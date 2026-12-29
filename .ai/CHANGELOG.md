@@ -4,6 +4,12 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+### 29.12.2026 · TestFlight 1242
+
+- Link do profilu dorosłego: „Mój profil” w kolorze akcentu (widok dziecka, panel rodzica, dolny pasek panelu). W drugą stronę „Profil: imię”, także w Swift.
+- „Kolor aplikacji” ma też tryb Jasny/Ciemny (`vuModeChips`), także w panelu rodzica. U dorosłych zastępuje osobną sekcję „Wygląd”, dziecko ma ją bez zmian.
+- Usunięty przełącznik „Ekrany w Swift”: „Dziś” i „Posiłki” dorosłego na iPhonie są zawsze w Swift. Cache `zds-v143`.
+
 ### 29.12.2026 · TestFlight 1241
 
 - Szary pas na środku ekranu przy przewijaniu (od 1240): tło pod zegarem było elementem `#view` i na iPhonie odklejało się od góry. Teraz należy do `body`; usunięta stara reguła `.vu-own::before`, która je wyłączała.

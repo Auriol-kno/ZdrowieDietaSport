@@ -162,12 +162,8 @@ function vuNatDay(){
   vuNatState.acts=acts;return JSON.stringify(day0);
 }
 function vuNatCan(){return !!vuNat()&&vuOwnPl();}
-// Swift jest domyślny w osobistym profilu. Wybór „Zwykła wersja” pamięta ten telefon.
-const VU_NAT_KEY='vitaup.swift.v1';
-function vuNatPref(){try{return localStorage.getItem(VU_NAT_KEY)!=='0';}catch(e){return true;}}
-function vuNatSetPref(on){try{localStorage.setItem(VU_NAT_KEY,on?'1':'0');}catch(e){}}
-function vuNatWant(){return vuNatCan()&&vuNatPref()&&tab==='dzis'&&['home','food'].includes(vu.page)&&!vu.bubbleOpen&&!document.hidden&&!document.querySelector('.askbg');}
-function vuNatSwitch(){vuNatSetPref(!vuNatPref());return vuNatPref()?vuGo('home'):render();}
+// W osobistym profilu na iPhonie zawsze Swift (dawny wyłącznik usunięty 29.12). Zwykła wersja zostaje dla przeglądarki.
+function vuNatWant(){return vuNatCan()&&tab==='dzis'&&['home','food'].includes(vu.page)&&!vu.bubbleOpen&&!document.hidden&&!document.querySelector('.askbg');}
 // Po każdym odświeżeniu ekran Swift otwiera się, dostaje nowy stan albo zamyka, gdy akcja prowadzi gdzie indziej.
 function vuNatSync(){
   const p=vuNat(),S=vuNatState;if(!p)return;const want=vuNatWant();
