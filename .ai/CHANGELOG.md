@@ -4,6 +4,13 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+### 29.12.2026 · TestFlight 1241
+
+- Szary pas na środku ekranu przy przewijaniu (od 1240): tło pod zegarem było elementem `#view` i na iPhonie odklejało się od góry. Teraz należy do `body`; usunięta stara reguła `.vu-own::before`, która je wyłączała.
+- Planowanie jutra: przyszłe dni w pasku tygodnia (przerywana ramka) otwierają plan posiłków, pod paskiem podpowiedź `vuPlanHint` lub stan planu, w planie przycisk „Zaplanuj następny dzień”. To samo w Swift (`planHint`, `WeekDay.next/plan`).
+- Plan: daty bez nazwy dnia także dla „środa”, wyższe wiersze dań, kalorie w jednej linii.
+- Test symulatora przewija plan posiłków. Cache `zds-v142`.
+
 ### 29.12.2026 · TestFlight 1240
 
 - Naprawiony pusty ekran „Więcej”: druga funkcja `vuMore` (lista profili na telefonie, od 1238) zastępowała pierwszą. Teraz `vuLocalMore`, a `tests/globalne-nazwy.test.js` pilnuje, żeby nazwy globalne się nie powtarzały.

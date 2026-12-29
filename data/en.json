@@ -3781,5 +3781,12 @@
   "To nie jest plik kopii VitaUp.": "This is not a VitaUp backup file.",
   "Plik jest za duży (maks. 20 MB).": "The file is too large (max. 20 MB).",
   "Nieprawidłowa lub nieobsługiwana kopia (wymagany format 1).": "Invalid or unsupported copy (format 1 required).",
-  "Nie ma miejsca na zapis importu. Nic nie wgrano.": "There is no space to save the import. Nothing was loaded."
+  "Nie ma miejsca na zapis importu. Nic nie wgrano.": "There is no space to save the import. Nothing was loaded.",
+  "zaplanuj posiłki": "plan meals",
+  "Plan na jutro, posiłki": "Plan for tomorrow, meals",
+  "Dotknij jutra, aby zaplanować posiłki": "Tap tomorrow to plan meals",
+  "Zaplanuj posiłki na jutro": "Plan meals for tomorrow",
+  "Na dziś, jutro albo dowolny dzień.": "For today, tomorrow or any day.",
+  "Dotknij daty, na przykład jutra, i wybierz dania na ten dzień.": "Tap a date, such as tomorrow, and choose dishes for that day.",
+  "Zaplanuj następny dzień": "Plan the next day"
 }

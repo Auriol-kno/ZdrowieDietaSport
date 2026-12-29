@@ -96,6 +96,22 @@ final class DotykUITests: XCTestCase {
         element("Błękit").tap()
         sleep(1)
         shot("7-blekit")
+
+        // Plan na jutro z paska dni. Zrzut w trakcie przewijania pokazuje, czy tło pod zegarem zostaje u góry.
+        app.buttons["Dziś"].firstMatch.tap()
+        XCTAssertTrue(element("Co teraz?").waitForExistence(timeout: 8))
+        element("zaplanować posiłki").tap()
+        XCTAssertTrue(element("Jutro").waitForExistence(timeout: 8), "plan posiłków na jutro")
+        sleep(1)
+        shot("7a-plan")
+        app.buttons["Wybierz danie"].firstMatch.tap()
+        sleep(2)
+        app.swipeUp(velocity: .slow)
+        shot("7b-plan-przewijanie")
+        app.swipeUp()
+        app.swipeDown(velocity: .fast)
+        sleep(1)
+        shot("7c-plan-koniec")
     }
 
     /// Prawdziwy formularz i klawiatura: nowe imię zakłada nowy profil, a poprzedni zostaje na liście.

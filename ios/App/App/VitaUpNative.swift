@@ -561,6 +561,8 @@ struct DayState: Decodable, Equatable {
     struct WeekDay: Decodable, Equatable {
         let wd, num: String
         let on, off, ok: Bool
+        /// Dzień do zaplanowania i czy ma już coś w planie.
+        let next, plan: Bool?
         let act: Int
     }
     struct Ring: Decodable, Equatable {
@@ -606,6 +608,8 @@ struct DayState: Decodable, Equatable {
     let colors: Colors
     let prev, next: Int
     let week: [WeekDay]
+    /// Podpowiedź pod paskiem dni: plan posiłków na jutro.
+    let hint: Link?
     let rings: [Ring]
     let plus: [Plus]
     let meal: NextMeal?
@@ -1117,6 +1121,7 @@ struct DayScreen: View {
                 VStack(spacing: 14) {
                     header(s, p)
                     week(s, p)
+                    if let hint = s.hint { planHint(hint, p) }
                     if s.page == "food" {
                         food(s, p)
                     } else {
@@ -1270,11 +1275,16 @@ struct DayScreen: View {
                     VStack(spacing: 3) {
                         Text(d.wd).font(.system(size: 12, weight: .semibold))
                         Text(d.num).font(.system(size: 18, weight: .heavy))
-                        Circle().fill(d.ok ? (d.on ? Color.night : p.deep) : .clear).frame(width: 6, height: 6)
+                        Circle().fill(d.plan == true ? p.accent : d.ok ? (d.on ? Color.night : p.deep) : .clear).frame(width: 6, height: 6)
                     }
                     .foregroundColor(d.on ? .night : p.ink)
                     .frame(maxWidth: .infinity, minHeight: 62)
-                    .background(RoundedRectangle(cornerRadius: 15, style: .continuous).fill(d.on ? p.accent : p.card))
+                    .background(RoundedRectangle(cornerRadius: 15, style: .continuous).fill(d.on ? p.accent : d.next == true ? .clear : p.card))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 15, style: .continuous)
+                            .strokeBorder(d.next == true ? p.mu.opacity(0.45) : .clear, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                    )
+                    .contentShape(Rectangle())
                     .opacity(d.off ? 0.45 : 1)
                 }
                 .buttonStyle(Press(grow: 1.12))
@@ -1284,6 +1294,23 @@ struct DayScreen: View {
         }
         .padding(.horizontal, -13)
         .background(SideSwipe(left: { if s.next >= 0 { model.act(s.next) } }, right: { if s.prev >= 0 { model.act(s.prev) } }))
+    }
+
+    // Dotknięcie jutra otwiera plan posiłków na ten dzień. Ta sama treść co vuPlanHint().
+    private func planHint(_ h: DayState.Link, _ p: Palette) -> some View {
+        Button { model.act(h.act) } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "calendar").font(.system(size: 16, weight: .semibold))
+                Text(h.label).font(.system(size: 14, weight: .semibold)).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold))
+            }
+            .foregroundColor(p.mu)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(Press())
     }
 
     // Delikatna strzałka przy krawędzi. Pole dotyku jest większe niż sam znak.

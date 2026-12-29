@@ -1,5 +1,9 @@
 # STATE – stan projektu
 
+## 29.12.2026 · TestFlight 1241
+
+- Tło pod zegarem: `body::before` (nigdy w `#view`). Przyszłe dni w pasku tygodnia otwierają plan (`plan-open`). Cache `zds-v142`.
+
 ## 29.12.2026 · TestFlight 1240
 
 - „Więcej” działa, WebView na cały ekran, dolny pasek przy krawędzi (WWW: koniec `styles.css`, Swift: `tabs`), „Kopia danych” w jednym miejscu. Cache `zds-v141`.

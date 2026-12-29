@@ -2419,7 +2419,6 @@ html[data-theme="sport"] .vu-tr-live{background:var(--own-hd2);}
 @media(prefers-reduced-motion:reduce){.vu-tr-sw i,.vu-tr-sw i::after{transition:none}}
 /* Osobisty profil: bez limonkowych akcentów z widoku dziecka */
 html[data-theme] body.vitaup-shell.vu-own{--vu-c-food:#45B5A0;}
-html[data-theme] body.vitaup-shell.vu-own::before{background:none!important;}
 html[data-theme] body.vitaup-shell.vu-own .vu-steps i.ok{background:var(--vu-c-food);border-color:var(--vu-c-food);color:#0F1D24;}
 html[data-theme] body.vitaup-shell.vu-own .vu-wheel-menu summary{background:var(--own-ac)!important;color:#0F1D24!important;box-shadow:none!important;}
 html[data-theme] body.vitaup-shell.vu-own .vu-hydro-hero>p{color:var(--own-mu);}
@@ -2701,7 +2700,8 @@ html[data-theme] body.vitaup-shell .vu-tints .chip[aria-pressed="true"]{backgrou
 .vu-onboard-login input[name=code]{width:100%;box-sizing:border-box;min-height:52px;border:1px solid #8b97a5;border-radius:16px;padding:0 14px;background:#fff;color:#1F2A37;font:inherit;font-size:22px;font-weight:700;letter-spacing:.18em;}
 
 /* 29.12 · cały ekran: tło pod zegarem telefonu, dolny pasek przylega do krawędzi (tak samo w Swift: tabs) */
-.vitaup-shell:not(.demo-gate) #view::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--bg);z-index:7;pointer-events:none;}
+/* Pas należy do body, nie do #view: tam przy przewijaniu na iPhonie odklejał się i zasłaniał środek ekranu. */
+html[data-theme] body.vitaup-shell:not(.demo-gate)::before{content:"";display:block;position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--bg);z-index:7;pointer-events:none;}
 body.vitaup-shell:not(.demo-gate){padding-bottom:calc(88px + env(safe-area-inset-bottom));}
 .vitaup-shell:not(.demo-gate) #view{padding-top:calc(12px + env(safe-area-inset-top));}
 html[data-theme] body.vitaup-shell .tabs,html[data-theme] body.vitaup-shell .tabs[data-vu-nav="1"]{left:0;right:0;bottom:0;max-width:none;margin:0;gap:0;padding:6px max(6px,calc(50% - 308px)) calc(4px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;border:0!important;background:var(--vu-surface)!important;box-shadow:0 -1px 0 var(--vu-line),0 -8px 24px #0f1d2412!important;}
@@ -2740,13 +2740,24 @@ html[data-theme] body.vitaup-shell .vu-settings .chip[aria-pressed="true"]{backg
 html[data-theme] body.vitaup-shell .vu-parent .tabsseg{display:grid;grid-template-columns:repeat(3,auto);gap:0;padding:4px;border-radius:26px;background:var(--vu-surface);box-shadow:none;}
 html[data-theme] body.vitaup-shell .vu-parent .tabsseg button{min-height:44px!important;padding:0 8px;border:0;border-radius:22px;box-shadow:none;background:none;font-size:15px;}
 html[data-theme] body.vitaup-shell .vu-parent .tabsseg button.on{background:var(--vu-accent);color:var(--vu-accent-ink);}
-html[data-theme] body.vitaup-shell:not(.demo-gate):not(#x)::before{display:none;}
 html[data-theme] body.vitaup-shell:not(.demo-gate){background:var(--bg)!important;}
 /* Ekran startowy też do krawędzi, a pas pod zegarem w kolorze jego tła. */
 .vitaup-shell.demo-gate #view:has(>.vu-onboard,>*>.vu-onboard){width:100%;max-width:none;padding:0;}
 .vitaup-shell.demo-gate .vu-onboard{padding-top:calc(26px + env(safe-area-inset-top));padding-left:max(24px,calc(50% - 240px));padding-right:max(24px,calc(50% - 240px));}
-.vitaup-shell.demo-gate #view:has(.vu-onboard)::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:linear-gradient(#0d1821 75%,transparent);z-index:7;pointer-events:none;}
-html[data-theme="blush"] .vitaup-shell.demo-gate #view:has(.vu-onboard)::before{background:linear-gradient(#E7EBF1 75%,transparent);}
+html[data-theme] body.vitaup-shell.demo-gate:has(.vu-onboard)::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:linear-gradient(#0d1821 75%,transparent);z-index:7;pointer-events:none;}
+html[data-theme="blush"] body.vitaup-shell.demo-gate:has(.vu-onboard)::before{background:linear-gradient(#E7EBF1 75%,transparent);}
 @media(max-height:740px){.vitaup-shell.demo-gate .vu-onboard{padding-top:calc(12px + env(safe-area-inset-top))!important;}}
 .vitaup-shell .photoview{padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));}
 .vitaup-shell .sheet{max-height:min(92vh,calc(100vh - 16px - env(safe-area-inset-top)));}
+
+/* 29.12 · plan na jutro: przyszłe dni w pasku tygodnia i podpowiedź */
+html[data-theme] body.vitaup-shell .vu-app .vu-week button.vu-day-next{background:transparent!important;box-shadow:none!important;border:1.5px dashed var(--vu-line)!important;border-color:color-mix(in srgb,var(--vu-muted) 45%,transparent)!important;}
+.vu-day-plan{position:absolute;left:50%;bottom:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--vu-accent);}
+.vitaup-shell .vu-app .vu-plan-hint{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0;padding:0 14px;border:0;border-radius:22px;background:none;box-shadow:none;color:var(--vu-muted);font-size:14px;font-weight:650;line-height:1.25;text-align:left;}
+.vu-plan-hint span{flex:1;min-width:0;}.vu-plan-hint svg{flex:none;width:18px;height:18px;}.vu-plan-hint svg:last-child{width:14px;height:14px;}
+.vu-plan-tip{margin:0;font-size:14px;line-height:1.4;color:var(--vu-muted);}
+.vu-plan-days:has(button:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr));}
+.vitaup-shell .vu-app .vu-plan-next{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:60px;}
+.vu-plan-next svg{flex:none;width:20px;height:20px;}.vu-plan-next span{display:grid;text-align:left;}.vu-plan-next small{font-size:13px;font-weight:600;color:var(--vu-muted);}
+.vu-pick-list button{height:auto!important;padding-block:10px;line-height:1.3;}.vu-pick-list button small{flex:none;white-space:nowrap;}
+.vitaup-shell .vu-app .vu-plan-days button{align-content:center;gap:3px;line-height:1.2;}
