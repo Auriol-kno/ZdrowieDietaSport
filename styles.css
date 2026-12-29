@@ -2761,3 +2761,18 @@ html[data-theme] body.vitaup-shell .vu-app .vu-week button.vu-day-next{backgroun
 .vu-plan-next svg{flex:none;width:20px;height:20px;}.vu-plan-next span{display:grid;text-align:left;}.vu-plan-next small{font-size:13px;font-weight:600;color:var(--vu-muted);}
 .vu-pick-list button{height:auto!important;padding-block:10px;line-height:1.3;}.vu-pick-list button small{flex:none;white-space:nowrap;}
 .vitaup-shell .vu-app .vu-plan-days button{align-content:center;gap:3px;line-height:1.2;}
+
+/* 29.12 · przejścia między profilami: ten sam wygląd w obie strony (Swift: header) */
+html[data-theme] .vitaup-shell .vu-app .vu-myday,html[data-theme] .vitaup-shell .vu-myday{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 18px;border:0!important;border-radius:26px;background:var(--vu-accent)!important;color:var(--vu-accent-ink)!important;font-size:17px;font-weight:800;text-align:left;box-shadow:none!important;}
+.vu-myday span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.vu-myday svg{flex:none;width:22px;height:22px;}.vu-myday svg:last-child{width:16px;height:16px;}
+html[data-theme] .vitaup-shell .vu-personal-top .vu-personal-kid{display:inline-flex;align-items:center;gap:8px;border:0!important;background:#C8F04F!important;color:#0F1D24!important;font-weight:800;}
+.vu-personal-kid span{min-width:0;overflow:hidden;text-overflow:ellipsis;}.vu-personal-kid svg{flex:none;width:18px;height:18px;}.vu-personal-kid svg:last-child{width:13px;height:13px;}
+html[data-theme] .vitaup-shell .vu-personal-top .vu-personal-chip{display:inline-flex;align-items:center;gap:8px;background:#ffffff1f!important;color:#fff!important;}
+html[data-theme] .vitaup-shell .vu-personal .vu-personal-chip i{display:block;width:18px;height:18px;border:2px solid #fff;border-radius:50%;background:var(--own-ac,#C4EC3A);}
+html[data-theme] body.vitaup-shell .tabs[data-vu-nav="1"] button.vu-nav-me i{background:var(--vu-accent)!important;color:var(--vu-accent-ink)!important;}
+html[data-theme] body.vitaup-shell .tabs[data-vu-nav="1"] button.vu-nav-me{color:var(--vu-ink)!important;}
+.vu-modes{display:flex;flex-wrap:wrap;gap:8px;}
+[data-section="tint"] h3{margin:4px 0 0;font-size:15px;font-weight:750;}
+html[data-theme] body.vitaup-shell .vu-settings .vu-section-body>.card{margin:0!important;padding:0;border:0!important;border-radius:0;box-shadow:none!important;background:none!important;}
+html[data-theme] body.vitaup-shell [data-section="tint"] .card{display:grid;gap:10px;}html[data-theme] body.vitaup-shell [data-section="tint"] .card>*{margin:0;}html[data-theme] body.vitaup-shell [data-section="tint"] .vu-modes+h3{margin-top:8px;}
+@media(max-width:350px){.vu-personal-kid svg:last-child{display:none;}}

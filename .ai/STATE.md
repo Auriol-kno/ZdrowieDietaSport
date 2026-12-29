@@ -1,5 +1,11 @@
 # STATE – stan projektu
 
+## 29.12.2026 · TestFlight 1242
+
+- Link do profilu dorosłego: „Mój profil” w kolorze akcentu (widok dziecka, panel rodzica, dolny pasek panelu). W drugą stronę „Profil: imię”, także w Swift.
+- „Kolor aplikacji” ma też tryb Jasny/Ciemny (`vuModeChips`), także w panelu rodzica. U dorosłych zastępuje osobną sekcję „Wygląd”, dziecko ma ją bez zmian.
+- Usunięty przełącznik „Ekrany w Swift”: „Dziś” i „Posiłki” dorosłego na iPhonie są zawsze w Swift. Cache `zds-v143`.
+
 ## 29.12.2026 · TestFlight 1241
 
 - Tło pod zegarem: `body::before` (nigdy w `#view`). Przyszłe dni w pasku tygodnia otwierają plan (`plan-open`). Cache `zds-v142`.
