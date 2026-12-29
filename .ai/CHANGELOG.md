@@ -4,6 +4,12 @@ Wygenerowane z historii git (`git log`), pogrupowane według dni. Nowe wpisy dop
 
 ## Bieżące
 
+### 29.12.2026 · TestFlight 1238
+- Błąd krytyczny: bez zapisanej sesji (nowa instalacja, wylogowanie) iOS zwracał z Keychain `undefined`, odczyt `.value` rzucał TypeError i logowanie ani rejestracja nie wychodziły z telefonu, a aplikacja pisała „brak internetu”. Naprawione w `authOptions` i w `VitaUpKeychain.get`; atrapa w teście zachowuje się teraz jak iOS.
+- Ten sam błąd występował przy każdym starcie telefonu rodzica (sprawdzenie klucza dziecka), więc konto łączyło się dopiero po 2 s z ekranem ponownego łączenia.
+- Komunikat o sieci tylko przy prawdziwym błędzie sieci. Gdy sieć nie przepuszcza do serwera, aplikacja radzi wyłączyć Wi-Fi (`reachable`).
+- Test na symulatorze loguje się błędnym hasłem na prawdziwym serwerze (bez zakładania kont). Cache `zds-v139`.
+
 ### 29.12.2026 · TestFlight 1237
 - Ekran startowy: góra bez zmian, a pod wyborem profilu zawsze „Utwórz konto” i „Zaloguj się na inne konto” (decyzja właściciela). Rejestracja ma ten sam wygląd co logowanie i pole „Twoje imię”. W ustawieniach profilu bez konta na górze: „Utwórz konto”, „Zaloguj się na konto”, „Zmień lub dodaj profil”.
 - Błąd: nowe imię na ekranie startowym otwierało stary profil z telefonu. Teraz zakłada osobny profil, a poprzedni zostaje na liście „Na tym telefonie” ze wszystkimi wpisami, snem i kolorami (`vuLocalSwap`, klucz `vitaup.local.more.v1`, do 6 profili).

@@ -129,7 +129,8 @@ const VitaUpData = (() => {
     const memory = new Map();
     const keychain = remember && capacitor?.isNativePlatform?.() && capacitor.Plugins?.VitaUpKeychain;
     const storage = keychain ? {
-      async getItem(key) { return (await keychain.get({ key })).value ?? null; },
+      // Brak wpisu (nowa instalacja, wylogowanie) przychodzi z iOS jako undefined, a nie pusty obiekt.
+      async getItem(key) { return (await keychain.get({ key }))?.value ?? null; },
       async setItem(key, value) { await keychain.set({ key, value }); },
       async removeItem(key) { await keychain.remove({ key }); },
     } : {

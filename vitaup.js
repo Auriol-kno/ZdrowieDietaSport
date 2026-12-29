@@ -60,7 +60,8 @@ function vitaupError(error) {
   if (code === 'email_address_invalid' || /invalid.*email|email.*invalid/i.test(message)) return 'Ten adres e-mail jest nieprawidłowy albo nie może być użyty.';
   if (code === 'validation_failed' || /password/i.test(message)) return 'Wpisz hasło (co najmniej 6 znaków) i spróbuj ponownie.';
   if (code === 'email_provider_disabled' || /email logins are disabled|provider is disabled/i.test(message)) return 'Logowanie e-mailem jest wyłączone w bazie VitaUp (ustawienia Supabase).';
-  if (error instanceof TypeError || /failed to fetch|load failed|network|timeout|offline/i.test(message)) return 'Brak połączenia z internetem albo serwer VitaUp nie odpowiada. Sprawdź internet i spróbuj ponownie.';
+  if (error?.code === 'VITAUP_BLOCKED') return 'Telefon jest w sieci, ale nie może połączyć się z serwerem VitaUp. Wyłącz na chwilę Wi-Fi i spróbuj na danych komórkowych.';
+  if (VU_NET_ERROR.test(message)) return 'Brak połączenia z internetem albo serwer VitaUp nie odpowiada. Sprawdź internet i spróbuj ponownie.';
   const detail = code || (error?.status ? 'HTTP ' + error.status : '') || message.slice(0, 80);
   return 'Nie udało się połączyć z kontem rodziny. Spróbuj ponownie.' + (detail ? ` (${detail})` : '');
 }
@@ -223,9 +224,11 @@ function vuDeleteAccountCard() {
 }
 
 // Błąd sieci to nie brak sesji. Tylko prawdziwy błąd uwierzytelnienia może skasować zapamiętane logowanie.
+// Komunikaty sieci w Chrome i w iOS. Inny TypeError to błąd aplikacji, więc nie udajemy, że brakuje internetu.
+const VU_NET_ERROR = /failed to fetch|load failed|network|internet connection|hostname|timed? ?out|offline|connection|aborted/i;
 function vuOffline(error) {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
-  return /failed to fetch|network|load failed|timed? ?out|connection|aborted/i.test(String(error?.message || error || ''));
+  return VU_NET_ERROR.test(String(error?.message || error || ''));
 }
 function vuAuthFatal(error) {
   return !vuOffline(error) && ['NO_SESSION', 'NO_PROFILE', 'MULTIPLE', 'SESSION_CHANGED'].includes(error?.code);
@@ -495,8 +498,9 @@ async function vitaupLogin(form) {
     }
     await vitaupLoadOrCreate();
   } catch (e) {
-    vitaup.message = vitaupError(e);
-    if (!vuOffline(e)) { try { await ZdsSync.signOut(); } catch (_) { /* klient czyści swój magazyn sesji również przy błędzie */ } }
+    const net = vuOffline(e), blocked = net && navigator.onLine !== false && ZdsSync.reachable && !await ZdsSync.reachable();
+    vitaup.message = vitaupError(blocked ? { code: 'VITAUP_BLOCKED' } : e);
+    if (!net) { try { await ZdsSync.signOut(); } catch (_) { /* klient czyści swój magazyn sesji również przy błędzie */ } }
     await back?.().catch?.(() => {});
   } finally { vitaup.busy = false; render(); }
 }

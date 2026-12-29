@@ -83,7 +83,8 @@ test('parowanie dopuszcza wyłącznie określone operacje i wysyła klucz telefo
 
 test('natywna sesja używa pluginu Keychain, sesja web pozostaje w pamięci', async () => {
   const keys = new Map(), plugin = {
-    get: async ({key}) => ({value: keys.get(key)}),
+    // Jak w iOS: brak wpisu to undefined, a nie pusty obiekt.
+    get: async ({key}) => (keys.has(key) ? {value: keys.get(key)} : undefined),
     set: async ({key,value}) => keys.set(key,value),
     remove: async ({key}) => keys.delete(key),
   };
