@@ -47,6 +47,10 @@ const ZdsI18n = (() => {
   const days = (s) => s.split(', ').map(t).join(', ');
   const fact = (s) => { const m = /^(\d+) (min ruchu|szklank\S+ wody|szklanek wody|posił\S+)$/.exec(s); if (m) return m[2][0] === 'm' ? `${m[1]} min of movement` : m[2][0] === 's' ? `${n(m[1], 'glass', 'glasses')} of water` : n(m[1], 'meal', 'meals'); const a = /^(.+) (\d+) min$/.exec(s); if (a) return `${act(a[1])} ${a[2]} min`; return /^sen /.test(s) ? 'sleep ' + s.slice(4) : t(s); };
   const patterns = [
+    [/^Nowe dni do dodania: (\d+)\. Dni bez zmian, bo mają już wpisy: (\d+)\.$/, (a, b) => `New days to add: ${a}. Days left unchanged because they already have entries: ${b}.`],
+    [/^Dodane dni: (\d+)\. Zapiszą się na koncie po połączeniu z internetem\.$/, (a) => `Days added: ${a}. They will be saved to your account once you are online.`],
+    [/^Nie można wczytać pliku: (.+)$/, (a) => `Could not load the file: ${t(a)}`],
+    [/^Nie udało się zapisać kopii: (.+)$/, (a) => `Could not save the copy: ${t(a)}`],
     [/^(\d+) min · (.+)$/, (a, b) => `${a} min · ${t(b)}`],
     [/^(.+) i in\. (.+)$/, (a, b) => `${a} et al. ${b.replace('(stanowisko poparte przez AAP)', '(endorsed by the AAP)')}`],
     [/^☀ (.+)$/, (a) => `☀ ${t(a)}`],

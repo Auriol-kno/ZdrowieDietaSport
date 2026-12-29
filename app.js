@@ -599,6 +599,8 @@ function applyTheme() {
   document.documentElement.dataset.theme = v;
   document.documentElement.dataset.tone = v === 'dark' || v === 'ocean' || v === 'sport' ? 'dark' : 'light';
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { sport: '#0C0E12', blush: '#FFF8FB', dark: '#27434E', warm: '#CFC5B8', gray: '#D4D4D6', green: '#E3ECE3', blue: '#E2EAF3', ocean: '#0F3A55', laur: '#E9E5D8', light: '#F7FBFA' }[v] || '#F7FBFA';
+  // iPhone: zegar i bateria nad pełnym ekranem mają kolor pasujący do motywu.
+  if (VITAUP && typeof vuNatTheme === 'function') vuNatTheme(v !== 'blush');
 }
 if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', () => applyTheme());
 

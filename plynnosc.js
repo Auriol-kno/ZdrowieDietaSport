@@ -113,6 +113,8 @@ function vuArcBind(view){
 
 /* ---------- dotyk ---------- */
 function vuNat(){try{return window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins?.VitaUpNative||null;}catch(e){return null;}}
+let vuNatTone=null;
+function vuNatTheme(dark){if(vuNatTone===dark)return;const n=vuNat();if(!n)return;vuNatTone=dark;try{Promise.resolve(n.theme({dark})).catch(()=>{});}catch(e){}}
 // kind: tap (lekko), ok (zapisane), alert (koniec czasu). iPhone nie zna navigator.vibrate.
 function vuBuzz(kind='tap'){
   const p=vuNat();

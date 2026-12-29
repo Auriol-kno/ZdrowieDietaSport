@@ -20,7 +20,8 @@ public final class VitaUpNative: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "pickTime", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openDay", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "updateDay", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "closeDay", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "closeDay", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "theme", returnType: CAPPluginReturnPromise)
     ]
 
     private var model: DayModel?
@@ -56,6 +57,17 @@ public final class VitaUpNative: CAPPlugin, CAPBridgedPlugin {
     @objc public func hush(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             Speaker.shared.hush()
+            call.resolve()
+        }
+    }
+
+    /// Aplikacja ma własny motyw, więc zegar i bateria muszą pasować do niego, a nie do ustawień telefonu.
+    @objc public func theme(_ call: CAPPluginCall) {
+        let dark = call.getBool("dark") ?? false
+        DispatchQueue.main.async { [weak self] in
+            let root = self?.bridge?.viewController
+            root?.view.window?.overrideUserInterfaceStyle = dark ? .dark : .light
+            root?.view.backgroundColor = dark ? UIColor(red: 0.063, green: 0.09, blue: 0.11, alpha: 1) : UIColor(red: 0.92, green: 0.94, blue: 0.95, alpha: 1)
             call.resolve()
         }
     }
@@ -1118,6 +1130,12 @@ struct DayScreen: View {
                 .padding(.horizontal, 14)
                 .padding(.bottom, 104)
             }
+            // Tło pod zegarem telefonu: przewijana treść nie miesza się z godziną.
+            VStack(spacing: 0) {
+                p.bg.frame(height: 0).background(p.bg.ignoresSafeArea(edges: .top))
+                Spacer(minLength: 0)
+            }
+            .allowsHitTesting(false)
             VStack(spacing: 10) {
                 if toast && !s.notice.isEmpty {
                     Text(s.notice)
@@ -1432,32 +1450,45 @@ struct DayScreen: View {
 
     private func tabIcon(_ key: String) -> String {
         switch key {
-        case "home": return "house.fill"
+        case "home": return "house"
         case "food": return "fork.knife"
-        case "quick": return "plus.circle.fill"
+        case "quick": return "plus"
         case "club": return "star"
         default: return "list.bullet"
         }
     }
 
+    /// Ten sam pasek co w styles.css („29.12 · cały ekran”): przylega do dolnej krawędzi i wypełnia ją do końca.
     private func tabs(_ s: DayState, _ p: Palette) -> some View {
         HStack(spacing: 0) {
             ForEach(s.tabs, id: \.key) { t in
+                let on = t.key == s.page
+                let plus = t.key == "quick"
                 Button { model.act(t.act) } label: {
-                    VStack(spacing: 4) {
-                        Image(systemName: tabIcon(t.key)).font(.system(size: 21, weight: .semibold)).frame(height: 26)
-                        Text(t.label).font(.system(size: 12, weight: .bold))
+                    VStack(spacing: 3) {
+                        Image(systemName: tabIcon(t.key))
+                            .font(.system(size: 20, weight: plus ? .bold : .medium))
+                            .foregroundColor(plus ? .night : on ? p.ink : p.mu)
+                            .frame(width: 56, height: 32)
+                            .background(Capsule().fill(plus ? p.accent : on ? p.bg : .clear))
+                        Text(t.label).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8)
                     }
-                    .foregroundColor(t.key == s.page ? p.ink : p.mu)
-                    .frame(maxWidth: .infinity, minHeight: 58)
+                    .foregroundColor(on ? p.ink : p.mu)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(Press(grow: 1.12))
             }
         }
         .padding(.horizontal, 6)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(p.card).shadow(color: .black.opacity(0.14), radius: 14, y: 5))
-        .padding(.horizontal, 14)
-        .padding(.bottom, 6)
+        .padding(.top, 6)
+        .padding(.bottom, 4)
+        .background(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(p.card)
+                .padding(.bottom, -80)
+                .shadow(color: .black.opacity(0.08), radius: 12, y: -4)
+        )
     }
 }
 
