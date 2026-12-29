@@ -19,7 +19,7 @@ on:
   # uruchomienie z menu Actions bywa niedostępne. Wysyłkę odpala wtedy sam push
   # na jedną z tych gałęzi: sprawdzenie albo zapis w App Store Connect.
   push:
-    branches: [karta-sklepu-sprawdz, karta-sklepu-wyslij, karta-sklepu-zglos]
+    branches: [karta-sklepu-sprawdz, karta-sklepu-wyslij, karta-sklepu-raport, karta-sklepu-zglos]
 
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
     # Klucz App Store Connect leży w środowisku vitaup-testflight, tak jak przy wysyłce builda.
     environment: vitaup-testflight
     env:
-      TRYB: ${{ inputs.tryb || (github.ref_name == 'karta-sklepu-zglos' && 'zglos' || github.ref_name == 'karta-sklepu-wyslij' && 'wyslij' || 'sprawdz') }}
+      TRYB: ${{ inputs.tryb || (github.ref_name == 'karta-sklepu-zglos' && 'zglos' || github.ref_name == 'karta-sklepu-wyslij' && 'wyslij' || github.ref_name == 'karta-sklepu-raport' && 'raport' || 'sprawdz') }}
       WERSJA: ${{ inputs.wersja || '1.5' }}
     steps:
       - uses: actions/checkout@v4
@@ -89,6 +89,7 @@ jobs:
           PY
 
       - name: Wyślij kartę sklepu
+        if: env.TRYB != 'raport'
         env:
           FASTLANE_SKIP_UPDATE_CHECK: "1"
           FASTLANE_HIDE_CHANGELOG: "1"
@@ -132,7 +133,7 @@ jobs:
           fastlane deliver "${ARGS[@]}"
 
       - name: Uwagi dla recenzenta, kompilacja i raport
-        if: env.TRYB == 'wyslij'
+        if: env.TRYB == 'wyslij' || env.TRYB == 'raport'
         env:
           ASC_JSON: ${{ runner.temp }}/asc.json
         run: |
