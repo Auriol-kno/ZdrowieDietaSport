@@ -93,11 +93,15 @@ final class DotykUITests: XCTestCase {
         field.tap()
         sleep(3)
         field.typeText("Olek")
+        sleep(1)
         shot("9a-imie")
         field.typeText("\n")
         XCTAssertTrue(element("Zaczynam").waitForExistence(timeout: 10), "krok 2")
         element("Zaczynam").tap()
-        XCTAssertTrue(element("Hej, Olek").waitForExistence(timeout: 10), "otwiera się nowy profil, a nie Kasia")
+        XCTAssertTrue(element("Co teraz?").waitForExistence(timeout: 15), "ekran Dziś")
+        sleep(1)
         shot("9b-olek")
+        XCTAssertTrue(element("Olek").exists, "otwiera się nowy profil")
+        XCTAssertFalse(element("Kasia").exists, "nie otwiera się stary profil")
     }
 }

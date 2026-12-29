@@ -308,9 +308,14 @@ async function vitaupLoadOrCreate() {
   }
 }
 
+// Łączenie w tle przestaje obowiązywać, gdy ktoś zacznie coś innego: profil bez konta, demo, inne konto albo pisanie w formularzu.
+function vuLoadCancel(){vitaup.seq=(vitaup.seq||0)+1;return vitaup.seq;}
+function vuGateDirty(){return vitaup.screen!=='welcome'||!!document.querySelector('#vitaup-intro input[name=name]')?.value;}
 async function vitaupLoad(parentPanel = parent) {
+  const seq = vitaup.seq;
   const previous = vitaup.connected ? state.current : null;
   const snapshot = vitaup.deviceKey ? await ZdsSync.vitaUpReadChild(vitaup.deviceKey) : await ZdsSync.vitaUpRead(parentPanel);
+  if (seq !== vitaup.seq) throw Object.assign(new Error('Łączenie przerwane.'), { code: 'VITAUP_STALE' });
   state = { ...snapshot, theme: state.theme };
   vuOverlayPending();
   setParent(parentPanel);
@@ -326,6 +331,7 @@ async function vitaupLoad(parentPanel = parent) {
 }
 
 function vitaupStartDemo() {
+  vuLoadCancel();
   const child = { id: 'demo-child', name: 'Mila', role: 'dziecko', kcal: 0 };
   const adult = { id: 'demo-parent', name: 'Ola', role: 'rodzic', kcal: 0 };
   const date = dayKey();
@@ -368,6 +374,7 @@ function vitaupGuestAction(action, id) {
   if (!['vitaup-show-login', 'vitaup-show-register', 'vitaup-show-pair'].includes(action)) return;
   vitaup.email = document.querySelector('#vitaup-login input[name="email"]')?.value.trim() || vitaup.email;
   vitaup.screen = action.slice('vitaup-show-'.length);
+  vuLoadCancel();
   vitaup.message = '';
   render();
 }
@@ -408,12 +415,13 @@ async function vitaupToggleParent() {
 async function vitaupInit() {
   try { if(localStorage.getItem(VU_MODE)==='local'){vitaup.ready=true;await vuStartLocal();} } catch(e) { /* pokaż ekran startowy */ }
   const retryLoad = () => {
-    if (!vitaup.retry || vitaup.busy || vitaup.local || vitaup.demo || vitaup.connected || document.hidden) return;
-    vitaup.retry = false;
+    if (!vitaup.retry || vitaup.busy || vitaup.local || vitaup.demo || vitaup.connected || document.hidden || vitaup.pending || vuGateDirty()) return;
+    const seq = vuLoadCancel();
+    vitaup.pending = true;
     void (async () => {
-      try { if (await ZdsSync.init() && await ZdsSync.session()) await vitaupLoadOrCreate(); }
-      catch (e) { vitaup.message = vitaupError(e); if (vuAuthFatal(e)) await ZdsSync.signOut().catch(() => {}); else vitaup.retry = true; }
-      finally { render(); }
+      try { if (await ZdsSync.init() && await ZdsSync.session()) await vitaupLoadOrCreate(); if (seq === vitaup.seq) vitaup.retry = false; }
+      catch (e) { if (seq === vitaup.seq) { vitaup.message = vitaupError(e); vitaup.retry = !vuAuthFatal(e); if (!vitaup.retry) await ZdsSync.signOut().catch(() => {}); } }
+      finally { vitaup.pending = false; if (seq === vitaup.seq) render(); }
     })();
   };
   const refresh = () => {
@@ -428,22 +436,31 @@ async function vitaupInit() {
   setInterval(vuNextTick,30000);
   if(vitaup.local)return;
   await vuLocalRescue();
-  try {
-    if (ZdsSync.enabled()) vitaup.deviceKey = await ZdsSync.vitaUpChildSession();
-    if (vitaup.deviceKey) await vitaupLoad(false);
-    else if (await ZdsSync.init() && await ZdsSync.session()) await vitaupLoadOrCreate();
-  } catch (e) {
-    vitaup.message = vitaupError(e);
-    if (vitaup.deviceKey) {
-      vitaup.screen = 'pair';
-      if (e.code === 'VITAUP_DEVICE_INVALID') {
-        vitaup.deviceKey = null;
-        await ZdsSync.vitaUpForgetChild().catch(() => {});
-      }
-    } else if (vuAuthFatal(e)) await ZdsSync.signOut().catch(() => {});
-    else { vitaup.retry = true; setTimeout(retryLoad, 2000); setTimeout(retryLoad, 7000); }   // sesja zostaje; próbujemy sami, zanim ktoś dotknie przycisku
-  }
-  finally { vitaup.ready = true; render(); }
+  const seq = vuLoadCancel(), work = (async () => {
+    try {
+      if (ZdsSync.enabled()) vitaup.deviceKey = await ZdsSync.vitaUpChildSession();
+      if (vitaup.deviceKey) await vitaupLoad(false);
+      else if (await ZdsSync.init() && await ZdsSync.session()) await vitaupLoadOrCreate();
+      if (seq === vitaup.seq) vitaup.retry = false;
+    } catch (e) {
+      if (seq !== vitaup.seq) return;
+      vitaup.message = vitaupError(e);
+      if (vitaup.deviceKey) {
+        vitaup.screen = 'pair';
+        if (e.code === 'VITAUP_DEVICE_INVALID') {
+          vitaup.deviceKey = null;
+          await ZdsSync.vitaUpForgetChild().catch(() => {});
+        }
+      } else if (vuAuthFatal(e)) { vitaup.retry = false; await ZdsSync.signOut().catch(() => {}); }
+      else { vitaup.retry = true; setTimeout(retryLoad, 2000); setTimeout(retryLoad, 7000); }   // sesja zostaje; próbujemy sami, zanim ktoś dotknie przycisku
+    }
+    finally { vitaup.pending = false; vitaup.ready = true; if (seq === vitaup.seq) render(); }
+  })();
+  vitaup.pending = true;
+  // Słaby internet: po 3 s ekran startowy działa, a łączenie z zapamiętanym kontem trwa dalej w tle.
+  await Promise.race([work, new Promise((r) => setTimeout(r, 3000))]);
+  if (!vitaup.ready && !vitaup.deviceKey) { vitaup.ready = true; vitaup.retry = true; render(); }
+  document.addEventListener('input', (e) => { if (vitaup.pending && !vitaup.connected && e.target.closest?.('#vitaup-intro,#vitaup-login')) vuLoadCancel(); });
 }
 
 async function vitaupLogin(form) {
@@ -455,14 +472,18 @@ async function vitaupLogin(form) {
   vitaup.email = String(data.get('email')).trim();
   if (vitaup.screen === 'register' && String(data.get('name') || '').trim()) vuIntro = { name: String(data.get('name')).trim().slice(0, 60), gender: '' };
   render();
+  vuLoadCancel();
+  let back = null;
   try {
     ZdsSync.setRememberSession?.(data.get('remember') !== null);
+    back = await ZdsSync.otherAccount?.();
     await ZdsSync.init();
     const password = String(data.get('password'));
     if (vitaup.screen === 'register') {
       const signedIn = await ZdsSync.signUpPw(vitaup.email, password);
       vitaup.screen = 'login';
       if (!signedIn) {
+        vitaup.retry = false;
         vitaup.notice = true;
         vitaup.message = 'Sprawdź skrzynkę i potwierdź adres e-mail. Potem wróć do VitaUp i zaloguj się.';
         return;
@@ -476,6 +497,7 @@ async function vitaupLogin(form) {
   } catch (e) {
     vitaup.message = vitaupError(e);
     if (!vuOffline(e)) { try { await ZdsSync.signOut(); } catch (_) { /* klient czyści swój magazyn sesji również przy błędzie */ } }
+    await back?.().catch?.(() => {});
   } finally { vitaup.busy = false; render(); }
 }
 
@@ -1628,6 +1650,7 @@ async function vuLocalOpen(key){
   vuIntro=null;return vuStartLocal();
 }
 async function vuStartLocal(){
+  vuLoadCancel();
   let stored;
   try{
     const data=await vuLocalRead();
@@ -1651,7 +1674,7 @@ async function vuStartLocal(){
 }
 /* „Mam już konto”: najpierw próbujemy zapamiętanego konta. Dopiero gdy go nie ma, w tym samym miejscu pokazujemy logowanie. */
 function vuLoginFirst(){
-  const off=vitaup.busy||!vitaup.ready?' disabled':'',label=vitaup.busy?'Łączę z Twoim kontem…':vitaup.retry?'Spróbuj połączyć ponownie':'Mam już konto';
+  const off=vitaup.busy||!vitaup.ready?' disabled':'',label=vitaup.busy?'Łączę z Twoim kontem…':vitaup.retry?'Połącz ponownie':'Mam już konto';
   return '<button type="button" class="vu-login-first" data-action="vitaup-connect"'+off+'>'+label+'</button>'+(vitaup.retry&&!vitaup.busy?'<p class="vu-retry-note" role="status">Twoje konto jest zapamiętane, brakuje tylko połączenia.</p>':
     vitaup.message&&!vitaup.busy?`<p class="note${vitaup.notice?'':' warn'}" role="status">${esc(tr(vitaup.message))}</p>`:'');
 }
@@ -1662,6 +1685,7 @@ function vuAccountLinks(){
 }
 async function vitaupConnectSaved(){
   if(vitaup.busy||!vitaup.ready)return;
+  vuLoadCancel();ZdsSync.restartAuth?.();
   vitaup.busy=true;vitaup.message='';vitaup.notice=false;render();
   const limit=new Promise((_,no)=>setTimeout(()=>no(new TypeError('timeout')),15000));
   try{
