@@ -58,10 +58,13 @@ final class DotykUITests: XCTestCase {
         app.swipeDown(velocity: .fast)
         app.swipeDown(velocity: .fast)
         sleep(1)
-        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Zmień kolor'")).firstMatch.tap()
-        XCTAssertTrue(app.buttons["Błękit"].waitForExistence(timeout: 5), "lista kolorów")
-        app.buttons["Błękit"].firstMatch.tap()
+        element("Zmień kolor").tap()
         sleep(1)
-        shot("6-blekit")
+        shot("6-kolory")
+        // Przyciski z zaznaczeniem iOS zgłasza jako przełączniki, dlatego szukamy po samej nazwie.
+        XCTAssertTrue(element("Błękit").waitForExistence(timeout: 5), "lista kolorów")
+        element("Błękit").tap()
+        sleep(1)
+        shot("7-blekit")
     }
 }
