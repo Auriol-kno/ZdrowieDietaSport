@@ -3,6 +3,7 @@ import AVFoundation
 import Capacitor
 import SwiftUI
 import UIKit
+import WebKit
 import UserNotifications
 
 // Dźwięk, głos, wibracje, budziki, wybór godziny oraz „Mój dzień” i „Posiłki” w SwiftUI. Ekran dostaje z aplikacji gotowy opis (JSON)
@@ -1464,6 +1465,24 @@ struct DayScreen: View {
 // Podgląd na fikcyjnych danych, tylko w kompilacji testowej: uruchomienie z -VitaUpDayPreview jasny|ciemny|plus.
 enum DayPreview {
     static var clock: Bool { UserDefaults.standard.string(forKey: "VitaUpDayPreview") == "zegar" }
+
+    /// Test dotyku: -VitaUpTestProfile imię zakłada profil bez konta przez zwykły formularz startowy.
+    static func startLocal() {
+        guard let name = UserDefaults.standard.string(forKey: "VitaUpTestProfile"), name.allSatisfy({ $0.isLetter }) else { return }
+        func web(_ view: UIView) -> WKWebView? {
+            (view as? WKWebView) ?? view.subviews.lazy.compactMap { web($0) }.first
+        }
+        let step = "(()=>{const f=document.querySelector('#vitaup-intro'),b=document.querySelector('[data-action=vitaup-intro-start]');"
+            + "if(b)b.click();else if(f&&vitaup.ready){f.querySelector('[value=Dziewczyna]').checked=true;f.elements['name'].value='\(name)';f.requestSubmit();}})()"
+        Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { timer in
+            let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap { $0.windows }
+            guard let view = windows.lazy.compactMap({ web($0) }).first else { return }
+            view.evaluateJavaScript(step)
+            view.evaluateJavaScript("vitaup.connected===true") { done, _ in
+                if done as? Bool == true { timer.invalidate() }
+            }
+        }
+    }
 
     static var screen: DayScreen? {
         guard let kind = UserDefaults.standard.string(forKey: "VitaUpDayPreview"),

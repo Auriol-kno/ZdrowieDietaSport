@@ -13,7 +13,7 @@ struct CapacitorApp: App {
         } else if let preview = DayPreview.screen {
             preview
         } else {
-            CapacitorView()
+            CapacitorView().onAppear { DayPreview.startLocal() }
         }
         #else
         CapacitorView()
