@@ -133,6 +133,8 @@ const ZdsSync = (() => {
     // bez tego Supabase użyje Site URL, czyli dotychczasowej strony ZDS).
     request.options = { emailRedirectTo: cfg.VITAUP ? (cfg.VITAUP_CONFIRM_URL || 'https://auriol-kno.github.io/ZdrowieDietaSport/vitaup-potwierdzono.html') : location.origin + location.pathname };
     const r = unwrap(await sb.auth.signUp(request));
+    // Dla istniejącego, potwierdzonego adresu Supabase zwraca sukces bez tożsamości i nie wysyła e-maila.
+    if (cfg.VITAUP && r?.user && !r.session && Array.isArray(r.user.identities) && !r.user.identities.length) throw Object.assign(new Error('User already registered'), { code: 'user_already_exists' });
     return Boolean(r && r.session);
   }
   async function signInPw(email, password) {

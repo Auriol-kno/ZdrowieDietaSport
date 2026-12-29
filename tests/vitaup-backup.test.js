@@ -31,3 +31,20 @@ ctx.state.dayVersions['2026-12-08|target']='version';
 assert.equal(run('vuFamilyImportRows(importSource,"target")').rows.length,0);
 assert.equal(stored.get('zds.v1'),'DO NOT CHANGE');
 console.log('VitaUp backup: round-trip, migration without overwrite, photos, quota rollback, undo, isolation — OK');
+// Kilka profili bez konta: nowy nie nadpisuje poprzedniego, a powrót przywraca wpisy, sen i ustawienia.
+(async()=>{
+  const mem=new Map(),store={getItem:k=>mem.has(k)?mem.get(k):null,setItem(k,v){if(store.full&&k==='vitaup.local.more.v1'){store.full=false;throw Error('quota');}mem.set(k,String(v));},removeItem:k=>mem.delete(k),key:i=>[...mem.keys()][i],get length(){return mem.size;}};
+  const c2={console,localStorage:store,state:{},journalDate:null};vm.createContext(c2);
+  for(const f of ['plynnosc.js','trening.js','motiva.js','rozwoj.js','kierunek.js','vitaup.js'])vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8'),c2);
+  c2.tr=x=>x;const r2=s=>vm.runInContext(s,c2);
+  const diary=(name,water)=>({format:1,updatedAt:1,state:{profiles:[{id:'local-user',name,role:'dorosły'}],current:'local-user',meId:'local-user',fam:null,days:{'2026-12-28|local-user':{meals:{},water}}}});
+  const names=()=>JSON.stringify(r2('vuLocalList().map(x=>x.name)'));
+  mem.set('vitaup.local.v1',JSON.stringify(diary('Kasia',3)));mem.set('vitaup.sleep.v1',JSON.stringify({'local-user':{bed:'22:10'},inny:{bed:'20:00'}}));mem.set('vitaup.tint.local-user','blue');mem.set('zds.v1','RODZINA');
+  store.full=true;await assert.rejects(r2('vuLocalSwap(null)'),/brakuje miejsca/);assert.equal(names(),'["Kasia"]','brak miejsca niczego nie zmienia');assert.equal(mem.get('vitaup.tint.local-user'),'blue');
+  await r2('vuLocalSwap(null)');assert.equal(names(),'["Kasia"]');assert.equal(mem.has('vitaup.local.v1'),false);assert.equal(mem.has('vitaup.tint.local-user'),false,'nowy profil nie dziedziczy koloru');
+  assert.equal(JSON.parse(mem.get('vitaup.sleep.v1')).inny.bed,'20:00','sen innych profili zostaje');
+  mem.set('vitaup.local.v1',JSON.stringify(diary('Olek',7)));mem.set('vitaup.tint.local-user','rose');
+  await r2('vuLocalSwap(vuMore()[0])');assert.equal(names(),'["Kasia","Olek"]');
+  assert.equal(JSON.parse(mem.get('vitaup.local.v1')).state.days['2026-12-28|local-user'].water,3);assert.equal(mem.get('vitaup.tint.local-user'),'blue');assert.equal(JSON.parse(mem.get('vitaup.sleep.v1'))['local-user'].bed,'22:10');assert.equal(mem.get('zds.v1'),'RODZINA');
+  console.log('VitaUp profile bez konta: nowy, powrót, brak miejsca — OK');
+})().catch(e=>{console.error(e);process.exit(1);});

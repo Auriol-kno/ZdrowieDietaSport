@@ -1,5 +1,11 @@
 # STATE – stan projektu
 
+## 29.12.2026 · TestFlight 1237
+- Ekran startowy: karta „Konto VitaUp” z przyciskami „Utwórz konto” i „Zaloguj się”, niżej osobno profil bez konta. Rejestracja ma ten sam wygląd co logowanie i pole „Twoje imię”. W ustawieniach profilu bez konta na górze: „Utwórz konto”, „Zaloguj się na konto”, „Zmień lub dodaj profil”.
+- Błąd: nowe imię na ekranie startowym otwierało stary profil z telefonu. Teraz zakłada osobny profil, a poprzedni zostaje na liście „Na tym telefonie” ze wszystkimi wpisami, snem i kolorami (`vuLocalSwap`, klucz `vitaup.local.more.v1`, do 6 profili).
+- Odświeżenie ekranu startowego nie kasuje wpisywanego tekstu (`vuGatePaint`). Rejestracja zajętym adresem mówi, że konto już istnieje, zamiast odsyłać do skrzynki.
+- Cache `zds-v138`.
+
 ## 29.12.2026 · TestFlight 1236
 - Ślimak w wersji web (profil bez konta, dziecko): tor pod palcem liczony z miejsca dotknięcia, a nie z kliknięcia linii SVG. Powiększanie jak w Swift: dotknięcie wybiera, drugie otwiera dział, przytrzymanie 0,3 s i przesuwanie powiększa kolejne tory, zwykłe przesunięcie przewija ekran. Pusty wybrany tor dostaje odcień swojego koloru (`vuArcSizes`, `vuArcBind`).
 - „Kolor aplikacji” działa w profilu bez konta: Limonka (domyślna), Grafit, Błękit, Popielaty róż zmieniają tło, nagłówek i przyciski. Wybór także w Ustawieniach. Wcześniej paleta włączała się tylko w profilu dorosłego z kontem rodziny (`vuTintNow`).
