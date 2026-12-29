@@ -10,7 +10,7 @@ const ZdsSync = (() => {
 
   const normName = (s) => String(s).trim().toLowerCase();
   const enabled = () => cfg.DEMO || Boolean(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
-  const unwrap = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+  const unwrap = ({ data, error }) => { if (error) throw Object.assign(new Error(error.message), error.code ? { code: error.code } : {}); return data; };
   // Dane dnia, które się synchronizują. Napoje dołączamy tylko gdy są, żeby stare wpisy wyglądały jak dawniej.
   const core = (d) => {
     const o = { meals: (d && d.meals) || {}, water: (d && d.water) || 0 };
@@ -173,6 +173,13 @@ const ZdsSync = (() => {
     if (cfg.VITAUP && r?.user && !r.session && Array.isArray(r.user.identities) && !r.user.identities.length) throw Object.assign(new Error('User already registered'), { code: 'user_already_exists' });
     return Boolean(r && r.session);
   }
+  // Odzyskanie hasła i potwierdzenie konta kodem z e-maila. Bez linków, więc działa też, gdy poczta jest na innym urządzeniu.
+  const mailBack = () => (cfg.VITAUP ? cfg.VITAUP_CONFIRM_URL || 'https://auriol-kno.github.io/ZdrowieDietaSport/vitaup-potwierdzono.html' : location.origin + location.pathname);
+  async function sendReset(email) { unwrap(await sb.auth.resetPasswordForEmail(email, { redirectTo: mailBack() })); }
+  async function resendConfirm(email) { unwrap(await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: mailBack() } })); }
+  async function confirmCode(email, token, type) { unwrap(await sb.auth.verifyOtp({ email, token, type })); }
+  async function setPassword(password) { unwrap(await sb.auth.updateUser({ password })); }
+  async function accountEmail() { return (await session())?.user?.email || ''; }
   async function signInPw(email, password) {
     unwrap(await sb.auth.signInWithPassword({ email, password }));
   }
@@ -579,7 +586,7 @@ const ZdsSync = (() => {
   async function backupDelete(id) { if (cfg.DEMO) return demoRequest('backup-archive', { id }); unwrap(await sb.from('family_backups').delete().eq('id', id)); }
 
   return {
-    enabled, init, reachable, restartAuth, otherAccount, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,
+    enabled, init, reachable, sendReset, resendConfirm, confirmCode, setPassword, accountEmail, restartAuth, otherAccount, backupList, backupSave, backupGet, backupDelete, session, signIn, verifyCode, signUpPw, signInPw, signOut, myMembership, createFamily, familyPreview, joinFamily,
     inviteCode, newInviteCode, pushMember, removeMember, syncAll, deleteAccount,
     rememberSession, setRememberSession, resumeAuth,
     vitaUpRead, vitaUpWriteDay, vitaUpWriteFamily, vitaUpWriteChildDay, vitaUpWriteChildPlan,

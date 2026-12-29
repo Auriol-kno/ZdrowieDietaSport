@@ -1,5 +1,10 @@
 # STATE – stan projektu
 
+## 29.12.2026 · TestFlight 1239
+- „Nie pamiętam hasła”: e-mail → kod z wiadomości → nowe hasło i od razu zalogowanie. Potwierdzenie nowego konta także kodem, z przyciskiem „Wyślij nowy kod”. Wymaga własnego SMTP i `{{ .Token }}` w szablonach Supabase (krok właściciela).
+- „Wyloguj się” na górze ustawień i panelu rodzica (tam wcześniej go nie było) oraz na końcu „Więcej”, z pytaniem o potwierdzenie. W profilu bez konta „Wyloguj się lub zmień profil”.
+- Błędy Supabase zachowują kod (`unwrap`), więc komunikaty są konkretne. Cache `zds-v140`.
+
 ## 29.12.2026 · TestFlight 1238
 - Błąd krytyczny: bez zapisanej sesji (nowa instalacja, wylogowanie) iOS zwracał z Keychain `undefined`, odczyt `.value` rzucał TypeError i logowanie ani rejestracja nie wychodziły z telefonu, a aplikacja pisała „brak internetu”. Naprawione w `authOptions` i w `VitaUpKeychain.get`; atrapa w teście zachowuje się teraz jak iOS.
 - Ten sam błąd występował przy każdym starcie telefonu rodzica (sprawdzenie klucza dziecka), więc konto łączyło się dopiero po 2 s z ekranem ponownego łączenia.
